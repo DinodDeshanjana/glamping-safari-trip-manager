@@ -67,11 +67,14 @@
             var revealIO = new IntersectionObserver(function (entries) {
                 entries.forEach(function (entry) {
                     if (entry.isIntersecting) {
-                        entry.target.classList.add('revealed');
-                        revealIO.unobserve(entry.target);
+                        var el = entry.target;
+                        var delay = parseInt(el.getAttribute('data-reveal-delay') || '0', 10);
+                        el.style.transitionDelay = delay + 'ms';
+                        el.classList.add('revealed');
+                        revealIO.unobserve(el);
                     }
                 });
-            }, { threshold: 0.12, rootMargin: '0px 0px -48px 0px' });
+            }, { threshold: 0.12, rootMargin: '0px 0px -32px 0px' });
             revealEls.forEach(function (el) { revealIO.observe(el); });
         } else {
             revealEls.forEach(function (el) { el.classList.add('revealed'); });

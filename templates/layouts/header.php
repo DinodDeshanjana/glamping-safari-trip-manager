@@ -143,13 +143,35 @@ $isStaff = in_array($role, ['Front Office Officer', 'Safari Manager', 'Finance O
             transform: translateY(20px);
             transition: opacity 0.8s ease-out, transform 0.8s ease-out;
         }
-        .fade-in-up.visible, .fade-in-up.revealed, [data-reveal].revealed {
+        .fade-in-up.visible, .fade-in-up.revealed {
             opacity: 1;
             transform: translateY(0);
+        }
+        [data-reveal] {
+            opacity: 0;
+            transform: translateY(42px);
+            filter: blur(10px);
+            transition: opacity 0.95s cubic-bezier(0.16, 1, 0.3, 1),
+                        transform 0.95s cubic-bezier(0.16, 1, 0.3, 1),
+                        filter 0.95s cubic-bezier(0.16, 1, 0.3, 1);
+            will-change: opacity, transform, filter;
+        }
+        [data-reveal="left"] { transform: translateX(-56px); }
+        [data-reveal="right"] { transform: translateX(56px); }
+        [data-reveal="zoom"] { transform: scale(0.9); }
+        [data-reveal="fade"] { transform: none; }
+        [data-reveal].revealed {
+            opacity: 1;
+            transform: none;
+            filter: blur(0);
         }
         .hero-border {
             border: 12px solid rgba(255,255,255,0.9);
             border-radius: 40px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            [data-reveal] { transition: none; opacity: 1; transform: none; }
         }
     </style>
 </head>
