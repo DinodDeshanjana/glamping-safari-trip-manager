@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Core\Controller;
+use App\Models\SafariPackage;
+use App\Models\TentType;
 use App\Services\AvailabilityEngine;
 
 class HomeController extends Controller
@@ -14,6 +16,9 @@ class HomeController extends Controller
         $this->view('home', [
             'pageTitle' => 'Yala Glamping & Safari',
             'today' => date('Y-m-d'),
+            'isHome' => true,
+            'tentTypes' => TentType::all('id ASC'),
+            'safariPackages' => SafariPackage::all('id ASC'),
         ]);
     }
 
