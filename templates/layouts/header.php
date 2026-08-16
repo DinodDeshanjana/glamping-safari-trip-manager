@@ -170,8 +170,20 @@ $isStaff = in_array($role, ['Front Office Officer', 'Safari Manager', 'Finance O
             border-radius: 40px;
         }
 
+        /* ---- Hero background fade + settle ---- */
+        .hero-bg-img {
+            opacity: 0;
+            transform: scale(1.08);
+            transition: opacity 1.1s ease-out, transform 4.6s cubic-bezier(0.16, 1, 0.3, 1);
+            will-change: opacity, transform;
+        }
+        .hero-bg-img.loaded {
+            opacity: 1;
+            transform: scale(1);
+        }
+
         @media (prefers-reduced-motion: reduce) {
-            [data-reveal] { transition: none; opacity: 1; transform: none; }
+            [data-reveal], .hero-bg-img { transition: none; opacity: 1; transform: none; }
         }
     </style>
 </head>

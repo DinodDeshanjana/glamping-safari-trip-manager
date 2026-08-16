@@ -3,7 +3,7 @@
 <!-- Hero Section -->
 <section id="home" class="relative h-[90vh] min-h-[600px] flex items-center justify-center overflow-hidden p-4 md:p-8">
     <div class="absolute inset-4 md:inset-8 z-0 rounded-[40px] overflow-hidden">
-        <img alt="Safari Landscape" class="w-full h-full object-cover object-center" src="<?= url('/assets/images/Background.jpg') ?>"/>
+        <img id="heroBgImg" alt="Safari Landscape" class="hero-bg-img w-full h-full object-cover object-center" src="<?= url('/assets/images/Background.jpg') ?>"/>
         <div class="absolute inset-0 bg-primary/35"></div>
         <div class="absolute inset-0 bg-gradient-to-t from-primary/70 via-transparent to-primary/30"></div>
     </div>

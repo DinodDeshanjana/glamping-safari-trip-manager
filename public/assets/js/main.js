@@ -110,6 +110,20 @@
             counters.forEach(function (el) { countIO.observe(el); });
         }
 
+        /* ---- Hero background fade + settle ---- */
+        var heroImg = document.getElementById('heroBgImg');
+        if (heroImg) {
+            function heroBgReady() {
+                heroImg.classList.add('loaded');
+            }
+            if (heroImg.complete && heroImg.naturalWidth > 0) {
+                heroBgReady();
+            } else {
+                heroImg.addEventListener('load', heroBgReady);
+                heroImg.addEventListener('error', heroBgReady);
+            }
+        }
+
         /* ---- Hero parallax ---- */
         var heroBg = document.getElementById('heroBg');
         if (heroBg) {
