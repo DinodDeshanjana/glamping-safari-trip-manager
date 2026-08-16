@@ -1,0 +1,131 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Controllers;
+
+use App\Core\Controller;
+use App\Models\Customer;
+use App\Models\User;
+
+class AuthController extends Controller
+{
+    public function showLogin(): void
+    {
+        $this->view('auth/login', ['pageTitle' => 'Sign In']);
+    }
+
+    public function login(): void
+    {
+        $this->requireCsrf();
+
+        $email = trim((string) ($_POST['email'] ?? ''));
+        $password = (string) ($_POST['password'] ?? '');
+
+        if ($email === '' || $password === '') {
+            set_flash('error', 'Email and password are required.');
+            $this->redirect('/auth/login');
+        }
+
+        $user = User::findByEmail($email);
+
+        if (!$user || !password_verify($password, (string) $user['password_hash'])) {
+            set_flash('error', 'Invalid email or password.');
+            $this->redirect('/auth/login');
+        }
+
+        $user = User::withRole((int) $user['id']);
+        login_user($user);
+
+        $intended = $_SESSION['intended'] ?? null;
+        unset($_SESSION['intended']);
+
+        if ($intended && str_starts_with($intended, '/')) {
+            $this->redirect($intended);
+        }
+
+        $this->redirect($this->homeForRole($user['role_name']));
+    }
+
+    public function showRegister(): void
+    {
+        $this->view('auth/register', ['pageTitle' => 'Create Account']);
+    }
+
+    public function register(): void
+    {
+        $this->requireCsrf();
+
+        $name = trim((string) ($_POST['full_name'] ?? ''));
+        $email = trim((string) ($_POST['email'] ?? ''));
+        $phone = trim((string) ($_POST['phone'] ?? ''));
+        $nationality = trim((string) ($_POST['nationality'] ?? ''));
+        $passport = trim((string) ($_POST['passport_number'] ?? ''));
+        $password = (string) ($_POST['password'] ?? '');
+        $confirm = (string) ($_POST['password_confirmation'] ?? '');
+
+        $errors = [];
+
+        if (mb_strlen($name) < 3) {
+            $errors[] = 'Full name must be at least 3 characters.';
+        }
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $errors[] = 'A valid email address is required.';
+        }
+        if (mb_strlen($password) < 8) {
+            $errors[] = 'Password must be at least 8 characters.';
+        }
+        if ($password !== $confirm) {
+            $errors[] = 'Password confirmation does not match.';
+        }
+        if (User::findByEmail($email)) {
+            $errors[] = 'An account with this email already exists.';
+        }
+
+        if ($errors !== []) {
+            set_old($_POST);
+            foreach ($errors as $error) {
+                set_flash('error', $error);
+            }
+            $this->redirect('/auth/register');
+        }
+
+        $userId = User::create([
+            'full_name' => $name,
+            'email' => $email,
+            'phone' => $phone === '' ? null : $phone,
+            'password_hash' => password_hash($password, PASSWORD_BCRYPT),
+            'role_id' => 1,
+        ]);
+
+        Customer::create([
+            'user_id' => $userId,
+            'nationality' => $nationality === '' ? null : $nationality,
+            'passport_number' => $passport === '' ? null : $passport,
+        ]);
+
+        $user = User::withRole($userId);
+        login_user($user);
+        set_flash('success', 'Welcome! Your account has been created.');
+
+        $this->redirect('/dashboard');
+    }
+
+    public function logout(): void
+    {
+        $this->requireCsrf();
+        logout_user();
+        $this->redirect('/');
+    }
+
+    private function homeForRole(string $roleName): string
+    {
+        return match ($roleName) {
+            'System Administrator' => '/admin',
+            'Front Office Officer' => '/staff/front_office',
+            'Safari Manager' => '/staff/safari_manager',
+            'Finance Officer' => '/staff/finance',
+            default => '/dashboard',
+        };
+    }
+}

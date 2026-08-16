@@ -1,0 +1,74 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Models;
+
+use App\Core\Model;
+
+class Safari extends Model
+{
+    protected static string $table = 'safaris';
+    protected static array $fillable = [
+        'booking_id', 'safari_package_id', 'time_slot_id', 'safari_date', 'guest_count', 'status',
+    ];
+
+    public static function withRelations(int|string $id): ?array
+    {
+        return static::db()->fetch(
+            'SELECT s.*, sp.name AS package_name, sp.base_price_per_person,
+                    st.slot_name, st.start_time, st.end_time,
+                    sa.id AS assignment_id, sa.guide_id, sa.vehicle_id, sa.status AS assignment_status,
+                    g.name AS guide_name, v.name AS vehicle_name
+             FROM safaris s
+             JOIN safari_packages sp ON sp.id = s.safari_package_id
+             JOIN safari_time_slots st ON st.id = s.time_slot_id
+             LEFT JOIN safari_assignments sa ON sa.safari_id = s.id
+             LEFT JOIN guides g ON g.id = sa.guide_id
+             LEFT JOIN vehicles v ON v.id = sa.vehicle_id
+             WHERE s.id = ? LIMIT 1',
+            [$id]
+        );
+    }
+
+    public static function allForBooking(int $bookingId): array
+    {
+        return static::db()->fetchAll(
+            'SELECT s.*, sp.name AS package_name, sp.base_price_per_person,
+                    st.slot_name, st.start_time, st.end_time,
+                    sa.id AS assignment_id, sa.guide_id, sa.vehicle_id, sa.status AS assignment_status,
+                    g.name AS guide_name, v.name AS vehicle_name
+             FROM safaris s
+             JOIN safari_packages sp ON sp.id = s.safari_package_id
+             JOIN safari_time_slots st ON st.id = s.time_slot_id
+             LEFT JOIN safari_assignments sa ON sa.safari_id = s.id
+             LEFT JOIN guides g ON g.id = sa.guide_id
+             LEFT JOIN vehicles v ON v.id = sa.vehicle_id
+             WHERE s.booking_id = ?
+             ORDER BY s.safari_date ASC, st.start_time ASC',
+            [$bookingId]
+        );
+    }
+
+    public static function pendingByDate(string $orderBy = 'ASC'): array
+    {
+        return static::db()->fetchAll(
+            'SELECT s.*, sp.name AS package_name, b.booking_reference, b.check_in, b.check_out,
+                    st.slot_name, st.start_time, st.end_time,
+                    sa.id AS assignment_id, sa.guide_id, sa.vehicle_id, sa.status AS assignment_status,
+                    g.name AS guide_name, v.name AS vehicle_name,
+                    tt.name AS tent_type_name
+             FROM safaris s
+             JOIN safari_packages sp ON sp.id = s.safari_package_id
+             JOIN safari_time_slots st ON st.id = s.time_slot_id
+             JOIN bookings b ON b.id = s.booking_id
+             JOIN tents t ON t.id = b.tent_id
+             JOIN tent_types tt ON tt.id = t.tent_type_id
+             LEFT JOIN safari_assignments sa ON sa.safari_id = s.id
+             LEFT JOIN guides g ON g.id = sa.guide_id
+             LEFT JOIN vehicles v ON v.id = sa.vehicle_id
+             WHERE s.status IN (\'scheduled\', \'assigned\')
+             ORDER BY s.safari_date ' . $orderBy . ', st.start_time ASC'
+        );
+    }
+}

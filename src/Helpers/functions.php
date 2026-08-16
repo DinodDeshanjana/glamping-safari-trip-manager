@@ -1,0 +1,298 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Core\Database;
+use App\Core\Router;
+
+/* ---------------------------------------------------------------------
+ | Session
+ | --------------------------------------------------------------------- */
+
+function start_session(): void
+{
+    if (session_status() === PHP_SESSION_ACTIVE) {
+        return;
+    }
+
+    $name = (string) (App\Config\Config::get('SESSION_NAME', 'yala_safari_session'));
+    session_name($name);
+    session_set_cookie_params([
+        'httponly' => true,
+        'samesite' => 'Lax',
+        'secure' => isset($_SERVER['HTTPS']),
+    ]);
+    session_start();
+
+    if (!isset($_SESSION['csrf_token'])) {
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    }
+}
+
+/* ---------------------------------------------------------------------
+ | Output escaping
+ | --------------------------------------------------------------------- */
+
+function e(mixed $value): string
+{
+    return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+}
+
+/* ---------------------------------------------------------------------
+ | URLs
+ | --------------------------------------------------------------------- */
+
+function base_path(): string
+{
+    static $base = null;
+
+    if ($base !== null) {
+        return $base;
+    }
+
+    $script = $_SERVER['SCRIPT_NAME'] ?? '/index.php';
+    $base = rtrim(str_replace('\\', '/', dirname($script)), '/');
+
+    return $base;
+}
+
+function url(string $path = ''): string
+{
+    return base_path() . $path;
+}
+
+function redirect_to(string $path): never
+{
+    if (!str_starts_with($path, 'http')) {
+        $path = url($path);
+    }
+    header('Location: ' . $path);
+    exit;
+}
+
+/* ---------------------------------------------------------------------
+ | CSRF
+ | --------------------------------------------------------------------- */
+
+function csrf_token(): string
+{
+    start_session();
+
+    return $_SESSION['csrf_token'];
+}
+
+function csrf_field(): string
+{
+    return '<input type="hidden" name="csrf_token" value="' . e(csrf_token()) . '">';
+}
+
+function csrf_check(): bool
+{
+    $sent = $_POST['csrf_token'] ?? '';
+    $expected = $_SESSION['csrf_token'] ?? null;
+
+    return is_string($sent) && is_string($expected) && hash_equals($expected, $sent);
+}
+
+/* ---------------------------------------------------------------------
+ | Flash messages
+ | --------------------------------------------------------------------- */
+
+function set_flash(string $type, string $message): void
+{
+    start_session();
+    $_SESSION['flash'][$type][] = $message;
+}
+
+function flash(string $type): array
+{
+    start_session();
+    $messages = $_SESSION['flash'][$type] ?? [];
+    unset($_SESSION['flash'][$type]);
+
+    return $messages;
+}
+
+function has_flash(string $type): bool
+{
+    start_session();
+
+    return !empty($_SESSION['flash'][$type]);
+}
+
+/* ---------------------------------------------------------------------
+ | Auth helpers
+ | --------------------------------------------------------------------- */
+
+function auth_id(): ?int
+{
+    start_session();
+
+    return isset($_SESSION['user_id']) ? (int) $_SESSION['user_id'] : null;
+}
+
+function auth_role(): ?string
+{
+    start_session();
+
+    return $_SESSION['role_name'] ?? null;
+}
+
+/**
+ * True if the current user has the given role, or is the System Administrator.
+ */
+function can(?string $role): bool
+{
+    $current = auth_role();
+
+    if ($current === null) {
+        return false;
+    }
+
+    if ($current === 'System Administrator') {
+        return true;
+    }
+
+    return $role !== null && $current === $role;
+}
+
+function auth_user(): ?array
+{
+    $id = auth_id();
+
+    if ($id === null) {
+        return null;
+    }
+
+    static $cache = [];
+    if (isset($cache[$id])) {
+        return $cache[$id];
+    }
+
+    $user = Database::instance()->fetch(
+        'SELECT u.*, r.role_name FROM users u JOIN roles r ON r.id = u.role_id WHERE u.id = ? LIMIT 1',
+        [$id]
+    );
+
+    $cache[$id] = $user ?: null;
+
+    return $cache[$id];
+}
+
+function login_user(array $user): void
+{
+    start_session();
+    session_regenerate_id(true);
+
+    $_SESSION['user_id'] = (int) $user['id'];
+    $_SESSION['full_name'] = $user['full_name'];
+    $_SESSION['role_name'] = $user['role_name'];
+}
+
+function logout_user(): void
+{
+    start_session();
+    $_SESSION = [];
+    session_destroy();
+}
+
+/* ---------------------------------------------------------------------
+ | Old input
+ | --------------------------------------------------------------------- */
+
+function set_old(array $data): void
+{
+    start_session();
+    $_SESSION['old_input'] = $data;
+}
+
+function old(string $key, string $default = ''): string
+{
+    start_session();
+
+    return (string) ($_SESSION['old_input'][$key] ?? $default);
+}
+
+function clear_old(): void
+{
+    start_session();
+    unset($_SESSION['old_input']);
+}
+
+/* ---------------------------------------------------------------------
+ | System settings
+ | --------------------------------------------------------------------- */
+
+function settings(string $key, mixed $default = null): mixed
+{
+    static $cache = null;
+
+    if ($cache === null) {
+        $cache = [];
+        $rows = Database::instance()->fetchAll('SELECT setting_key, setting_value FROM system_settings');
+        foreach ($rows as $row) {
+            $cache[$row['setting_key']] = $row['setting_value'];
+        }
+    }
+
+    return $cache[$key] ?? $default;
+}
+
+function currency(): string
+{
+    return (string) settings('currency', 'LKR');
+}
+
+function lkr(float|int|string $amount): string
+{
+    return currency() . ' ' . number_format((float) $amount, 2);
+}
+
+function format_date(?string $date): string
+{
+    if (!$date) {
+        return '-';
+    }
+
+    $ts = strtotime($date);
+
+    return $ts ? date('d M Y', $ts) : $date;
+}
+
+function nights_between(string $checkIn, string $checkOut): int
+{
+    $diff = (int) ((strtotime($checkOut) - strtotime($checkIn)) / 86400);
+
+    return max(0, $diff);
+}
+
+/* ---------------------------------------------------------------------
+ | View helper
+ | --------------------------------------------------------------------- */
+
+function view(string $template, array $data = []): void
+{
+    $file = dirname(__DIR__, 2) . '/templates/' . $template . '.php';
+
+    if (!is_file($file)) {
+        http_response_code(500);
+        exit('View not found: ' . e($template));
+    }
+
+    extract($data, EXTR_SKIP);
+    require $file;
+}
+
+/* ---------------------------------------------------------------------
+ | Generic route helpers (used by index.php)
+ | --------------------------------------------------------------------- */
+
+function make_router(): Router
+{
+    return new Router();
+}
+
+function env(string $key, mixed $default = null): mixed
+{
+    return App\Config\Config::get($key, $default);
+}

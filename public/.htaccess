@@ -1,0 +1,23 @@
+# Web-Based Glamping and Wildlife Safari Trip Management System
+# public/ is the only web-accessible directory - rewrite everything to the front controller.
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Never rewrite existing files/directories (assets)
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # Everything else goes through index.php
+    RewriteRule ^ index.php [QSA,L]
+</IfModule>
+
+<IfModule mod_php.c>
+    php_value upload_max_filesize 2M
+    php_value post_max_size 8M
+    php_value max_execution_time 120
+</IfModule>
+
+# Prevent directory listing
+Options -Indexes

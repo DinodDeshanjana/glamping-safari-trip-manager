@@ -1,0 +1,26 @@
+{
+    "name": "srilankayalasafari/yala-glamping-safari-system",
+    "description": "Web-Based Glamping and Wildlife Safari Trip Management System for Sri Lanka Yala Safari",
+    "type": "project",
+    "license": "proprietary",
+    "keywords": ["glamping", "safari", "trip-management", "php", "mysql"],
+    "require": {
+        "php": ">=8.0",
+        "ext-pdo": "*",
+        "ext-pdo_mysql": "*",
+        "ext-mbstring": "*",
+        "ext-fileinfo": "*"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "src/"
+        },
+        "files": [
+            "src/Helpers/functions.php"
+        ]
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "sort-packages": true
+    }
+}

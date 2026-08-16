@@ -1,0 +1,7 @@
+/vendor/
+.env
+storage/uploads/payment_slips/*
+!storage/uploads/payment_slips/.gitkeep
+*.log
+.DS_Store
+Thumbs.db

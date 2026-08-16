@@ -1,0 +1,172 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+|--------------------------------------------------------------------------
+| Front controller - Web-Based Glamping and Wildlife Safari Trip Management System
+|--------------------------------------------------------------------------
+| public/ is the only web-accessible directory.
+*/
+
+use App\Config\Config;
+use App\Controllers\Admin\AdminController;
+use App\Controllers\Admin\MealPlanController;
+use App\Controllers\Admin\PromotionController;
+use App\Controllers\Admin\SafariPackageController;
+use App\Controllers\Admin\SeasonalPricingController;
+use App\Controllers\Admin\TentController;
+use App\Controllers\Admin\TentTypeController;
+use App\Controllers\Admin\UserController;
+use App\Controllers\AuthController;
+use App\Controllers\Customer\BookingController;
+use App\Controllers\HomeController;
+use App\Controllers\Staff\FinanceController;
+use App\Controllers\Staff\FrontOfficeController;
+use App\Controllers\Staff\SafariManagerController;
+use App\Middleware\AuthMiddleware;
+use App\Middleware\RoleMiddleware;
+
+if (!defined('APP_ROOT')) {
+    define('APP_ROOT', dirname(__DIR__));
+}
+if (!defined('APP_START')) {
+    define('APP_START', microtime(true));
+}
+
+/* Autoloader (Composer preferred, with a lightweight fallback) */
+$autoload = APP_ROOT . '/vendor/autoload.php';
+if (is_file($autoload)) {
+    require $autoload;
+} else {
+    spl_autoload_register(static function (string $class): void {
+        $prefix = 'App\\';
+        if (str_starts_with($class, $prefix)) {
+            $file = APP_ROOT . '/src/' . str_replace('\\', '/', substr($class, strlen($prefix))) . '.php';
+            if (is_file($file)) {
+                require $file;
+            }
+        }
+    });
+    require APP_ROOT . '/src/Helpers/functions.php';
+}
+
+Config::load();
+
+/* Session (started here; helpers guarantee idempotency) */
+start_session();
+
+/* Routes */
+$router = make_router();
+
+/* Public */
+$router->get('/', [HomeController::class, 'index']);
+$router->get('/search', [HomeController::class, 'search']);
+$router->post('/search', [HomeController::class, 'submitSearch']);
+
+/* Auth */
+$router->get('/auth/login', [AuthController::class, 'showLogin'], [[AuthMiddleware::class, 'requireGuest']]);
+$router->post('/auth/login', [AuthController::class, 'login'], [[AuthMiddleware::class, 'requireGuest']]);
+$router->get('/auth/register', [AuthController::class, 'showRegister'], [[AuthMiddleware::class, 'requireGuest']]);
+$router->post('/auth/register', [AuthController::class, 'register'], [[AuthMiddleware::class, 'requireGuest']]);
+$router->post('/auth/logout', [AuthController::class, 'logout']);
+
+/* Customer */
+$router->get('/dashboard', [BookingController::class, 'dashboard'], [[AuthMiddleware::class, 'requireLogin']]);
+$router->get('/booking/step1', [BookingController::class, 'step1'], [[AuthMiddleware::class, 'requireLogin']]);
+$router->post('/booking/step1', [BookingController::class, 'postStep1'], [[AuthMiddleware::class, 'requireLogin']]);
+$router->get('/booking/step2', [BookingController::class, 'step2'], [[AuthMiddleware::class, 'requireLogin']]);
+$router->post('/booking/step2', [BookingController::class, 'postStep2'], [[AuthMiddleware::class, 'requireLogin']]);
+$router->get('/booking/step3', [BookingController::class, 'step3'], [[AuthMiddleware::class, 'requireLogin']]);
+$router->post('/booking/step3', [BookingController::class, 'postStep3'], [[AuthMiddleware::class, 'requireLogin']]);
+$router->get('/booking/step4', [BookingController::class, 'step4'], [[AuthMiddleware::class, 'requireLogin']]);
+$router->post('/booking/step4', [BookingController::class, 'postStep4'], [[AuthMiddleware::class, 'requireLogin']]);
+$router->get('/booking/step5', [BookingController::class, 'step5'], [[AuthMiddleware::class, 'requireLogin']]);
+$router->post('/booking/step5', [BookingController::class, 'postStep5'], [[AuthMiddleware::class, 'requireLogin']]);
+$router->get('/booking/step6/{reference}', [BookingController::class, 'step6'], [[AuthMiddleware::class, 'requireLogin']]);
+$router->get('/booking/{id}', [BookingController::class, 'details'], [[AuthMiddleware::class, 'requireLogin']]);
+$router->post('/booking/{id}/cancel', [BookingController::class, 'cancel'], [[AuthMiddleware::class, 'requireLogin']]);
+
+/* Staff - Front Office */
+$router->get('/staff/front_office', [FrontOfficeController::class, 'dashboard'], [[RoleMiddleware::class, 'requireRole', ['Front Office Officer']]]);
+$router->get('/staff/front_office/check_in/{id}', [FrontOfficeController::class, 'showCheckIn'], [[RoleMiddleware::class, 'requireRole', ['Front Office Officer']]]);
+$router->post('/staff/front_office/check_in/{id}', [FrontOfficeController::class, 'checkIn'], [[RoleMiddleware::class, 'requireRole', ['Front Office Officer']]]);
+$router->get('/staff/front_office/check_out/{id}', [FrontOfficeController::class, 'showCheckOut'], [[RoleMiddleware::class, 'requireRole', ['Front Office Officer']]]);
+$router->post('/staff/front_office/check_out/{id}', [FrontOfficeController::class, 'checkOut'], [[RoleMiddleware::class, 'requireRole', ['Front Office Officer']]]);
+$router->post('/staff/front_office/payment/{id}', [FrontOfficeController::class, 'recordPayment'], [[RoleMiddleware::class, 'requireRole', ['Front Office Officer']]]);
+$router->get('/staff/front_office/invoice/{id}', [FrontOfficeController::class, 'invoice'], [[RoleMiddleware::class, 'requireRole', ['Front Office Officer']]]);
+$router->get('/staff/front_office/walkin', [FrontOfficeController::class, 'walkInForm'], [[RoleMiddleware::class, 'requireRole', ['Front Office Officer']]]);
+$router->post('/staff/front_office/walkin', [FrontOfficeController::class, 'walkInCreate'], [[RoleMiddleware::class, 'requireRole', ['Front Office Officer']]]);
+
+/* Staff - Safari Manager */
+$router->get('/staff/safari_manager', [SafariManagerController::class, 'dashboard'], [[RoleMiddleware::class, 'requireRole', ['Safari Manager']]]);
+$router->get('/staff/safari_manager/assign/{id}', [SafariManagerController::class, 'showAssign'], [[RoleMiddleware::class, 'requireRole', ['Safari Manager']]]);
+$router->post('/staff/safari_manager/assign/safari', [SafariManagerController::class, 'assignSafari'], [[RoleMiddleware::class, 'requireRole', ['Safari Manager']]]);
+$router->post('/staff/safari_manager/assign/booking', [SafariManagerController::class, 'assignBooking'], [[RoleMiddleware::class, 'requireRole', ['Safari Manager']]]);
+
+/* Staff - Finance */
+$router->get('/staff/finance', [FinanceController::class, 'dashboard'], [[RoleMiddleware::class, 'requireRole', ['Finance Officer']]]);
+$router->post('/staff/finance/verify/{id}', [FinanceController::class, 'verify'], [[RoleMiddleware::class, 'requireRole', ['Finance Officer']]]);
+$router->post('/staff/finance/reject/{id}', [FinanceController::class, 'reject'], [[RoleMiddleware::class, 'requireRole', ['Finance Officer']]]);
+$router->get('/staff/finance/reports', [FinanceController::class, 'reports'], [[RoleMiddleware::class, 'requireRole', ['Finance Officer']]]);
+
+/* Admin */
+$router->get('/admin', [AdminController::class, 'dashboard'], [[RoleMiddleware::class, 'requireAdmin']]);
+$router->get('/admin/bookings', [AdminController::class, 'bookings'], [[RoleMiddleware::class, 'requireAdmin']]);
+$router->post('/admin/bookings/cancel', [AdminController::class, 'cancelBooking'], [[RoleMiddleware::class, 'requireAdmin']]);
+$router->get('/admin/payments', [AdminController::class, 'payments'], [[RoleMiddleware::class, 'requireAdmin']]);
+$router->post('/admin/payments/verify/{id}', [AdminController::class, 'verifyPayment'], [[RoleMiddleware::class, 'requireAdmin']]);
+$router->get('/admin/settings', [AdminController::class, 'settings'], [[RoleMiddleware::class, 'requireAdmin']]);
+$router->post('/admin/settings', [AdminController::class, 'saveSettings'], [[RoleMiddleware::class, 'requireAdmin']]);
+
+$router->get('/admin/tent-types', [TentTypeController::class, 'index'], [[RoleMiddleware::class, 'requireAdmin']]);
+$router->get('/admin/tent-types/create', [TentTypeController::class, 'create'], [[RoleMiddleware::class, 'requireAdmin']]);
+$router->post('/admin/tent-types/store', [TentTypeController::class, 'store'], [[RoleMiddleware::class, 'requireAdmin']]);
+$router->get('/admin/tent-types/{id}/edit', [TentTypeController::class, 'edit'], [[RoleMiddleware::class, 'requireAdmin']]);
+$router->post('/admin/tent-types/{id}/update', [TentTypeController::class, 'update'], [[RoleMiddleware::class, 'requireAdmin']]);
+$router->post('/admin/tent-types/{id}/delete', [TentTypeController::class, 'destroy'], [[RoleMiddleware::class, 'requireAdmin']]);
+
+$router->get('/admin/tents', [TentController::class, 'index'], [[RoleMiddleware::class, 'requireAdmin']]);
+$router->get('/admin/tents/create', [TentController::class, 'create'], [[RoleMiddleware::class, 'requireAdmin']]);
+$router->post('/admin/tents/store', [TentController::class, 'store'], [[RoleMiddleware::class, 'requireAdmin']]);
+$router->get('/admin/tents/{id}/edit', [TentController::class, 'edit'], [[RoleMiddleware::class, 'requireAdmin']]);
+$router->post('/admin/tents/{id}/update', [TentController::class, 'update'], [[RoleMiddleware::class, 'requireAdmin']]);
+$router->post('/admin/tents/{id}/delete', [TentController::class, 'destroy'], [[RoleMiddleware::class, 'requireAdmin']]);
+
+$router->get('/admin/safari-packages', [SafariPackageController::class, 'index'], [[RoleMiddleware::class, 'requireAdmin']]);
+$router->get('/admin/safari-packages/create', [SafariPackageController::class, 'create'], [[RoleMiddleware::class, 'requireAdmin']]);
+$router->post('/admin/safari-packages/store', [SafariPackageController::class, 'store'], [[RoleMiddleware::class, 'requireAdmin']]);
+$router->get('/admin/safari-packages/{id}/edit', [SafariPackageController::class, 'edit'], [[RoleMiddleware::class, 'requireAdmin']]);
+$router->post('/admin/safari-packages/{id}/update', [SafariPackageController::class, 'update'], [[RoleMiddleware::class, 'requireAdmin']]);
+$router->post('/admin/safari-packages/{id}/delete', [SafariPackageController::class, 'destroy'], [[RoleMiddleware::class, 'requireAdmin']]);
+
+$router->get('/admin/meal-plans', [MealPlanController::class, 'index'], [[RoleMiddleware::class, 'requireAdmin']]);
+$router->get('/admin/meal-plans/create', [MealPlanController::class, 'create'], [[RoleMiddleware::class, 'requireAdmin']]);
+$router->post('/admin/meal-plans/store', [MealPlanController::class, 'store'], [[RoleMiddleware::class, 'requireAdmin']]);
+$router->get('/admin/meal-plans/{id}/edit', [MealPlanController::class, 'edit'], [[RoleMiddleware::class, 'requireAdmin']]);
+$router->post('/admin/meal-plans/{id}/update', [MealPlanController::class, 'update'], [[RoleMiddleware::class, 'requireAdmin']]);
+$router->post('/admin/meal-plans/{id}/delete', [MealPlanController::class, 'destroy'], [[RoleMiddleware::class, 'requireAdmin']]);
+
+$router->get('/admin/seasonal-pricing', [SeasonalPricingController::class, 'index'], [[RoleMiddleware::class, 'requireAdmin']]);
+$router->get('/admin/seasonal-pricing/create', [SeasonalPricingController::class, 'create'], [[RoleMiddleware::class, 'requireAdmin']]);
+$router->post('/admin/seasonal-pricing/store', [SeasonalPricingController::class, 'store'], [[RoleMiddleware::class, 'requireAdmin']]);
+$router->get('/admin/seasonal-pricing/{id}/edit', [SeasonalPricingController::class, 'edit'], [[RoleMiddleware::class, 'requireAdmin']]);
+$router->post('/admin/seasonal-pricing/{id}/update', [SeasonalPricingController::class, 'update'], [[RoleMiddleware::class, 'requireAdmin']]);
+$router->post('/admin/seasonal-pricing/{id}/delete', [SeasonalPricingController::class, 'destroy'], [[RoleMiddleware::class, 'requireAdmin']]);
+
+$router->get('/admin/promotions', [PromotionController::class, 'index'], [[RoleMiddleware::class, 'requireAdmin']]);
+$router->get('/admin/promotions/create', [PromotionController::class, 'create'], [[RoleMiddleware::class, 'requireAdmin']]);
+$router->post('/admin/promotions/store', [PromotionController::class, 'store'], [[RoleMiddleware::class, 'requireAdmin']]);
+$router->get('/admin/promotions/{id}/edit', [PromotionController::class, 'edit'], [[RoleMiddleware::class, 'requireAdmin']]);
+$router->post('/admin/promotions/{id}/update', [PromotionController::class, 'update'], [[RoleMiddleware::class, 'requireAdmin']]);
+$router->post('/admin/promotions/{id}/delete', [PromotionController::class, 'destroy'], [[RoleMiddleware::class, 'requireAdmin']]);
+
+$router->get('/admin/users', [UserController::class, 'index'], [[RoleMiddleware::class, 'requireAdmin']]);
+$router->get('/admin/users/create', [UserController::class, 'create'], [[RoleMiddleware::class, 'requireAdmin']]);
+$router->post('/admin/users/store', [UserController::class, 'store'], [[RoleMiddleware::class, 'requireAdmin']]);
+$router->get('/admin/users/{id}/edit', [UserController::class, 'edit'], [[RoleMiddleware::class, 'requireAdmin']]);
+$router->post('/admin/users/{id}/update', [UserController::class, 'update'], [[RoleMiddleware::class, 'requireAdmin']]);
+$router->post('/admin/users/{id}/delete', [UserController::class, 'destroy'], [[RoleMiddleware::class, 'requireAdmin']]);
+
+/* Dispatch */
+$router->dispatch($_SERVER['REQUEST_METHOD'] ?? 'GET', $_SERVER['REQUEST_URI'] ?? '/');
