@@ -60,7 +60,7 @@ class HomeController extends Controller
         $valid = false;
 
         if ($checkIn !== '' && $checkOut !== '' && $checkIn < $checkOut) {
-            $types = (new AvailabilityEngine())->getAvailableTentTypes($checkIn, $checkOut);
+            $types = (new AvailabilityEngine())->getAvailableTentTypes($checkIn, $checkOut, $guests);
             $nights = nights_between($checkIn, $checkOut);
             $valid = true;
         }

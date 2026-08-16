@@ -39,9 +39,12 @@ class AvailabilityEngine
      * including how many tents are free and the minimum nightly rate
      * (seasonal pricing applied) during the requested stay.
      *
+     * When $guests is provided, types whose capacity is too small for
+     * the group are excluded.
+     *
      * @return array<int, array<string, mixed>>
      */
-    public function getAvailableTentTypes(string $checkIn, string $checkOut, ?int $excludeBookingId = null): array
+    public function getAvailableTentTypes(string $checkIn, string $checkOut, ?int $guests = null, ?int $excludeBookingId = null): array
     {
         $tents = $this->getAvailableTents($checkIn, $checkOut, $excludeBookingId);
 
@@ -56,6 +59,10 @@ class AvailabilityEngine
             $type = TentType::find((int) $tent['tent_type_id']);
 
             if (!$type) {
+                continue;
+            }
+
+            if ($guests !== null && (int) $type['capacity'] < $guests) {
                 continue;
             }
 

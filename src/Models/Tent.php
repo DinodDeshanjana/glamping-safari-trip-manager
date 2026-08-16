@@ -14,7 +14,7 @@ class Tent extends Model
     public static function withType(int|string $id): ?array
     {
         return static::db()->fetch(
-            'SELECT t.*, tt.name AS type_name, tt.capacity, tt.base_price_per_night, tt.has_ac,
+            'SELECT t.*, tt.name AS tent_type_name, tt.capacity, tt.base_price_per_night, tt.has_ac,
                     tt.has_private_bath, tt.has_private_pool
              FROM tents t
              JOIN tent_types tt ON tt.id = t.tent_type_id

@@ -65,8 +65,16 @@
                     <a href="<?= url('/booking/step1') ?>" class="underline font-semibold">Try different dates</a>.
                 </div>
             <?php else: ?>
+                <?php
+                $filtered = [];
+                if ($selectedType > 0) {
+                    $filtered = array_values(array_filter($types, fn (array $t) => (int) $t['id'] === $selectedType));
+                }
+                $onlySelected = $filtered !== [];
+                $cards = $onlySelected ? $filtered : $types;
+                ?>
                 <div class="grid md:grid-cols-2 gap-4">
-                    <?php foreach ($types as $type): ?>
+                    <?php foreach ($cards as $type): ?>
                         <label class="border-2 rounded-xl p-5 cursor-pointer transition
                               <?= $selectedType === (int) $type['id'] ? 'border-safari-600 bg-safari-50' : 'border-stone-200 bg-white hover:border-safari-300' ?>">
                             <input type="radio" name="tent_type" value="<?= (int) $type['id'] ?>"
@@ -89,6 +97,13 @@
                         </label>
                     <?php endforeach; ?>
                 </div>
+
+                <?php if ($onlySelected): ?>
+                    <p class="text-sm text-stone-500">
+                        <a href="<?= url('/booking/step1?check_in=' . urlencode($checkIn) . '&check_out=' . urlencode($checkOut) . '&guests=' . $guests) ?>"
+                           class="text-safari-600 underline font-semibold">Change tent type</a>
+                    </p>
+                <?php endif; ?>
 
                 <?php if ($tentsOfType !== []): ?>
                     <div class="bg-white rounded-xl shadow border border-stone-200 p-6">

@@ -13,7 +13,14 @@ final class AuthMiddleware
     {
         if (auth_id() === null) {
             start_session();
-            $_SESSION['intended'] = $_SERVER['REQUEST_URI'] ?? '/dashboard';
+
+            $uri = $_SERVER['REQUEST_URI'] ?? '/dashboard';
+            $base = base_path();
+            if ($base !== '' && str_starts_with($uri, $base)) {
+                $uri = substr($uri, strlen($base));
+            }
+            $_SESSION['intended'] = $uri;
+
             redirect_to('/auth/login');
         }
     }

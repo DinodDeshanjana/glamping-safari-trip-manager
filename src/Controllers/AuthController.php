@@ -41,6 +41,10 @@ class AuthController extends Controller
         unset($_SESSION['intended']);
 
         if ($intended && str_starts_with($intended, '/')) {
+            $base = base_path();
+            if ($base !== '' && str_starts_with($intended, $base)) {
+                $intended = substr($intended, strlen($base));
+            }
             $this->redirect($intended);
         }
 
