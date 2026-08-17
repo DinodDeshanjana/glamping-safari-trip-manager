@@ -1,41 +1,42 @@
-/* Sri Lanka Yala Safari - front-end interactions */
+/* Yala Green Trails - Front-End Interactions */
 (function () {
     'use strict';
 
     document.addEventListener('DOMContentLoaded', function () {
-        var body = document.body;
-        var isLanding = body.classList.contains('is-landing');
-        var nav = document.getElementById('siteNav');
+        var nav = document.getElementById('main-nav') || document.getElementById('siteNav');
         var toTop = document.getElementById('toTop');
 
-        /* ---- Sticky nav state ---- */
+        /* ---- Sticky nav shadow state ---- */
         function onScroll() {
             var y = window.scrollY || 0;
             if (nav) {
-                if (isLanding) {
-                    nav.classList.toggle('scrolled', y > 48);
+                if (y > 30) {
+                    nav.classList.add('shadow-md');
+                } else {
+                    nav.classList.remove('shadow-md');
                 }
             }
             if (toTop) {
-                toTop.classList.toggle('show', y > 640);
+                toTop.classList.toggle('opacity-100', y > 500);
+                toTop.classList.toggle('pointer-events-auto', y > 500);
+                toTop.classList.toggle('opacity-0', y <= 500);
+                toTop.classList.toggle('pointer-events-none', y <= 500);
             }
         }
         window.addEventListener('scroll', onScroll, { passive: true });
         onScroll();
 
-        /* ---- Mobile menu ---- */
+        /* ---- Header Mobile menu ---- */
         var burger = document.getElementById('navToggle');
         var menu = document.getElementById('mobileMenu');
         if (burger && menu) {
             burger.addEventListener('click', function () {
                 var hidden = menu.classList.toggle('hidden');
                 burger.setAttribute('aria-expanded', String(!hidden));
-                burger.classList.toggle('active');
             });
             menu.querySelectorAll('a').forEach(function (link) {
                 link.addEventListener('click', function () {
                     menu.classList.add('hidden');
-                    burger.classList.remove('active');
                 });
             });
         }
@@ -74,43 +75,13 @@
                         revealIO.unobserve(el);
                     }
                 });
-            }, { threshold: 0.12, rootMargin: '0px 0px -32px 0px' });
+            }, { threshold: 0.1, rootMargin: '0px 0px -20px 0px' });
             revealEls.forEach(function (el) { revealIO.observe(el); });
         } else {
             revealEls.forEach(function (el) { el.classList.add('revealed'); });
         }
 
-        /* ---- Animated counters ---- */
-        var counters = document.querySelectorAll('[data-count]');
-        if ('IntersectionObserver' in window && counters.length) {
-            var countIO = new IntersectionObserver(function (entries) {
-                entries.forEach(function (entry) {
-                    if (!entry.isIntersecting) {
-                        return;
-                    }
-                    var el = entry.target;
-                    var target = parseFloat(el.getAttribute('data-count')) || 0;
-                    var suffix = el.getAttribute('data-suffix') || '';
-                    var duration = 1600;
-                    var start = null;
-                    function tick(now) {
-                        if (start === null) { start = now; }
-                        var p = Math.min((now - start) / duration, 1);
-                        var eased = 1 - Math.pow(1 - p, 3);
-                        var value = Math.round(target * eased);
-                        el.textContent = value.toLocaleString('en-US') + suffix;
-                        if (p < 1) {
-                            requestAnimationFrame(tick);
-                        }
-                    }
-                    requestAnimationFrame(tick);
-                    countIO.unobserve(el);
-                });
-            }, { threshold: 0.5 });
-            counters.forEach(function (el) { countIO.observe(el); });
-        }
-
-        /* ---- Hero background fade + settle ---- */
+        /* ---- Hero background fade in ---- */
         var heroImg = document.getElementById('heroBgImg');
         if (heroImg) {
             function heroBgReady() {
@@ -122,29 +93,6 @@
                 heroImg.addEventListener('load', heroBgReady);
                 heroImg.addEventListener('error', heroBgReady);
             }
-        }
-
-        /* ---- Hero parallax ---- */
-        var heroBg = document.getElementById('heroBg');
-        if (heroBg) {
-            window.addEventListener('scroll', function () {
-                heroBg.style.transform = 'translate3d(0,' + (window.scrollY * 0.28).toFixed(1) + 'px,0)';
-            }, { passive: true });
-        }
-
-        /* ---- Tilt effect on experience cards (subtle) ---- */
-        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            document.querySelectorAll('[data-tilt]').forEach(function (card) {
-                card.addEventListener('mousemove', function (e) {
-                    var rect = card.getBoundingClientRect();
-                    var x = (e.clientX - rect.left) / rect.width - 0.5;
-                    var y = (e.clientY - rect.top) / rect.height - 0.5;
-                    card.style.transform = 'perspective(900px) rotateY(' + (x * 6).toFixed(2) + 'deg) rotateX(' + (-y * 6).toFixed(2) + 'deg) translateY(-4px)';
-                });
-                card.addEventListener('mouseleave', function () {
-                    card.style.transform = '';
-                });
-            });
         }
     });
 })();

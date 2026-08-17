@@ -14,7 +14,7 @@ class HomeController extends Controller
     public function index(): void
     {
         $this->view('home', [
-            'pageTitle' => 'Yala Glamping & Safari',
+            'pageTitle' => 'Luxury Glamping & Wildlife Safari',
             'today' => date('Y-m-d'),
             'isHome' => true,
             'tentTypes' => TentType::all('id ASC'),

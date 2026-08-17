@@ -3,7 +3,7 @@
  * Shared layout header.
  * Expects: $pageTitle (optional), $isHome (optional)
  */
-$pageTitle = $pageTitle ?? 'Yala Safari Camp';
+$pageTitle = $pageTitle ?? 'Yala Green Trails';
 $isHome = $isHome ?? false;
 $user = auth_user();
 $role = auth_role();
@@ -16,8 +16,8 @@ $isStaff = in_array($role, ['Front Office Officer', 'Safari Manager', 'Finance O
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Yala Safari Camp - Luxury Glamping & Wildlife Safari Trip Management in Yala National Park, Sri Lanka.">
-    <title><?= e($pageTitle) ?> | Yala Safari Camp</title>
+    <meta name="description" content="Yala Green Trails - Luxury Glamping & Wildlife Safari Trip Management in Yala National Park, Sri Lanka.">
+    <title><?= e($pageTitle) ?> | Yala Green Trails</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐆</text></svg>">
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -42,6 +42,9 @@ $isStaff = in_array($role, ['Front Office Officer', 'Safari Manager', 'Finance O
                         "on-secondary-container": "#63270f",
                         "secondary-fixed": "#e8956e",
                         "secondary-fixed-dim": "#d98157",
+                        "accent-gold": "#F6DE95",
+                        "accent-gold-hover": "#EBD074",
+                        "accent-gold-dark": "#D4B34B",
                         "terracotta": {
                             50: '#fdf6f2',
                             100: '#faeae2',
@@ -177,6 +180,19 @@ $isStaff = in_array($role, ['Front Office Officer', 'Safari Manager', 'Finance O
             transform: scale(1);
         }
 
+        /* ---- Date input styling ---- */
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            cursor: pointer;
+            opacity: 0.5;
+            transition: opacity 0.2s;
+        }
+        input[type="date"]::-webkit-calendar-picker-indicator:hover {
+            opacity: 1;
+        }
+        input[type="date"] {
+            font-family: inherit;
+        }
+
         @media (prefers-reduced-motion: reduce) {
             [data-reveal], .hero-bg-img { transition: none; opacity: 1; transform: none; }
         }
@@ -185,61 +201,67 @@ $isStaff = in_array($role, ['Front Office Officer', 'Safari Manager', 'Finance O
 <body class="bg-surface text-on-surface font-body-md selection:bg-terracotta-100 selection:text-terracotta-900 min-h-screen flex flex-col<?= $isHome ? ' is-landing' : '' ?>">
 
 <!-- Header component -->
-<header class="bg-white/95 backdrop-blur-2xl shadow-[0_2px_20px_rgba(0,0,0,0.04)] border-b border-stone-200/60 docked full-width top-0 z-50 sticky transition-all duration-300 rounded-b-3xl" id="main-nav">
-    <div class="flex justify-between items-center w-full px-container-padding-mobile md:px-container-padding py-3 max-w-7xl mx-auto">
-        <div class="flex items-center gap-2 scale-95 active:scale-90 transition-transform hover:opacity-90 duration-300">
-            <a class="text-headline-md font-headline-md font-bold text-stone-900 tracking-tight flex items-center gap-1.5" href="<?= url('/') ?>">
-                <span class="font-bold">Yala</span>
-                <span class="text-terracotta-500 font-semibold">Safari Camp</span>
+<header class="bg-white/95 backdrop-blur-2xl shadow-[0_2px_20px_rgba(0,0,0,0.03)] border-b border-stone-200/60 top-0 z-50 sticky transition-all duration-300" id="main-nav">
+    <div class="flex justify-between items-center w-full px-4 sm:px-6 md:px-8 py-3.5 max-w-[1600px] mx-auto">
+        <!-- Brand -->
+        <div class="flex items-center gap-2">
+            <a class="text-xl md:text-2xl font-extrabold text-stone-900 tracking-tight font-display hover:opacity-90 transition-opacity" href="<?= url('/') ?>">
+                Yala Green Trails
             </a>
         </div>
-        <nav class="hidden md:flex items-center gap-8">
-            <a class="font-label-md text-label-md text-stone-900 font-semibold relative after:content-[''] after:absolute after:-bottom-2 after:left-1/2 after:-translate-x-1/2 after:w-1.5 after:h-1.5 after:bg-terracotta-500 after:rounded-full hover:text-terracotta-600 transition-colors duration-300" href="<?= url('/') ?>">Home</a>
-            <a class="font-label-md text-label-md text-stone-600 hover:text-terracotta-600 font-medium transition-colors duration-300" href="<?= url('/#safari') ?>">Safari</a>
-            <a class="font-label-md text-label-md text-stone-600 hover:text-terracotta-600 font-medium transition-colors duration-300" href="<?= url('/#glamping') ?>">Glamping</a>
-            <a class="font-label-md text-label-md text-stone-600 hover:text-terracotta-600 font-medium transition-colors duration-300" href="<?= url('/#packages') ?>">Packages</a>
-            <a class="font-label-md text-label-md text-stone-600 hover:text-terracotta-600 font-medium transition-colors duration-300" href="<?= url('/#about') ?>">About Us</a>
-            <a class="font-label-md text-label-md text-stone-600 hover:text-terracotta-600 font-medium transition-colors duration-300" href="<?= url('/#contact') ?>">Contact</a>
+
+        <!-- Navigation Links -->
+        <nav class="hidden md:flex items-center gap-7 lg:gap-8">
+            <a class="text-sm text-stone-900 font-bold relative after:content-[''] after:absolute after:-bottom-1.5 after:left-1/2 after:-translate-x-1/2 after:w-1 after:h-1 after:bg-[#F6DE95] after:rounded-full hover:text-stone-950 transition-colors" href="<?= url('/') ?>">Home</a>
+            <a class="text-sm text-stone-600 hover:text-stone-950 font-medium transition-colors" href="<?= url('/#safari') ?>">Safari</a>
+            <a class="text-sm text-stone-600 hover:text-stone-950 font-medium transition-colors" href="<?= url('/#glamping') ?>">Glamping</a>
+            <a class="text-sm text-stone-600 hover:text-stone-950 font-medium transition-colors" href="<?= url('/#packages') ?>">Packages</a>
+            <a class="text-sm text-stone-600 hover:text-stone-950 font-medium transition-colors" href="<?= url('/#about') ?>">About Us</a>
+            <a class="text-sm text-stone-600 hover:text-stone-950 font-medium transition-colors" href="<?= url('/#contact') ?>">Contact</a>
         </nav>
+
+        <!-- Right Action Items -->
         <div class="flex items-center gap-4">
-            <a href="<?= url('/search') ?>" class="hidden md:flex items-center justify-center w-10 h-10 rounded-full text-stone-600 hover:text-terracotta-600 hover:bg-stone-100 transition-colors" title="Search Tents & Safaris">
-                <span class="material-symbols-outlined text-[22px]">search</span>
+            <a href="<?= url('/search') ?>" class="hidden md:flex items-center justify-center w-9 h-9 rounded-full text-stone-700 hover:text-stone-950 hover:bg-stone-100 transition-colors" title="Search Tents & Safaris">
+                <span class="material-symbols-outlined text-[20px]">search</span>
             </a>
             <?php if ($user): ?>
-                <a class="hidden md:block font-label-md text-label-md text-stone-700 hover:text-terracotta-600 font-medium transition-colors" href="<?= url('/dashboard') ?>">My Bookings</a>
+                <a class="hidden md:block text-sm text-stone-700 hover:text-stone-950 font-medium transition-colors" href="<?= url('/dashboard') ?>">My Bookings</a>
                 <?php if ($isStaff): ?>
-                    <a class="hidden md:block font-label-md text-label-md text-terracotta-600 font-bold hover:text-terracotta-700 transition-colors" href="<?= url('/staff/front_office') ?>">Staff Portal</a>
+                    <a class="hidden md:block text-sm text-stone-900 font-bold hover:underline transition-colors" href="<?= url('/staff/front_office') ?>">Staff Portal</a>
                 <?php endif; ?>
                 <form method="post" action="<?= url('/auth/logout') ?>" class="inline">
                     <?= csrf_field() ?>
-                    <button type="submit" class="hidden md:block font-label-md text-label-md text-red-600 hover:text-red-700 font-medium transition-colors">Logout</button>
+                    <button type="submit" class="hidden md:block text-sm text-red-600 hover:text-red-700 font-medium transition-colors">Logout</button>
                 </form>
             <?php else: ?>
-                <a class="hidden md:block font-label-md text-label-md text-stone-700 hover:text-terracotta-600 font-medium transition-colors" href="<?= url('/auth/login') ?>">Login</a>
+                <a class="hidden md:block text-sm text-stone-700 hover:text-stone-950 font-medium transition-colors" href="<?= url('/auth/login') ?>">Login</a>
             <?php endif; ?>
-            <a class="bg-terracotta-500 hover:bg-terracotta-600 text-white font-button text-button px-6 py-2.5 rounded-full font-semibold shadow-md shadow-terracotta-500/25 hover:shadow-lg hover:shadow-terracotta-500/35 transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0" href="<?= url('/search') ?>">Book Your Adventure</a>
+            <a class="bg-[#F6DE95] hover:bg-[#EBD074] text-stone-900 font-bold text-xs sm:text-sm px-5 sm:px-6 py-2.5 rounded-full shadow-sm hover:shadow-md hover:scale-105 active:scale-95 transition-all duration-300 whitespace-nowrap" href="<?= url('/search') ?>">Book Your Adventure</a>
             <button id="navToggle" class="md:hidden text-stone-900 p-2 focus:outline-none" aria-label="Toggle menu">
                 <span class="material-symbols-outlined">menu</span>
             </button>
         </div>
     </div>
-    <div id="mobileMenu" class="hidden md:hidden bg-surface border-t border-stone-200/70 px-6 py-4 space-y-3 shadow-xl rounded-b-2xl">
-        <a href="<?= url('/') ?>" class="block font-label-md text-stone-900 font-bold">Home</a>
-        <a href="<?= url('/#safari') ?>" class="block font-label-md text-stone-700 hover:text-terracotta-600">Safari</a>
-        <a href="<?= url('/#glamping') ?>" class="block font-label-md text-stone-700 hover:text-terracotta-600">Glamping</a>
-        <a href="<?= url('/#packages') ?>" class="block font-label-md text-stone-700 hover:text-terracotta-600">Packages</a>
-        <a href="<?= url('/#about') ?>" class="block font-label-md text-stone-700 hover:text-terracotta-600">About Us</a>
-        <a href="<?= url('/#contact') ?>" class="block font-label-md text-stone-700 hover:text-terracotta-600">Contact</a>
+
+    <!-- Mobile menu -->
+    <div id="mobileMenu" class="hidden md:hidden bg-white border-t border-stone-200/70 px-6 py-4 space-y-3 shadow-xl">
+        <a href="<?= url('/') ?>" class="block text-stone-900 font-bold">Home</a>
+        <a href="<?= url('/#safari') ?>" class="block text-stone-700 hover:text-stone-950">Safari</a>
+        <a href="<?= url('/#glamping') ?>" class="block text-stone-700 hover:text-stone-950">Glamping</a>
+        <a href="<?= url('/#packages') ?>" class="block text-stone-700 hover:text-stone-950">Packages</a>
+        <a href="<?= url('/#about') ?>" class="block text-stone-700 hover:text-stone-950">About Us</a>
+        <a href="<?= url('/#contact') ?>" class="block text-stone-700 hover:text-stone-950">Contact</a>
         <hr class="border-stone-200">
         <?php if ($user): ?>
-            <a href="<?= url('/dashboard') ?>" class="block font-label-md text-stone-800">My Bookings (<?= e($user['full_name']) ?>)</a>
+            <a href="<?= url('/dashboard') ?>" class="block text-stone-800">My Bookings (<?= e($user['full_name']) ?>)</a>
             <form method="post" action="<?= url('/auth/logout') ?>">
                 <?= csrf_field() ?>
-                <button type="submit" class="block font-label-md text-red-600 font-semibold">Logout</button>
+                <button type="submit" class="block text-red-600 font-semibold">Logout</button>
             </form>
         <?php else: ?>
-            <a href="<?= url('/auth/login') ?>" class="block font-label-md text-stone-700 hover:text-terracotta-600">Login</a>
-            <a href="<?= url('/auth/register') ?>" class="block font-label-md text-terracotta-600 font-bold">Register Account</a>
+            <a href="<?= url('/auth/login') ?>" class="block text-stone-700 hover:text-stone-950">Login</a>
+            <a href="<?= url('/auth/register') ?>" class="block text-stone-900 font-bold">Register Account</a>
         <?php endif; ?>
     </div>
 </header>
