@@ -14,6 +14,8 @@ use App\Models\MealPlan;
 use App\Models\Payment;
 use App\Models\PaymentEvidence;
 use App\Models\Safari;
+use App\Models\SafariPackage;
+use App\Models\SafariTimeSlot;
 use App\Models\Tent;
 use App\Models\TentType;
 use App\Models\User;
@@ -91,6 +93,63 @@ class BookingService
             throw new \DomainException('Safari guest count must be between 1 and the number of guests on the booking.');
         }
 
+        $package = SafariPackage::find($packageId);
+
+        if (!$package) {
+            throw new \DomainException('Safari package not found.');
+        }
+
+        $fixedSlotId = (int) ($package['time_slot_id'] ?? 0);
+
+        if ($fixedSlotId > 0) {
+            $slotId = $fixedSlotId;
+        } elseif ($slotId < 1 || !SafariTimeSlot::find($slotId)) {
+            throw new \DomainException('Please select a valid time slot.');
+        }
+
+        $conflicts = Safari::db()->fetchAll(
+            'SELECT s.id, s.safari_package_id, s.time_slot_id, sp.name AS package_name, st.slot_name
+             FROM safaris s
+             JOIN safari_packages sp ON sp.id = s.safari_package_id
+             JOIN safari_time_slots st ON st.id = s.time_slot_id
+             WHERE s.booking_id = ? AND s.safari_date = ? AND s.status != \'cancelled\'',
+            [$bookingId, $date]
+        );
+
+        foreach ($conflicts as $c) {
+            if ((int) $c['safari_package_id'] === $packageId) {
+                throw new \DomainException(
+                    'You already have ' . $c['package_name'] . ' booked on ' . format_date($date) . '.'
+                );
+            }
+
+            if ((int) $c['time_slot_id'] === $slotId) {
+                throw new \DomainException(
+                    'You already have a safari in the ' . $c['slot_name'] . ' slot on ' . format_date($date)
+                    . ' - one safari per time slot per day.'
+                );
+            }
+        }
+
+        $fleetSeats = (int) (Safari::db()->fetch('SELECT COALESCE(SUM(capacity), 0) AS seats FROM vehicles')['seats'] ?? 0);
+
+        if ($fleetSeats > 0) {
+            $bookedSeats = (int) (Safari::db()->fetch(
+                'SELECT COALESCE(SUM(guest_count), 0) AS guests
+                 FROM safaris
+                 WHERE safari_date = ? AND time_slot_id = ? AND status != \'cancelled\'',
+                [$date, $slotId]
+            )['guests'] ?? 0);
+
+            if ($bookedSeats + $guests > $fleetSeats) {
+                $slot = SafariTimeSlot::find($slotId);
+                throw new \DomainException(
+                    'The ' . ($slot['slot_name'] ?? 'selected') . ' slot on ' . format_date($date)
+                    . ' is full (' . $bookedSeats . ' of ' . $fleetSeats . ' seats booked).'
+                );
+            }
+        }
+
         Safari::create([
             'booking_id' => $bookingId,
             'safari_package_id' => $packageId,
@@ -106,6 +165,12 @@ class BookingService
      */
     public function addMeal(int $bookingId, int $mealPlanId, ?string $mealDate, int $guests): void
     {
+        $booking = Booking::find($bookingId);
+
+        if (!$booking) {
+            throw new \DomainException('Booking not found.');
+        }
+
         $plan = MealPlan::find($mealPlanId);
 
         if (!$plan) {
@@ -114,6 +179,44 @@ class BookingService
 
         if ($plan['plan_type'] === 'one_time' && ($mealDate === null || $mealDate === '')) {
             throw new \DomainException('A date is required for one-time meal plans.');
+        }
+
+        if ($guests < 1 || $guests > (int) $booking['number_of_guests']) {
+            throw new \DomainException('Meal guest count must be between 1 and the number of guests on the booking.');
+        }
+
+        $existing = BookingMeal::db()->fetchAll(
+            'SELECT bm.meal_plan_id, bm.meal_date, mp.name AS plan_name
+             FROM booking_meals bm
+             JOIN meal_plans mp ON mp.id = bm.meal_plan_id
+             WHERE bm.booking_id = ?',
+            [$bookingId]
+        );
+
+        foreach ($existing as $e) {
+            if ((int) $e['meal_plan_id'] !== $mealPlanId) {
+                continue;
+            }
+
+            if ($plan['plan_type'] === 'recurring') {
+                throw new \DomainException(
+                    'You already have ' . $e['plan_name'] . ' - it applies to every night of your stay.'
+                );
+            }
+
+            if ($mealDate !== null && $mealDate !== '' && (string) $e['meal_date'] === $mealDate) {
+                throw new \DomainException(
+                    'You already have ' . $e['plan_name'] . ' booked on ' . format_date($mealDate) . '.'
+                );
+            }
+        }
+
+        if ($plan['plan_type'] === 'one_time') {
+            if ($mealDate < $booking['check_in'] || $mealDate >= $booking['check_out']) {
+                throw new \DomainException('Meal date must be inside your stay.');
+            }
+        } else {
+            $mealDate = null;
         }
 
         BookingMeal::create([
@@ -281,7 +384,7 @@ class BookingService
                 (int) $data['number_of_guests']
             );
 
-            if (!empty($data['safari_package_id']) && !empty($data['safari_date']) && !empty($data['time_slot_id'])) {
+            if (!empty($data['safari_package_id']) && !empty($data['safari_date'])) {
                 $this->addSafari(
                     $bookingId,
                     (int) $data['safari_package_id'],

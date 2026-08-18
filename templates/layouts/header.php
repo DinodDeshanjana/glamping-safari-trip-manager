@@ -10,6 +10,37 @@ $role = auth_role();
 $currentPath = $_SERVER['REQUEST_URI'] ?? '/';
 $currentPath = explode('?', $currentPath)[0];
 $isStaff = in_array($role, ['Front Office Officer', 'Safari Manager', 'Finance Officer'], true);
+$isAdmin = $role === 'System Administrator';
+$isAdminArea = $isAdmin && str_starts_with($currentPath, '/admin');
+$adminActive = static function (string $prefix): bool {
+    global $currentPath;
+    return $currentPath === $prefix || str_starts_with($currentPath, $prefix . '/');
+};
+$adminGroups = [
+    'Overview' => [
+        ['Dashboard', '/admin', 'dashboard', '/admin'],
+    ],
+    'Operations' => [
+        ['All Bookings', '/admin/bookings', 'event_note', '/admin/bookings'],
+        ['Payments', '/admin/payments', 'payments', '/admin/payments'],
+    ],
+    'Accommodation' => [
+        ['Tent Types', '/admin/tent-types', 'tent', '/admin/tent-types'],
+        ['Tents', '/admin/tents', 'cottage', '/admin/tents'],
+    ],
+    'Tours & Dining' => [
+        ['Safari Packages', '/admin/safari-packages', 'pets', '/admin/safari-packages'],
+        ['Meal Plans', '/admin/meal-plans', 'restaurant', '/admin/meal-plans'],
+    ],
+    'Pricing' => [
+        ['Seasonal Pricing', '/admin/seasonal-pricing', 'event_available', '/admin/seasonal-pricing'],
+        ['Promotions', '/admin/promotions', 'percent', '/admin/promotions'],
+    ],
+    'Access' => [
+        ['Users & Roles', '/admin/users', 'group', '/admin/users'],
+        ['System Settings', '/admin/settings', 'settings', '/admin/settings'],
+    ],
+];
 ?>
 <!doctype html>
 <html lang="en" class="scroll-smooth">
@@ -227,7 +258,9 @@ $isStaff = in_array($role, ['Front Office Officer', 'Safari Manager', 'Finance O
             </a>
             <?php if ($user): ?>
                 <a class="hidden md:block text-sm text-stone-700 hover:text-stone-950 font-medium transition-colors" href="<?= url('/dashboard') ?>">My Bookings</a>
-                <?php if ($isStaff): ?>
+                <?php if ($isAdmin): ?>
+                    <a class="hidden md:block text-sm text-stone-900 font-bold hover:underline transition-colors" href="<?= url('/admin') ?>">Admin Panel</a>
+                <?php elseif ($isStaff): ?>
                     <a class="hidden md:block text-sm text-stone-900 font-bold hover:underline transition-colors" href="<?= url('/staff/front_office') ?>">Staff Portal</a>
                 <?php endif; ?>
                 <form method="post" action="<?= url('/auth/logout') ?>" class="inline">
@@ -255,6 +288,9 @@ $isStaff = in_array($role, ['Front Office Officer', 'Safari Manager', 'Finance O
         <hr class="border-stone-200">
         <?php if ($user): ?>
             <a href="<?= url('/dashboard') ?>" class="block text-stone-800">My Bookings (<?= e($user['full_name']) ?>)</a>
+            <?php if ($isAdmin): ?>
+                <a href="<?= url('/admin') ?>" class="block text-stone-800 font-semibold">Admin Panel</a>
+            <?php endif; ?>
             <form method="post" action="<?= url('/auth/logout') ?>">
                 <?= csrf_field() ?>
                 <button type="submit" class="block text-red-600 font-semibold">Logout</button>
@@ -265,6 +301,29 @@ $isStaff = in_array($role, ['Front Office Officer', 'Safari Manager', 'Finance O
         <?php endif; ?>
     </div>
 </header>
+
+<?php if ($isAdminArea): ?>
+    <nav class="bg-stone-900 border-b border-stone-800 shadow-lg relative z-40">
+        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 py-3">
+            <div class="flex items-center gap-1 overflow-x-auto pb-1">
+                <span class="hidden md:flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-accent-gold shrink-0 mr-4">
+                    <span class="material-symbols-outlined text-[17px]">shield</span> Admin Panel
+                </span>
+                <?php foreach ($adminGroups as $groupName => $links): ?>
+                    <span class="hidden xl:block text-[10px] font-bold uppercase tracking-wider text-stone-600 mx-2 shrink-0"><?= $groupName ?></span>
+                    <?php foreach ($links as $link): ?>
+                        <a href="<?= url($link[1]) ?>"
+                           class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors shrink-0
+                                  <?= $adminActive($link[3]) ? 'bg-accent-gold text-stone-900' : 'text-stone-300 hover:text-white hover:bg-stone-800' ?>">
+                            <span class="material-symbols-outlined text-[15px]"><?= $link[2] ?></span>
+                            <?= $link[0] ?>
+                        </a>
+                    <?php endforeach; ?>
+                <?php endforeach; ?>
+            </div>
+        </div>
+    </nav>
+<?php endif; ?>
 
 <?php if (has_flash('success') || has_flash('error') || has_flash('info')): ?>
     <div class="relative z-40 max-w-7xl mx-auto px-4 mt-4 space-y-2">

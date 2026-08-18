@@ -23,6 +23,18 @@
                        value="<?= e($item['base_price_per_person'] ?? '0') ?>" class="w-full border border-stone-300 rounded-lg px-3 py-2">
                 <p class="text-xs text-stone-400 mt-1">Use 0 for dietary flags (Vegetarian/Vegan/Kids).</p>
             </div>
+        <div>
+                <label for="meal_time_id" class="block text-sm font-medium mb-1">Meal time</label>
+                <select id="meal_time_id" name="meal_time_id" class="w-full border border-stone-300 rounded-lg px-3 py-2">
+                    <option value="">-- Not a fixed meal --</option>
+                    <?php foreach ($mealTimes as $mt): ?>
+                        <option value="<?= (int) $mt['id'] ?>" <?= (int) ($item['meal_time_id'] ?? 0) === (int) $mt['id'] ? 'selected' : '' ?>>
+                            <?= e($mt['label']) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+                <p class="text-xs text-stone-400 mt-1">Leave empty for multi-meal plans (e.g. Full Board) or dietary flags.</p>
+            </div>
         </div>
         <div>
             <label for="description" class="block text-sm font-medium mb-1">Description</label>

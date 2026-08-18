@@ -70,6 +70,10 @@ class BookingController extends Controller
         try {
             $this->bookingService->cancelBooking($id);
             set_flash('success', 'Booking ' . $booking['booking_reference'] . ' has been cancelled.');
+
+            if ($this->sessionBookingId() === $id) {
+                unset($_SESSION['booking_id']);
+            }
         } catch (\DomainException $e) {
             set_flash('error', $e->getMessage());
         }
@@ -96,7 +100,7 @@ class BookingController extends Controller
         $tentsOfType = [];
 
         if ($checkIn !== '' && $checkOut !== '' && $checkIn < $checkOut) {
-            $types = $engine->getAvailableTentTypes($checkIn, $checkOut, $bookingId);
+            $types = $engine->getAvailableTentTypes($checkIn, $checkOut, null, $bookingId);
             if ($selectedType > 0) {
                 $tentsOfType = $engine->getAvailableTentsOfType($selectedType, $checkIn, $checkOut, $bookingId);
             }
@@ -132,7 +136,7 @@ class BookingController extends Controller
 
             $existing = $this->sessionBookingId() ? Booking::find($this->sessionBookingId()) : null;
 
-            if ($existing) {
+            if ($existing && $existing['status'] !== 'cancelled') {
                 Booking::update((int) $existing['id'], [
                     'tent_id' => $tentId,
                     'check_in' => $checkIn,
@@ -141,6 +145,9 @@ class BookingController extends Controller
                 ]);
                 $bookingId = (int) $existing['id'];
             } else {
+                if ($existing) {
+                    unset($_SESSION['booking_id']);
+                }
                 $bookingId = $this->bookingService->createPreBooking((int) auth_id(), $tentId, $checkIn, $checkOut, $guests);
             }
 
@@ -154,7 +161,7 @@ class BookingController extends Controller
     }
 
     /* -----------------------------------------------------------------
-     | Step 2 - extras (safaris + meals)
+     | Step 2 - safari tours
      | ----------------------------------------------------------------- */
 
     public function step2(): void
@@ -162,13 +169,11 @@ class BookingController extends Controller
         $booking = $this->sessionBooking();
 
         $this->view('customer/booking_step2', [
-            'pageTitle' => 'Booking - Step 2 of 6',
+            'pageTitle' => 'Booking - Step 2 of 7',
             'booking' => $booking,
             'safaris' => Safari::allForBooking((int) $booking['id']),
-            'meals' => BookingMeal::allForBooking((int) $booking['id']),
-            'packages' => SafariPackage::all('name ASC'),
+            'packages' => SafariPackage::allWithSlot('name ASC'),
             'slots' => SafariTimeSlot::allWithRange(),
-            'mealPlans' => MealPlan::all('name ASC'),
         ]);
     }
 
@@ -200,6 +205,40 @@ class BookingController extends Controller
                     }
                     break;
 
+                default:
+                    throw new \DomainException('Unknown action.');
+            }
+        } catch (\DomainException $e) {
+            set_flash('error', $e->getMessage());
+        }
+
+        $this->redirect('/booking/step2');
+    }
+
+    /* -----------------------------------------------------------------
+     | Step 3 - meal plans
+     | ----------------------------------------------------------------- */
+
+    public function step3(): void
+    {
+        $booking = $this->sessionBooking();
+
+        $this->view('customer/booking_step3', [
+            'pageTitle' => 'Booking - Step 3 of 7',
+            'booking' => $booking,
+            'meals' => BookingMeal::allForBooking((int) $booking['id']),
+            'mealPlans' => MealPlan::allWithMealTime('name ASC'),
+        ]);
+    }
+
+    public function postStep3(): void
+    {
+        $this->requireCsrf();
+        $booking = $this->sessionBooking();
+        $action = (string) ($_POST['action'] ?? '');
+
+        try {
+            switch ($action) {
                 case 'add_meal':
                     $this->bookingService->addMeal(
                         (int) $booking['id'],
@@ -226,26 +265,26 @@ class BookingController extends Controller
             set_flash('error', $e->getMessage());
         }
 
-        $this->redirect('/booking/step2');
+        $this->redirect('/booking/step3');
     }
 
     /* -----------------------------------------------------------------
-     | Step 3 - guest details
+     | Step 4 - guest details
      | ----------------------------------------------------------------- */
 
-    public function step3(): void
+    public function step4(): void
     {
         $booking = $this->sessionBooking();
         $existing = BookingGuest::allForBooking((int) $booking['id']);
 
-        $this->view('customer/booking_step3', [
-            'pageTitle' => 'Booking - Step 3 of 6',
+        $this->view('customer/booking_step4', [
+            'pageTitle' => 'Booking - Step 4 of 7',
             'booking' => $booking,
             'existingGuests' => $existing,
         ]);
     }
 
-    public function postStep3(): void
+    public function postStep4(): void
     {
         $this->requireCsrf();
         $booking = $this->sessionBooking();
@@ -264,7 +303,7 @@ class BookingController extends Controller
 
         if (!$valid) {
             set_flash('error', 'Please provide a full name for every guest.');
-            $this->redirect('/booking/step3');
+            $this->redirect('/booking/step4');
         }
 
         for ($i = 0; $i < $guests; $i++) {
@@ -285,26 +324,26 @@ class BookingController extends Controller
         }
 
         set_flash('success', 'Guest details saved.');
-        $this->redirect('/booking/step4');
+        $this->redirect('/booking/step5');
     }
 
     /* -----------------------------------------------------------------
-     | Step 4 - review & confirm
+     | Step 5 - review & confirm
      | ----------------------------------------------------------------- */
 
-    public function step4(): void
+    public function step5(): void
     {
         $booking = $this->sessionBooking();
         $breakdown = $this->pricing->getPriceBreakdown((int) $booking['id']);
 
-        $this->view('customer/booking_step4', [
-            'pageTitle' => 'Booking - Step 4 of 6',
+        $this->view('customer/booking_step5', [
+            'pageTitle' => 'Booking - Step 5 of 7',
             'booking' => $booking,
             'breakdown' => $breakdown,
         ]);
     }
 
-    public function postStep4(): void
+    public function postStep5(): void
     {
         $this->requireCsrf();
         $booking = $this->sessionBooking();
@@ -317,39 +356,39 @@ class BookingController extends Controller
                     throw new \DomainException('The promo code is invalid, expired or does not meet the minimum night requirement.');
                 }
                 set_flash('success', 'Promo code applied to your booking.');
-                $this->redirect('/booking/step4');
+                $this->redirect('/booking/step5');
             }
 
             $this->bookingService->confirmBooking((int) $booking['id'], $promo);
             set_flash('success', 'Booking confirmed. Please upload your deposit payment slip.');
-            $this->redirect('/booking/step5');
+            $this->redirect('/booking/step6');
         } catch (\DomainException $e) {
             set_flash('error', $e->getMessage());
-            $this->redirect('/booking/step4');
+            $this->redirect('/booking/step5');
         }
     }
 
     /* -----------------------------------------------------------------
-     | Step 5 - payment slip upload
+     | Step 6 - payment slip upload
      | ----------------------------------------------------------------- */
 
-    public function step5(): void
+    public function step6(): void
     {
         $booking = $this->sessionBooking();
 
         if (!in_array($booking['status'], ['payment_pending', 'payment_slip_uploaded', 'payment_verified'], true)) {
             set_flash('error', 'This booking is not waiting for a payment slip.');
-            $this->redirect('/booking/step4');
+            $this->redirect('/booking/step5');
         }
 
-        $this->view('customer/booking_step5', [
-            'pageTitle' => 'Booking - Step 5 of 6',
+        $this->view('customer/booking_step6', [
+            'pageTitle' => 'Booking - Step 6 of 7',
             'booking' => $booking,
             'payments' => Payment::allForBooking((int) $booking['id']),
         ]);
     }
 
-    public function postStep5(): void
+    public function postStep6(): void
     {
         $this->requireCsrf();
         $booking = $this->sessionBooking();
@@ -357,18 +396,18 @@ class BookingController extends Controller
         try {
             $this->bookingService->uploadPaymentSlip((int) $booking['id'], $_FILES['payment_slip'] ?? []);
             set_flash('success', 'Payment slip uploaded. Our Finance team will verify it shortly.');
-            $this->redirect('/booking/step6/' . $booking['booking_reference']);
+            $this->redirect('/booking/step7/' . $booking['booking_reference']);
         } catch (\DomainException $e) {
             set_flash('error', $e->getMessage());
-            $this->redirect('/booking/step5');
+            $this->redirect('/booking/step6');
         }
     }
 
     /* -----------------------------------------------------------------
-     | Step 6 - confirmation
+     | Step 7 - confirmation
      | ----------------------------------------------------------------- */
 
-    public function step6(string $reference): void
+    public function step7(string $reference): void
     {
         $booking = Booking::withDetails(Booking::firstWhere('booking_reference', $reference)['id'] ?? 0);
 
@@ -380,7 +419,7 @@ class BookingController extends Controller
 
         unset($_SESSION['booking_id']);
 
-        $this->view('customer/booking_step6', [
+        $this->view('customer/booking_step7', [
             'pageTitle' => 'Booking Confirmed',
             'booking' => $booking,
         ]);

@@ -55,8 +55,8 @@
                     <label for="safari_package_id" class="block text-sm font-medium mb-1">Safari package</label>
                     <select id="safari_package_id" name="safari_package_id" class="w-full border border-stone-300 rounded-lg px-3 py-2">
                         <option value="">- None -</option>
-                        <?php foreach (\App\Models\SafariPackage::all('name ASC') as $p): ?>
-                            <option value="<?= (int) $p['id'] ?>"><?= e($p['name']) ?> (<?= lkr($p['base_price_per_person']) ?>/person)</option>
+                        <?php foreach (\App\Models\SafariPackage::allWithSlot('name ASC') as $p): ?>
+                            <option value="<?= (int) $p['id'] ?>"><?= e($p['name']) ?> (<?= lkr($p['base_price_per_person']) ?>/person<?= !empty($p['slot_name']) ? ' - ' . e($p['slot_name']) : '' ?>)</option>
                         <?php endforeach; ?>
                     </select>
                 </div>
@@ -77,9 +77,9 @@
                     <label for="meal_plan_id" class="block text-sm font-medium mb-1">Meal plan</label>
                     <select id="meal_plan_id" name="meal_plan_id" class="w-full border border-stone-300 rounded-lg px-3 py-2">
                         <option value="">- None -</option>
-                        <?php foreach (\App\Models\MealPlan::all('name ASC') as $mp): ?>
+                        <?php foreach (\App\Models\MealPlan::allWithMealTime('name ASC') as $mp): ?>
                             <?php if ((float) $mp['base_price_per_person'] <= 0) continue; ?>
-                            <option value="<?= (int) $mp['id'] ?>"><?= e($mp['name']) ?></option>
+                            <option value="<?= (int) $mp['id'] ?>"><?= e($mp['name']) ?><?= !empty($mp['meal_name']) ? ' (' . e($mp['meal_name']) . ')' : '' ?></option>
                         <?php endforeach; ?>
                     </select>
                 </div>

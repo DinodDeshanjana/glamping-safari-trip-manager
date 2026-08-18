@@ -14,9 +14,10 @@ class BookingMeal extends Model
     public static function allForBooking(int $bookingId): array
     {
         return static::db()->fetchAll(
-            'SELECT bm.*, mp.name AS plan_name, mp.plan_type, mp.base_price_per_person
+            'SELECT bm.*, mp.name AS plan_name, mp.plan_type, mp.base_price_per_person, mt.meal_name
              FROM booking_meals bm
              JOIN meal_plans mp ON mp.id = bm.meal_plan_id
+             LEFT JOIN meal_times mt ON mt.id = mp.meal_time_id
              WHERE bm.booking_id = ?
              ORDER BY bm.id ASC',
             [$bookingId]

@@ -6,15 +6,17 @@
         <div class="flex items-center gap-1 text-xs mt-3 text-stone-500">
             <span class="bg-safari-600 text-white px-3 py-1 rounded-full">1 Tent</span>
             <span class="px-1">&#8594;</span>
-            <span class="bg-stone-200 px-3 py-1 rounded-full">2 Extras</span>
+            <span class="bg-stone-200 px-3 py-1 rounded-full">2 Safari</span>
             <span class="px-1">&#8594;</span>
-            <span class="bg-stone-200 px-3 py-1 rounded-full">3 Guests</span>
+            <span class="bg-stone-200 px-3 py-1 rounded-full">3 Meals</span>
             <span class="px-1">&#8594;</span>
-            <span class="bg-stone-200 px-3 py-1 rounded-full">4 Review</span>
+            <span class="bg-stone-200 px-3 py-1 rounded-full">4 Guests</span>
             <span class="px-1">&#8594;</span>
-            <span class="bg-stone-200 px-3 py-1 rounded-full">5 Pay</span>
+            <span class="bg-stone-200 px-3 py-1 rounded-full">5 Review</span>
             <span class="px-1">&#8594;</span>
-            <span class="bg-stone-200 px-3 py-1 rounded-full">6 Done</span>
+            <span class="bg-stone-200 px-3 py-1 rounded-full">6 Pay</span>
+            <span class="px-1">&#8594;</span>
+            <span class="bg-stone-200 px-3 py-1 rounded-full">7 Done</span>
         </div>
     </div>
 
@@ -72,37 +74,103 @@
                 }
                 $onlySelected = $filtered !== [];
                 $cards = $onlySelected ? $filtered : $types;
+                $tentImages = [
+                    url('/assets/images/Tent/279124493.jpg'),
+                    url('/assets/images/Tent/320214946.jpg'),
+                    url('/assets/images/Tent/320214986.jpg'),
+                    url('/assets/images/Tent/358510152.jpg'),
+                    url('/assets/images/Tent/358510579.jpg'),
+                    url('/assets/images/Tent/358513087.jpg'),
+                    url('/assets/images/Tent/358513120.jpg'),
+                ];
                 ?>
-                <div class="grid md:grid-cols-2 gap-4">
-                    <?php foreach ($cards as $type): ?>
-                        <label class="border-2 rounded-xl p-5 cursor-pointer transition
-                              <?= $selectedType === (int) $type['id'] ? 'border-safari-600 bg-safari-50' : 'border-stone-200 bg-white hover:border-safari-300' ?>">
+                <div class="grid md:grid-cols-2 gap-5">
+                    <?php foreach ($cards as $i => $type): ?>
+                        <label class="cursor-pointer rounded-2xl overflow-hidden transition border-2
+                              <?= $selectedType === (int) $type['id'] ? 'border-safari-600 ring-2 ring-safari-600/30 shadow-lg' : 'border-stone-200 bg-white hover:border-safari-300 hover:shadow-md' ?>">
                             <input type="radio" name="tent_type" value="<?= (int) $type['id'] ?>"
                                    class="hidden" <?= $selectedType === (int) $type['id'] ? 'checked' : '' ?>
                                    onchange="this.form.submit()">
-                            <div class="flex items-center justify-between mb-2">
-                                <h3 class="font-bold text-safari-800"><?= e($type['name']) ?></h3>
-                                <span class="font-bold text-safari-700"><?= lkr($type['min_nightly_rate']) ?><span class="text-xs font-normal text-stone-500">/night</span></span>
+                            <div class="relative aspect-[16/9] overflow-hidden bg-stone-900">
+                                <img alt="<?= e($type['name']) ?>" class="w-full h-full object-cover"
+                                     src="<?= tent_type_image((int) $type['id']) ?? $tentImages[$i % count($tentImages)] ?>"/>
+                                <div class="absolute inset-0 bg-gradient-to-t from-stone-900/70 via-transparent to-transparent"></div>
+                                <div class="absolute bottom-3 left-4 right-4 flex items-end justify-between text-white">
+                                    <div>
+                                        <h3 class="font-bold text-lg leading-tight"><?= e($type['name']) ?></h3>
+                                        <p class="text-xs text-stone-300"><?= (int) $type['available_tents'] ?> tent<?= (int) $type['available_tents'] > 1 ? 's' : '' ?> available</p>
+                                    </div>
+                                    <span class="bg-white/90 backdrop-blur text-safari-800 font-bold px-3 py-1 rounded-full text-sm whitespace-nowrap">
+                                        <?= lkr($type['min_nightly_rate']) ?><span class="text-[10px] font-normal text-stone-500">/night</span>
+                                    </span>
+                                </div>
                             </div>
-                            <div class="flex flex-wrap gap-2 text-xs mb-2">
-                                <span class="bg-stone-100 px-2 py-0.5 rounded">👥 <?= (int) $type['capacity'] ?></span>
-                                <?php if ((int) $type['has_ac']): ?><span class="bg-stone-100 px-2 py-0.5 rounded">❄️ AC</span><?php endif; ?>
-                                <?php if ((int) $type['has_private_pool']): ?><span class="bg-sky-100 text-sky-800 px-2 py-0.5 rounded">🏊 Pool</span><?php endif; ?>
-                            </div>
-                            <p class="text-xs text-stone-500"><?= (int) $type['available_tents'] ?> available
+                            <div class="p-4">
+                                <div class="flex flex-wrap gap-2 text-xs mb-2">
+                                    <span class="bg-stone-100 px-2 py-0.5 rounded">👥 <?= (int) $type['capacity'] ?></span>
+                                    <?php if ((int) $type['has_ac']): ?><span class="bg-stone-100 px-2 py-0.5 rounded">❄️ AC</span><?php endif; ?>
+                                    <?php if ((int) $type['has_private_bath']): ?><span class="bg-stone-100 px-2 py-0.5 rounded">🚿 Private bath</span><?php endif; ?>
+                                    <?php if ((int) $type['has_private_pool']): ?><span class="bg-sky-100 text-sky-800 px-2 py-0.5 rounded">🏊 Pool</span><?php endif; ?>
+                                </div>
+                                <p class="text-xs text-stone-500"><?= e($type['description'] ?? '') ?></p>
                                 <?php if ($guests > (int) $type['capacity']): ?>
-                                    <span class="text-amber-700">(+<?= lkr(settings('extra_guest_fee', 5000)) ?>/guest/night)</span>
+                                    <p class="text-xs text-amber-700 mt-1">(+<?= lkr(settings('extra_guest_fee', 5000)) ?>/guest/night)</p>
                                 <?php endif; ?>
-                            </p>
+                            </div>
                         </label>
                     <?php endforeach; ?>
                 </div>
 
                 <?php if ($onlySelected): ?>
-                    <p class="text-sm text-stone-500">
-                        <a href="<?= url('/booking/step1?check_in=' . urlencode($checkIn) . '&check_out=' . urlencode($checkOut) . '&guests=' . $guests) ?>"
-                           class="text-safari-600 underline font-semibold">Change tent type</a>
-                    </p>
+                    <?php $selected = $filtered[0]; ?>
+                    <div class="bg-white rounded-2xl shadow-lg border-2 border-safari-600 overflow-hidden mt-6">
+                        <div class="grid md:grid-cols-2">
+                            <div class="relative aspect-[4/3] md:aspect-auto overflow-hidden bg-stone-900">
+                                <img alt="<?= e($selected['name']) ?>" class="w-full h-full object-cover"
+                                     src="<?= tent_type_image((int) $selected['id']) ?? $tentImages[max(0, array_search((int) $selected['id'], array_column($types, 'id'), true)) % count($tentImages)] ?>"/>
+                                <div class="absolute top-4 left-4 bg-safari-600 text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wide">
+                                    Your Selection
+                                </div>
+                            </div>
+                            <div class="p-6 md:p-8 flex flex-col">
+                                <h2 class="font-bold text-2xl text-safari-800"><?= e($selected['name']) ?></h2>
+                                <p class="text-stone-600 text-sm leading-relaxed mt-2"><?= e($selected['description'] ?? '') ?></p>
+
+                                <div class="grid grid-cols-2 gap-3 mt-5 text-sm">
+                                    <div class="bg-stone-50 rounded-xl p-3">
+                                        <span class="block text-xs text-stone-500">Sleeps</span>
+                                        <span class="font-bold text-stone-800">👥 <?= (int) $selected['capacity'] ?> guests</span>
+                                    </div>
+                                    <div class="bg-stone-50 rounded-xl p-3">
+                                        <span class="block text-xs text-stone-500">Availability</span>
+                                        <span class="font-bold text-stone-800"><?= (int) $selected['available_tents'] ?> tent<?= (int) $selected['available_tents'] > 1 ? 's' : '' ?></span>
+                                    </div>
+                                    <div class="bg-stone-50 rounded-xl p-3">
+                                        <span class="block text-xs text-stone-500">Rate</span>
+                                        <span class="font-bold text-safari-700"><?= lkr($selected['min_nightly_rate']) ?><span class="text-xs font-normal text-stone-500">/night</span></span>
+                                    </div>
+                                    <div class="bg-stone-50 rounded-xl p-3">
+                                        <span class="block text-xs text-stone-500">Stay</span>
+                                        <span class="font-bold text-stone-800"><?= nights_between($checkIn, $checkOut) ?> night<?= nights_between($checkIn, $checkOut) > 1 ? 's' : '' ?></span>
+                                    </div>
+                                </div>
+
+                                <div class="flex flex-wrap gap-2 mt-4 text-xs">
+                                    <?php if ((int) $selected['has_ac']): ?><span class="bg-stone-100 px-2 py-1 rounded-full">❄️ AC</span><?php endif; ?>
+                                    <?php if ((int) $selected['has_private_bath']): ?><span class="bg-stone-100 px-2 py-1 rounded-full">🚿 Private bath</span><?php endif; ?>
+                                    <?php if ((int) $selected['has_private_pool']): ?><span class="bg-sky-100 text-sky-800 px-2 py-1 rounded-full">🏊 Private pool</span><?php endif; ?>
+                                    <?php if ($guests > (int) $selected['capacity']): ?>
+                                        <span class="bg-amber-50 text-amber-700 px-2 py-1 rounded-full">+<?= lkr(settings('extra_guest_fee', 5000)) ?>/guest/night</span>
+                                    <?php endif; ?>
+                                </div>
+
+                                <div class="mt-auto pt-5">
+                                    <a href="<?= url('/booking/step1?check_in=' . urlencode($checkIn) . '&check_out=' . urlencode($checkOut) . '&guests=' . $guests) ?>"
+                                       class="text-sm text-safari-600 underline font-semibold">Change tent type</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 <?php endif; ?>
 
                 <?php if ($tentsOfType !== []): ?>

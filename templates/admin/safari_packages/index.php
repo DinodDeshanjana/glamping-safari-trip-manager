@@ -10,7 +10,9 @@
         <table class="w-full text-sm">
             <thead class="bg-stone-100 text-stone-600 text-left">
             <tr>
+                <th class="px-4 py-3"></th>
                 <th class="px-4 py-3">Name</th>
+                <th class="px-4 py-3">Time slot</th>
                 <th class="px-4 py-3">Duration</th>
                 <th class="px-4 py-3 text-right">Price/person</th>
                 <th class="px-4 py-3">Description</th>
@@ -20,7 +22,18 @@
             <tbody class="divide-y divide-stone-100">
             <?php foreach ($items as $item): ?>
                 <tr>
+                    <td class="px-4 py-3">
+                        <img src="<?= safari_package_image((int) $item['id']) ?? url('/assets/images/Tent/279124493.jpg') ?>" alt=""
+                             class="w-14 h-10 rounded-lg object-cover">
+                    </td>
                     <td class="px-4 py-3 font-semibold"><?= e($item['name']) ?></td>
+                    <td class="px-4 py-3">
+                        <?php if (!empty($item['slot_name'])): ?>
+                            <span class="bg-safari-50 text-safari-700 text-xs font-bold px-2.5 py-1 rounded-full"><?= e($item['slot_name']) ?></span>
+                        <?php else: ?>
+                            <span class="text-stone-400">-</span>
+                        <?php endif; ?>
+                    </td>
                     <td class="px-4 py-3"><?= e($item['duration']) ?></td>
                     <td class="px-4 py-3 text-right"><?= lkr($item['base_price_per_person']) ?></td>
                     <td class="px-4 py-3 text-stone-500 max-w-md"><?= e($item['description']) ?></td>

@@ -63,7 +63,7 @@
             <?php foreach ($types as $type): ?>
                 <div class="bg-white rounded-3xl shadow-sm hover:shadow-xl transition-all duration-500 border border-stone-200/80 overflow-hidden flex flex-col justify-between hover:border-terracotta-300">
                     <div class="relative aspect-[16/10] overflow-hidden">
-                        <img alt="<?= e($type['name']) ?>" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" src="<?= $tentImages[$imgIdx % count($tentImages)] ?>"/>
+                        <img alt="<?= e($type['name']) ?>" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" src="<?= tent_type_image((int) $type['id']) ?? $tentImages[$imgIdx % count($tentImages)] ?>"/>
                         <div class="absolute inset-0 bg-gradient-to-t from-stone-900/80 via-stone-900/20 to-transparent"></div>
                         <div class="absolute bottom-0 left-0 right-0 px-6 py-5 text-white">
                             <h3 class="font-bold text-lg"><?= e($type['name']) ?></h3>

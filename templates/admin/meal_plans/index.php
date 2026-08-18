@@ -12,6 +12,7 @@
             <tr>
                 <th class="px-4 py-3">Name</th>
                 <th class="px-4 py-3">Type</th>
+                <th class="px-4 py-3">Meal time</th>
                 <th class="px-4 py-3 text-right">Price/person</th>
                 <th class="px-4 py-3">Description</th>
                 <th class="px-4 py-3 text-right">Actions</th>
@@ -25,6 +26,13 @@
                         <span class="px-2 py-0.5 rounded text-xs <?= $item['plan_type'] === 'recurring' ? 'bg-emerald-100 text-emerald-800' : 'bg-sky-100 text-sky-800' ?>">
                             <?= e($item['plan_type']) ?>
                         </span>
+                    </td>
+                    <td class="px-4 py-3">
+                        <?php if (!empty($item['meal_name'])): ?>
+                            <span class="bg-safari-50 text-safari-700 text-xs font-bold px-2.5 py-1 rounded-full"><?= e($item['meal_name']) ?></span>
+                        <?php else: ?>
+                            <span class="text-stone-400">-</span>
+                        <?php endif; ?>
                     </td>
                     <td class="px-4 py-3 text-right"><?= (float) $item['base_price_per_person'] > 0 ? lkr($item['base_price_per_person']) : '<span class="text-stone-400">flag</span>' ?></td>
                     <td class="px-4 py-3 text-stone-500 max-w-md"><?= e($item['description']) ?></td>

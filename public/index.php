@@ -83,7 +83,9 @@ $router->get('/booking/step4', [BookingController::class, 'step4'], [[AuthMiddle
 $router->post('/booking/step4', [BookingController::class, 'postStep4'], [[AuthMiddleware::class, 'requireLogin']]);
 $router->get('/booking/step5', [BookingController::class, 'step5'], [[AuthMiddleware::class, 'requireLogin']]);
 $router->post('/booking/step5', [BookingController::class, 'postStep5'], [[AuthMiddleware::class, 'requireLogin']]);
-$router->get('/booking/step6/{reference}', [BookingController::class, 'step6'], [[AuthMiddleware::class, 'requireLogin']]);
+$router->get('/booking/step6', [BookingController::class, 'step6'], [[AuthMiddleware::class, 'requireLogin']]);
+$router->post('/booking/step6', [BookingController::class, 'postStep6'], [[AuthMiddleware::class, 'requireLogin']]);
+$router->get('/booking/step7/{reference}', [BookingController::class, 'step7'], [[AuthMiddleware::class, 'requireLogin']]);
 $router->get('/booking/{id}', [BookingController::class, 'details'], [[AuthMiddleware::class, 'requireLogin']]);
 $router->post('/booking/{id}/cancel', [BookingController::class, 'cancel'], [[AuthMiddleware::class, 'requireLogin']]);
 
@@ -125,6 +127,7 @@ $router->post('/admin/tent-types/store', [TentTypeController::class, 'store'], [
 $router->get('/admin/tent-types/{id}/edit', [TentTypeController::class, 'edit'], [[RoleMiddleware::class, 'requireAdmin']]);
 $router->post('/admin/tent-types/{id}/update', [TentTypeController::class, 'update'], [[RoleMiddleware::class, 'requireAdmin']]);
 $router->post('/admin/tent-types/{id}/delete', [TentTypeController::class, 'destroy'], [[RoleMiddleware::class, 'requireAdmin']]);
+$router->post('/admin/tent-types/{id}/images/{imageId}/delete', [TentTypeController::class, 'destroyImage'], [[RoleMiddleware::class, 'requireAdmin']]);
 
 $router->get('/admin/tents', [TentController::class, 'index'], [[RoleMiddleware::class, 'requireAdmin']]);
 $router->get('/admin/tents/create', [TentController::class, 'create'], [[RoleMiddleware::class, 'requireAdmin']]);
@@ -139,6 +142,7 @@ $router->post('/admin/safari-packages/store', [SafariPackageController::class, '
 $router->get('/admin/safari-packages/{id}/edit', [SafariPackageController::class, 'edit'], [[RoleMiddleware::class, 'requireAdmin']]);
 $router->post('/admin/safari-packages/{id}/update', [SafariPackageController::class, 'update'], [[RoleMiddleware::class, 'requireAdmin']]);
 $router->post('/admin/safari-packages/{id}/delete', [SafariPackageController::class, 'destroy'], [[RoleMiddleware::class, 'requireAdmin']]);
+$router->post('/admin/safari-packages/{id}/images/{imageId}/delete', [SafariPackageController::class, 'destroyImage'], [[RoleMiddleware::class, 'requireAdmin']]);
 
 $router->get('/admin/meal-plans', [MealPlanController::class, 'index'], [[RoleMiddleware::class, 'requireAdmin']]);
 $router->get('/admin/meal-plans/create', [MealPlanController::class, 'create'], [[RoleMiddleware::class, 'requireAdmin']]);

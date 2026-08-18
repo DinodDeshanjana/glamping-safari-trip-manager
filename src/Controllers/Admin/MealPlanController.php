@@ -6,6 +6,7 @@ namespace App\Controllers\Admin;
 
 use App\Core\Controller;
 use App\Models\MealPlan;
+use App\Models\MealTime;
 
 class MealPlanController extends Controller
 {
@@ -13,7 +14,7 @@ class MealPlanController extends Controller
     {
         $this->view('admin/meal_plans/index', [
             'pageTitle' => 'Meal Plans',
-            'items' => MealPlan::all('name ASC'),
+            'items' => MealPlan::allWithMealTime('name ASC'),
         ]);
     }
 
@@ -22,6 +23,7 @@ class MealPlanController extends Controller
         $this->view('admin/meal_plans/form', [
             'pageTitle' => 'New Meal Plan',
             'item' => null,
+            'mealTimes' => MealTime::allWithRange(),
         ]);
     }
 
@@ -52,6 +54,7 @@ class MealPlanController extends Controller
         $this->view('admin/meal_plans/form', [
             'pageTitle' => 'Edit ' . $item['name'],
             'item' => $item,
+            'mealTimes' => MealTime::allWithRange(),
         ]);
     }
 
@@ -85,11 +88,14 @@ class MealPlanController extends Controller
 
     private function sanitize(array $input): array
     {
+        $mealTimeId = (int) ($input['meal_time_id'] ?? 0);
+
         return [
             'name' => trim((string) ($input['name'] ?? '')),
             'plan_type' => ($input['plan_type'] ?? '') === 'one_time' ? 'one_time' : 'recurring',
             'base_price_per_person' => max(0, (float) ($input['base_price_per_person'] ?? 0)),
             'description' => trim((string) ($input['description'] ?? '')),
+            'meal_time_id' => $mealTimeId > 0 ? $mealTimeId : null,
         ];
     }
 
@@ -97,6 +103,11 @@ class MealPlanController extends Controller
     {
         if ($data['name'] === '') {
             set_flash('error', 'Name is required.');
+            return true;
+        }
+
+        if ($data['meal_time_id'] !== null && !MealTime::find($data['meal_time_id'])) {
+            set_flash('error', 'Please select a valid meal time.');
             return true;
         }
 

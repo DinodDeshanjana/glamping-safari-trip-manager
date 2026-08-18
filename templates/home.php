@@ -218,7 +218,7 @@
         ];
         if (!empty($tentTypes)) {
             foreach ($tentTypes as $i => $type) {
-                $img = $tentCards[$i % 3][3];
+                $img = tent_type_image((int) $type['id']) ?? $tentCards[$i % 3][3];
                 ?>
                 <div data-reveal data-reveal-delay="<?= $i * 100 ?>" class="bg-[#F7F7F6] rounded-[28px] overflow-hidden border border-stone-200/70 shadow-sm hover:shadow-xl transition-all duration-500 flex flex-col justify-between group">
                     <div class="aspect-[4/3] overflow-hidden relative bg-stone-900">

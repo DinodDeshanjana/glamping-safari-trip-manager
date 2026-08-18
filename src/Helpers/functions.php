@@ -267,6 +267,60 @@ function nights_between(string $checkIn, string $checkOut): int
 }
 
 /* ---------------------------------------------------------------------
+ | Tent type gallery images
+ | --------------------------------------------------------------------- */
+
+/**
+ * URL of the main gallery image for a tent type, or null when none is set.
+ */
+function tent_type_image(int $tentTypeId): ?string
+{
+    $url = \App\Models\TentTypeImage::firstUrl($tentTypeId);
+
+    return $url === null ? null : url($url);
+}
+
+/**
+ * All gallery image URLs for a tent type.
+ *
+ * @return array<int, string>
+ */
+function tent_type_images(int $tentTypeId): array
+{
+    return array_map(
+        static fn (array $img): string => url((string) $img['image_path']),
+        \App\Models\TentTypeImage::forType($tentTypeId)
+    );
+}
+
+/* ---------------------------------------------------------------------
+ | Safari package gallery images
+ | --------------------------------------------------------------------- */
+
+/**
+ * URL of the main gallery image for a safari package, or null when none is set.
+ */
+function safari_package_image(int $packageId): ?string
+{
+    $url = \App\Models\SafariPackageImage::firstUrl($packageId);
+
+    return $url === null ? null : url($url);
+}
+
+/**
+ * All gallery image URLs for a safari package.
+ *
+ * @return array<int, string>
+ */
+function safari_package_images(int $packageId): array
+{
+    return array_map(
+        static fn (array $img): string => url((string) $img['image_path']),
+        \App\Models\SafariPackageImage::forPackage($packageId)
+    );
+}
+
+/* ---------------------------------------------------------------------
  | View helper
  | --------------------------------------------------------------------- */
 
