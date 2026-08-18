@@ -71,4 +71,26 @@ class Safari extends Model
              ORDER BY s.safari_date ' . $orderBy . ', st.start_time ASC'
         );
     }
+
+    public static function scheduleForDate(string $date): array
+    {
+        return static::db()->fetchAll(
+            'SELECT s.*, sp.name AS package_name, sp.duration,
+                    st.slot_name, st.start_time, st.end_time,
+                    b.booking_reference, u.full_name AS guest_name,
+                    sa.id AS assignment_id, sa.guide_id, sa.vehicle_id, sa.status AS assignment_status,
+                    g.name AS guide_name, v.name AS vehicle_name
+             FROM safaris s
+             JOIN safari_packages sp ON sp.id = s.safari_package_id
+             JOIN safari_time_slots st ON st.id = s.time_slot_id
+             JOIN bookings b ON b.id = s.booking_id
+             JOIN users u ON u.id = b.user_id
+             LEFT JOIN safari_assignments sa ON sa.safari_id = s.id
+             LEFT JOIN guides g ON g.id = sa.guide_id
+             LEFT JOIN vehicles v ON v.id = sa.vehicle_id
+             WHERE s.safari_date = ?
+             ORDER BY st.start_time ASC, s.id ASC',
+            [$date]
+        );
+    }
 }

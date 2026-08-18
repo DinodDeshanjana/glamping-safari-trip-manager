@@ -90,7 +90,7 @@
                               <?= $selectedType === (int) $type['id'] ? 'border-safari-600 ring-2 ring-safari-600/30 shadow-lg' : 'border-stone-200 bg-white hover:border-safari-300 hover:shadow-md' ?>">
                             <input type="radio" name="tent_type" value="<?= (int) $type['id'] ?>"
                                    class="hidden" <?= $selectedType === (int) $type['id'] ? 'checked' : '' ?>
-                                   onchange="this.form.submit()">
+                                   onchange="goType(this.value)">
                             <div class="relative aspect-[16/9] overflow-hidden bg-stone-900">
                                 <img alt="<?= e($type['name']) ?>" class="w-full h-full object-cover"
                                      src="<?= tent_type_image((int) $type['id']) ?? $tentImages[$i % count($tentImages)] ?>"/>
@@ -203,5 +203,12 @@
         </form>
     <?php endif; ?>
 </div>
+
+<script>
+function goType(id) {
+    window.location.href = '<?= url('/booking/step1') ?>?check_in=<?= urlencode($checkIn) ?>' +
+        '&check_out=<?= urlencode($checkOut) ?>&guests=<?= (int) $guests ?>&tent_type=' + id;
+}
+</script>
 
 <?php include __DIR__ . '/../layouts/footer.php'; ?>

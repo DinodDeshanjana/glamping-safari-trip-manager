@@ -10,12 +10,28 @@ $role = auth_role();
 $currentPath = $_SERVER['REQUEST_URI'] ?? '/';
 $currentPath = explode('?', $currentPath)[0];
 $isStaff = in_array($role, ['Front Office Officer', 'Safari Manager', 'Finance Officer'], true);
+$isFrontOffice = $role === 'Front Office Officer';
 $isAdmin = $role === 'System Administrator';
 $isAdminArea = $isAdmin && str_starts_with($currentPath, '/admin');
 $adminActive = static function (string $prefix): bool {
     global $currentPath;
     return $currentPath === $prefix || str_starts_with($currentPath, $prefix . '/');
 };
+$staffActive = static function (string $prefix): bool {
+    global $currentPath;
+    return $currentPath === $prefix || str_starts_with($currentPath, $prefix . '/');
+};
+$frontOfficeLinks = [
+    ['Dashboard', '/staff/front_office', 'dashboard'],
+    ['Arrivals', '/staff/front_office/arrivals', 'flight_takeoff'],
+    ['Departures', '/staff/front_office/departures', 'flight_land'],
+    ['In-House', '/staff/front_office/in-house', 'bed'],
+    ['Tent Status', '/staff/front_office/tent-status', 'cottage'],
+    ['Safari Schedule', '/staff/front_office/safari-schedule', 'pets'],
+    ['Reports', '/staff/front_office/reports', 'monitoring'],
+    ['Search', '/staff/front_office/search', 'search'],
+    ['Walk-in', '/staff/front_office/walkin', 'person_add'],
+];
 $adminGroups = [
     'Overview' => [
         ['Dashboard', '/admin', 'dashboard', '/admin'],
@@ -319,6 +335,26 @@ $adminGroups = [
                             <?= $link[0] ?>
                         </a>
                     <?php endforeach; ?>
+                <?php endforeach; ?>
+            </div>
+        </div>
+    </nav>
+<?php endif; ?>
+
+<?php if ($isFrontOffice && str_starts_with($currentPath, '/staff/front_office')): ?>
+    <nav class="bg-stone-800 border-b border-stone-700 shadow-lg relative z-40">
+        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 py-3">
+            <div class="flex items-center gap-1 overflow-x-auto pb-1">
+                <span class="hidden md:flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-accent-gold shrink-0 mr-4">
+                    <span class="material-symbols-outlined text-[17px]">front_desk</span> Front Office
+                </span>
+                <?php foreach ($frontOfficeLinks as $link): ?>
+                    <a href="<?= url($link[1]) ?>"
+                       class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors shrink-0
+                              <?= $staffActive($link[1]) ? 'bg-accent-gold text-stone-900' : 'text-stone-300 hover:text-white hover:bg-stone-700' ?>">
+                        <span class="material-symbols-outlined text-[15px]"><?= $link[2] ?></span>
+                        <?= $link[0] ?>
+                    </a>
                 <?php endforeach; ?>
             </div>
         </div>
