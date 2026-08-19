@@ -6,15 +6,32 @@
             <h1 class="text-2xl font-bold text-safari-800">My Bookings</h1>
             <p class="text-sm text-stone-500">Welcome back, <?= e(auth_user()['full_name'] ?? '') ?></p>
         </div>
-        <a href="<?= url('/search') ?>" class="bg-amber-500 hover:bg-amber-400 text-safari-900 font-bold px-5 py-2.5 rounded-lg">
-            + New Booking
-        </a>
+        <div class="flex items-center gap-3">
+            <a href="<?= url('/profile') ?>" class="bg-stone-200 hover:bg-stone-300 text-stone-800 font-semibold px-5 py-2.5 rounded-lg text-sm">
+                My Profile
+            </a>
+            <a href="<?= url('/search') ?>" class="bg-amber-500 hover:bg-amber-400 text-safari-900 font-bold px-5 py-2.5 rounded-lg">
+                + New Booking
+            </a>
+        </div>
     </div>
+
+    <form method="get" action="<?= url('/dashboard') ?>" class="mb-4">
+        <select name="filter" onchange="this.form.submit()"
+                class="border border-stone-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-safari-500 outline-none">
+            <option value="all" <?= $filter === 'all' ? 'selected' : '' ?>>All bookings</option>
+            <option value="upcoming" <?= $filter === 'upcoming' ? 'selected' : '' ?>>Upcoming</option>
+            <option value="past" <?= $filter === 'past' ? 'selected' : '' ?>>Past</option>
+            <option value="cancelled" <?= $filter === 'cancelled' ? 'selected' : '' ?>>Cancelled</option>
+        </select>
+    </form>
 
     <?php if ($bookings === []): ?>
         <div class="bg-white border border-stone-200 rounded-xl p-12 text-center">
             <div class="text-5xl mb-3">🛖</div>
-            <h2 class="text-xl font-bold text-stone-700 mb-2">No bookings yet</h2>
+            <h2 class="text-xl font-bold text-stone-700 mb-2">
+                <?= $filter === 'all' ? 'No bookings yet' : 'No ' . e($filter) . ' bookings' ?>
+            </h2>
             <p class="text-stone-500 mb-6">Search for available tents and start your adventure.</p>
             <a href="<?= url('/search') ?>" class="inline-block bg-safari-600 hover:bg-safari-700 text-white font-semibold px-6 py-2.5 rounded-lg">
                 Search Tents
@@ -45,22 +62,8 @@
                         <td class="px-4 py-3"><?= (int) $b['number_of_guests'] ?></td>
                         <td class="px-4 py-3 text-right"><?= lkr($b['total_amount']) ?></td>
                         <td class="px-4 py-3">
-                            <?php
-                            $colors = [
-                                'pre_booking' => 'bg-stone-100 text-stone-700',
-                                'payment_pending' => 'bg-amber-100 text-amber-800',
-                                'payment_slip_uploaded' => 'bg-sky-100 text-sky-800',
-                                'payment_verified' => 'bg-teal-100 text-teal-800',
-                                'confirmed' => 'bg-emerald-100 text-emerald-800',
-                                'checked_in' => 'bg-emerald-100 text-emerald-800',
-                                'checked_out' => 'bg-stone-100 text-stone-600',
-                                'completed' => 'bg-stone-100 text-stone-600',
-                                'cancelled' => 'bg-red-100 text-red-700',
-                            ];
-                            ?>
-                            <span class="px-2 py-1 rounded text-xs font-semibold <?= $colors[$b['status']] ?? 'bg-stone-100' ?>">
-                                <?= e(str_replace('_', ' ', $b['status'])) ?>
-                            </span>
+                            <?php $status = $b['status']; ?>
+                            <?php include __DIR__ . '/_status_badge.php'; ?>
                         </td>
                         <td class="px-4 py-3 text-right whitespace-nowrap">
                             <a href="<?= url('/booking/' . (int) $b['id']) ?>" class="text-safari-600 hover:underline font-semibold">View</a>
@@ -76,6 +79,26 @@
                 <?php endforeach; ?>
                 </tbody>
             </table>
+
+            <?php if ($totalPages > 1): ?>
+                <div class="flex items-center justify-between px-4 py-3 border-t border-stone-200 text-sm">
+                    <span class="text-stone-500">Showing <?= count($bookings) ?> of <?= $total ?> booking(s)</span>
+                    <div class="flex items-center gap-2">
+                        <?php if ($page > 1): ?>
+                            <a href="<?= url('/dashboard?page=' . ($page - 1) . ($filter !== 'all' ? '&filter=' . urlencode($filter) : '')) ?>"
+                               class="px-3 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold">Previous</a>
+                        <?php endif; ?>
+                        <?php for ($i = 1; $i <= $totalPages; $i++): ?>
+                            <a href="<?= url('/dashboard?page=' . $i . ($filter !== 'all' ? '&filter=' . urlencode($filter) : '')) ?>"
+                               class="px-3 py-1.5 rounded-lg font-semibold <?= $i === $page ? 'bg-safari-600 text-white' : 'bg-stone-100 hover:bg-stone-200 text-stone-700' ?>"><?= $i ?></a>
+                        <?php endfor; ?>
+                        <?php if ($page < $totalPages): ?>
+                            <a href="<?= url('/dashboard?page=' . ($page + 1) . ($filter !== 'all' ? '&filter=' . urlencode($filter) : '')) ?>"
+                               class="px-3 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold">Next</a>
+                        <?php endif; ?>
+                    </div>
+                </div>
+            <?php endif; ?>
         </div>
     <?php endif; ?>
 </div>

@@ -88,6 +88,10 @@ $router->post('/booking/step6', [BookingController::class, 'postStep6'], [[AuthM
 $router->get('/booking/step7/{reference}', [BookingController::class, 'step7'], [[AuthMiddleware::class, 'requireLogin']]);
 $router->get('/booking/{id}', [BookingController::class, 'details'], [[AuthMiddleware::class, 'requireLogin']]);
 $router->post('/booking/{id}/cancel', [BookingController::class, 'cancel'], [[AuthMiddleware::class, 'requireLogin']]);
+$router->post('/booking/{id}/upload-slip', [BookingController::class, 'uploadSlip'], [[AuthMiddleware::class, 'requireLogin']]);
+$router->get('/invoice/{id}', [BookingController::class, 'invoice'], [[AuthMiddleware::class, 'requireLogin']]);
+$router->get('/profile', [BookingController::class, 'profile'], [[AuthMiddleware::class, 'requireLogin']]);
+$router->post('/profile', [BookingController::class, 'updateProfile'], [[AuthMiddleware::class, 'requireLogin']]);
 
 /* Staff - Front Office */
 $router->get('/staff/front_office', [FrontOfficeController::class, 'dashboard'], [[RoleMiddleware::class, 'requireRole', ['Front Office Officer']]]);

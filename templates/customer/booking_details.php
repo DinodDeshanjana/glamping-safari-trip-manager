@@ -5,9 +5,8 @@
 
     <div class="flex items-center justify-between mt-4 mb-6">
         <h1 class="text-2xl font-bold text-safari-800">Booking <?= e($booking['booking_reference']) ?></h1>
-        <span class="px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-100 text-emerald-800">
-            <?= e(str_replace('_', ' ', $booking['status'])) ?>
-        </span>
+        <?php $status = $booking['status']; ?>
+        <?php include __DIR__ . '/_status_badge.php'; ?>
     </div>
 
     <div class="grid md:grid-cols-2 gap-6">
@@ -28,14 +27,14 @@
                 <?php if ((float) $booking['discount_amount'] > 0): ?>
                     <div class="flex justify-between text-emerald-700"><dt>Discount (<?= e($booking['promo_code']) ?>)</dt><dd>-<?= lkr($booking['discount_amount']) ?></dd></div>
                 <?php endif; ?>
-                <div class="flex justify-between"><dt class="text-stone-500">Deposit (30%)</dt><dd><?= lkr($booking['deposit_amount']) ?></dd></div>
+                <div class="flex justify-between"><dt class="text-stone-500">Deposit (<?= (int) settings('deposit_percentage', 30) ?>%)</dt><dd><?= lkr($booking['deposit_amount']) ?></dd></div>
                 <div class="flex justify-between"><dt class="text-stone-500">Balance</dt><dd class="font-semibold"><?= lkr($booking['balance_amount']) ?></dd></div>
             </dl>
         </div>
 
-        <?php if ($safaris !== []): ?>
-            <div class="bg-white rounded-xl shadow border border-stone-200 p-6">
-                <h2 class="font-bold text-safari-800 mb-4">Safaris</h2>
+        <div class="bg-white rounded-xl shadow border border-stone-200 p-6">
+            <h2 class="font-bold text-safari-800 mb-4">Safaris</h2>
+            <?php if ($safaris !== []): ?>
                 <ul class="text-sm space-y-2">
                     <?php foreach ($safaris as $s): ?>
                         <li class="flex justify-between border-b border-stone-100 pb-2">
@@ -47,12 +46,14 @@
                         </li>
                     <?php endforeach; ?>
                 </ul>
-            </div>
-        <?php endif; ?>
+            <?php else: ?>
+                <p class="text-sm text-stone-500">No safaris booked for this stay.</p>
+            <?php endif; ?>
+        </div>
 
-        <?php if ($meals !== []): ?>
-            <div class="bg-white rounded-xl shadow border border-stone-200 p-6">
-                <h2 class="font-bold text-safari-800 mb-4">Meal Plans</h2>
+        <div class="bg-white rounded-xl shadow border border-stone-200 p-6">
+            <h2 class="font-bold text-safari-800 mb-4">Meal Plans</h2>
+            <?php if ($meals !== []): ?>
                 <ul class="text-sm space-y-2">
                     <?php foreach ($meals as $m): ?>
                         <li class="flex justify-between border-b border-stone-100 pb-2">
@@ -66,13 +67,15 @@
                         </li>
                     <?php endforeach; ?>
                 </ul>
-            </div>
-        <?php endif; ?>
+            <?php else: ?>
+                <p class="text-sm text-stone-500">No meal plans selected.</p>
+            <?php endif; ?>
+        </div>
     </div>
 
-    <?php if ($guests !== []): ?>
-        <div class="bg-white rounded-xl shadow border border-stone-200 p-6 mt-6">
-            <h2 class="font-bold text-safari-800 mb-4">Guests</h2>
+    <div class="bg-white rounded-xl shadow border border-stone-200 p-6 mt-6">
+        <h2 class="font-bold text-safari-800 mb-4">Guests</h2>
+        <?php if ($guests !== []): ?>
             <div class="grid md:grid-cols-2 gap-4">
                 <?php foreach ($guests as $g): ?>
                     <div class="border border-stone-200 rounded-lg p-4 text-sm">
@@ -85,12 +88,14 @@
                     </div>
                 <?php endforeach; ?>
             </div>
-        </div>
-    <?php endif; ?>
+        <?php else: ?>
+            <p class="text-sm text-stone-500">No guest details recorded yet.</p>
+        <?php endif; ?>
+    </div>
 
-    <?php if ($payments !== []): ?>
-        <div class="bg-white rounded-xl shadow border border-stone-200 p-6 mt-6">
-            <h2 class="font-bold text-safari-800 mb-4">Payments</h2>
+    <div class="bg-white rounded-xl shadow border border-stone-200 p-6 mt-6">
+        <h2 class="font-bold text-safari-800 mb-4">Payments</h2>
+        <?php if ($payments !== []): ?>
             <table class="w-full text-sm">
                 <thead class="text-left text-stone-500">
                 <tr><th class="pb-2">Type</th><th class="pb-2">Method</th><th class="pb-2 text-right">Amount</th><th class="pb-2">Date</th><th class="pb-2">Status</th></tr>
@@ -111,8 +116,10 @@
                 <?php endforeach; ?>
                 </tbody>
             </table>
-        </div>
-    <?php endif; ?>
+        <?php else: ?>
+            <p class="text-sm text-stone-500">No payments recorded yet.</p>
+        <?php endif; ?>
+    </div>
 
     <?php if ($invoice): ?>
         <div class="bg-white rounded-xl shadow border border-stone-200 p-6 mt-6 flex items-center justify-between">
@@ -120,7 +127,30 @@
                 <h2 class="font-bold text-safari-800">Invoice <?= e($invoice['invoice_number']) ?></h2>
                 <p class="text-sm text-stone-500">Issued <?= e(format_date($invoice['invoice_date'])) ?> - Total <?= lkr($invoice['total_amount']) ?> + Tax <?= lkr($invoice['tax_amount']) ?></p>
             </div>
-            <a href="<?= url('/staff/front_office/invoice/' . (int) $booking['id']) ?>" class="bg-safari-600 hover:bg-safari-700 text-white text-sm font-semibold px-4 py-2 rounded-lg">View Invoice</a>
+            <a href="<?= url('/invoice/' . (int) $invoice['id']) ?>" class="bg-safari-600 hover:bg-safari-700 text-white text-sm font-semibold px-4 py-2 rounded-lg">View Invoice</a>
+        </div>
+    <?php endif; ?>
+
+    <?php if ($canUploadSlip): ?>
+        <div class="bg-white rounded-xl shadow border border-stone-200 p-6 mt-6">
+            <h2 class="font-bold text-safari-800 mb-1">Upload payment slip</h2>
+            <p class="text-xs text-stone-500 mb-4">JPG, PNG or PDF only. Maximum 2MB.</p>
+            <form method="post" action="<?= url('/booking/' . (int) $booking['id'] . '/upload-slip') ?>" enctype="multipart/form-data" class="space-y-3">
+                <?= csrf_field() ?>
+                <input type="file" name="payment_slip" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" required
+                       class="block w-full text-sm text-stone-600 border border-stone-300 rounded-lg p-3 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-safari-600 file:text-white hover:file:bg-safari-700">
+                <button type="submit" class="bg-amber-500 hover:bg-amber-400 text-safari-900 font-bold px-6 py-2.5 rounded-lg text-sm">
+                    Upload Slip
+                </button>
+            </form>
+        </div>
+    <?php elseif ($slipAwaitingVerification): ?>
+        <div class="bg-white rounded-xl shadow border border-stone-200 p-6 mt-6">
+            <h2 class="font-bold text-safari-800 mb-1">Payment slip</h2>
+            <p class="text-sm text-stone-500">
+                Your payment slip has been uploaded and is awaiting verification by our Finance team.
+                If it is rejected you will be able to upload a new slip here.
+            </p>
         </div>
     <?php endif; ?>
 </div>

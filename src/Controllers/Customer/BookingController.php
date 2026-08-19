@@ -8,6 +8,7 @@ use App\Core\Controller;
 use App\Models\Booking;
 use App\Models\BookingGuest;
 use App\Models\BookingMeal;
+use App\Models\Customer;
 use App\Models\Guest;
 use App\Models\Invoice;
 use App\Models\MealPlan;
@@ -17,6 +18,7 @@ use App\Models\SafariPackage;
 use App\Models\SafariTimeSlot;
 use App\Models\Tent;
 use App\Models\TentType;
+use App\Models\User;
 use App\Services\AvailabilityEngine;
 use App\Services\BookingService;
 use App\Services\PricingEngine;
@@ -39,17 +41,34 @@ class BookingController extends Controller
 
     public function dashboard(): void
     {
-        $bookings = Booking::forUser((int) auth_id());
+        $filter = (string) ($_GET['filter'] ?? 'all');
+        if (!in_array($filter, ['all', 'upcoming', 'past', 'cancelled'], true)) {
+            $filter = 'all';
+        }
+
+        $perPage = 10;
+        $page = max(1, (int) ($_GET['page'] ?? 1));
+        $total = Booking::countForUser((int) auth_id(), $filter);
+        $totalPages = max(1, (int) ceil($total / $perPage));
+        $page = min($page, $totalPages);
+        $offset = ($page - 1) * $perPage;
+
+        $bookings = Booking::forUser((int) auth_id(), $perPage, $offset, $filter);
 
         $this->view('customer/dashboard', [
             'pageTitle' => 'My Bookings',
             'bookings' => $bookings,
+            'filter' => $filter,
+            'page' => $page,
+            'totalPages' => $totalPages,
+            'total' => $total,
         ]);
     }
 
     public function details(int $id): void
     {
         $booking = $this->ownBooking($id);
+        $payments = Payment::allForBooking($id);
 
         $this->view('customer/booking_details', [
             'pageTitle' => 'Booking ' . $booking['booking_reference'],
@@ -57,9 +76,161 @@ class BookingController extends Controller
             'safaris' => Safari::allForBooking($id),
             'meals' => BookingMeal::allForBooking($id),
             'guests' => BookingGuest::allForBooking($id),
-            'payments' => Payment::allForBooking($id),
+            'payments' => $payments,
             'invoice' => Invoice::forBooking($id),
+            'canUploadSlip' => $this->needsSlipUpload($booking, $payments),
+            'slipAwaitingVerification' => $this->slipAwaitingVerification($booking, $payments),
         ]);
+    }
+
+    public function uploadSlip(int $id): void
+    {
+        $this->requireCsrf();
+        $booking = $this->ownBooking($id);
+        $payments = Payment::allForBooking($id);
+
+        if (!$this->needsSlipUpload($booking, $payments)) {
+            set_flash('error', 'This booking is not waiting for a payment slip.');
+            $this->redirect('/booking/' . $id);
+        }
+
+        try {
+            $this->bookingService->uploadPaymentSlip($id, $_FILES['payment_slip'] ?? []);
+            set_flash('success', 'Payment slip uploaded. Our Finance team will verify it shortly.');
+        } catch (\DomainException $e) {
+            set_flash('error', $e->getMessage());
+        }
+
+        $this->redirect('/booking/' . $id);
+    }
+
+    public function invoice(int $id): void
+    {
+        $invoice = Invoice::find($id);
+
+        if (!$invoice) {
+            http_response_code(404);
+            $this->view('errors/404', ['pageTitle' => 'Not Found']);
+            return;
+        }
+
+        $booking = Booking::withDetails((int) $invoice['booking_id']);
+
+        if (!$booking) {
+            http_response_code(404);
+            $this->view('errors/404', ['pageTitle' => 'Not Found']);
+            return;
+        }
+
+        $isStaff = in_array(auth_role(), ['Front Office Officer', 'Finance Officer', 'System Administrator'], true);
+
+        if (!$isStaff && (int) $booking['user_id'] !== (int) auth_id()) {
+            http_response_code(404);
+            $this->view('errors/404', ['pageTitle' => 'Not Found']);
+            return;
+        }
+
+        $this->view('customer/invoice', [
+            'pageTitle' => 'Invoice ' . $invoice['invoice_number'],
+            'booking' => $booking,
+            'invoice' => $invoice,
+        ]);
+    }
+
+    public function profile(): void
+    {
+        $this->view('customer/profile', [
+            'pageTitle' => 'My Profile',
+            'user' => auth_user(),
+            'customer' => Customer::findByUserId((int) auth_id()) ?? [],
+        ]);
+    }
+
+    public function updateProfile(): void
+    {
+        $this->requireCsrf();
+
+        $userId = (int) auth_id();
+        $name = trim((string) ($_POST['full_name'] ?? ''));
+        $email = trim((string) ($_POST['email'] ?? ''));
+        $phone = trim((string) ($_POST['phone'] ?? ''));
+        $nationality = trim((string) ($_POST['nationality'] ?? ''));
+        $passport = trim((string) ($_POST['passport_number'] ?? ''));
+        $address = trim((string) ($_POST['address'] ?? ''));
+        $currentPassword = (string) ($_POST['current_password'] ?? '');
+        $newPassword = (string) ($_POST['new_password'] ?? '');
+        $confirmPassword = (string) ($_POST['new_password_confirmation'] ?? '');
+
+        $errors = [];
+
+        if (mb_strlen($name) < 3) {
+            $errors[] = 'Full name must be at least 3 characters.';
+        }
+
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $errors[] = 'A valid email address is required.';
+        } else {
+            $taken = User::findByEmail($email);
+            if ($taken && (int) $taken['id'] !== $userId) {
+                $errors[] = 'An account with this email already exists.';
+            }
+        }
+
+        if ($currentPassword !== '' || $newPassword !== '' || $confirmPassword !== '') {
+            $current = auth_user();
+            if (!password_verify($currentPassword, (string) ($current['password_hash'] ?? ''))) {
+                $errors[] = 'Your current password is incorrect.';
+            }
+            if (mb_strlen($newPassword) < 8) {
+                $errors[] = 'New password must be at least 8 characters.';
+            }
+            if ($newPassword !== $confirmPassword) {
+                $errors[] = 'New password confirmation does not match.';
+            }
+        }
+
+        if ($errors !== []) {
+            set_old([
+                'full_name' => $name,
+                'email' => $email,
+                'phone' => $phone,
+                'nationality' => $nationality,
+                'passport_number' => $passport,
+                'address' => $address,
+            ]);
+            foreach ($errors as $error) {
+                set_flash('error', $error);
+            }
+            $this->redirect('/profile');
+        }
+
+        $userData = [
+            'full_name' => $name,
+            'email' => $email,
+            'phone' => $phone === '' ? null : $phone,
+        ];
+        if ($newPassword !== '') {
+            $userData['password_hash'] = password_hash($newPassword, PASSWORD_BCRYPT);
+        }
+
+        User::update($userId, $userData);
+        $_SESSION['full_name'] = $name;
+
+        $customerData = [
+            'nationality' => $nationality === '' ? null : $nationality,
+            'passport_number' => $passport === '' ? null : $passport,
+            'address' => $address === '' ? null : $address,
+        ];
+        $customer = Customer::findByUserId($userId);
+
+        if ($customer) {
+            Customer::update((int) $customer['id'], $customerData);
+        } else {
+            Customer::create(['user_id' => $userId] + $customerData);
+        }
+
+        set_flash('success', 'Your profile has been updated.');
+        $this->redirect('/profile');
     }
 
     public function cancel(int $id): void
@@ -375,6 +546,7 @@ class BookingController extends Controller
     public function step6(): void
     {
         $booking = $this->sessionBooking();
+        $payments = Payment::allForBooking((int) $booking['id']);
 
         if (!in_array($booking['status'], ['payment_pending', 'payment_slip_uploaded', 'payment_verified'], true)) {
             set_flash('error', 'This booking is not waiting for a payment slip.');
@@ -384,7 +556,9 @@ class BookingController extends Controller
         $this->view('customer/booking_step6', [
             'pageTitle' => 'Booking - Step 6 of 7',
             'booking' => $booking,
-            'payments' => Payment::allForBooking((int) $booking['id']),
+            'payments' => $payments,
+            'canUploadSlip' => $this->needsSlipUpload($booking, $payments),
+            'slipAwaitingVerification' => $this->slipAwaitingVerification($booking, $payments),
         ]);
     }
 
@@ -392,6 +566,17 @@ class BookingController extends Controller
     {
         $this->requireCsrf();
         $booking = $this->sessionBooking();
+        $payments = Payment::allForBooking((int) $booking['id']);
+
+        if ($this->slipAwaitingVerification($booking, $payments)) {
+            set_flash('error', 'Your payment slip is already awaiting verification by our Finance team.');
+            $this->redirect('/booking/step6');
+        }
+
+        if (!$this->needsSlipUpload($booking, $payments)) {
+            set_flash('error', 'This booking is not waiting for a payment slip.');
+            $this->redirect('/booking/step6');
+        }
 
         try {
             $this->bookingService->uploadPaymentSlip((int) $booking['id'], $_FILES['payment_slip'] ?? []);
@@ -465,5 +650,53 @@ class BookingController extends Controller
         }
 
         return $booking;
+    }
+
+    /**
+     * True when the customer may upload (or re-upload) a deposit slip:
+     * - payment_pending: no payment yet, or a rejected payment (re-upload after rejection)
+     * - payment_slip_uploaded: only a rejected payment, with no payment currently pending
+     */
+    private function needsSlipUpload(array $booking, array $payments): bool
+    {
+        if (!in_array($booking['status'], ['payment_pending', 'payment_slip_uploaded'], true)) {
+            return false;
+        }
+
+        $hasPending = false;
+        $hasRejected = false;
+
+        foreach ($payments as $payment) {
+            if ($payment['status'] === 'pending') {
+                $hasPending = true;
+            } elseif ($payment['status'] === 'rejected') {
+                $hasRejected = true;
+            }
+        }
+
+        if ($booking['status'] === 'payment_pending') {
+            return !$hasPending || $hasRejected;
+        }
+
+        return $hasRejected && !$hasPending;
+    }
+
+    /**
+     * True when a payment slip is currently pending verification,
+     * so the upload form must be hidden behind a notice.
+     */
+    private function slipAwaitingVerification(array $booking, array $payments): bool
+    {
+        if (!in_array($booking['status'], ['payment_pending', 'payment_slip_uploaded'], true)) {
+            return false;
+        }
+
+        foreach ($payments as $payment) {
+            if ($payment['status'] === 'pending') {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

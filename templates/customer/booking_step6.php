@@ -44,24 +44,26 @@
         </div>
     </div>
 
-    <?php if ($booking['status'] === 'payment_slip_uploaded'): ?>
+    <?php if ($slipAwaitingVerification): ?>
         <div class="mt-6 bg-sky-50 border border-sky-300 text-sky-800 px-4 py-3 rounded-lg text-sm">
             Your slip has been uploaded and is awaiting verification by our Finance team.
             If it is rejected you will be able to upload a new slip here.
         </div>
     <?php endif; ?>
 
-    <form method="post" action="<?= url('/booking/step6') ?>" enctype="multipart/form-data"
-          class="bg-white rounded-xl shadow border border-stone-200 p-6 mt-6">
-        <?= csrf_field() ?>
-        <h2 class="font-bold text-safari-800 mb-2">Upload payment slip</h2>
-        <p class="text-xs text-stone-500 mb-4">JPG, PNG or PDF only. Maximum 2MB.</p>
-        <input type="file" name="payment_slip" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" required
-               class="block w-full text-sm text-stone-600 border border-stone-300 rounded-lg p-3 mb-4 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-safari-600 file:text-white hover:file:bg-safari-700">
-        <button type="submit" class="w-full bg-amber-500 hover:bg-amber-400 text-safari-900 font-bold py-3 rounded-lg">
-            Upload Slip
-        </button>
-    </form>
+    <?php if ($canUploadSlip): ?>
+        <form method="post" action="<?= url('/booking/step6') ?>" enctype="multipart/form-data"
+              class="bg-white rounded-xl shadow border border-stone-200 p-6 mt-6">
+            <?= csrf_field() ?>
+            <h2 class="font-bold text-safari-800 mb-2">Upload payment slip</h2>
+            <p class="text-xs text-stone-500 mb-4">JPG, PNG or PDF only. Maximum 2MB.</p>
+            <input type="file" name="payment_slip" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" required
+                   class="block w-full text-sm text-stone-600 border border-stone-300 rounded-lg p-3 mb-4 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-safari-600 file:text-white hover:file:bg-safari-700">
+            <button type="submit" class="w-full bg-amber-500 hover:bg-amber-400 text-safari-900 font-bold py-3 rounded-lg">
+                Upload Slip
+            </button>
+        </form>
+    <?php endif; ?>
 
     <div class="mt-4 text-center">
         <a href="<?= url('/booking/step5') ?>" class="text-safari-600 text-sm font-semibold hover:underline">&larr; Back to Review</a>

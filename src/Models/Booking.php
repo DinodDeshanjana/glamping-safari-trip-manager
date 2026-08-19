@@ -28,17 +28,64 @@ class Booking extends Model
         );
     }
 
-    public static function forUser(int $userId): array
+    /**
+     * Bookings for a user, newest first.
+     * $filter is one of: all, upcoming, past, cancelled. $limit of 0 means no limit.
+     */
+    public static function forUser(int $userId, int $limit = 0, int $offset = 0, string $filter = 'all'): array
     {
-        return static::db()->fetchAll(
-            'SELECT b.*, t.tent_number, tt.name AS tent_type_name
-             FROM bookings b
-             JOIN tents t ON t.id = b.tent_id
-             JOIN tent_types tt ON tt.id = t.tent_type_id
-             WHERE b.user_id = ?
-             ORDER BY b.created_at DESC',
-            [$userId]
-        );
+        $sql = 'SELECT b.*, t.tent_number, tt.name AS tent_type_name
+                FROM bookings b
+                JOIN tents t ON t.id = b.tent_id
+                JOIN tent_types tt ON tt.id = t.tent_type_id
+                WHERE b.user_id = ?';
+        $params = [$userId];
+
+        self::applyUserFilter($sql, $params, $filter);
+
+        $sql .= ' ORDER BY b.created_at DESC';
+
+        if ($limit > 0) {
+            $sql .= ' LIMIT ? OFFSET ?';
+            $params[] = $limit;
+            $params[] = $offset;
+        }
+
+        return static::db()->fetchAll($sql, $params);
+    }
+
+    /**
+     * Total number of a user's bookings matching the given filter.
+     */
+    public static function countForUser(int $userId, string $filter = 'all'): int
+    {
+        $sql = 'SELECT COUNT(*) AS c FROM bookings b WHERE b.user_id = ?';
+        $params = [$userId];
+
+        self::applyUserFilter($sql, $params, $filter);
+
+        $row = static::db()->fetch($sql, $params);
+
+        return (int) ($row['c'] ?? 0);
+    }
+
+    private static function applyUserFilter(string &$sql, array &$params, string $filter): void
+    {
+        switch ($filter) {
+            case 'upcoming':
+                $sql .= " AND b.status IN ('confirmed', 'checked_in', 'payment_verified', 'payment_slip_uploaded', 'payment_pending')
+                          AND b.check_in >= CURDATE()";
+                break;
+
+            case 'past':
+                $sql .= " AND b.status IN ('checked_out', 'completed', 'cancelled')
+                          AND b.check_out < CURDATE()";
+                break;
+
+            case 'cancelled':
+                $sql .= " AND b.status = 'cancelled'";
+                break;
+        }
     }
 
     public static function allWithDetails(string $statusFilter = null): array

@@ -274,6 +274,7 @@ $adminGroups = [
             </a>
             <?php if ($user): ?>
                 <a class="hidden md:block text-sm text-stone-700 hover:text-stone-950 font-medium transition-colors" href="<?= url('/dashboard') ?>">My Bookings</a>
+                <a class="hidden md:block text-sm text-stone-700 hover:text-stone-950 font-medium transition-colors" href="<?= url('/profile') ?>">My Profile</a>
                 <?php if ($isAdmin): ?>
                     <a class="hidden md:block text-sm text-stone-900 font-bold hover:underline transition-colors" href="<?= url('/admin') ?>">Admin Panel</a>
                 <?php elseif ($isStaff): ?>
@@ -304,6 +305,7 @@ $adminGroups = [
         <hr class="border-stone-200">
         <?php if ($user): ?>
             <a href="<?= url('/dashboard') ?>" class="block text-stone-800">My Bookings (<?= e($user['full_name']) ?>)</a>
+            <a href="<?= url('/profile') ?>" class="block text-stone-800">My Profile</a>
             <?php if ($isAdmin): ?>
                 <a href="<?= url('/admin') ?>" class="block text-stone-800 font-semibold">Admin Panel</a>
             <?php endif; ?>
