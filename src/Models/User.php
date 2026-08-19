@@ -26,12 +26,39 @@ class User extends Model
         );
     }
 
-    public static function allWithRoles(string $orderBy = 'u.id ASC'): array
+    public static function allWithRoles(string $orderBy = 'u.id ASC', ?string $search = null, ?int $roleId = null): array
+    {
+        $sql = 'SELECT u.*, r.role_name FROM users u
+                JOIN roles r ON r.id = u.role_id';
+        $params = [];
+
+        $conditions = [];
+        $params = [];
+        if ($search !== null && $search !== '') {
+            $conditions[] = '(u.full_name LIKE ? OR u.email LIKE ? OR u.phone LIKE ?)';
+            $params[] = '%' . $search . '%';
+            $params[] = '%' . $search . '%';
+            $params[] = '%' . $search . '%';
+        }
+        if ($roleId !== null) {
+            $conditions[] = 'u.role_id = ?';
+            $params[] = $roleId;
+        }
+        if ($conditions !== []) {
+            $sql .= ' WHERE ' . implode(' AND ', $conditions);
+        }
+
+        return static::db()->fetchAll($sql . ' ORDER BY ' . $orderBy, $params);
+    }
+
+    public static function countByRole(): array
     {
         return static::db()->fetchAll(
-            'SELECT u.*, r.role_name FROM users u
-             JOIN roles r ON r.id = u.role_id
-             ORDER BY ' . $orderBy
+            'SELECT r.id, r.role_name, COUNT(u.id) AS cnt
+             FROM roles r
+             LEFT JOIN users u ON u.role_id = r.id
+             GROUP BY r.id, r.role_name
+             ORDER BY r.id'
         );
     }
 }

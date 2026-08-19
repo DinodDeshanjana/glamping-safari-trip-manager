@@ -12,9 +12,22 @@ class UserController extends Controller
 {
     public function index(): void
     {
+        $q = trim((string) ($_GET['q'] ?? ''));
+        $roleId = isset($_GET['role']) && is_numeric($_GET['role']) ? (int) $_GET['role'] : null;
+        $roles = Role::all('id ASC');
+        $validRoleIds = array_column($roles, 'id');
+
+        if ($roleId !== null && !in_array($roleId, $validRoleIds, true)) {
+            $roleId = null;
+        }
+
         $this->view('admin/users/index', [
             'pageTitle' => 'Users',
-            'items' => User::allWithRoles(),
+            'items' => User::allWithRoles('u.id ASC', $q, $roleId),
+            'roles' => $roles,
+            'roleCounts' => User::countByRole(),
+            'currentQ' => $q,
+            'currentRole' => $roleId,
         ]);
     }
 
