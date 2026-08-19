@@ -5,20 +5,76 @@ declare(strict_types=1);
 namespace App\Controllers\Staff;
 
 use App\Core\Controller;
+use App\Core\Database;
 use App\Models\Booking;
+use App\Models\BookingGuest;
+use App\Models\BookingMeal;
+use App\Models\Customer;
+use App\Models\Invoice;
 use App\Models\Payment;
+use App\Models\PaymentEvidence;
+use App\Models\Safari;
 use App\Models\Tent;
 
 class FinanceController extends Controller
 {
+    private const DATE_PATTERN = '/^\d{4}-\d{2}-\d{2}$/';
+
     public function dashboard(): void
     {
-        $payments = Payment::pendingWithEvidence();
+        $recentVerified = Payment::allWithFilters(['status' => 'verified']);
 
         $this->view('staff/finance/dashboard', [
             'pageTitle' => 'Finance Dashboard',
-            'payments' => $payments,
+            'pendingCount' => Payment::pendingCount(),
+            'verifiedToday' => Payment::verifiedTodayTotal(),
+            'revenueThisMonth' => Payment::revenueThisMonth(),
+            'outstandingTotal' => Booking::outstandingBalanceTotal(),
+            'pendingPayments' => Payment::pendingWithEvidence(10),
+            'recentVerified' => array_slice($recentVerified, 0, 5),
         ]);
+    }
+
+    public function pending(): void
+    {
+        $this->view('staff/finance/pending', [
+            'pageTitle' => 'Payment Verifications',
+            'payments' => Payment::pendingWithEvidence(),
+        ]);
+    }
+
+    public function viewSlip(int $paymentId): void
+    {
+        $evidence = PaymentEvidence::firstWhere('payment_id', $paymentId);
+
+        if (!$evidence || trim((string) ($evidence['file_path'] ?? '')) === '') {
+            http_response_code(404);
+            exit('Payment slip not found.');
+        }
+
+        $dir = dirname(__DIR__, 3) . '/storage/uploads/payment_slips';
+        $file = $dir . '/' . basename((string) $evidence['file_path']);
+
+        if (!is_file($file)) {
+            http_response_code(404);
+            exit('Payment slip file is missing.');
+        }
+
+        $mime = match (strtolower((string) pathinfo($file, PATHINFO_EXTENSION))) {
+            'jpg', 'jpeg' => 'image/jpeg',
+            'png' => 'image/png',
+            'gif' => 'image/gif',
+            'webp' => 'image/webp',
+            'pdf' => 'application/pdf',
+            default => 'application/octet-stream',
+        };
+
+        header('Content-Type: ' . $mime);
+        header('Content-Disposition: inline; filename="' . basename($file) . '"');
+        header('X-Content-Type-Options: nosniff');
+        header('Cache-Control: private, max-age=3600');
+        readfile($file);
+        exit;
     }
 
     public function verify(int $id): void
@@ -28,37 +84,52 @@ class FinanceController extends Controller
 
         if (!$payment) {
             set_flash('error', 'Payment not found.');
-            $this->redirect('/staff/finance');
+            $this->redirect('/staff/finance/pending');
         }
 
         if ($payment['status'] !== 'pending') {
             set_flash('info', 'This payment has already been processed.');
-            $this->redirect('/staff/finance');
+            $this->redirect('/staff/finance/pending');
         }
 
-        $db = \App\Core\Database::instance();
+        $db = Database::instance();
         $db->beginTransaction();
 
         try {
             Payment::update($id, ['status' => 'verified']);
 
             $booking = Booking::find((int) $payment['booking_id']);
-            $nextStatus = $payment['payment_type'] === 'deposit'
-                ? 'confirmed'
-                : ($booking['status'] === 'checked_out' ? 'completed' : $booking['status']);
+            $bookingId = (int) $booking['id'];
+            $nextStatus = $booking['status'];
 
-            Booking::update((int) $booking['id'], ['status' => $nextStatus]);
-            Tent::update((int) $booking['tent_id'], ['status' => 'occupied']);
+            if ($payment['payment_type'] === 'deposit') {
+                $nextStatus = in_array($booking['status'], ['pre_booking', 'payment_pending', 'payment_slip_uploaded', 'payment_verified'], true)
+                    ? 'confirmed'
+                    : $booking['status'];
+            } elseif ($payment['payment_type'] === 'balance') {
+                $newBalance = max(0.0, (float) $booking['balance_amount'] - (float) $payment['amount']);
+                Booking::update($bookingId, ['balance_amount' => $newBalance]);
+
+                if ($booking['status'] === 'checked_out') {
+                    $nextStatus = 'completed';
+                }
+            }
+
+            Booking::update($bookingId, ['status' => $nextStatus]);
+
+            if (!in_array($booking['status'], ['cancelled'], true)) {
+                Tent::update((int) $booking['tent_id'], ['status' => 'occupied']);
+            }
 
             $db->commit();
 
-            set_flash('success', 'Payment verified. Booking ' . $booking['booking_reference'] . ' is now confirmed.');
+            set_flash('success', 'Payment verified. Booking ' . $booking['booking_reference'] . ' is now ' . str_replace('_', ' ', $nextStatus) . '.');
         } catch (\Throwable $e) {
             $db->rollBack();
             set_flash('error', 'Could not verify payment: ' . $e->getMessage());
         }
 
-        $this->redirect('/staff/finance');
+        $this->redirect('/staff/finance/pending');
     }
 
     public function reject(int $id): void
@@ -68,37 +139,246 @@ class FinanceController extends Controller
 
         if (!$payment) {
             set_flash('error', 'Payment not found.');
-            $this->redirect('/staff/finance');
+            $this->redirect('/staff/finance/pending');
         }
 
         if ($payment['status'] !== 'pending') {
             set_flash('info', 'This payment has already been processed.');
-            $this->redirect('/staff/finance');
+            $this->redirect('/staff/finance/pending');
+        }
+
+        $reason = trim((string) ($_POST['reason'] ?? ''));
+        $note = $reason !== ''
+            ? 'Rejected: ' . $reason
+            : 'Rejected by finance officer (no reason stated).';
+
+        $evidence = PaymentEvidence::firstWhere('payment_id', $id);
+
+        if ($evidence) {
+            $existing = trim((string) $evidence['notes']);
+            PaymentEvidence::update((int) $evidence['id'], [
+                'notes' => $existing === '' ? $note : $existing . "\n" . $note,
+            ]);
+        } else {
+            PaymentEvidence::create([
+                'payment_id' => $id,
+                'file_path' => null,
+                'notes' => $note,
+            ]);
         }
 
         Payment::update($id, ['status' => 'rejected']);
         Booking::update((int) $payment['booking_id'], ['status' => 'payment_pending']);
 
         set_flash('success', 'Payment rejected. The customer can upload a new slip.');
-        $this->redirect('/staff/finance');
+        $this->redirect('/staff/finance/pending');
+    }
+
+    public function payments(): void
+    {
+        $filters = [];
+
+        $status = trim((string) ($_GET['status'] ?? ''));
+        if (in_array($status, ['pending', 'verified', 'rejected'], true)) {
+            $filters['status'] = $status;
+        }
+
+        $type = trim((string) ($_GET['type'] ?? ''));
+        if (in_array($type, ['deposit', 'balance', 'refund'], true)) {
+            $filters['type'] = $type;
+        }
+
+        $method = trim((string) ($_GET['method'] ?? ''));
+        if (in_array($method, ['bank_transfer', 'cash', 'card'], true)) {
+            $filters['method'] = $method;
+        }
+
+        $from = $this->validDateParam('from');
+        if ($from !== null) {
+            $filters['from'] = $from;
+        }
+
+        $to = $this->validDateParam('to');
+        if ($to !== null) {
+            $filters['to'] = $to;
+        }
+
+        $filters['q'] = substr(trim((string) ($_GET['q'] ?? '')), 0, 100);
+
+        $this->view('staff/finance/payments', [
+            'pageTitle' => 'Payment History',
+            'payments' => Payment::allWithFilters($filters),
+            'filters' => $filters,
+        ]);
+    }
+
+    public function bookingDetails(int $id): void
+    {
+        $booking = Booking::withDetails($id);
+
+        if (!$booking) {
+            set_flash('error', 'Booking not found.');
+            $this->redirect('/staff/finance/dashboard');
+        }
+
+        $this->view('staff/finance/booking_details', [
+            'pageTitle' => 'Booking ' . $booking['booking_reference'],
+            'booking' => $booking,
+            'customer' => Customer::findByUserId((int) $booking['user_id']),
+            'safaris' => Safari::allForBooking($id),
+            'meals' => BookingMeal::allForBooking($id),
+            'guests' => BookingGuest::allForBooking($id),
+            'payments' => Payment::allForBooking($id),
+            'invoice' => Invoice::forBooking($id),
+        ]);
+    }
+
+    public function invoice(int $id): void
+    {
+        $booking = Booking::withDetails($id);
+
+        if (!$booking) {
+            set_flash('error', 'Booking not found.');
+            $this->redirect('/staff/finance/payments');
+        }
+
+        $invoice = Invoice::forBooking($id);
+
+        if (!$invoice) {
+            set_flash('error', 'No invoice exists for this booking yet.');
+            $this->redirect('/staff/finance/booking/' . $id);
+        }
+
+        $this->view('staff/finance/invoice', [
+            'pageTitle' => 'Invoice ' . $invoice['invoice_number'],
+            'booking' => $booking,
+            'invoice' => $invoice,
+        ]);
     }
 
     public function reports(): void
     {
-        $revenueFromBookings = Booking::db()->fetch(
-            'SELECT
-                 COALESCE(SUM(CASE WHEN b.status IN (\'confirmed\',\'checked_in\',\'checked_out\',\'completed\') THEN b.total_amount ELSE 0 END), 0) AS active_revenue,
-                 COALESCE(SUM(CASE WHEN b.status IN (\'confirmed\',\'checked_in\',\'checked_out\',\'completed\') THEN b.deposit_amount ELSE 0 END), 0) AS collected_deposits,
-                 COUNT(CASE WHEN b.status IN (\'confirmed\',\'checked_in\',\'checked_out\',\'completed\') THEN 1 END) AS active_booking_count
-             FROM bookings b'
-        );
+        $from = $this->validDateParam('from') ?? date('Y-m-01');
+        $to = $this->validDateParam('to') ?? date('Y-m-d');
+
+        if ($from > $to) {
+            [$from, $to] = [$to, $from];
+        }
 
         $this->view('staff/finance/reports', [
             'pageTitle' => 'Revenue Reports',
-            'revenue' => $revenueFromBookings,
-            'monthly' => Payment::monthlyVerifiedRevenue(),
-            'verifiedTotal' => Payment::verifiedRevenue(),
-            'pendingPayments' => Payment::pendingWithEvidence(),
+            'from' => $from,
+            'to' => $to,
+            'summary' => Payment::revenueByType($from, $to),
+            'monthly' => Payment::monthlyRevenue($from, $to),
+            'outstanding' => Booking::withOutstandingBalance(),
+            'outstandingTotal' => Booking::outstandingBalanceTotal(),
         ]);
+    }
+
+    public function refundForm(int $id): void
+    {
+        $booking = Booking::withDetails($id);
+
+        if (!$booking) {
+            set_flash('error', 'Booking not found.');
+            $this->redirect('/staff/finance/payments');
+        }
+
+        if (!in_array($booking['status'], ['cancelled', 'checked_out', 'completed'], true)) {
+            set_flash('error', 'Refunds are only available for cancelled or completed bookings.');
+            $this->redirect('/staff/finance/payments');
+        }
+
+        $paid = Payment::verifiedPaidForBooking($id);
+        $base = $booking['status'] === 'cancelled' ? 0.0 : (float) $booking['total_amount'];
+        $refundable = max(0.0, $paid - $base);
+
+        $this->view('staff/finance/refund', [
+            'pageTitle' => 'Refund - ' . $booking['booking_reference'],
+            'booking' => $booking,
+            'paid' => $paid,
+            'refundable' => $refundable,
+            'payments' => Payment::allForBooking($id),
+        ]);
+    }
+
+    public function refund(): void
+    {
+        $this->requireCsrf();
+
+        $bookingId = (int) ($_POST['booking_id'] ?? 0);
+        $booking = Booking::find($bookingId);
+
+        if (!$booking) {
+            set_flash('error', 'Booking not found.');
+            $this->redirect('/staff/finance/payments');
+        }
+
+        if (!in_array($booking['status'], ['cancelled', 'checked_out', 'completed'], true)) {
+            set_flash('error', 'Refunds are only available for cancelled or completed bookings.');
+            $this->redirect('/staff/finance/payments');
+        }
+
+        $paid = Payment::verifiedPaidForBooking($bookingId);
+        $base = $booking['status'] === 'cancelled' ? 0.0 : (float) $booking['total_amount'];
+        $refundable = max(0.0, $paid - $base);
+
+        $amount = round((float) ($_POST['amount'] ?? 0), 2);
+
+        if ($amount <= 0 || $amount > $refundable) {
+            set_flash('error', 'Refund amount must be between 0.01 and ' . lkr($refundable) . '.');
+            $this->redirect('/staff/finance/refund/' . $bookingId);
+        }
+
+        $method = (string) ($_POST['payment_method'] ?? 'cash');
+        $method = in_array($method, ['cash', 'card', 'bank_transfer'], true) ? $method : 'cash';
+
+        $notes = trim((string) ($_POST['notes'] ?? ''));
+
+        $db = Database::instance();
+        $db->beginTransaction();
+
+        try {
+            $refundId = Payment::create([
+                'booking_id' => $bookingId,
+                'payment_type' => 'refund',
+                'amount' => $amount,
+                'payment_method' => $method,
+                'payment_date' => date('Y-m-d'),
+                'status' => 'verified',
+            ]);
+
+            if ($notes !== '') {
+                PaymentEvidence::create([
+                    'payment_id' => $refundId,
+                    'file_path' => null,
+                    'notes' => $notes,
+                ]);
+            }
+
+            $newBalance = min((float) $booking['total_amount'], (float) $booking['balance_amount'] + $amount);
+            Booking::update($bookingId, ['balance_amount' => $newBalance]);
+
+            $db->commit();
+
+            set_flash('success', 'Refund of ' . lkr($amount) . ' issued for booking ' . $booking['booking_reference'] . '.');
+        } catch (\Throwable $e) {
+            $db->rollBack();
+            set_flash('error', 'Could not issue refund: ' . $e->getMessage());
+        }
+
+        $this->redirect('/staff/finance/payments');
+    }
+
+    private function validDateParam(string $key): ?string
+    {
+        $value = trim((string) ($_GET[$key] ?? ''));
+
+        if ($value === '' || !preg_match(self::DATE_PATTERN, $value) || strtotime($value) === false) {
+            return null;
+        }
+
+        return $value;
     }
 }

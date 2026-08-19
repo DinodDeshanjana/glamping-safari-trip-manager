@@ -26,10 +26,13 @@ class Payment extends Model
         );
     }
 
-    public static function pendingWithEvidence(): array
+    /**
+     * Pending payments joined with booking, user and evidence.
+     * $limit of 0 means no limit.
+     */
+    public static function pendingWithEvidence(int $limit = 0): array
     {
-        return static::db()->fetchAll(
-            'SELECT p.*, b.booking_reference, b.status AS booking_status, b.deposit_amount,
+        $sql = 'SELECT p.*, b.booking_reference, b.status AS booking_status, b.deposit_amount,
                     u.full_name, u.email,
                     pe.id AS evidence_id, pe.file_path AS evidence_path, pe.notes AS evidence_notes,
                     pe.uploaded_at AS evidence_uploaded_at
@@ -38,8 +41,66 @@ class Payment extends Model
              JOIN users u ON u.id = b.user_id
              LEFT JOIN payment_evidence pe ON pe.payment_id = p.id
              WHERE p.status = \'pending\'
-             ORDER BY p.id ASC'
-        );
+             ORDER BY p.id ASC';
+
+        if ($limit > 0) {
+            $sql .= ' LIMIT ' . $limit;
+        }
+
+        return static::db()->fetchAll($sql);
+    }
+
+    public static function pendingCount(): int
+    {
+        return (int) (static::db()->fetch(
+            'SELECT COUNT(*) AS c FROM payments WHERE status = \'pending\''
+        )['c'] ?? 0);
+    }
+
+    /**
+     * Verified revenue split by payment type, optionally between two dates.
+     * Refunds are reported separately and excluded from the net total.
+     */
+    public static function revenueByType(?string $from = null, ?string $to = null): array
+    {
+        $sql = 'SELECT
+                    COALESCE(SUM(CASE WHEN payment_type = \'deposit\' THEN amount ELSE 0 END), 0) AS deposits,
+                    COALESCE(SUM(CASE WHEN payment_type = \'balance\' THEN amount ELSE 0 END), 0) AS balances,
+                    COALESCE(SUM(CASE WHEN payment_type = \'refund\' THEN amount ELSE 0 END), 0) AS refunds,
+                    COALESCE(SUM(CASE WHEN payment_type <> \'refund\' THEN amount ELSE 0 END), 0) AS total,
+                    COUNT(CASE WHEN payment_type <> \'refund\' THEN 1 END) AS payment_count
+                 FROM payments
+                 WHERE status = \'verified\'';
+
+        $params = [];
+        if ($from !== null && $from !== '') {
+            $sql .= ' AND payment_date >= ?';
+            $params[] = $from;
+        }
+        if ($to !== null && $to !== '') {
+            $sql .= ' AND payment_date <= ?';
+            $params[] = $to;
+        }
+
+        $row = static::db()->fetch($sql, $params) ?? [];
+
+        return [
+            'deposits' => (float) ($row['deposits'] ?? 0),
+            'balances' => (float) ($row['balances'] ?? 0),
+            'refunds' => (float) ($row['refunds'] ?? 0),
+            'total' => (float) ($row['total'] ?? 0),
+            'payment_count' => (int) ($row['payment_count'] ?? 0),
+        ];
+    }
+
+    public static function revenueThisMonth(): float
+    {
+        return static::revenueByType(date('Y-m-01'), date('Y-m-d'))['total'];
+    }
+
+    public static function verifiedTodayTotal(): float
+    {
+        return static::revenueByType(date('Y-m-d'), date('Y-m-d'))['total'];
     }
 
     public static function verifiedRevenue(?string $from = null, ?string $to = null): float
@@ -62,16 +123,93 @@ class Payment extends Model
         return (float) ($row['total'] ?? 0);
     }
 
-    public static function monthlyVerifiedRevenue(): array
+    public static function monthlyRevenue(?string $from = null, ?string $to = null): array
     {
-        return static::db()->fetchAll(
-            'SELECT DATE_FORMAT(p.payment_date, \'%Y-%m\') AS month,
-                    COUNT(*) AS payment_count,
-                    COALESCE(SUM(p.amount), 0) AS total
-             FROM payments p
-             WHERE p.status = \'verified\'
-             GROUP BY DATE_FORMAT(p.payment_date, \'%Y-%m\')
-             ORDER BY month DESC'
+        $sql = 'SELECT DATE_FORMAT(p.payment_date, \'%Y-%m\') AS month,
+                        COUNT(*) AS payment_count,
+                        COALESCE(SUM(p.amount), 0) AS total
+                 FROM payments p
+                 WHERE p.status = \'verified\'';
+        $params = [];
+
+        if ($from !== null && $from !== '') {
+            $sql .= ' AND p.payment_date >= ?';
+            $params[] = $from;
+        }
+        if ($to !== null && $to !== '') {
+            $sql .= ' AND p.payment_date <= ?';
+            $params[] = $to;
+        }
+
+        $sql .= ' GROUP BY DATE_FORMAT(p.payment_date, \'%Y-%m\') ORDER BY month DESC';
+
+        return static::db()->fetchAll($sql, $params);
+    }
+
+    /**
+     * All payments joined with booking / user / evidence, with optional filters.
+     * Allowed filter keys: status, type, method, from, to, q (booking ref / guest name).
+     */
+    public static function allWithFilters(array $filters = []): array
+    {
+        $sql = 'SELECT p.*, b.booking_reference, u.full_name, u.email,
+                       pe.id AS evidence_id, pe.file_path AS evidence_path, pe.notes AS evidence_notes,
+                       pe.uploaded_at AS evidence_uploaded_at
+                FROM payments p
+                JOIN bookings b ON b.id = p.booking_id
+                JOIN users u ON u.id = b.user_id
+                LEFT JOIN payment_evidence pe ON pe.payment_id = p.id
+                WHERE 1=1';
+
+        $params = [];
+
+        foreach (['status' => 'p.status', 'type' => 'p.payment_type', 'method' => 'p.payment_method'] as $key => $column) {
+            $value = trim((string) ($filters[$key] ?? ''));
+            if ($value !== '') {
+                $sql .= ' AND ' . $column . ' = ?';
+                $params[] = $value;
+            }
+        }
+
+        $from = trim((string) ($filters['from'] ?? ''));
+        if ($from !== '') {
+            $sql .= ' AND p.payment_date >= ?';
+            $params[] = $from;
+        }
+
+        $to = trim((string) ($filters['to'] ?? ''));
+        if ($to !== '') {
+            $sql .= ' AND p.payment_date <= ?';
+            $params[] = $to;
+        }
+
+        $query = trim((string) ($filters['q'] ?? ''));
+        if ($query !== '') {
+            $sql .= ' AND (b.booking_reference LIKE ? OR u.full_name LIKE ? OR u.email LIKE ?)';
+            $like = '%' . $query . '%';
+            $params[] = $like;
+            $params[] = $like;
+            $params[] = $like;
+        }
+
+        $sql .= ' ORDER BY p.id DESC LIMIT 200';
+
+        return static::db()->fetchAll($sql, $params);
+    }
+
+    /**
+     * Sum of verified deposit + balance payments for a booking (refunds excluded).
+     * Used to compute refundable amounts.
+     */
+    public static function verifiedPaidForBooking(int $bookingId): float
+    {
+        $row = static::db()->fetch(
+            'SELECT COALESCE(SUM(amount), 0) AS total
+             FROM payments
+             WHERE booking_id = ? AND status = \'verified\' AND payment_type IN (\'deposit\', \'balance\')',
+            [$bookingId]
         );
+
+        return (float) ($row['total'] ?? 0);
     }
 }
