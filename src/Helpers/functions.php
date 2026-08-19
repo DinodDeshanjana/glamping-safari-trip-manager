@@ -259,6 +259,17 @@ function format_date(?string $date): string
     return $ts ? date('d M Y', $ts) : $date;
 }
 
+function format_datetime(?string $datetime): string
+{
+    if (!$datetime) {
+        return '-';
+    }
+
+    $ts = strtotime($datetime);
+
+    return $ts ? date('d M Y H:i', $ts) : $datetime;
+}
+
 function nights_between(string $checkIn, string $checkOut): int
 {
     $diff = (int) ((strtotime($checkOut) - strtotime($checkIn)) / 86400);
@@ -323,6 +334,27 @@ function safari_package_images(int $packageId): array
 /* ---------------------------------------------------------------------
  | View helper
  | --------------------------------------------------------------------- */
+
+/**
+ * Best-effort URL for a notification's related booking, based on the
+ * current user's role. Falls back to /notifications when no booking link.
+ */
+function notification_url(array $notification): string
+{
+    $bookingId = (int) ($notification['booking_id'] ?? 0);
+
+    if ($bookingId < 1) {
+        return url('/notifications');
+    }
+
+    return match (auth_role()) {
+        'Front Office Officer' => url('/staff/front_office/booking/' . $bookingId),
+        'Finance Officer' => url('/staff/finance/booking/' . $bookingId),
+        'Safari Manager' => url('/staff/safari_manager/assign/' . $bookingId),
+        'System Administrator' => url('/admin/bookings'),
+        default => url('/booking/' . $bookingId),
+    };
+}
 
 function view(string $template, array $data = []): void
 {

@@ -10,6 +10,7 @@ use App\Models\Guide;
 use App\Models\Safari;
 use App\Models\SafariAssignment;
 use App\Models\Vehicle;
+use App\Services\NotificationService;
 use App\Services\ResourceAllocationService;
 
 class SafariManagerController extends Controller
@@ -59,6 +60,21 @@ class SafariManagerController extends Controller
 
         $result = (new ResourceAllocationService())->assignToSafari($safariId, $guideId, $vehicleId);
 
+        if ($result['ok']) {
+            $safari = Safari::find($safariId);
+            if ($safari && $safari['status'] === 'assigned') {
+                $booking = Booking::find((int) $safari['booking_id']);
+                if ($booking) {
+                    NotificationService::notifyUser(
+                        (int) $booking['user_id'],
+                        'safari_assigned',
+                        'Your safari on ' . format_date($safari['safari_date']) . ' has been assigned a guide and vehicle.',
+                        (int) $booking['id']
+                    );
+                }
+            }
+        }
+
         $result['ok'] ? set_flash('success', $result['message']) : set_flash('error', $result['message']);
 
         $this->back('/staff/safari_manager');
@@ -82,6 +98,15 @@ class SafariManagerController extends Controller
         }
 
         if ($assigned > 0) {
+            $booking = Booking::find($bookingId);
+            if ($booking) {
+                NotificationService::notifyUser(
+                    (int) $booking['user_id'],
+                    'safari_assigned',
+                    'Your safari(s) for booking ' . $booking['booking_reference'] . ' have been assigned a guide and vehicle.',
+                    (int) $booking['id']
+                );
+            }
             set_flash('success', "Auto-assignment complete: $assigned safari(s) assigned, $pending pending.");
         } elseif ($pending > 0) {
             set_flash('info', 'No resources available yet for these safaris - kept pending.');

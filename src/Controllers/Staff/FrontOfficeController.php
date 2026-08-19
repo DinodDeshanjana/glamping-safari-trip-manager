@@ -17,6 +17,7 @@ use App\Models\SafariTimeSlot;
 use App\Models\Tent;
 use App\Services\AvailabilityEngine;
 use App\Services\BookingService;
+use App\Services\NotificationService;
 use App\Services\PricingEngine;
 
 class FrontOfficeController extends Controller
@@ -66,6 +67,8 @@ class FrontOfficeController extends Controller
 
         Booking::update($id, ['status' => 'checked_in']);
         Tent::update((int) $booking['tent_id'], ['status' => 'occupied']);
+
+        NotificationService::notifyUser((int) $booking['user_id'], 'booking_checked_in', 'You have been checked in. Enjoy your stay!', $id);
 
         set_flash('success', 'Guest checked in for booking ' . $booking['booking_reference'] . '.');
         $this->redirect('/staff/front_office');
@@ -121,6 +124,8 @@ class FrontOfficeController extends Controller
 
         Booking::update($id, ['status' => 'checked_out']);
         Tent::update((int) $booking['tent_id'], ['status' => 'available']);
+
+        NotificationService::notifyUser((int) $booking['user_id'], 'booking_checked_out', 'You have been checked out. Thank you for staying with us.', $id);
 
         set_flash('success', 'Guest checked out. Invoice generated.');
         $this->redirect('/staff/front_office/check_out/' . $id);

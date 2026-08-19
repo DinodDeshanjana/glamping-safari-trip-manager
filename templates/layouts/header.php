@@ -3,10 +3,18 @@
  * Shared layout header.
  * Expects: $pageTitle (optional), $isHome (optional)
  */
+use App\Services\NotificationService;
+
 $pageTitle = $pageTitle ?? 'Yala Green Trails';
 $isHome = $isHome ?? false;
 $user = auth_user();
 $role = auth_role();
+$unreadCount = 0;
+$latestNotifications = [];
+if ($user) {
+    $unreadCount = NotificationService::unreadCountForCurrentUser();
+    $latestNotifications = NotificationService::latestForCurrentUser(5);
+}
 $currentPath = $_SERVER['REQUEST_URI'] ?? '/';
 $currentPath = explode('?', $currentPath)[0];
 $isStaff = in_array($role, ['Front Office Officer', 'Safari Manager', 'Finance Officer'], true);
@@ -275,6 +283,48 @@ $adminGroups = [
             <?php if ($user): ?>
                 <a class="hidden md:block text-sm text-stone-700 hover:text-stone-950 font-medium transition-colors" href="<?= url('/dashboard') ?>">My Bookings</a>
                 <a class="hidden md:block text-sm text-stone-700 hover:text-stone-950 font-medium transition-colors" href="<?= url('/profile') ?>">My Profile</a>
+                <div class="relative" id="notifWrap">
+                    <button id="notification-bell" type="button" aria-label="Notifications"
+                            data-csrf="<?= e(csrf_token()) ?>"
+                            data-base="<?= e(url('/notifications')) ?>"
+                            class="relative flex items-center justify-center w-9 h-9 rounded-full text-stone-700 hover:text-stone-950 hover:bg-stone-100 transition-colors">
+                        <span class="material-symbols-outlined text-[20px]">notifications</span>
+                        <?php if ($unreadCount > 0): ?>
+                            <span id="notif-badge"
+                                  class="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 rounded-full bg-red-600 text-white text-[10px] font-bold flex items-center justify-center"><?= min($unreadCount, 99) ?></span>
+                        <?php endif; ?>
+                    </button>
+                    <div id="notif-panel" class="hidden absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] bg-white rounded-xl shadow-lg border border-stone-200 z-50 overflow-hidden">
+                        <div class="px-4 py-3 border-b border-stone-200 flex items-center justify-between">
+                            <span class="font-bold text-sm text-stone-800">Notifications</span>
+                            <?php if ($unreadCount > 0): ?>
+                                <form method="post" action="<?= url('/notifications/read-all') ?>">
+                                    <?= csrf_field() ?>
+                                    <button type="submit" class="text-xs text-safari-600 hover:underline font-semibold">Mark all as read</button>
+                                </form>
+                            <?php endif; ?>
+                        </div>
+                        <ul class="max-h-80 overflow-y-auto divide-y divide-stone-100">
+                            <?php if ($latestNotifications === []): ?>
+                                <li class="px-4 py-6 text-sm text-stone-500 text-center">No notifications yet.</li>
+                            <?php else: ?>
+                                <?php foreach ($latestNotifications as $n): ?>
+                                    <li class="<?= (int) $n['is_read'] ? '' : 'bg-safari-50' ?>">
+                                        <a href="<?= e(notification_url($n)) ?>"
+                                           <?= (int) $n['is_read'] ? '' : 'onclick="markNotificationRead(' . (int) $n['id'] . '); return true;"' ?>
+                                           class="block px-4 py-3 hover:bg-stone-50">
+                                            <p class="text-sm <?= (int) $n['is_read'] ? 'text-stone-600' : 'text-stone-900 font-semibold' ?>"><?= e($n['message']) ?></p>
+                                            <p class="text-xs text-stone-400 mt-0.5"><?= e(format_datetime($n['created_at'])) ?></p>
+                                        </a>
+                                    </li>
+                                <?php endforeach; ?>
+                            <?php endif; ?>
+                        </ul>
+                        <div class="px-4 py-2.5 border-t border-stone-200 text-center">
+                            <a href="<?= url('/notifications') ?>" class="text-sm text-safari-600 hover:underline font-semibold">View all</a>
+                        </div>
+                    </div>
+                </div>
                 <?php if ($isAdmin): ?>
                     <a class="hidden md:block text-sm text-stone-900 font-bold hover:underline transition-colors" href="<?= url('/admin') ?>">Admin Panel</a>
                 <?php elseif ($isStaff): ?>
@@ -319,6 +369,54 @@ $adminGroups = [
         <?php endif; ?>
     </div>
 </header>
+
+<script>
+(function () {
+    var bell = document.getElementById('notification-bell');
+    var panel = document.getElementById('notif-panel');
+    if (!bell || !panel) { return; }
+    bell.addEventListener('click', function (e) {
+        e.stopPropagation();
+        panel.classList.toggle('hidden');
+    });
+    document.addEventListener('click', function (e) {
+        if (!panel.contains(e.target) && e.target !== bell) {
+            panel.classList.add('hidden');
+        }
+    });
+})();
+
+window.markNotificationRead = function (id) {
+    var bell = document.getElementById('notification-bell');
+    if (!bell || !bell.dataset.csrf) { return; }
+    var form = new FormData();
+    form.append('csrf_token', bell.dataset.csrf);
+    fetch(bell.dataset.base + '/' + id + '/read', {
+        method: 'POST',
+        body: form,
+        credentials: 'same-origin'
+    });
+    var badge = document.getElementById('notif-badge');
+    if (badge) {
+        var n = parseInt(badge.textContent, 10);
+        n = Math.max(0, n - 1);
+        if (n === 0) { badge.remove(); } else { badge.textContent = n; }
+    }
+    var item = document.querySelector('[data-notif-item="' + id + '"]');
+    if (item) {
+        item.classList.remove('bg-safari-50');
+        var formEl = item.querySelector('[data-notif-form]');
+        if (formEl) { formEl.remove(); }
+        var label = item.querySelector('[data-notif-unread-label]');
+        if (label) { label.remove(); }
+        var msg = item.querySelector('[data-notif-msg]');
+        if (msg) {
+            msg.classList.remove('text-stone-900', 'font-semibold');
+            msg.classList.add('text-stone-600');
+        }
+    }
+};
+</script>
 
 <?php if ($isAdminArea): ?>
     <nav class="bg-stone-900 border-b border-stone-800 shadow-lg relative z-40">

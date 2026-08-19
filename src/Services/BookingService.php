@@ -63,7 +63,7 @@ class BookingService
 
         $reference = 'BK' . date('Ymd') . strtoupper(substr(bin2hex(random_bytes(3)), 0, 4));
 
-        return Booking::create([
+        $bookingId = Booking::create([
             'booking_reference' => $reference,
             'user_id' => $userId,
             'tent_id' => $tentId,
@@ -72,6 +72,11 @@ class BookingService
             'number_of_guests' => $guests,
             'status' => 'pre_booking',
         ]);
+
+        NotificationService::notifyUser($userId, 'booking_created', 'Your booking ' . $reference . ' has been created and is pending payment.');
+        NotificationService::notifyRole('System Administrator', 'booking_created', 'New booking ' . $reference . ' from ' . ((User::find($userId)['full_name'] ?? 'a customer')) . '.');
+
+        return $bookingId;
     }
 
     /**
@@ -283,6 +288,13 @@ class BookingService
         $this->pricing->calculateTotal($bookingId);
 
         Booking::update($bookingId, ['status' => 'payment_pending']);
+
+        NotificationService::notifyUser(
+            (int) $booking['user_id'],
+            'booking_confirmed',
+            'Your booking ' . $booking['booking_reference'] . ' has been confirmed. Please upload your deposit payment slip.',
+            $bookingId
+        );
     }
 
     /**
@@ -346,6 +358,9 @@ class BookingService
         ]);
 
         Booking::update($bookingId, ['status' => 'payment_slip_uploaded']);
+
+        NotificationService::notifyRole('Finance Officer', 'payment_uploaded', 'New payment slip uploaded for booking ' . $booking['booking_reference'] . '.', $bookingId);
+        NotificationService::notifyUser((int) $booking['user_id'], 'payment_uploaded', 'Your payment slip has been uploaded and is awaiting verification.', $bookingId);
 
         return ['payment_id' => (int) $paymentId, 'file_path' => $filename];
     }

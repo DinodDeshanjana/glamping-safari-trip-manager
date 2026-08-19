@@ -15,6 +15,7 @@ use App\Models\Payment;
 use App\Models\PaymentEvidence;
 use App\Models\Safari;
 use App\Models\Tent;
+use App\Services\NotificationService;
 
 class FinanceController extends Controller
 {
@@ -123,6 +124,23 @@ class FinanceController extends Controller
 
             $db->commit();
 
+            if ($payment['payment_type'] === 'deposit') {
+                NotificationService::notifyUser(
+                    (int) $booking['user_id'],
+                    'payment_verified',
+                    'Your payment for booking ' . $booking['booking_reference'] . ' has been verified. Booking confirmed.',
+                    $bookingId
+                );
+            } else {
+                NotificationService::notifyUser(
+                    (int) $booking['user_id'],
+                    'payment_verified',
+                    'Your payment of ' . lkr((float) $payment['amount']) . ' for booking ' . $booking['booking_reference'] . ' has been verified.',
+                    $bookingId
+                );
+            }
+            NotificationService::notifyRole('System Administrator', 'payment_verified', 'Payment verified for booking ' . $booking['booking_reference'] . '.', $bookingId);
+
             set_flash('success', 'Payment verified. Booking ' . $booking['booking_reference'] . ' is now ' . str_replace('_', ' ', $nextStatus) . '.');
         } catch (\Throwable $e) {
             $db->rollBack();
@@ -169,6 +187,14 @@ class FinanceController extends Controller
 
         Payment::update($id, ['status' => 'rejected']);
         Booking::update((int) $payment['booking_id'], ['status' => 'payment_pending']);
+
+        $booking = Booking::find((int) $payment['booking_id']);
+        NotificationService::notifyUser(
+            (int) $booking['user_id'],
+            'payment_rejected',
+            'Your payment for booking ' . $booking['booking_reference'] . ' was rejected. Please upload a new slip.',
+            (int) $booking['id']
+        );
 
         set_flash('success', 'Payment rejected. The customer can upload a new slip.');
         $this->redirect('/staff/finance/pending');

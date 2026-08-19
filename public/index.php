@@ -21,6 +21,7 @@ use App\Controllers\Admin\UserController;
 use App\Controllers\AuthController;
 use App\Controllers\Customer\BookingController;
 use App\Controllers\HomeController;
+use App\Controllers\NotificationController;
 use App\Controllers\Staff\FinanceController;
 use App\Controllers\Staff\FrontOfficeController;
 use App\Controllers\Staff\SafariManagerController;
@@ -92,6 +93,12 @@ $router->post('/booking/{id}/upload-slip', [BookingController::class, 'uploadSli
 $router->get('/invoice/{id}', [BookingController::class, 'invoice'], [[AuthMiddleware::class, 'requireLogin']]);
 $router->get('/profile', [BookingController::class, 'profile'], [[AuthMiddleware::class, 'requireLogin']]);
 $router->post('/profile', [BookingController::class, 'updateProfile'], [[AuthMiddleware::class, 'requireLogin']]);
+
+/* Notifications */
+$router->get('/notifications', [NotificationController::class, 'index'], [[AuthMiddleware::class, 'requireLogin']]);
+$router->post('/notifications/read-all', [NotificationController::class, 'markAllAsRead'], [[AuthMiddleware::class, 'requireLogin']]);
+$router->post('/notifications/{id}/read', [NotificationController::class, 'markAsRead'], [[AuthMiddleware::class, 'requireLogin']]);
+$router->get('/notifications/unread-count', [NotificationController::class, 'unreadCount'], [[AuthMiddleware::class, 'requireLogin']]);
 
 /* Staff - Front Office */
 $router->get('/staff/front_office', [FrontOfficeController::class, 'dashboard'], [[RoleMiddleware::class, 'requireRole', ['Front Office Officer']]]);
