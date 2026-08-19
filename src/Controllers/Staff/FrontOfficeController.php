@@ -6,8 +6,14 @@ namespace App\Controllers\Staff;
 
 use App\Core\Controller;
 use App\Models\Booking;
+use App\Models\BookingGuest;
+use App\Models\BookingMeal;
+use App\Models\Customer;
 use App\Models\Invoice;
 use App\Models\Payment;
+use App\Models\Safari;
+use App\Models\SafariPackage;
+use App\Models\SafariTimeSlot;
 use App\Models\Tent;
 use App\Services\AvailabilityEngine;
 use App\Services\BookingService;
@@ -17,10 +23,19 @@ class FrontOfficeController extends Controller
 {
     public function dashboard(): void
     {
+        $checkIns = Booking::checkedInToday();
+        $checkOuts = Booking::checkedOutToday();
+
         $this->view('staff/front_office/dashboard', [
             'pageTitle' => 'Front Office Dashboard',
-            'checkInsToday' => Booking::checkedInToday(),
-            'checkOutsToday' => Booking::checkedOutToday(),
+            'checkInsToday' => $checkIns,
+            'checkOutsToday' => $checkOuts,
+            'arrivalsCount' => count($checkIns),
+            'departuresCount' => count($checkOuts),
+            'inHouseCount' => count(Booking::inHouse()),
+            'occupiedTents' => Tent::count('status', 'occupied'),
+            'totalTents' => Tent::count(),
+            'today' => date('Y-m-d'),
         ]);
     }
 
@@ -166,12 +181,37 @@ class FrontOfficeController extends Controller
 
     public function walkInForm(): void
     {
+        $checkIn = (string) ($_GET['check_in'] ?? '');
+        $checkOut = (string) ($_GET['check_out'] ?? '');
+        $guests = max(1, (int) ($_GET['guests'] ?? 1));
+        $selectedType = (int) ($_GET['tent_type'] ?? 0);
+
         $engine = new AvailabilityEngine();
-        $types = $engine->getAvailableTentTypes(date('Y-m-d'), date('Y-m-d', strtotime('+1 day')));
+        $types = [];
+        $tentsOfType = [];
+
+        if ($checkIn !== '' && $checkOut !== '' && $checkIn < $checkOut) {
+            $types = $engine->getAvailableTentTypes($checkIn, $checkOut, $guests);
+
+            if ($selectedType < 1 && $types !== []) {
+                $selectedType = (int) $types[0]['id'];
+            }
+
+            if ($selectedType > 0) {
+                $tentsOfType = $engine->getAvailableTentsOfType($selectedType, $checkIn, $checkOut);
+            }
+        }
 
         $this->view('staff/front_office/walkin', [
             'pageTitle' => 'Walk-in Booking',
+            'checkIn' => $checkIn,
+            'checkOut' => $checkOut,
+            'guests' => $guests,
             'types' => $types,
+            'selectedType' => $selectedType,
+            'tentsOfType' => $tentsOfType,
+            'packages' => SafariPackage::allWithSlot('name ASC'),
+            'slots' => SafariTimeSlot::allWithRange(),
         ]);
     }
 
@@ -190,6 +230,179 @@ class FrontOfficeController extends Controller
             set_flash('error', 'Could not create the walk-in booking: ' . $e->getMessage());
             $this->redirect('/staff/front_office/walkin');
         }
+    }
+
+    public function arrivals(): void
+    {
+        $bookings = Booking::upcomingArrivals();
+        $selectedDate = (string) ($_GET['date'] ?? '');
+
+        if ($selectedDate !== '') {
+            $bookings = array_values(array_filter(
+                $bookings,
+                static fn (array $b): bool => $b['check_in'] === $selectedDate
+            ));
+        }
+
+        $this->view('staff/front_office/arrivals', [
+            'pageTitle' => 'Upcoming Arrivals',
+            'bookings' => $bookings,
+            'selectedDate' => $selectedDate,
+        ]);
+    }
+
+    public function departures(): void
+    {
+        $bookings = Booking::upcomingDepartures();
+        $selectedDate = (string) ($_GET['date'] ?? '');
+
+        if ($selectedDate !== '') {
+            $bookings = array_values(array_filter(
+                $bookings,
+                static fn (array $b): bool => $b['check_out'] === $selectedDate
+            ));
+        }
+
+        $this->view('staff/front_office/departures', [
+            'pageTitle' => 'Upcoming Departures',
+            'bookings' => $bookings,
+            'selectedDate' => $selectedDate,
+        ]);
+    }
+
+    public function inHouse(): void
+    {
+        $this->view('staff/front_office/in_house', [
+            'pageTitle' => 'In-House Guests',
+            'bookings' => Booking::inHouse(),
+            'today' => date('Y-m-d'),
+        ]);
+    }
+
+    public function tentStatus(): void
+    {
+        $tents = Tent::allWithTypeAndActiveBooking();
+
+        $groups = [];
+        foreach ($tents as $tent) {
+            $groups[$tent['tent_type_name']][] = $tent;
+        }
+
+        $this->view('staff/front_office/tent_status', [
+            'pageTitle' => 'Tent Status',
+            'groups' => $groups,
+        ]);
+    }
+
+    public function safariSchedule(): void
+    {
+        $date = (string) ($_GET['date'] ?? date('Y-m-d'));
+
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) || strtotime($date) === false) {
+            $date = date('Y-m-d');
+        }
+
+        $this->view('staff/front_office/safari_schedule', [
+            'pageTitle' => 'Safari Schedule',
+            'date' => $date,
+            'safaris' => Safari::scheduleForDate($date),
+            'prevDate' => date('Y-m-d', strtotime($date . ' -1 day')),
+            'nextDate' => date('Y-m-d', strtotime($date . ' +1 day')),
+        ]);
+    }
+
+    public function reports(): void
+    {
+        $today = date('Y-m-d');
+        $db = Booking::db();
+
+        $arrivals = (int) ($db->fetch(
+            'SELECT COUNT(*) AS c FROM bookings
+             WHERE check_in = ? AND status IN (\'payment_verified\', \'confirmed\')',
+            [$today]
+        )['c'] ?? 0);
+
+        $departures = (int) ($db->fetch(
+            'SELECT COUNT(*) AS c FROM bookings
+             WHERE check_out = ? AND status IN (\'checked_in\', \'confirmed\')',
+            [$today]
+        )['c'] ?? 0);
+
+        $inHouse = (int) ($db->fetch(
+            'SELECT COUNT(*) AS c FROM bookings WHERE status = \'checked_in\''
+        )['c'] ?? 0);
+
+        $tentStats = $db->fetch(
+            'SELECT COUNT(*) AS total_tents,
+                    COALESCE(SUM(CASE WHEN status = \'occupied\' THEN 1 ELSE 0 END), 0) AS occupied_tents
+             FROM tents'
+        );
+        $totalTents = (int) ($tentStats['total_tents'] ?? 0);
+        $occupiedTents = (int) ($tentStats['occupied_tents'] ?? 0);
+        $occupancyRate = $totalTents > 0 ? round($occupiedTents / $totalTents * 100, 1) : 0.0;
+
+        $payments = $db->fetch(
+            'SELECT COALESCE(SUM(CASE WHEN payment_type = \'deposit\' THEN amount ELSE 0 END), 0) AS deposits,
+                    COALESCE(SUM(CASE WHEN payment_type = \'balance\' THEN amount ELSE 0 END), 0) AS balances,
+                    COALESCE(SUM(CASE WHEN payment_method IN (\'cash\', \'card\') THEN amount ELSE 0 END), 0) AS walkin
+             FROM payments
+             WHERE payment_date = ? AND status = \'verified\'',
+            [$today]
+        );
+
+        $todayPayments = Payment::db()->fetchAll(
+            'SELECT p.*, b.booking_reference, u.full_name
+             FROM payments p
+             JOIN bookings b ON b.id = p.booking_id
+             JOIN users u ON u.id = b.user_id
+             WHERE p.payment_date = ? AND p.status = \'verified\'
+             ORDER BY p.id DESC',
+            [$today]
+        );
+
+        $this->view('staff/front_office/reports', [
+            'pageTitle' => 'Front Office Reports',
+            'today' => $today,
+            'arrivals' => $arrivals,
+            'departures' => $departures,
+            'inHouse' => $inHouse,
+            'occupancyRate' => $occupancyRate,
+            'occupiedTents' => $occupiedTents,
+            'totalTents' => $totalTents,
+            'depositsCollected' => (float) ($payments['deposits'] ?? 0),
+            'balanceCollected' => (float) ($payments['balances'] ?? 0),
+            'walkinRevenue' => (float) ($payments['walkin'] ?? 0),
+            'todayPayments' => $todayPayments,
+            'monthly' => Payment::monthlyVerifiedRevenue(),
+        ]);
+    }
+
+    public function search(): void
+    {
+        $query = trim((string) ($_GET['q'] ?? ''));
+        $results = $query === '' ? [] : Booking::search($query);
+
+        $this->view('staff/front_office/search', [
+            'pageTitle' => 'Search Bookings',
+            'query' => $query,
+            'results' => $results,
+        ]);
+    }
+
+    public function viewBooking(int $id): void
+    {
+        $booking = $this->findBooking($id);
+        $customer = Customer::findByUserId((int) $booking['user_id']);
+
+        $this->view('staff/front_office/booking_view', [
+            'pageTitle' => 'Booking ' . $booking['booking_reference'],
+            'booking' => $booking,
+            'customer' => $customer,
+            'safaris' => Safari::allForBooking($id),
+            'meals' => BookingMeal::allForBooking($id),
+            'guests' => BookingGuest::allForBooking($id),
+            'payments' => Payment::allForBooking($id),
+        ]);
     }
 
     private function findBooking(int $id): array

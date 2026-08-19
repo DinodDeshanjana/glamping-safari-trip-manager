@@ -135,4 +135,81 @@ class Booking extends Model
              ORDER BY b.id ASC'
         );
     }
+
+    public static function upcomingArrivals(int $days = 14): array
+    {
+        $end = date('Y-m-d', strtotime('+' . $days . ' days'));
+
+        return static::db()->fetchAll(
+            'SELECT b.*, u.full_name, u.email, u.phone,
+                    t.tent_number, tt.name AS tent_type_name,
+                    (SELECT GROUP_CONCAT(DISTINCT g.dietary_notes SEPARATOR \'; \')
+                     FROM booking_guests bg
+                     JOIN guests g ON g.id = bg.guest_id
+                     WHERE bg.booking_id = b.id
+                       AND g.dietary_notes IS NOT NULL
+                       AND g.dietary_notes <> \'\') AS special_requests
+             FROM bookings b
+             JOIN users u ON u.id = b.user_id
+             JOIN tents t ON t.id = b.tent_id
+             JOIN tent_types tt ON tt.id = t.tent_type_id
+             WHERE b.check_in BETWEEN CURDATE() AND ?
+               AND b.status IN (\'payment_verified\', \'confirmed\')
+             ORDER BY b.check_in ASC, t.tent_number ASC',
+            [$end]
+        );
+    }
+
+    public static function upcomingDepartures(int $days = 14): array
+    {
+        $end = date('Y-m-d', strtotime('+' . $days . ' days'));
+
+        return static::db()->fetchAll(
+            'SELECT b.*, u.full_name, u.email, u.phone,
+                    t.tent_number, tt.name AS tent_type_name
+             FROM bookings b
+             JOIN users u ON u.id = b.user_id
+             JOIN tents t ON t.id = b.tent_id
+             JOIN tent_types tt ON tt.id = t.tent_type_id
+             WHERE b.check_out BETWEEN CURDATE() AND ?
+               AND b.status IN (\'checked_in\', \'confirmed\')
+             ORDER BY b.check_out ASC, t.tent_number ASC',
+            [$end]
+        );
+    }
+
+    public static function inHouse(): array
+    {
+        return static::db()->fetchAll(
+            'SELECT b.*, u.full_name, u.email, u.phone,
+                    t.tent_number, tt.name AS tent_type_name
+             FROM bookings b
+             JOIN users u ON u.id = b.user_id
+             JOIN tents t ON t.id = b.tent_id
+             JOIN tent_types tt ON tt.id = t.tent_type_id
+             WHERE b.status = \'checked_in\'
+             ORDER BY b.check_out ASC, t.tent_number ASC'
+        );
+    }
+
+    public static function search(string $query): array
+    {
+        $like = '%' . $query . '%';
+
+        return static::db()->fetchAll(
+            'SELECT b.*, u.full_name, u.email, u.phone,
+                    t.tent_number, tt.name AS tent_type_name
+             FROM bookings b
+             JOIN users u ON u.id = b.user_id
+             JOIN tents t ON t.id = b.tent_id
+             JOIN tent_types tt ON tt.id = t.tent_type_id
+             WHERE b.booking_reference LIKE ?
+                OR u.full_name LIKE ?
+                OR u.email LIKE ?
+                OR u.phone LIKE ?
+             ORDER BY b.created_at DESC
+             LIMIT 50',
+            [$like, $like, $like, $like]
+        );
+    }
 }

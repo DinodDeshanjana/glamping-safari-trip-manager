@@ -99,6 +99,14 @@ $router->post('/staff/front_office/payment/{id}', [FrontOfficeController::class,
 $router->get('/staff/front_office/invoice/{id}', [FrontOfficeController::class, 'invoice'], [[RoleMiddleware::class, 'requireRole', ['Front Office Officer']]]);
 $router->get('/staff/front_office/walkin', [FrontOfficeController::class, 'walkInForm'], [[RoleMiddleware::class, 'requireRole', ['Front Office Officer']]]);
 $router->post('/staff/front_office/walkin', [FrontOfficeController::class, 'walkInCreate'], [[RoleMiddleware::class, 'requireRole', ['Front Office Officer']]]);
+$router->get('/staff/front_office/arrivals', [FrontOfficeController::class, 'arrivals'], [[RoleMiddleware::class, 'requireRole', ['Front Office Officer']]]);
+$router->get('/staff/front_office/departures', [FrontOfficeController::class, 'departures'], [[RoleMiddleware::class, 'requireRole', ['Front Office Officer']]]);
+$router->get('/staff/front_office/in-house', [FrontOfficeController::class, 'inHouse'], [[RoleMiddleware::class, 'requireRole', ['Front Office Officer']]]);
+$router->get('/staff/front_office/tent-status', [FrontOfficeController::class, 'tentStatus'], [[RoleMiddleware::class, 'requireRole', ['Front Office Officer']]]);
+$router->get('/staff/front_office/safari-schedule', [FrontOfficeController::class, 'safariSchedule'], [[RoleMiddleware::class, 'requireRole', ['Front Office Officer']]]);
+$router->get('/staff/front_office/reports', [FrontOfficeController::class, 'reports'], [[RoleMiddleware::class, 'requireRole', ['Front Office Officer']]]);
+$router->get('/staff/front_office/search', [FrontOfficeController::class, 'search'], [[RoleMiddleware::class, 'requireRole', ['Front Office Officer']]]);
+$router->get('/staff/front_office/booking/{id}', [FrontOfficeController::class, 'viewBooking'], [[RoleMiddleware::class, 'requireRole', ['Front Office Officer']]]);
 
 /* Staff - Safari Manager */
 $router->get('/staff/safari_manager', [SafariManagerController::class, 'dashboard'], [[RoleMiddleware::class, 'requireRole', ['Safari Manager']]]);
@@ -108,7 +116,10 @@ $router->post('/staff/safari_manager/assign/booking', [SafariManagerController::
 
 /* Staff - Finance */
 $router->get('/staff/finance', [FinanceController::class, 'dashboard'], [[RoleMiddleware::class, 'requireRole', ['Finance Officer']]]);
+<<<<<<< HEAD
 $router->get('/staff/finance/pending', [FinanceController::class, 'pending'], [[RoleMiddleware::class, 'requireRole', ['Finance Officer']]]);
+=======
+>>>>>>> frontofficer
 $router->get('/staff/finance/slip/{id}', [FinanceController::class, 'viewSlip'], [[RoleMiddleware::class, 'requireRole', ['Finance Officer']]]);
 $router->post('/staff/finance/verify/{id}', [FinanceController::class, 'verify'], [[RoleMiddleware::class, 'requireRole', ['Finance Officer']]]);
 $router->post('/staff/finance/reject/{id}', [FinanceController::class, 'reject'], [[RoleMiddleware::class, 'requireRole', ['Finance Officer']]]);

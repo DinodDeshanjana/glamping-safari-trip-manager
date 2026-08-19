@@ -22,4 +22,25 @@ class Tent extends Model
             [$id]
         );
     }
+
+    public static function allWithTypeAndActiveBooking(): array
+    {
+        return static::db()->fetchAll(
+            'SELECT t.*, tt.name AS tent_type_name, tt.capacity, tt.has_ac,
+                    tt.has_private_bath, tt.has_private_pool,
+                    (SELECT b.id FROM bookings b
+                     WHERE b.tent_id = t.id
+                       AND b.status IN (\'payment_verified\', \'confirmed\', \'checked_in\')
+                       AND b.check_in <= CURDATE() AND b.check_out > CURDATE()
+                     ORDER BY b.id DESC LIMIT 1) AS active_booking_id,
+                    (SELECT b.booking_reference FROM bookings b
+                     WHERE b.tent_id = t.id
+                       AND b.status IN (\'payment_verified\', \'confirmed\', \'checked_in\')
+                       AND b.check_in <= CURDATE() AND b.check_out > CURDATE()
+                     ORDER BY b.id DESC LIMIT 1) AS active_booking_reference
+             FROM tents t
+             JOIN tent_types tt ON tt.id = t.tent_type_id
+             ORDER BY tt.name ASC, t.tent_number ASC'
+        );
+    }
 }

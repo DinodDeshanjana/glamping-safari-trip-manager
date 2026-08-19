@@ -40,7 +40,7 @@ class AuthController extends Controller
         $intended = $_SESSION['intended'] ?? null;
         unset($_SESSION['intended']);
 
-        if ($intended && str_starts_with($intended, '/')) {
+        if ($intended && str_starts_with($intended, '/') && !str_starts_with($intended, '//')) {
             $base = base_path();
             if ($base !== '' && str_starts_with($intended, $base)) {
                 $intended = substr($intended, strlen($base));
@@ -87,7 +87,7 @@ class AuthController extends Controller
         }
 
         if ($errors !== []) {
-            set_old($_POST);
+            set_old(array_diff_key($_POST, ['password' => true, 'password_confirmation' => true]));
             foreach ($errors as $error) {
                 set_flash('error', $error);
             }

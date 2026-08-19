@@ -361,6 +361,18 @@ class BookingService
         $db->beginTransaction();
 
         try {
+            $tentId = (int) ($data['tent_id'] ?? 0);
+            $checkIn = (string) ($data['check_in'] ?? '');
+            $checkOut = (string) ($data['check_out'] ?? '');
+
+            if ($tentId < 1 || $checkIn === '' || $checkOut === '' || $checkIn >= $checkOut) {
+                throw new \DomainException('Please choose your dates and click "Show Available Tents" first.');
+            }
+
+            if (!$this->availability->isTentAvailable($tentId, $checkIn, $checkOut)) {
+                throw new \DomainException('Sorry, that tent is no longer available for these dates.');
+            }
+
             $user = User::findByEmail((string) $data['customer_email']);
 
             if (!$user) {
@@ -390,7 +402,7 @@ class BookingService
                     (int) $data['safari_package_id'],
                     (int) $data['time_slot_id'],
                     (string) $data['safari_date'],
-                    (int) $data['number_of_guests']
+                    (int) ($data['safari_guests'] ?? $data['number_of_guests'])
                 );
             }
 
@@ -399,7 +411,7 @@ class BookingService
                     $bookingId,
                     (int) $data['meal_plan_id'],
                     ($data['meal_date'] ?? '') === '' ? null : (string) $data['meal_date'],
-                    (int) $data['number_of_guests']
+                    (int) ($data['meal_guests'] ?? $data['number_of_guests'])
                 );
             }
 
