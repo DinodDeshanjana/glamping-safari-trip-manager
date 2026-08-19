@@ -13,10 +13,7 @@ use App\Models\Customer;
 use App\Models\Invoice;
 use App\Models\Payment;
 use App\Models\PaymentEvidence;
-<<<<<<< HEAD
 use App\Models\Safari;
-=======
->>>>>>> frontofficer
 use App\Models\Tent;
 
 class FinanceController extends Controller
@@ -257,40 +254,6 @@ class FinanceController extends Controller
             'booking' => $booking,
             'invoice' => $invoice,
         ]);
-    }
-
-    public function viewSlip(int $paymentId): void
-    {
-        $evidence = PaymentEvidence::firstWhere('payment_id', $paymentId);
-
-        if (!$evidence || trim((string) ($evidence['file_path'] ?? '')) === '') {
-            http_response_code(404);
-            exit('Payment slip not found.');
-        }
-
-        $dir = dirname(__DIR__, 3) . '/storage/uploads/payment_slips';
-        $file = $dir . '/' . basename((string) $evidence['file_path']);
-
-        if (!is_file($file)) {
-            http_response_code(404);
-            exit('Payment slip file is missing.');
-        }
-
-        $mime = match (strtolower((string) pathinfo($file, PATHINFO_EXTENSION))) {
-            'jpg', 'jpeg' => 'image/jpeg',
-            'png' => 'image/png',
-            'gif' => 'image/gif',
-            'webp' => 'image/webp',
-            'pdf' => 'application/pdf',
-            default => 'application/octet-stream',
-        };
-
-        header('Content-Type: ' . $mime);
-        header('Content-Disposition: inline; filename="' . basename($file) . '"');
-        header('X-Content-Type-Options: nosniff');
-        header('Cache-Control: private, max-age=3600');
-        readfile($file);
-        exit;
     }
 
     public function reports(): void
