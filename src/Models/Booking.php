@@ -96,6 +96,32 @@ class Booking extends Model
         );
     }
 
+    public static function withOutstandingBalance(): array
+    {
+        return static::db()->fetchAll(
+            'SELECT b.*, u.full_name, u.email, t.tent_number, tt.name AS tent_type_name
+             FROM bookings b
+             JOIN users u ON u.id = b.user_id
+             JOIN tents t ON t.id = b.tent_id
+             JOIN tent_types tt ON tt.id = t.tent_type_id
+             WHERE b.balance_amount > 0
+               AND b.status IN (\'confirmed\', \'payment_verified\', \'checked_in\')
+             ORDER BY b.balance_amount DESC'
+        );
+    }
+
+    public static function outstandingBalanceTotal(): float
+    {
+        $row = static::db()->fetch(
+            'SELECT COALESCE(SUM(balance_amount), 0) AS total
+             FROM bookings
+             WHERE balance_amount > 0
+               AND status IN (\'confirmed\', \'payment_verified\', \'checked_in\')'
+        );
+
+        return (float) ($row['total'] ?? 0);
+    }
+
     public static function checkedOutToday(): array
     {
         return static::db()->fetchAll(

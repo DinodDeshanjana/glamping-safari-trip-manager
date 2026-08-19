@@ -108,9 +108,16 @@ $router->post('/staff/safari_manager/assign/booking', [SafariManagerController::
 
 /* Staff - Finance */
 $router->get('/staff/finance', [FinanceController::class, 'dashboard'], [[RoleMiddleware::class, 'requireRole', ['Finance Officer']]]);
+$router->get('/staff/finance/pending', [FinanceController::class, 'pending'], [[RoleMiddleware::class, 'requireRole', ['Finance Officer']]]);
+$router->get('/staff/finance/slip/{id}', [FinanceController::class, 'viewSlip'], [[RoleMiddleware::class, 'requireRole', ['Finance Officer']]]);
 $router->post('/staff/finance/verify/{id}', [FinanceController::class, 'verify'], [[RoleMiddleware::class, 'requireRole', ['Finance Officer']]]);
 $router->post('/staff/finance/reject/{id}', [FinanceController::class, 'reject'], [[RoleMiddleware::class, 'requireRole', ['Finance Officer']]]);
+$router->get('/staff/finance/payments', [FinanceController::class, 'payments'], [[RoleMiddleware::class, 'requireRole', ['Finance Officer']]]);
+$router->get('/staff/finance/booking/{id}', [FinanceController::class, 'bookingDetails'], [[RoleMiddleware::class, 'requireRole', ['Finance Officer']]]);
+$router->get('/staff/finance/invoice/{id}', [FinanceController::class, 'invoice'], [[RoleMiddleware::class, 'requireRole', ['Finance Officer']]]);
 $router->get('/staff/finance/reports', [FinanceController::class, 'reports'], [[RoleMiddleware::class, 'requireRole', ['Finance Officer']]]);
+$router->get('/staff/finance/refund/{id}', [FinanceController::class, 'refundForm'], [[RoleMiddleware::class, 'requireRole', ['Finance Officer']]]);
+$router->post('/staff/finance/refund', [FinanceController::class, 'refund'], [[RoleMiddleware::class, 'requireRole', ['Finance Officer']]]);
 
 /* Admin */
 $router->get('/admin', [AdminController::class, 'dashboard'], [[RoleMiddleware::class, 'requireAdmin']]);
