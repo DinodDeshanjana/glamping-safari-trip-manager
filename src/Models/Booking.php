@@ -12,6 +12,7 @@ class Booking extends Model
     protected static array $fillable = [
         'booking_reference', 'user_id', 'tent_id', 'check_in', 'check_out', 'number_of_guests',
         'total_amount', 'deposit_amount', 'balance_amount', 'promo_code', 'discount_amount', 'status',
+        'cancellation_reason',
     ];
 
     public static function withDetails(int|string $id): ?array
@@ -106,6 +107,48 @@ class Booking extends Model
         $sql .= ' ORDER BY b.created_at DESC';
 
         return static::db()->fetchAll($sql, $params);
+    }
+
+    public static function recent(int $limit = 5): array
+    {
+        return static::db()->fetchAll(
+            'SELECT b.*, u.full_name, u.email,
+                    t.tent_number, tt.name AS tent_type_name
+             FROM bookings b
+             JOIN users u ON u.id = b.user_id
+             JOIN tents t ON t.id = b.tent_id
+             JOIN tent_types tt ON tt.id = t.tent_type_id
+             ORDER BY b.created_at DESC
+             LIMIT ' . (int) $limit
+        );
+    }
+
+    public static function arrivalsToday(): array
+    {
+        return static::db()->fetchAll(
+            'SELECT b.*, u.full_name, u.email, t.tent_number, tt.name AS tent_type_name
+             FROM bookings b
+             JOIN users u ON u.id = b.user_id
+             JOIN tents t ON t.id = b.tent_id
+             JOIN tent_types tt ON tt.id = t.tent_type_id
+             WHERE b.check_in = CURDATE()
+               AND b.status NOT IN (\'cancelled\', \'completed\', \'checked_out\')
+             ORDER BY b.id ASC'
+        );
+    }
+
+    public static function departuresToday(): array
+    {
+        return static::db()->fetchAll(
+            'SELECT b.*, u.full_name, u.email, t.tent_number, tt.name AS tent_type_name
+             FROM bookings b
+             JOIN users u ON u.id = b.user_id
+             JOIN tents t ON t.id = b.tent_id
+             JOIN tent_types tt ON tt.id = t.tent_type_id
+             WHERE b.check_out = CURDATE()
+               AND b.status NOT IN (\'cancelled\', \'completed\')
+             ORDER BY b.id ASC'
+        );
     }
 
     public static function byDateRange(string $checkIn, string $checkOut, array $statuses = []): array

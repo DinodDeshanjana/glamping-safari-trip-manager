@@ -1,7 +1,33 @@
 <?php include __DIR__ . '/../layouts/header.php'; ?>
 
+<?php
+$backUrl = '/dashboard';
+$backLabel = '&larr; Back to my bookings';
+if ($isStaffViewer) {
+    $backLabel = '&larr; Back';
+    switch (auth_role()) {
+        case 'System Administrator':
+            $backUrl = '/admin/bookings';
+            $backLabel = '&larr; Back to all bookings';
+            break;
+        case 'Front Office Officer':
+            $backUrl = '/staff/front_office';
+            $backLabel = '&larr; Back to front office';
+            break;
+        case 'Safari Manager':
+            $backUrl = '/staff/safari_manager';
+            $backLabel = '&larr; Back to safari manager';
+            break;
+        case 'Finance Officer':
+            $backUrl = '/staff/finance';
+            $backLabel = '&larr; Back to finance';
+            break;
+    }
+}
+?>
+
 <div class="max-w-4xl mx-auto px-4 py-10">
-    <a href="<?= url('/dashboard') ?>" class="text-safari-600 text-sm hover:underline">&larr; Back to my bookings</a>
+    <a href="<?= url($backUrl) ?>" class="text-safari-600 text-sm hover:underline"><?= $backLabel ?></a>
 
     <div class="flex items-center justify-between mt-4 mb-6">
         <h1 class="text-2xl font-bold text-safari-800">Booking <?= e($booking['booking_reference']) ?></h1>
@@ -13,6 +39,9 @@
         <div class="bg-white rounded-xl shadow border border-stone-200 p-6">
             <h2 class="font-bold text-safari-800 mb-4">Stay Details</h2>
             <dl class="text-sm space-y-2">
+                <?php if ($isStaffViewer): ?>
+                    <div class="flex justify-between"><dt class="text-stone-500">Customer</dt><dd class="font-semibold"><?= e($booking['full_name']) ?><br><span class="text-xs font-normal text-stone-500"><?= e($booking['email']) ?></span></dd></div>
+                <?php endif; ?>
                 <div class="flex justify-between"><dt class="text-stone-500">Tent</dt><dd class="font-semibold"><?= e($booking['tent_number']) ?> - <?= e($booking['tent_type_name']) ?></dd></div>
                 <div class="flex justify-between"><dt class="text-stone-500">Check-in</dt><dd><?= e(format_date($booking['check_in'])) ?></dd></div>
                 <div class="flex justify-between"><dt class="text-stone-500">Check-out</dt><dd><?= e(format_date($booking['check_out'])) ?></dd></div>
@@ -131,7 +160,7 @@
         </div>
     <?php endif; ?>
 
-    <?php if ($canUploadSlip): ?>
+    <?php if (!$isStaffViewer && $canUploadSlip): ?>
         <div class="bg-white rounded-xl shadow border border-stone-200 p-6 mt-6">
             <h2 class="font-bold text-safari-800 mb-1">Upload payment slip</h2>
             <p class="text-xs text-stone-500 mb-4">JPG, PNG or PDF only. Maximum 2MB.</p>
@@ -144,7 +173,7 @@
                 </button>
             </form>
         </div>
-    <?php elseif ($slipAwaitingVerification): ?>
+    <?php elseif (!$isStaffViewer && $slipAwaitingVerification): ?>
         <div class="bg-white rounded-xl shadow border border-stone-200 p-6 mt-6">
             <h2 class="font-bold text-safari-800 mb-1">Payment slip</h2>
             <p class="text-sm text-stone-500">

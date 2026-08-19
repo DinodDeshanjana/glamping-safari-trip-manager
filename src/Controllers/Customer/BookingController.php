@@ -67,7 +67,7 @@ class BookingController extends Controller
 
     public function details(int $id): void
     {
-        $booking = $this->ownBooking($id);
+        $booking = $this->viewableBooking($id);
         $payments = Payment::allForBooking($id);
 
         $this->view('customer/booking_details', [
@@ -78,8 +78,9 @@ class BookingController extends Controller
             'guests' => BookingGuest::allForBooking($id),
             'payments' => $payments,
             'invoice' => Invoice::forBooking($id),
-            'canUploadSlip' => $this->needsSlipUpload($booking, $payments),
-            'slipAwaitingVerification' => $this->slipAwaitingVerification($booking, $payments),
+            'canUploadSlip' => !$this->isStaffViewer() && $this->needsSlipUpload($booking, $payments),
+            'slipAwaitingVerification' => !$this->isStaffViewer() && $this->slipAwaitingVerification($booking, $payments),
+            'isStaffViewer' => $this->isStaffViewer(),
         ]);
     }
 
@@ -650,6 +651,28 @@ class BookingController extends Controller
         }
 
         return $booking;
+    }
+
+    /**
+     * Booking visible to the owner, or to any staff/admin role (read-only view).
+     * Mutating actions still go through ownBooking().
+     */
+    private function viewableBooking(int $id): array
+    {
+        $booking = Booking::withDetails($id);
+
+        if (!$booking || (!$this->isStaffViewer() && (int) $booking['user_id'] !== (int) auth_id())) {
+            http_response_code(404);
+            $this->view('errors/404', ['pageTitle' => 'Not Found']);
+            exit;
+        }
+
+        return $booking;
+    }
+
+    private function isStaffViewer(): bool
+    {
+        return in_array(auth_role(), ['Front Office Officer', 'Safari Manager', 'Finance Officer', 'System Administrator'], true);
     }
 
     /**

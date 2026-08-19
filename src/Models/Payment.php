@@ -58,6 +58,31 @@ class Payment extends Model
     }
 
     /**
+     * Pending payments that have been waiting longer than the given number of
+     * hours (measured from evidence upload, falling back to payment date).
+     */
+    public static function stalePending(int $hours = 24, int $limit = 0): array
+    {
+        $sql = 'SELECT p.*, b.booking_reference, b.status AS booking_status, b.deposit_amount,
+                    u.full_name, u.email,
+                    pe.id AS evidence_id, pe.file_path AS evidence_path, pe.notes AS evidence_notes,
+                    pe.uploaded_at AS evidence_uploaded_at
+             FROM payments p
+             JOIN bookings b ON b.id = p.booking_id
+             JOIN users u ON u.id = b.user_id
+             LEFT JOIN payment_evidence pe ON pe.payment_id = p.id
+             WHERE p.status = \'pending\'
+               AND COALESCE(pe.uploaded_at, p.payment_date) < (NOW() - INTERVAL ? HOUR)
+             ORDER BY p.id ASC';
+
+        if ($limit > 0) {
+            $sql .= ' LIMIT ' . (int) $limit;
+        }
+
+        return static::db()->fetchAll($sql, [$hours]);
+    }
+
+    /**
      * Verified revenue split by payment type, optionally between two dates.
      * Refunds are reported separately and excluded from the net total.
      */

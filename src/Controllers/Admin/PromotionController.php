@@ -89,8 +89,13 @@ class PromotionController extends Controller
     public function destroy(int $id): void
     {
         $this->requireCsrf();
-        Promotion::delete($id);
-        set_flash('success', 'Promotion deleted.');
+
+        try {
+            Promotion::delete($id);
+            set_flash('success', 'Promotion deleted.');
+        } catch (\PDOException $e) {
+            set_flash('error', 'Cannot delete: this promotion is referenced by other data.');
+        }
         $this->redirect('/admin/promotions');
     }
 

@@ -99,8 +99,13 @@ class TentController extends Controller
     public function destroy(int $id): void
     {
         $this->requireCsrf();
-        Tent::delete($id);
-        set_flash('success', 'Tent deleted.');
+
+        try {
+            Tent::delete($id);
+            set_flash('success', 'Tent deleted.');
+        } catch (\PDOException $e) {
+            set_flash('error', 'Cannot delete: this tent is referenced by bookings or other data.');
+        }
         $this->redirect('/admin/tents');
     }
 

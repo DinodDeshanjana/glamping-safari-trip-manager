@@ -7,12 +7,19 @@ namespace App\Controllers\Admin;
 use App\Core\Controller;
 use App\Models\Booking;
 use App\Models\Payment;
+use App\Models\Safari;
 use App\Models\SystemSetting;
 use App\Models\Tent;
 use App\Models\User;
+use App\Services\NotificationService;
 
 class AdminController extends Controller
 {
+    private const BOOKING_STATUSES = [
+        'pre_booking', 'payment_pending', 'payment_slip_uploaded', 'payment_verified',
+        'confirmed', 'checked_in', 'checked_out', 'completed', 'cancelled',
+    ];
+
     public function dashboard(): void
     {
         $stats = Booking::db()->fetch(
@@ -25,12 +32,40 @@ class AdminController extends Controller
              FROM bookings b'
         );
 
+        $totalTents = Tent::count();
+        $occupiedTents = Tent::count('status', 'occupied');
+
+        $monthly = Payment::monthlyRevenue(
+            date('Y-m-01', strtotime('-5 months')),
+            date('Y-m-d')
+        );
+        $revenueMap = [];
+        foreach ($monthly as $row) {
+            $revenueMap[$row['month']] = (float) $row['total'];
+        }
+        $revenueSeries = [];
+        for ($i = 5; $i >= 0; $i--) {
+            $monthKey = date('Y-m', strtotime('-' . $i . ' months', strtotime(date('Y-m-01'))));
+            $revenueSeries[] = [
+                'month' => $monthKey,
+                'label' => date('M Y', strtotime($monthKey . '-01')),
+                'total' => $revenueMap[$monthKey] ?? 0.0,
+            ];
+        }
+
         $this->view('admin/dashboard', [
             'pageTitle' => 'Admin Dashboard',
             'stats' => $stats,
             'userCount' => User::count(),
-            'tentCount' => Tent::count(),
+            'tentCount' => $totalTents,
+            'occupancyPercent' => $totalTents > 0 ? round(($occupiedTents / $totalTents) * 100, 1) : 0,
             'pendingPayments' => Payment::count('status', 'pending'),
+            'stalePayments' => Payment::stalePending(24),
+            'arrivalsToday' => Booking::arrivalsToday(),
+            'departuresToday' => Booking::departuresToday(),
+            'unassignedSafaris' => Safari::unassigned(),
+            'recentBookings' => Booking::recent(5),
+            'revenueSeries' => $revenueSeries,
             'today' => date('Y-m-d'),
         ]);
     }
@@ -41,9 +76,13 @@ class AdminController extends Controller
 
     public function bookings(): void
     {
+        $status = trim((string) ($_GET['status'] ?? ''));
+        $status = in_array($status, self::BOOKING_STATUSES, true) ? $status : null;
+
         $this->view('admin/bookings', [
             'pageTitle' => 'All Bookings',
-            'bookings' => Booking::allWithDetails(),
+            'bookings' => Booking::allWithDetails($status),
+            'currentStatus' => $status ?? '',
         ]);
     }
 
@@ -52,6 +91,8 @@ class AdminController extends Controller
         $this->requireCsrf();
 
         $id = (int) ($_POST['booking_id'] ?? 0);
+        $reason = trim((string) ($_POST['cancellation_reason'] ?? ''));
+        $refundOverride = isset($_POST['refund_override']);
         $booking = Booking::find($id);
 
         if (!$booking) {
@@ -64,8 +105,30 @@ class AdminController extends Controller
             $this->redirect('/admin/bookings');
         }
 
-        Booking::update($id, ['status' => 'cancelled']);
+        if ($reason === '') {
+            set_flash('error', 'A cancellation reason is required.');
+            $this->redirect('/admin/bookings');
+        }
+
+        $fullyPaid = (float) $booking['total_amount'] > 0 && (float) $booking['balance_amount'] <= 0;
+
+        if ($fullyPaid && !$refundOverride) {
+            set_flash('error', 'This booking is fully paid. Tick the refund confirmation to cancel it.');
+            $this->redirect('/admin/bookings');
+        }
+
+        Booking::update($id, [
+            'status' => 'cancelled',
+            'cancellation_reason' => $reason,
+        ]);
         Tent::update((int) $booking['tent_id'], ['status' => 'available']);
+
+        NotificationService::notifyUser(
+            (int) $booking['user_id'],
+            'booking_cancelled',
+            'Your booking ' . $booking['booking_reference'] . ' was cancelled. Reason: ' . $reason,
+            $id
+        );
 
         set_flash('success', 'Booking ' . $booking['booking_reference'] . ' cancelled.');
         $this->redirect('/admin/bookings');
@@ -108,14 +171,82 @@ class AdminController extends Controller
             $this->redirect('/admin/payments');
         }
 
+        if (!$this->paymentIsStale($payment)) {
+            set_flash('error', 'This payment is not yet 24 hours old. Override is only allowed after 24 hours.');
+            $this->redirect('/admin/payments');
+        }
+
         Payment::update($id, ['status' => 'verified']);
 
         $booking = Booking::find((int) $payment['booking_id']);
         Booking::update((int) $booking['id'], ['status' => 'confirmed']);
         Tent::update((int) $booking['tent_id'], ['status' => 'occupied']);
 
+        NotificationService::notifyUser(
+            (int) $booking['user_id'],
+            'payment_verified',
+            'Your payment for booking ' . $booking['booking_reference'] . ' was verified by the administrator.',
+            (int) $booking['id']
+        );
+
         set_flash('success', 'Payment overridden to verified. Booking confirmed.');
         $this->redirect('/admin/payments');
+    }
+
+    public function rejectPayment(int $id): void
+    {
+        $this->requireCsrf();
+        $payment = Payment::find($id);
+
+        if (!$payment) {
+            set_flash('error', 'Payment not found.');
+            $this->redirect('/admin/payments');
+        }
+
+        if ($payment['status'] !== 'pending') {
+            set_flash('info', 'Payment already processed.');
+            $this->redirect('/admin/payments');
+        }
+
+        if (!$this->paymentIsStale($payment)) {
+            set_flash('error', 'This payment is not yet 24 hours old. Override is only allowed after 24 hours.');
+            $this->redirect('/admin/payments');
+        }
+
+        Payment::update($id, ['status' => 'rejected']);
+
+        $booking = Booking::find((int) $payment['booking_id']);
+        Booking::update((int) $booking['id'], ['status' => 'payment_pending']);
+
+        NotificationService::notifyUser(
+            (int) $booking['user_id'],
+            'payment_rejected',
+            'Your payment for booking ' . $booking['booking_reference'] . ' was rejected by the administrator. Please upload a new slip.',
+            (int) $booking['id']
+        );
+
+        set_flash('success', 'Payment rejected. The customer can upload a new slip.');
+        $this->redirect('/admin/payments');
+    }
+
+    /**
+     * True when the payment has been awaiting verification for at least 24 hours.
+     * Age is measured from the evidence upload, falling back to the payment date.
+     */
+    private function paymentIsStale(array $payment): bool
+    {
+        $now = time();
+        $uploaded = strtotime((string) ($payment['evidence_uploaded_at'] ?? ''));
+
+        if (!$uploaded) {
+            $uploaded = strtotime((string) ($payment['payment_date'] ?? ''));
+        }
+
+        if (!$uploaded) {
+            return false;
+        }
+
+        return ($now - $uploaded) >= 24 * 3600;
     }
 
     /* -----------------------------------------------------------------

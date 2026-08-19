@@ -83,7 +83,23 @@ class TentTypeController extends Controller
     public function destroy(int $id): void
     {
         $this->requireCsrf();
-        TentType::delete($id);
+
+        $images = TentTypeImage::forType($id);
+
+        try {
+            TentType::delete($id);
+        } catch (\PDOException $e) {
+            set_flash('error', 'Cannot delete: this tent type is referenced by tents or other data.');
+            $this->redirect('/admin/tent-types');
+        }
+
+        foreach ($images as $image) {
+            $file = $this->localPath($image['image_path']);
+            if ($file !== null && is_file($file)) {
+                @unlink($file);
+            }
+        }
+
         set_flash('success', 'Tent type deleted.');
         $this->redirect('/admin/tent-types');
     }

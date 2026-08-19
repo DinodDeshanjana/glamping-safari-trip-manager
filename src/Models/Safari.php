@@ -72,6 +72,29 @@ class Safari extends Model
         );
     }
 
+    public static function unassigned(int $limit = 0): array
+    {
+        $sql = 'SELECT s.*, sp.name AS package_name, b.booking_reference,
+                        st.slot_name, st.start_time, st.end_time
+                 FROM safaris s
+                 JOIN safari_packages sp ON sp.id = s.safari_package_id
+                 JOIN safari_time_slots st ON st.id = s.time_slot_id
+                 JOIN bookings b ON b.id = s.booking_id
+                 WHERE s.status IN (\'scheduled\', \'assigned\')
+                   AND s.safari_date >= CURDATE()
+                   AND NOT EXISTS (
+                       SELECT 1 FROM safari_assignments sa
+                       WHERE sa.safari_id = s.id AND sa.status = \'assigned\'
+                   )
+                 ORDER BY s.safari_date ASC, st.start_time ASC';
+
+        if ($limit > 0) {
+            $sql .= ' LIMIT ' . (int) $limit;
+        }
+
+        return static::db()->fetchAll($sql);
+    }
+
     public static function scheduleForDate(string $date): array
     {
         return static::db()->fetchAll(

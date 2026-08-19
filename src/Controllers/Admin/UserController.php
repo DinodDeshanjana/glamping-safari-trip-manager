@@ -151,8 +151,12 @@ class UserController extends Controller
             $this->redirect('/admin/users');
         }
 
-        User::delete($id);
-        set_flash('success', 'User deleted.');
+        try {
+            User::delete($id);
+            set_flash('success', 'User deleted.');
+        } catch (\PDOException $e) {
+            set_flash('error', 'Cannot delete: this user is referenced by other data.');
+        }
         $this->redirect('/admin/users');
     }
 }

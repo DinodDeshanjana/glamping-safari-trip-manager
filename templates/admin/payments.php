@@ -35,14 +35,42 @@
                                 </p>
                             </div>
                             <?php if ($p['stale']): ?>
-                                <form method="post" action="<?= url('/admin/payments/verify/' . (int) $p['id']) ?>">
-                                    <?= csrf_field() ?>
-                                    <button type="submit" class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold px-4 py-2 rounded-lg">
-                                        ✓ Override &amp; Verify
-                                    </button>
-                                </form>
+                                <div class="flex flex-col sm:flex-row gap-2 shrink-0">
+                                    <form method="post" action="<?= url('/admin/payments/verify/' . (int) $p['id']) ?>">
+                                        <?= csrf_field() ?>
+                                        <button type="submit" class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold px-4 py-2 rounded-lg">
+                                            ✓ Override &amp; Verify
+                                        </button>
+                                    </form>
+                                    <form method="post" action="<?= url('/admin/payments/reject/' . (int) $p['id']) ?>"
+                                          onsubmit="return confirm('Reject this payment? The customer will be asked to upload a new slip.');">
+                                        <?= csrf_field() ?>
+                                        <button type="submit" class="bg-red-600 hover:bg-red-700 text-white text-sm font-semibold px-4 py-2 rounded-lg">
+                                            ✕ Reject
+                                        </button>
+                                    </form>
+                                </div>
                             <?php endif; ?>
                         </div>
+
+                        <?php if (!empty($p['evidence_path']) || !empty($p['evidence_notes'])): ?>
+                            <div class="mt-4 border-t border-stone-100 pt-4 grid sm:grid-cols-2 gap-4">
+                                <?php if (!empty($p['evidence_path'])): ?>
+                                    <a href="<?= url($p['evidence_path']) ?>" target="_blank" rel="noopener"
+                                       class="group flex items-center gap-3 text-xs text-safari-700 hover:text-safari-800 font-semibold">
+                                        <img src="<?= url($p['evidence_path']) ?>" alt="Payment slip"
+                                             class="w-24 h-16 object-cover rounded-lg border border-stone-200 shadow-sm group-hover:opacity-80 transition-opacity">
+                                        <span>View uploaded slip</span>
+                                    </a>
+                                <?php endif; ?>
+                                <?php if (!empty($p['evidence_notes'])): ?>
+                                    <div class="text-xs text-stone-600">
+                                        <span class="font-semibold text-stone-500">Customer notes:</span>
+                                        <p class="mt-0.5 whitespace-pre-line"><?= e($p['evidence_notes']) ?></p>
+                                    </div>
+                                <?php endif; ?>
+                            </div>
+                        <?php endif; ?>
                     </div>
                 <?php endforeach; ?>
             </div>

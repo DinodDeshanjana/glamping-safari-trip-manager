@@ -86,7 +86,23 @@ class SafariPackageController extends Controller
     public function destroy(int $id): void
     {
         $this->requireCsrf();
-        SafariPackage::delete($id);
+
+        $images = SafariPackageImage::forPackage($id);
+
+        try {
+            SafariPackage::delete($id);
+        } catch (\PDOException $e) {
+            set_flash('error', 'Cannot delete: this safari package is referenced by safaris or other data.');
+            $this->redirect('/admin/safari-packages');
+        }
+
+        foreach ($images as $image) {
+            $file = $this->localPath($image['image_path']);
+            if ($file !== null && is_file($file)) {
+                @unlink($file);
+            }
+        }
+
         set_flash('success', 'Safari package deleted.');
         $this->redirect('/admin/safari-packages');
     }

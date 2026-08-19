@@ -81,8 +81,13 @@ class MealPlanController extends Controller
     public function destroy(int $id): void
     {
         $this->requireCsrf();
-        MealPlan::delete($id);
-        set_flash('success', 'Meal plan deleted.');
+
+        try {
+            MealPlan::delete($id);
+            set_flash('success', 'Meal plan deleted.');
+        } catch (\PDOException $e) {
+            set_flash('error', 'Cannot delete: this meal plan is referenced by bookings or other data.');
+        }
         $this->redirect('/admin/meal-plans');
     }
 

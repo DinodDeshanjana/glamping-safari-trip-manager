@@ -144,6 +144,7 @@ $router->get('/admin/bookings', [AdminController::class, 'bookings'], [[RoleMidd
 $router->post('/admin/bookings/cancel', [AdminController::class, 'cancelBooking'], [[RoleMiddleware::class, 'requireAdmin']]);
 $router->get('/admin/payments', [AdminController::class, 'payments'], [[RoleMiddleware::class, 'requireAdmin']]);
 $router->post('/admin/payments/verify/{id}', [AdminController::class, 'verifyPayment'], [[RoleMiddleware::class, 'requireAdmin']]);
+$router->post('/admin/payments/reject/{id}', [AdminController::class, 'rejectPayment'], [[RoleMiddleware::class, 'requireAdmin']]);
 $router->get('/admin/settings', [AdminController::class, 'settings'], [[RoleMiddleware::class, 'requireAdmin']]);
 $router->post('/admin/settings', [AdminController::class, 'saveSettings'], [[RoleMiddleware::class, 'requireAdmin']]);
 
