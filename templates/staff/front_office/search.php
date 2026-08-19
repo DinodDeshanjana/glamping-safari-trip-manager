@@ -56,6 +56,9 @@
                             </td>
                             <td class="px-4 py-3 text-right font-semibold"><?= lkr($b['balance_amount']) ?></td>
                             <td class="px-4 py-3 text-right whitespace-nowrap">
+                                <a href="<?= url('/staff/front_office/booking/' . (int) $b['id']) ?>"
+                                   class="text-safari-600 font-semibold text-xs hover:underline">View</a>
+                                &middot;
                                 <?php if (in_array($b['status'], ['confirmed', 'payment_verified'], true)): ?>
                                     <a href="<?= url('/staff/front_office/check_in/' . (int) $b['id']) ?>"
                                        class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">

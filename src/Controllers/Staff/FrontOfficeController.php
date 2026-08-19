@@ -6,6 +6,9 @@ namespace App\Controllers\Staff;
 
 use App\Core\Controller;
 use App\Models\Booking;
+use App\Models\BookingGuest;
+use App\Models\BookingMeal;
+use App\Models\Customer;
 use App\Models\Invoice;
 use App\Models\Payment;
 use App\Models\Safari;
@@ -383,6 +386,22 @@ class FrontOfficeController extends Controller
             'pageTitle' => 'Search Bookings',
             'query' => $query,
             'results' => $results,
+        ]);
+    }
+
+    public function viewBooking(int $id): void
+    {
+        $booking = $this->findBooking($id);
+        $customer = Customer::findByUserId((int) $booking['user_id']);
+
+        $this->view('staff/front_office/booking_view', [
+            'pageTitle' => 'Booking ' . $booking['booking_reference'],
+            'booking' => $booking,
+            'customer' => $customer,
+            'safaris' => Safari::allForBooking($id),
+            'meals' => BookingMeal::allForBooking($id),
+            'guests' => BookingGuest::allForBooking($id),
+            'payments' => Payment::allForBooking($id),
         ]);
     }
 

@@ -50,7 +50,10 @@
                                 <span class="text-xs font-semibold px-2 py-1 rounded-full bg-emerald-100 text-emerald-800"><?= $daysLeft ?> days</span>
                             <?php endif; ?>
                         </td>
-                        <td class="px-4 py-3 text-right">
+                        <td class="px-4 py-3 text-right whitespace-nowrap">
+                            <a href="<?= url('/staff/front_office/booking/' . (int) $b['id']) ?>"
+                               class="text-safari-600 font-semibold text-xs hover:underline">View</a>
+                            &middot;
                             <a href="<?= url('/staff/front_office/check_out/' . (int) $b['id']) ?>"
                                class="bg-amber-500 hover:bg-amber-400 text-safari-900 text-xs font-semibold px-3 py-1.5 rounded-lg">
                                 Check Out

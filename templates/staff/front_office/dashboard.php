@@ -69,7 +69,10 @@
                             </td>
                             <td class="px-4 py-3"><?= e($b['tent_number']) ?> - <?= e($b['tent_type_name']) ?></td>
                             <td class="px-4 py-3"><?= e(str_replace('_', ' ', $b['status'])) ?></td>
-                            <td class="px-4 py-3 text-right">
+                            <td class="px-4 py-3 text-right whitespace-nowrap">
+                                <a href="<?= url('/staff/front_office/booking/' . (int) $b['id']) ?>"
+                                   class="text-safari-600 font-semibold text-xs hover:underline">View</a>
+                                &middot;
                                 <?php if ($b['status'] === 'checked_in'): ?>
                                     <span class="text-xs text-stone-400">Already in</span>
                                 <?php else: ?>
@@ -110,7 +113,10 @@
                             </td>
                             <td class="px-4 py-3"><?= e($b['tent_number']) ?></td>
                             <td class="px-4 py-3"><?= lkr($b['balance_amount']) ?></td>
-                            <td class="px-4 py-3 text-right">
+                            <td class="px-4 py-3 text-right whitespace-nowrap">
+                                <a href="<?= url('/staff/front_office/booking/' . (int) $b['id']) ?>"
+                                   class="text-safari-600 font-semibold text-xs hover:underline">View</a>
+                                &middot;
                                 <?php if ($b['status'] === 'checked_out'): ?>
                                     <a href="<?= url('/staff/front_office/check_out/' . (int) $b['id']) ?>"
                                        class="text-safari-600 text-xs font-semibold hover:underline">View / Invoice</a>

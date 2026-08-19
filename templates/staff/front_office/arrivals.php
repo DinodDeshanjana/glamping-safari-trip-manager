@@ -41,6 +41,7 @@
                     <th class="px-4 py-2">Payment</th>
                     <th class="px-4 py-2 text-right">Balance</th>
                     <th class="px-4 py-2">Special Requests</th>
+                    <th class="px-4 py-2">Actions</th>
                 </tr>
                 </thead>
                 <tbody class="divide-y divide-stone-100">
@@ -63,6 +64,14 @@
                         </td>
                         <td class="px-4 py-3 text-right font-semibold"><?= lkr($b['balance_amount']) ?></td>
                         <td class="px-4 py-3 text-xs text-stone-500"><?= e($b['special_requests']) ?></td>
+                        <td class="px-4 py-3">
+                            <a href="<?= url('/staff/front_office/booking/' . (int) $b['id']) ?>"
+                               class="text-safari-600 font-semibold text-xs hover:underline">View</a>
+                            <?php if ($b['status'] === 'confirmed'): ?>
+                                &middot; <a href="<?= url('/staff/front_office/check_in/' . (int) $b['id']) ?>"
+                                           class="text-emerald-600 font-semibold text-xs hover:underline">Check In</a>
+                            <?php endif; ?>
+                        </td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>

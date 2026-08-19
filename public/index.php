@@ -106,6 +106,7 @@ $router->get('/staff/front_office/tent-status', [FrontOfficeController::class, '
 $router->get('/staff/front_office/safari-schedule', [FrontOfficeController::class, 'safariSchedule'], [[RoleMiddleware::class, 'requireRole', ['Front Office Officer']]]);
 $router->get('/staff/front_office/reports', [FrontOfficeController::class, 'reports'], [[RoleMiddleware::class, 'requireRole', ['Front Office Officer']]]);
 $router->get('/staff/front_office/search', [FrontOfficeController::class, 'search'], [[RoleMiddleware::class, 'requireRole', ['Front Office Officer']]]);
+$router->get('/staff/front_office/booking/{id}', [FrontOfficeController::class, 'viewBooking'], [[RoleMiddleware::class, 'requireRole', ['Front Office Officer']]]);
 
 /* Staff - Safari Manager */
 $router->get('/staff/safari_manager', [SafariManagerController::class, 'dashboard'], [[RoleMiddleware::class, 'requireRole', ['Safari Manager']]]);

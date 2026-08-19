@@ -67,6 +67,9 @@
                             <?php endif; ?>
                         </td>
                         <td class="px-4 py-3 text-right">
+                            <a href="<?= url('/staff/front_office/booking/' . (int) $b['id']) ?>"
+                               class="text-safari-600 font-semibold text-xs hover:underline">View</a>
+                            &middot;
                             <?php if ($b['status'] === 'checked_in'): ?>
                                 <a href="<?= url('/staff/front_office/check_out/' . (int) $b['id']) ?>"
                                    class="bg-amber-500 hover:bg-amber-400 text-safari-900 text-xs font-semibold px-3 py-1.5 rounded-lg">
