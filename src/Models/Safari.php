@@ -50,8 +50,20 @@ class Safari extends Model
         );
     }
 
-    public static function pendingByDate(string $orderBy = 'ASC'): array
+    public static function pendingByDate(string $orderBy = 'ASC', ?string $dateFrom = null, ?string $dateTo = null): array
     {
+        $conditions = ["s.status IN ('scheduled', 'assigned')"];
+        $params = [];
+
+        if ($dateFrom !== null) {
+            $conditions[] = 's.safari_date >= ?';
+            $params[] = $dateFrom;
+        }
+        if ($dateTo !== null) {
+            $conditions[] = 's.safari_date <= ?';
+            $params[] = $dateTo;
+        }
+
         return static::db()->fetchAll(
             'SELECT s.*, sp.name AS package_name, b.booking_reference, b.check_in, b.check_out,
                     st.slot_name, st.start_time, st.end_time,
@@ -67,8 +79,9 @@ class Safari extends Model
              LEFT JOIN safari_assignments sa ON sa.safari_id = s.id
              LEFT JOIN guides g ON g.id = sa.guide_id
              LEFT JOIN vehicles v ON v.id = sa.vehicle_id
-             WHERE s.status IN (\'scheduled\', \'assigned\')
-             ORDER BY s.safari_date ' . $orderBy . ', st.start_time ASC'
+             WHERE ' . implode(' AND ', $conditions) . '
+             ORDER BY s.safari_date ' . $orderBy . ', st.start_time ASC',
+            $params
         );
     }
 

@@ -8,7 +8,7 @@ use App\Core\Controller;
 use App\Models\Booking;
 use App\Models\Guide;
 use App\Models\Safari;
-use App\Models\SafariAssignment;
+use App\Models\SafariPackage;
 use App\Models\Vehicle;
 use App\Services\NotificationService;
 use App\Services\ResourceAllocationService;
@@ -17,11 +17,58 @@ class SafariManagerController extends Controller
 {
     public function dashboard(): void
     {
-        $safaris = Safari::pendingByDate();
+        $today = date('Y-m-d');
+        $dateParam = (string) ($_GET['date'] ?? 'today');
+        $mode = 'today';
+        $dateFrom = null;
+        $dateTo = null;
+        $viewDate = $today;
+
+        if ($dateParam === 'all') {
+            $mode = 'all';
+            $viewDate = null;
+        } elseif ($dateParam === 'upcoming') {
+            $mode = 'upcoming';
+            $dateFrom = $today;
+            $viewDate = null;
+        } elseif (preg_match('/^\d{4}-\d{2}-\d{2}$/', $dateParam) && strtotime($dateParam) !== false) {
+            $mode = 'date';
+            $dateFrom = $dateParam;
+            $dateTo = $dateParam;
+            $viewDate = $dateParam;
+        }
+
+        $safaris = Safari::pendingByDate('ASC', $dateFrom, $dateTo);
 
         $grouped = [];
         foreach ($safaris as $safari) {
             $grouped[$safari['safari_date']][] = $safari;
+        }
+
+        $pending = 0;
+        $assigned = 0;
+        foreach ($safaris as $safari) {
+            if (($safari['assignment_status'] ?? '') === 'assigned') {
+                $assigned++;
+            } else {
+                $pending++;
+            }
+        }
+
+        $allocation = new ResourceAllocationService();
+        $busyGuides = [];
+        $busyVehicles = [];
+        foreach ($safaris as $safari) {
+            $busyGuides[(int) $safari['id']] = $allocation->getBusyGuideIds(
+                (string) $safari['safari_date'],
+                (int) $safari['time_slot_id'],
+                (int) $safari['id']
+            );
+            $busyVehicles[(int) $safari['id']] = $allocation->getBusyVehicleIds(
+                (string) $safari['safari_date'],
+                (int) $safari['time_slot_id'],
+                (int) $safari['id']
+            );
         }
 
         $this->view('staff/safari_manager/dashboard', [
@@ -29,6 +76,17 @@ class SafariManagerController extends Controller
             'grouped' => $grouped,
             'guides' => Guide::all('name ASC'),
             'vehicles' => Vehicle::all('name ASC'),
+            'busyGuides' => $busyGuides,
+            'busyVehicles' => $busyVehicles,
+            'stats' => [
+                'total' => count($safaris),
+                'pending' => $pending,
+                'assigned' => $assigned,
+                'unassigned' => count(Safari::unassigned()),
+            ],
+            'mode' => $mode,
+            'viewDate' => $viewDate,
+            'today' => $today,
         ]);
     }
 
@@ -41,12 +99,32 @@ class SafariManagerController extends Controller
             $this->redirect('/staff/safari_manager');
         }
 
+        $safaris = Safari::allForBooking($id);
+
+        $allocation = new ResourceAllocationService();
+        $busyGuides = [];
+        $busyVehicles = [];
+        foreach ($safaris as $safari) {
+            $busyGuides[(int) $safari['id']] = $allocation->getBusyGuideIds(
+                (string) $safari['safari_date'],
+                (int) $safari['time_slot_id'],
+                (int) $safari['id']
+            );
+            $busyVehicles[(int) $safari['id']] = $allocation->getBusyVehicleIds(
+                (string) $safari['safari_date'],
+                (int) $safari['time_slot_id'],
+                (int) $safari['id']
+            );
+        }
+
         $this->view('staff/safari_manager/assign_resources', [
             'pageTitle' => 'Assign Resources - ' . $booking['booking_reference'],
             'booking' => $booking,
-            'safaris' => Safari::allForBooking($id),
+            'safaris' => $safaris,
             'guides' => Guide::all('name ASC'),
             'vehicles' => Vehicle::all('name ASC'),
+            'busyGuides' => $busyGuides,
+            'busyVehicles' => $busyVehicles,
         ]);
     }
 
@@ -117,13 +195,41 @@ class SafariManagerController extends Controller
         $this->back('/staff/safari_manager');
     }
 
-    public function assignment(int $safariId): void
+    public function updateStatus(): void
     {
-        $assignment = SafariAssignment::forSafari($safariId);
+        $this->requireCsrf();
 
-        $this->view('staff/safari_manager/assignment', [
-            'pageTitle' => 'Assignment Detail',
-            'assignment' => $assignment,
-        ]);
+        $safariId = (int) ($_POST['safari_id'] ?? 0);
+        $newStatus = (string) ($_POST['new_status'] ?? '');
+
+        $allowed = [
+            'ready' => ['assigned'],
+            'in_progress' => ['assigned', 'ready'],
+            'completed' => ['in_progress'],
+        ];
+
+        $safari = Safari::find($safariId);
+
+        if (!$safari || !isset($allowed[$newStatus]) || !in_array($safari['status'], $allowed[$newStatus], true)) {
+            set_flash('error', 'Invalid safari status transition.');
+            $this->back('/staff/safari_manager');
+        }
+
+        Safari::update($safariId, ['status' => $newStatus]);
+
+        $package = SafariPackage::find((int) $safari['safari_package_id']);
+        $booking = Booking::find((int) $safari['booking_id']);
+
+        if ($booking) {
+            NotificationService::notifyUser(
+                (int) $booking['user_id'],
+                'safari_status',
+                'Your safari (' . ($package['name'] ?? 'safari') . ') is now ' . str_replace('_', ' ', $newStatus) . '.',
+                (int) $booking['id']
+            );
+        }
+
+        set_flash('success', 'Safari marked as ' . str_replace('_', ' ', $newStatus) . '.');
+        $this->back('/staff/safari_manager');
     }
 }

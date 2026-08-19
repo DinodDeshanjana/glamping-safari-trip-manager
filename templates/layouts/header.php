@@ -17,16 +17,19 @@ if ($user) {
 }
 $currentPath = $_SERVER['REQUEST_URI'] ?? '/';
 $currentPath = explode('?', $currentPath)[0];
+$basePath = base_path();
+if ($basePath !== '' && str_starts_with($currentPath, $basePath)) {
+    $currentPath = substr($currentPath, strlen($basePath));
+}
 $isStaff = in_array($role, ['Front Office Officer', 'Safari Manager', 'Finance Officer'], true);
 $isFrontOffice = $role === 'Front Office Officer';
+$isSafariManager = can('Safari Manager');
 $isAdmin = $role === 'System Administrator';
 $isAdminArea = $isAdmin && str_starts_with($currentPath, '/admin');
-$adminActive = static function (string $prefix): bool {
-    global $currentPath;
+$adminActive = static function (string $prefix) use ($currentPath): bool {
     return $currentPath === $prefix || str_starts_with($currentPath, $prefix . '/');
 };
-$staffActive = static function (string $prefix): bool {
-    global $currentPath;
+$staffActive = static function (string $prefix) use ($currentPath): bool {
     return $currentPath === $prefix || str_starts_with($currentPath, $prefix . '/');
 };
 $frontOfficeLinks = [
@@ -456,6 +459,30 @@ window.markNotificationRead = function (id) {
                         <?= $link[0] ?>
                     </a>
                 <?php endforeach; ?>
+            </div>
+        </div>
+    </nav>
+<?php endif; ?>
+
+<?php if ($isSafariManager): ?>
+    <nav class="bg-stone-800 border-b border-stone-700 shadow-lg relative z-40">
+        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 py-3">
+            <div class="flex items-center gap-1 overflow-x-auto pb-1">
+                <span class="hidden md:flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-accent-gold shrink-0 mr-4">
+                    <span class="material-symbols-outlined text-[17px]">pets</span> Safari Manager
+                </span>
+                <a href="<?= url('/staff/safari_manager') ?>"
+                   class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors shrink-0
+                          <?= $staffActive('/staff/safari_manager') ? 'bg-accent-gold text-stone-900' : 'text-stone-300 hover:text-white hover:bg-stone-700' ?>">
+                    <span class="material-symbols-outlined text-[15px]">dashboard</span>
+                    Dashboard
+                </a>
+                <a href="<?= url('/staff/front_office/safari-schedule') ?>"
+                   class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors shrink-0
+                          <?= $staffActive('/staff/front_office/safari-schedule') ? 'bg-accent-gold text-stone-900' : 'text-stone-300 hover:text-white hover:bg-stone-700' ?>">
+                    <span class="material-symbols-outlined text-[15px]">event_note</span>
+                    Safari Schedule
+                </a>
             </div>
         </div>
     </nav>

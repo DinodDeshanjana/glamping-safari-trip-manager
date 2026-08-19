@@ -114,7 +114,7 @@ $router->get('/staff/front_office/arrivals', [FrontOfficeController::class, 'arr
 $router->get('/staff/front_office/departures', [FrontOfficeController::class, 'departures'], [[RoleMiddleware::class, 'requireRole', ['Front Office Officer']]]);
 $router->get('/staff/front_office/in-house', [FrontOfficeController::class, 'inHouse'], [[RoleMiddleware::class, 'requireRole', ['Front Office Officer']]]);
 $router->get('/staff/front_office/tent-status', [FrontOfficeController::class, 'tentStatus'], [[RoleMiddleware::class, 'requireRole', ['Front Office Officer']]]);
-$router->get('/staff/front_office/safari-schedule', [FrontOfficeController::class, 'safariSchedule'], [[RoleMiddleware::class, 'requireRole', ['Front Office Officer']]]);
+$router->get('/staff/front_office/safari-schedule', [FrontOfficeController::class, 'safariSchedule'], [[RoleMiddleware::class, 'requireRole', ['Front Office Officer', 'Safari Manager']]]);
 $router->get('/staff/front_office/reports', [FrontOfficeController::class, 'reports'], [[RoleMiddleware::class, 'requireRole', ['Front Office Officer']]]);
 $router->get('/staff/front_office/search', [FrontOfficeController::class, 'search'], [[RoleMiddleware::class, 'requireRole', ['Front Office Officer']]]);
 $router->get('/staff/front_office/booking/{id}', [FrontOfficeController::class, 'viewBooking'], [[RoleMiddleware::class, 'requireRole', ['Front Office Officer']]]);
@@ -124,6 +124,7 @@ $router->get('/staff/safari_manager', [SafariManagerController::class, 'dashboar
 $router->get('/staff/safari_manager/assign/{id}', [SafariManagerController::class, 'showAssign'], [[RoleMiddleware::class, 'requireRole', ['Safari Manager']]]);
 $router->post('/staff/safari_manager/assign/safari', [SafariManagerController::class, 'assignSafari'], [[RoleMiddleware::class, 'requireRole', ['Safari Manager']]]);
 $router->post('/staff/safari_manager/assign/booking', [SafariManagerController::class, 'assignBooking'], [[RoleMiddleware::class, 'requireRole', ['Safari Manager']]]);
+$router->post('/staff/safari_manager/update-status', [SafariManagerController::class, 'updateStatus'], [[RoleMiddleware::class, 'requireRole', ['Safari Manager']]]);
 
 /* Staff - Finance */
 $router->get('/staff/finance', [FinanceController::class, 'dashboard'], [[RoleMiddleware::class, 'requireRole', ['Finance Officer']]]);

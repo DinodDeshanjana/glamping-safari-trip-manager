@@ -52,9 +52,11 @@
                                 <label class="block text-xs font-medium text-stone-500 mb-1">Guide</label>
                                 <select name="guide_id" class="border border-stone-300 rounded-lg px-3 py-2 text-sm">
                                     <option value="">-- Select --</option>
+                                    <?php $busyGuidesIds = $busyGuides[(int) $s['id']] ?? []; ?>
                                     <?php foreach ($guides as $guide): ?>
-                                        <option value="<?= (int) $guide['id'] ?>" <?= (int) ($s['guide_id'] ?? 0) === (int) $guide['id'] ? 'selected' : '' ?>>
-                                            <?= e($guide['name']) ?>
+                                        <?php $isBusy = in_array((int) $guide['id'], $busyGuidesIds, true); ?>
+                                        <option value="<?= (int) $guide['id'] ?>" <?= (int) ($s['guide_id'] ?? 0) === (int) $guide['id'] ? 'selected' : '' ?> <?= $isBusy ? 'disabled' : '' ?>>
+                                            <?= e($guide['name']) ?><?= $isBusy ? ' (busy)' : '' ?>
                                         </option>
                                     <?php endforeach; ?>
                                 </select>
@@ -63,9 +65,12 @@
                                 <label class="block text-xs font-medium text-stone-500 mb-1">Vehicle</label>
                                 <select name="vehicle_id" class="border border-stone-300 rounded-lg px-3 py-2 text-sm">
                                     <option value="">-- Select --</option>
+                                    <?php $busyVehiclesIds = $busyVehicles[(int) $s['id']] ?? []; ?>
                                     <?php foreach ($vehicles as $vehicle): ?>
-                                        <option value="<?= (int) $vehicle['id'] ?>" <?= (int) ($s['vehicle_id'] ?? 0) === (int) $vehicle['id'] ? 'selected' : '' ?>>
-                                            <?= e($vehicle['name']) ?>
+                                        <?php $isBusy = in_array((int) $vehicle['id'], $busyVehiclesIds, true); ?>
+                                        <?php $tooSmall = (int) $vehicle['capacity'] < (int) $s['guest_count']; ?>
+                                        <option value="<?= (int) $vehicle['id'] ?>" <?= (int) ($s['vehicle_id'] ?? 0) === (int) $vehicle['id'] ? 'selected' : '' ?> <?= ($isBusy || $tooSmall) ? 'disabled' : '' ?>>
+                                            <?= e($vehicle['name']) ?> (<?= (int) $vehicle['capacity'] ?> seats)<?= $isBusy ? ' - busy' : ($tooSmall ? ' - too small' : '') ?>
                                         </option>
                                     <?php endforeach; ?>
                                 </select>

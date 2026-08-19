@@ -8,6 +8,7 @@ use App\Core\Database;
 use App\Models\Guide;
 use App\Models\Safari;
 use App\Models\SafariAssignment;
+use App\Models\SafariTimeSlot;
 use App\Models\Vehicle;
 
 /**
@@ -89,7 +90,7 @@ class ResourceAllocationService
                 return ['ok' => false, 'message' => 'Selected guide does not exist.'];
             }
             if (!$this->isGuideFree($guideId, (string) $safari['safari_date'], (int) $safari['time_slot_id'], $safariId)) {
-                return ['ok' => false, 'message' => 'That guide is already assigned to another safari in the same date and time slot.'];
+                return ['ok' => false, 'message' => 'That guide is already assigned to another safari in an overlapping time slot.'];
             }
         }
 
@@ -98,8 +99,11 @@ class ResourceAllocationService
             if (!$vehicle) {
                 return ['ok' => false, 'message' => 'Selected vehicle does not exist.'];
             }
+            if ((int) $vehicle['capacity'] < (int) $safari['guest_count']) {
+                return ['ok' => false, 'message' => 'Selected vehicle does not have enough capacity for this safari.'];
+            }
             if (!$this->isVehicleFree($vehicleId, (string) $safari['safari_date'], (int) $safari['time_slot_id'], $safariId)) {
-                return ['ok' => false, 'message' => 'That vehicle is already assigned to another safari in the same date and time slot.'];
+                return ['ok' => false, 'message' => 'That vehicle is already assigned to another safari in an overlapping time slot.'];
             }
         }
 
@@ -141,6 +145,9 @@ class ResourceAllocationService
         }
 
         foreach (Vehicle::all('id ASC') as $vehicle) {
+            if ((int) $vehicle['capacity'] < (int) $safari['guest_count']) {
+                continue;
+            }
             if ($this->isVehicleFree((int) $vehicle['id'], (string) $safari['safari_date'], (int) $safari['time_slot_id'], $safariId)) {
                 return $vehicle;
             }
@@ -151,16 +158,24 @@ class ResourceAllocationService
 
     public function isGuideFree(int $guideId, string $date, int $timeSlotId, ?int $excludeSafariId = null): bool
     {
-        $params = [$guideId, $date, $timeSlotId];
+        $slot = SafariTimeSlot::find($timeSlotId);
+
+        if (!$slot) {
+            return false;
+        }
+
+        $params = [$guideId, $date, $slot['end_time'], $slot['start_time']];
 
         $sql = 'SELECT COUNT(*) AS c
                 FROM safari_assignments sa
                 JOIN safaris s ON s.id = sa.safari_id
+                JOIN safari_time_slots st ON st.id = s.time_slot_id
                 WHERE sa.guide_id = ?
                   AND sa.status = \'assigned\'
                   AND s.status <> \'cancelled\'
                   AND s.safari_date = ?
-                  AND s.time_slot_id = ?';
+                  AND st.start_time < ?
+                  AND st.end_time > ?';
 
         if ($excludeSafariId !== null) {
             $sql .= ' AND s.id <> ?';
@@ -174,16 +189,24 @@ class ResourceAllocationService
 
     public function isVehicleFree(int $vehicleId, string $date, int $timeSlotId, ?int $excludeSafariId = null): bool
     {
-        $params = [$vehicleId, $date, $timeSlotId];
+        $slot = SafariTimeSlot::find($timeSlotId);
+
+        if (!$slot) {
+            return false;
+        }
+
+        $params = [$vehicleId, $date, $slot['end_time'], $slot['start_time']];
 
         $sql = 'SELECT COUNT(*) AS c
                 FROM safari_assignments sa
                 JOIN safaris s ON s.id = sa.safari_id
+                JOIN safari_time_slots st ON st.id = s.time_slot_id
                 WHERE sa.vehicle_id = ?
                   AND sa.status = \'assigned\'
                   AND s.status <> \'cancelled\'
                   AND s.safari_date = ?
-                  AND s.time_slot_id = ?';
+                  AND st.start_time < ?
+                  AND st.end_time > ?';
 
         if ($excludeSafariId !== null) {
             $sql .= ' AND s.id <> ?';
@@ -193,6 +216,57 @@ class ResourceAllocationService
         $row = Database::instance()->fetch($sql, $params);
 
         return (int) ($row['c'] ?? 0) === 0;
+    }
+
+    /**
+     * IDs of guides already assigned to an overlapping slot on the given date.
+     *
+     * @return array<int, int>
+     */
+    public function getBusyGuideIds(string $date, int $timeSlotId, ?int $excludeSafariId = null): array
+    {
+        return $this->busyResourceIds('sa.guide_id', $date, $timeSlotId, $excludeSafariId);
+    }
+
+    /**
+     * IDs of vehicles already assigned to an overlapping slot on the given date.
+     *
+     * @return array<int, int>
+     */
+    public function getBusyVehicleIds(string $date, int $timeSlotId, ?int $excludeSafariId = null): array
+    {
+        return $this->busyResourceIds('sa.vehicle_id', $date, $timeSlotId, $excludeSafariId);
+    }
+
+    /**
+     * @return array<int, int>
+     */
+    private function busyResourceIds(string $column, string $date, int $timeSlotId, ?int $excludeSafariId = null): array
+    {
+        $slot = SafariTimeSlot::find($timeSlotId);
+
+        if (!$slot) {
+            return [];
+        }
+
+        $params = [$date, $slot['end_time'], $slot['start_time']];
+
+        $sql = "SELECT DISTINCT $column AS id
+                FROM safari_assignments sa
+                JOIN safaris s ON s.id = sa.safari_id
+                JOIN safari_time_slots st ON st.id = s.time_slot_id
+                WHERE sa.status = 'assigned'
+                  AND s.status <> 'cancelled'
+                  AND s.safari_date = ?
+                  AND st.start_time < ?
+                  AND st.end_time > ?";
+
+        if ($excludeSafariId !== null) {
+            $sql .= ' AND s.id <> ?';
+            $params[] = $excludeSafariId;
+        }
+
+        return array_map('intval', array_column(Database::instance()->fetchAll($sql, $params), 'id'));
     }
 
     private function upsertAssignment(int $safariId, ?int $guideId, ?int $vehicleId, string $status): void
