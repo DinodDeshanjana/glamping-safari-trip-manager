@@ -116,6 +116,7 @@ $router->post('/staff/safari_manager/assign/booking', [SafariManagerController::
 
 /* Staff - Finance */
 $router->get('/staff/finance', [FinanceController::class, 'dashboard'], [[RoleMiddleware::class, 'requireRole', ['Finance Officer']]]);
+$router->get('/staff/finance/slip/{id}', [FinanceController::class, 'viewSlip'], [[RoleMiddleware::class, 'requireRole', ['Finance Officer']]]);
 $router->post('/staff/finance/verify/{id}', [FinanceController::class, 'verify'], [[RoleMiddleware::class, 'requireRole', ['Finance Officer']]]);
 $router->post('/staff/finance/reject/{id}', [FinanceController::class, 'reject'], [[RoleMiddleware::class, 'requireRole', ['Finance Officer']]]);
 $router->get('/staff/finance/reports', [FinanceController::class, 'reports'], [[RoleMiddleware::class, 'requireRole', ['Finance Officer']]]);

@@ -47,8 +47,12 @@
 
                         <?php if ($p['evidence_path']): ?>
                             <div class="mt-3 bg-stone-50 border border-stone-200 rounded-lg p-3 text-xs text-stone-600">
-                                <p class="font-semibold mb-1">Payment evidence</p>
-                                <p class="break-all">📎 <?= e($p['evidence_path']) ?> (uploaded <?= e(format_date($p['evidence_uploaded_at'])) ?>)</p>
+                                <p class="font-semibold mb-2">Payment evidence</p>
+                                <a href="<?= url('/staff/finance/slip/' . (int) $p['id']) ?>" target="_blank" rel="noopener"
+                                   class="inline-flex items-center gap-1 bg-safari-600 hover:bg-safari-500 text-white font-semibold px-3 py-1.5 rounded-lg">
+                                    📎 View slip
+                                </a>
+                                <p class="mt-2 break-all"><?= e($p['evidence_path']) ?> (uploaded <?= e(format_date($p['evidence_uploaded_at'])) ?>)</p>
                                 <?php if ($p['evidence_notes']): ?>
                                     <p class="mt-1 italic">"<?= e($p['evidence_notes']) ?>"</p>
                                 <?php endif; ?>
