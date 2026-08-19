@@ -4,35 +4,35 @@
     <h1 class="text-2xl font-bold text-safari-800 mb-8">Admin Dashboard</h1>
 
     <div class="grid md:grid-cols-3 lg:grid-cols-7 gap-4 mb-8">
-        <div class="bg-white rounded-xl shadow border border-stone-200 p-5">
+        <a href="<?= url('/admin/bookings') ?>" class="block bg-white rounded-xl shadow border border-stone-200 p-5 hover:border-safari-400 hover:shadow-md hover:bg-safari-50 transition-all">
             <p class="text-xs text-stone-500 uppercase">Total bookings</p>
             <p class="text-2xl font-bold text-safari-700"><?= (int) ($stats['total_bookings'] ?? 0) ?></p>
-        </div>
-        <div class="bg-white rounded-xl shadow border border-stone-200 p-5">
+        </a>
+        <a href="<?= url('/admin/bookings?status=confirmed') ?>" class="block bg-white rounded-xl shadow border border-stone-200 p-5 hover:border-safari-400 hover:shadow-md hover:bg-safari-50 transition-all">
             <p class="text-xs text-stone-500 uppercase">Confirmed</p>
             <p class="text-2xl font-bold text-emerald-700"><?= (int) ($stats['confirmed'] ?? 0) ?></p>
-        </div>
-        <div class="bg-white rounded-xl shadow border border-stone-200 p-5">
+        </a>
+        <a href="<?= url('/admin/bookings?status=payment_slip_uploaded') ?>" class="block bg-white rounded-xl shadow border border-stone-200 p-5 hover:border-safari-400 hover:shadow-md hover:bg-safari-50 transition-all">
             <p class="text-xs text-stone-500 uppercase">Awaiting slip</p>
             <p class="text-2xl font-bold text-sky-700"><?= (int) ($stats['slips_uploaded'] ?? 0) ?></p>
-        </div>
-        <div class="bg-white rounded-xl shadow border border-stone-200 p-5">
+        </a>
+        <a href="<?= url('/admin/bookings?status=payment_pending') ?>" class="block bg-white rounded-xl shadow border border-stone-200 p-5 hover:border-safari-400 hover:shadow-md hover:bg-safari-50 transition-all">
             <p class="text-xs text-stone-500 uppercase">Pending payments</p>
             <p class="text-2xl font-bold text-amber-700"><?= (int) $pendingPayments ?></p>
-        </div>
-        <div class="bg-white rounded-xl shadow border border-stone-200 p-5">
+        </a>
+        <a href="<?= url('/admin/tents') ?>" class="block bg-white rounded-xl shadow border border-stone-200 p-5 hover:border-safari-400 hover:shadow-md hover:bg-safari-50 transition-all">
             <p class="text-xs text-stone-500 uppercase">Occupancy today</p>
             <p class="text-2xl font-bold text-stone-700"><?= (float) $occupancyPercent ?>%</p>
             <p class="text-[11px] text-stone-400"><?= (int) $tentCount ?> tents</p>
-        </div>
-        <div class="bg-white rounded-xl shadow border border-stone-200 p-5">
+        </a>
+        <a href="<?= url('/admin/users') ?>" class="block bg-white rounded-xl shadow border border-stone-200 p-5 hover:border-safari-400 hover:shadow-md hover:bg-safari-50 transition-all">
             <p class="text-xs text-stone-500 uppercase">Users</p>
             <p class="text-2xl font-bold text-stone-700"><?= (int) $userCount ?></p>
-        </div>
-        <div class="bg-white rounded-xl shadow border border-stone-200 p-5">
+        </a>
+        <a href="<?= url('/admin/payments') ?>" class="block bg-white rounded-xl shadow border border-stone-200 p-5 hover:border-safari-400 hover:shadow-md hover:bg-safari-50 transition-all">
             <p class="text-xs text-stone-500 uppercase">Revenue</p>
             <p class="text-2xl font-bold text-safari-700"><?= lkr($stats['revenue'] ?? 0) ?></p>
-        </div>
+        </a>
     </div>
 
     <div class="grid lg:grid-cols-3 gap-6 mb-8">
