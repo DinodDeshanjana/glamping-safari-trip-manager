@@ -129,4 +129,20 @@ class Safari extends Model
             [$date]
         );
     }
+
+    public static function unassignedCount(): int
+    {
+        $row = static::db()->fetch(
+            'SELECT COUNT(*) AS c
+             FROM safaris s
+             WHERE s.status IN (\'scheduled\', \'assigned\')
+               AND s.safari_date >= CURDATE()
+               AND NOT EXISTS (
+                   SELECT 1 FROM safari_assignments sa
+                   WHERE sa.safari_id = s.id AND sa.status = \'assigned\'
+               )'
+        );
+
+        return (int) ($row['c'] ?? 0);
+    }
 }

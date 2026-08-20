@@ -28,44 +28,71 @@ class AdminController extends Controller
                  COALESCE(SUM(CASE WHEN b.status = \'confirmed\' THEN 1 ELSE 0 END), 0) AS confirmed,
                  COALESCE(SUM(CASE WHEN b.status = \'payment_pending\' THEN 1 ELSE 0 END), 0) AS payment_pending,
                  COALESCE(SUM(CASE WHEN b.status = \'payment_slip_uploaded\' THEN 1 ELSE 0 END), 0) AS slips_uploaded,
-                 COALESCE(SUM(CASE WHEN b.status IN (\'confirmed\',\'checked_in\',\'checked_out\',\'completed\') THEN b.total_amount ELSE 0 END), 0) AS revenue
+                 COALESCE(SUM(CASE WHEN b.status IN (\'confirmed\',\'checked_in\',\'checked_out\',\'completed\',\'payment_verified\') THEN b.total_amount ELSE 0 END), 0) AS revenue
              FROM bookings b'
         );
 
-        $totalTents = Tent::count();
-        $occupiedTents = Tent::count('status', 'occupied');
+        $tentStatusCounts = Tent::statusCounts();
+        $totalTents = array_sum($tentStatusCounts);
+        if ($totalTents === 0) {
+            $totalTents = Tent::count();
+        }
+        $occupiedTents = $tentStatusCounts['occupied'] ?? 0;
+        $occupancyRate = $totalTents > 0 ? round(($occupiedTents / $totalTents) * 100, 1) : 0.0;
 
-        $monthly = Payment::monthlyRevenue(
-            date('Y-m-01', strtotime('-5 months')),
-            date('Y-m-d')
-        );
-        $revenueMap = [];
-        foreach ($monthly as $row) {
-            $revenueMap[$row['month']] = (float) $row['total'];
+        $monthlyRevenue = Payment::monthlyVerifiedRevenue(6);
+
+        // Month-over-month trend calculation for revenue
+        $numMonths = count($monthlyRevenue);
+        $currentMonthRevenue = $numMonths > 0 ? (float) $monthlyRevenue[$numMonths - 1]['total'] : 0.0;
+        $lastMonthRevenue = $numMonths > 1 ? (float) $monthlyRevenue[$numMonths - 2]['total'] : 0.0;
+        $revenueGrowthPercent = null;
+        if ($lastMonthRevenue > 0) {
+            $revenueGrowthPercent = round((($currentMonthRevenue - $lastMonthRevenue) / $lastMonthRevenue) * 100, 1);
+        } elseif ($currentMonthRevenue > 0) {
+            $revenueGrowthPercent = 100.0;
         }
-        $revenueSeries = [];
-        for ($i = 5; $i >= 0; $i--) {
-            $monthKey = date('Y-m', strtotime('-' . $i . ' months', strtotime(date('Y-m-01'))));
-            $revenueSeries[] = [
-                'month' => $monthKey,
-                'label' => date('M Y', strtotime($monthKey . '-01')),
-                'total' => $revenueMap[$monthKey] ?? 0.0,
-            ];
-        }
+
+        $stalePayments = Payment::stalePending(24);
+        $pendingStalePaymentsCount = count($stalePayments);
+        $pendingPayments = Payment::count('status', 'pending');
+        $pendingVerificationsCount = (int) ($stats['slips_uploaded'] ?? 0) + (int) ($stats['payment_pending'] ?? 0);
+
+        $arrivalsTodayList = Booking::arrivalsToday();
+        $todayArrivals = count($arrivalsTodayList);
+
+        $departuresTodayList = Booking::departuresToday();
+        $todayDepartures = count($departuresTodayList);
+
+        $unassignedSafarisList = Safari::unassigned();
+        $unassignedSafaris = count($unassignedSafarisList);
+
+        $recentBookings = Booking::recent(5);
 
         $this->view('admin/dashboard', [
             'pageTitle' => 'Admin Dashboard',
             'stats' => $stats,
             'userCount' => User::count(),
             'tentCount' => $totalTents,
-            'occupancyPercent' => $totalTents > 0 ? round(($occupiedTents / $totalTents) * 100, 1) : 0,
-            'pendingPayments' => Payment::count('status', 'pending'),
-            'stalePayments' => Payment::stalePending(24),
-            'arrivalsToday' => Booking::arrivalsToday(),
-            'departuresToday' => Booking::departuresToday(),
-            'unassignedSafaris' => Safari::unassigned(),
-            'recentBookings' => Booking::recent(5),
-            'revenueSeries' => $revenueSeries,
+            'occupancyRate' => $occupancyRate,
+            'occupancyPercent' => $occupancyRate,
+            'tentStatusCounts' => $tentStatusCounts,
+            'pendingPayments' => $pendingPayments,
+            'pendingVerificationsCount' => $pendingVerificationsCount,
+            'pendingStalePaymentsCount' => $pendingStalePaymentsCount,
+            'stalePayments' => $stalePayments,
+            'todayArrivals' => $todayArrivals,
+            'arrivalsToday' => $arrivalsTodayList,
+            'todayDepartures' => $todayDepartures,
+            'departuresToday' => $departuresTodayList,
+            'unassignedSafaris' => $unassignedSafaris,
+            'unassignedSafarisList' => $unassignedSafarisList,
+            'recentBookings' => $recentBookings,
+            'monthlyRevenue' => $monthlyRevenue,
+            'revenueSeries' => $monthlyRevenue,
+            'currentMonthRevenue' => $currentMonthRevenue,
+            'lastMonthRevenue' => $lastMonthRevenue,
+            'revenueGrowthPercent' => $revenueGrowthPercent,
             'today' => date('Y-m-d'),
         ]);
     }

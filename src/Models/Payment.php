@@ -237,4 +237,64 @@ class Payment extends Model
 
         return (float) ($row['total'] ?? 0);
     }
+
+    /**
+     * Get verified revenue for the last N months formatted chronologically.
+     *
+     * @return array<int, array{month: string, label: string, full_label: string, total: float}>
+     */
+    public static function monthlyVerifiedRevenue(int $months = 6): array
+    {
+        $from = date('Y-m-01', strtotime('-' . ($months - 1) . ' months', strtotime(date('Y-m-01'))));
+        $to = date('Y-m-d');
+
+        $rows = static::db()->fetchAll(
+            'SELECT DATE_FORMAT(p.payment_date, \'%Y-%m\') AS month,
+                    COUNT(*) AS payment_count,
+                    COALESCE(SUM(p.amount), 0) AS total
+             FROM payments p
+             WHERE p.status = \'verified\'
+               AND p.payment_date >= ?
+               AND p.payment_date <= ?
+             GROUP BY DATE_FORMAT(p.payment_date, \'%Y-%m\')
+             ORDER BY month ASC',
+            [$from, $to]
+        );
+
+        $revenueMap = [];
+        foreach ($rows as $row) {
+            $revenueMap[$row['month']] = (float) $row['total'];
+        }
+
+        $series = [];
+        for ($i = $months - 1; $i >= 0; $i--) {
+            $monthTime = strtotime('-' . $i . ' months', strtotime(date('Y-m-01')));
+            $monthKey = date('Y-m', $monthTime);
+            $series[] = [
+                'month' => $monthKey,
+                'label' => date('M', $monthTime),
+                'full_label' => date('M Y', $monthTime),
+                'total' => $revenueMap[$monthKey] ?? 0.0,
+            ];
+        }
+
+        return $series;
+    }
+
+    /**
+     * Count of pending payments older than the specified hours threshold.
+     */
+    public static function stalePendingCount(int $hours = 24): int
+    {
+        $row = static::db()->fetch(
+            'SELECT COUNT(*) AS c
+             FROM payments p
+             LEFT JOIN payment_evidence pe ON pe.payment_id = p.id
+             WHERE p.status = \'pending\'
+               AND COALESCE(pe.uploaded_at, p.payment_date) < (NOW() - INTERVAL ? HOUR)',
+            [$hours]
+        );
+
+        return (int) ($row['c'] ?? 0);
+    }
 }

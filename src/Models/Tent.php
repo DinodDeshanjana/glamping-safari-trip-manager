@@ -43,4 +43,27 @@ class Tent extends Model
              ORDER BY tt.name ASC, t.tent_number ASC'
         );
     }
+
+    /**
+     * Get counts of tents grouped by status (available, occupied, maintenance).
+     *
+     * @return array{available: int, occupied: int, maintenance: int}
+     */
+    public static function statusCounts(): array
+    {
+        $rows = static::db()->fetchAll('SELECT status, COUNT(*) AS c FROM tents GROUP BY status');
+        $counts = [
+            'available' => 0,
+            'occupied' => 0,
+            'maintenance' => 0,
+        ];
+        foreach ($rows as $r) {
+            $status = (string) ($r['status'] ?? '');
+            if (isset($counts[$status])) {
+                $counts[$status] = (int) ($r['c'] ?? 0);
+            }
+        }
+
+        return $counts;
+    }
 }

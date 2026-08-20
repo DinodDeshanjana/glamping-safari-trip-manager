@@ -302,4 +302,28 @@ class Booking extends Model
             [$like, $like, $like, $like]
         );
     }
+
+    public static function countArrivalsToday(): int
+    {
+        $row = static::db()->fetch(
+            'SELECT COUNT(*) AS c
+             FROM bookings
+             WHERE check_in = CURDATE()
+               AND status NOT IN (\'cancelled\', \'completed\', \'checked_out\')'
+        );
+
+        return (int) ($row['c'] ?? 0);
+    }
+
+    public static function countDeparturesToday(): int
+    {
+        $row = static::db()->fetch(
+            'SELECT COUNT(*) AS c
+             FROM bookings
+             WHERE check_out = CURDATE()
+               AND status NOT IN (\'cancelled\', \'completed\')'
+        );
+
+        return (int) ($row['c'] ?? 0);
+    }
 }
