@@ -19,7 +19,7 @@ $totalLabel = match ($mode) {
 
 <div class="max-w-7xl mx-auto px-4 py-10">
     <h1 class="text-2xl font-bold text-safari-800 mb-2">Safari Manager Dashboard</h1>
-    <p class="text-sm text-stone-500 mb-8">Assign guides and vehicles to scheduled safaris, grouped by date.</p>
+    <p class="text-sm text-stone-500 mb-8">Assign guides and vehicles to scheduled safaris, and manage your fleet & guide team.</p>
 
     <div class="bg-white rounded-xl shadow border border-stone-200 p-4 mb-6">
         <div class="flex flex-wrap items-center gap-3">
@@ -61,6 +61,77 @@ $totalLabel = match ($mode) {
             <p class="text-xs text-stone-500 uppercase">Unassigned queue (today+)</p>
             <p class="text-2xl font-bold text-terracotta-700"><?= (int) $stats['unassigned'] ?></p>
         </a>
+    </div>
+
+    <div class="grid sm:grid-cols-2 gap-4 mb-8">
+        <a href="<?= url('/staff/safari_manager/guides') ?>" class="bg-white rounded-xl shadow border border-stone-200 p-5 hover:border-safari-400 hover:shadow-md transition-all">
+            <div class="flex items-center justify-between mb-3">
+                <p class="text-xs text-stone-500 uppercase">Guides</p>
+                <span class="material-symbols-outlined text-[20px] text-safari-600">person_search</span>
+            </div>
+            <p class="text-2xl font-bold text-safari-700"><?= (int) $stats['guides'] ?></p>
+            <p class="text-xs text-stone-500 mt-1"><?= (int) $stats['guidesBusy'] ?> on safari today · Manage team →</p>
+        </a>
+        <a href="<?= url('/staff/safari_manager/vehicles') ?>" class="bg-white rounded-xl shadow border border-stone-200 p-5 hover:border-safari-400 hover:shadow-md transition-all">
+            <div class="flex items-center justify-between mb-3">
+                <p class="text-xs text-stone-500 uppercase">Vehicles</p>
+                <span class="material-symbols-outlined text-[20px] text-safari-600">directions_car</span>
+            </div>
+            <p class="text-2xl font-bold text-safari-700"><?= (int) $stats['vehicles'] ?></p>
+            <p class="text-xs text-stone-500 mt-1"><?= (int) $stats['vehiclesBusy'] ?> on safari today · Manage fleet →</p>
+        </a>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-6 mb-8">
+        <div class="bg-white rounded-xl shadow border border-stone-200 overflow-hidden">
+            <div class="bg-safari-700 text-white px-5 py-3 font-bold flex items-center justify-between">
+                <span>🦉 Guide Team</span>
+                <a href="<?= url('/staff/safari_manager/guides') ?>" class="text-xs bg-white/20 hover:bg-white/30 px-2.5 py-1 rounded-full">Manage</a>
+            </div>
+            <div class="divide-y divide-stone-100">
+                <?php if ($guides === []): ?>
+                    <p class="px-5 py-6 text-sm text-stone-500 text-center">No guides yet — add your first guide.</p>
+                <?php else: ?>
+                    <?php foreach ($guides as $guide): ?>
+                        <?php $busyToday = in_array((int) $guide['id'], $busyGuideIdsToday, true); ?>
+                        <div class="px-5 py-3 flex items-center justify-between gap-3">
+                            <div class="text-sm">
+                                <p class="font-bold text-safari-800"><?= e($guide['name']) ?></p>
+                                <p class="text-xs text-stone-500"><?= $guide['skill'] !== null && $guide['skill'] !== '' ? e($guide['skill']) : 'General guide' ?></p>
+                            </div>
+                            <span class="text-xs font-semibold px-2 py-1 rounded-full <?= $busyToday ? 'bg-emerald-100 text-emerald-800' : 'bg-stone-100 text-stone-600' ?>">
+                                <?= $busyToday ? '● On safari today' : '○ Free today' ?>
+                            </span>
+                        </div>
+                    <?php endforeach; ?>
+                <?php endif; ?>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow border border-stone-200 overflow-hidden">
+            <div class="bg-safari-700 text-white px-5 py-3 font-bold flex items-center justify-between">
+                <span>🚙 Fleet</span>
+                <a href="<?= url('/staff/safari_manager/vehicles') ?>" class="text-xs bg-white/20 hover:bg-white/30 px-2.5 py-1 rounded-full">Manage</a>
+            </div>
+            <div class="divide-y divide-stone-100">
+                <?php if ($vehicles === []): ?>
+                    <p class="px-5 py-6 text-sm text-stone-500 text-center">No vehicles yet — add your first vehicle.</p>
+                <?php else: ?>
+                    <?php foreach ($vehicles as $vehicle): ?>
+                        <?php $busyToday = in_array((int) $vehicle['id'], $busyVehicleIdsToday, true); ?>
+                        <div class="px-5 py-3 flex items-center justify-between gap-3">
+                            <div class="text-sm">
+                                <p class="font-bold text-safari-800"><?= e($vehicle['name']) ?></p>
+                                <p class="text-xs text-stone-500"><?= e($vehicle['type']) ?> · <?= (int) $vehicle['capacity'] ?> seats</p>
+                            </div>
+                            <span class="text-xs font-semibold px-2 py-1 rounded-full <?= $busyToday ? 'bg-emerald-100 text-emerald-800' : 'bg-stone-100 text-stone-600' ?>">
+                                <?= $busyToday ? '● On safari today' : '○ Free today' ?>
+                            </span>
+                        </div>
+                    <?php endforeach; ?>
+                <?php endif; ?>
+            </div>
+        </div>
     </div>
 
     <?php if ($grouped === []): ?>

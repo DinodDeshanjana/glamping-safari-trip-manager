@@ -483,6 +483,18 @@ window.markNotificationRead = function (id) {
                     <span class="material-symbols-outlined text-[15px]">event_note</span>
                     Safari Schedule
                 </a>
+                <a href="<?= url('/staff/safari_manager/guides') ?>"
+                   class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors shrink-0
+                          <?= $staffActive('/staff/safari_manager/guides') ? 'bg-accent-gold text-stone-900' : 'text-stone-300 hover:text-white hover:bg-stone-700' ?>">
+                    <span class="material-symbols-outlined text-[15px]">person_search</span>
+                    Guides
+                </a>
+                <a href="<?= url('/staff/safari_manager/vehicles') ?>"
+                   class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors shrink-0
+                          <?= $staffActive('/staff/safari_manager/vehicles') ? 'bg-accent-gold text-stone-900' : 'text-stone-300 hover:text-white hover:bg-stone-700' ?>">
+                    <span class="material-symbols-outlined text-[15px]">directions_car</span>
+                    Vehicles
+                </a>
             </div>
         </div>
     </nav>
