@@ -1,6 +1,26 @@
 </main>
 
-<!-- Footer Component -->
+<?php if (!empty($isAdminArea)): ?>
+<!-- Clean Minimal Admin Footer -->
+<footer class="bg-white/90 backdrop-blur-md border-t border-[#E2E8F0] py-4 text-slate-500 text-xs">
+    <div class="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-[#F68A1E]"></span>
+            <span class="font-bold text-[#0F172A]">Yala Green Trails</span>
+            <span class="text-slate-300">&bull;</span>
+            <span>Administrator Control Center</span>
+        </div>
+        <div class="flex items-center gap-4 text-[11px] text-slate-400">
+            <span>&copy; <?= date('Y') ?> All rights reserved</span>
+            <span class="text-slate-300">&bull;</span>
+            <a href="<?= url('/admin/settings') ?>" class="hover:text-[#C2410C] transition-colors font-medium">Settings</a>
+            <span class="text-slate-300">&bull;</span>
+            <a href="<?= url('/') ?>" target="_blank" rel="noopener" class="hover:text-[#C2410C] transition-colors font-medium">Live Website &rarr;</a>
+        </div>
+    </div>
+</footer>
+<?php else: ?>
+<!-- Consumer Footer Component -->
 <footer class="bg-[#0B1A12] text-stone-300 pt-16 sm:pt-20 pb-10 border-t border-white/5">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 md:px-8">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-12 mb-16">
@@ -81,6 +101,7 @@
         </div>
     </div>
 </footer>
+<?php endif; ?>
 
 <button id="toTop" class="fixed bottom-6 right-6 z-50 grid place-items-center w-11 h-11 rounded-full bg-[#F6DE95] hover:bg-[#EBD074] text-stone-900 shadow-xl shadow-black/20 hover:scale-105 active:scale-95 transition-all duration-300 opacity-0 pointer-events-none" aria-label="Back to top">
     <span class="material-symbols-outlined text-xl">arrow_upward</span>

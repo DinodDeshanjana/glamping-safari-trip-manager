@@ -31,7 +31,7 @@ final class Config
         }
     }
 
-    public static function get(string $key, mixed $default = null): mixed
+    public static function get(string $key, $default = null)
     {
         return self::$items[$key] ?? $default;
     }

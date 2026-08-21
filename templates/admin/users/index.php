@@ -1,85 +1,117 @@
-<?php include __DIR__ . '/../../layouts/header.php'; ?>
+<?php
+/**
+ * Admin Users & Roles Index View
+ * Primary Brand Color: #F68A1E (Sunset Orange / Safari Amber)
+ * Complementary Palette: Deep Charcoal Slate (#0F172A), Clean Slate Canvas (#F8FAFC)
+ */
+include __DIR__ . '/../../layouts/header.php';
+?>
 
-<div class="max-w-6xl mx-auto px-4 py-10">
-    <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
-        <h1 class="text-2xl font-bold text-safari-800">Users &amp; Roles</h1>
-        <div class="flex items-center gap-3">
-            <form method="get" action="<?= url('/admin/users') ?>" class="flex items-center gap-2">
-                <?php if ($currentRole !== null): ?>
-                    <input type="hidden" name="role" value="<?= (int) $currentRole ?>">
-                <?php endif; ?>
-                <input type="text" name="q" value="<?= e($currentQ) ?>" placeholder="Search name, email, phone..."
-                       class="border border-stone-300 rounded-lg px-3 py-2 text-sm w-64">
-                <button type="submit" class="bg-safari-600 hover:bg-safari-700 text-white px-4 py-2 rounded-lg text-sm font-semibold">Search</button>
-                <?php if ($currentQ !== '' || $currentRole !== null): ?>
-                    <a href="<?= url('/admin/users') ?>" class="text-safari-600 hover:underline text-sm font-semibold">Clear</a>
-                <?php endif; ?>
-            </form>
-            <a href="<?= url('/admin/users/create') ?>" class="bg-amber-500 hover:bg-amber-400 text-safari-900 font-bold px-4 py-2 rounded-lg text-sm">+ New</a>
+<div class="min-h-screen bg-[#F8FAFC] pb-16 pt-8 text-[#0F172A]">
+    <div class="max-w-[1650px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        
+        <!-- Header Strip -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-3xl shadow-[0_8px_30px_rgba(15,23,42,0.03)] border border-[#E2E8F0]">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-[#FFF7ED] border border-[#FED7AA]/60 flex items-center justify-center text-[#F68A1E] shadow-sm">
+                    <span class="material-symbols-outlined text-[22px]">manage_accounts</span>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-black text-[#0F172A] font-display">Users &amp; Roles</h1>
+                    <p class="text-xs text-slate-500 font-medium">Manage team members, administrative permissions, and customer accounts</p>
+                </div>
+            </div>
+            
+            <div class="flex flex-wrap items-center gap-2.5">
+                <form method="get" action="<?= url('/admin/users') ?>" class="flex items-center gap-2">
+                    <?php if ($currentRole !== null): ?>
+                        <input type="hidden" name="role" value="<?= (int) $currentRole ?>">
+                    <?php endif; ?>
+                    <input type="text" name="q" value="<?= e($currentQ) ?>" placeholder="Search user or email..."
+                           class="border border-[#E2E8F0] focus:border-[#F68A1E] focus:ring-2 focus:ring-orange-100 rounded-full px-4 py-2 text-xs font-medium text-[#0F172A] bg-[#F8FAFC] outline-none w-52 shadow-sm">
+                    <button type="submit" class="bg-[#0F172A] hover:bg-[#1E293B] text-white px-4 py-2 rounded-full text-xs font-bold transition-all shadow-sm">Search</button>
+                    <?php if ($currentQ !== '' || $currentRole !== null): ?>
+                        <a href="<?= url('/admin/users') ?>" class="text-xs text-[#C2410C] hover:underline font-bold px-2">Clear</a>
+                    <?php endif; ?>
+                </form>
+                <a href="<?= url('/admin/users/create') ?>" class="inline-flex items-center gap-1.5 bg-[#F68A1E] hover:bg-[#E57B10] text-white font-bold text-xs px-5 py-2.5 rounded-full shadow-md shadow-orange-500/20 transition-all">
+                    <span class="material-symbols-outlined text-[16px]">add</span>
+                    New User
+                </a>
+            </div>
         </div>
-    </div>
 
-    <div class="flex flex-wrap items-center gap-2 mb-4">
-        <a href="<?= url('/admin/users' . ($currentQ !== '' ? '?q=' . urlencode($currentQ) : '')) ?>"
-           class="px-3 py-1.5 rounded-full text-xs font-semibold border <?= $currentRole === null ? 'bg-safari-600 text-white border-safari-600' : 'bg-white text-stone-600 border-stone-300 hover:border-safari-400' ?>">
-            All (<?= array_sum(array_column($roleCounts, 'cnt')) ?>)
-        </a>
-        <?php foreach ($roleCounts as $rc): ?>
-            <a href="<?= url('/admin/users?role=' . (int) $rc['id'] . ($currentQ !== '' ? '&q=' . urlencode($currentQ) : '')) ?>"
-               class="px-3 py-1.5 rounded-full text-xs font-semibold border <?= $currentRole === (int) $rc['id'] ? 'bg-safari-600 text-white border-safari-600' : 'bg-white text-stone-600 border-stone-300 hover:border-safari-400' ?>">
-                <?= e($rc['role_name']) ?> (<?= (int) $rc['cnt'] ?>)
+        <!-- Role Filter Pills -->
+        <div class="flex flex-wrap items-center gap-2">
+            <a href="<?= url('/admin/users' . ($currentQ !== '' ? '?q=' . urlencode($currentQ) : '')) ?>"
+               class="px-4 py-2 rounded-full text-xs font-bold transition-all <?= $currentRole === null ? 'bg-[#F68A1E] text-white shadow-md shadow-orange-500/20' : 'bg-white text-slate-600 border border-[#E2E8F0] hover:bg-[#FFF7ED] hover:text-[#C2410C]' ?>">
+                All Users (<?= array_sum(array_column($roleCounts, 'cnt')) ?>)
             </a>
-        <?php endforeach; ?>
-    </div>
-
-    <div class="bg-white rounded-xl shadow border border-stone-200 overflow-x-auto">
-        <table class="w-full text-sm">
-            <thead class="bg-stone-100 text-stone-600 text-left">
-            <tr>
-                <th class="px-4 py-3">Name</th>
-                <th class="px-4 py-3">Email</th>
-                <th class="px-4 py-3">Phone</th>
-                <th class="px-4 py-3">Role</th>
-                <th class="px-4 py-3">Created</th>
-                <th class="px-4 py-3 text-right">Actions</th>
-            </tr>
-            </thead>
-            <tbody class="divide-y divide-stone-100">
-            <?php if ($items === []): ?>
-                <tr>
-                    <td colspan="6" class="px-4 py-8 text-center text-stone-500">
-                        No users found<?= $currentQ !== '' || $currentRole !== null ? ' matching your search' : ' yet' ?>.
-                    </td>
-                </tr>
-            <?php endif; ?>
-            <?php foreach ($items as $item): ?>
-                <tr>
-                    <td class="px-4 py-3 font-semibold"><?= e($item['full_name']) ?><?= (int) $item['id'] === (int) auth_id() ? ' <span class="text-xs text-stone-400">(you)</span>' : '' ?></td>
-                    <td class="px-4 py-3"><?= e($item['email']) ?></td>
-                    <td class="px-4 py-3"><?= e($item['phone'] ?? '-') ?></td>
-                    <td class="px-4 py-3">
-                        <span class="px-2 py-1 rounded text-xs font-semibold
-                            <?= $item['role_name'] === 'System Administrator' ? 'bg-purple-100 text-purple-800'
-                                : ($item['role_name'] === 'Customer' ? 'bg-stone-100 text-stone-600'
-                                : 'bg-safari-100 text-safari-800') ?>">
-                            <?= e($item['role_name']) ?>
-                        </span>
-                    </td>
-                    <td class="px-4 py-3"><?= e(format_date($item['created_at'])) ?></td>
-                    <td class="px-4 py-3 text-right whitespace-nowrap">
-                        <a href="<?= url('/admin/users/' . (int) $item['id'] . '/edit') ?>" class="text-safari-600 hover:underline font-semibold text-xs">Edit</a>
-                        <?php if ((int) $item['id'] !== (int) auth_id()): ?>
-                            <form method="post" action="<?= url('/admin/users/' . (int) $item['id'] . '/delete') ?>" class="inline"
-                                  onsubmit="return confirm('Delete this user?');">
-                                <?= csrf_field() ?>
-                                <button type="submit" class="text-red-600 hover:underline font-semibold text-xs ml-2">Delete</button>
-                            </form>
-                        <?php endif; ?>
-                    </td>
-                </tr>
+            <?php foreach ($roleCounts as $rc): ?>
+                <a href="<?= url('/admin/users?role=' . (int) $rc['id'] . ($currentQ !== '' ? '&q=' . urlencode($currentQ) : '')) ?>"
+                   class="px-4 py-2 rounded-full text-xs font-bold transition-all <?= $currentRole === (int) $rc['id'] ? 'bg-[#F68A1E] text-white shadow-md shadow-orange-500/20' : 'bg-white text-slate-600 border border-[#E2E8F0] hover:bg-[#FFF7ED] hover:text-[#C2410C]' ?>">
+                    <?= e($rc['role_name']) ?> (<?= (int) $rc['cnt'] ?>)
+                </a>
             <?php endforeach; ?>
-            </tbody>
-        </table>
+        </div>
+
+        <!-- Table Card -->
+        <div class="bg-white rounded-3xl shadow-[0_12px_40px_rgba(15,23,42,0.03)] border border-[#E2E8F0] overflow-hidden">
+            <div class="overflow-x-auto no-scrollbar">
+                <table class="w-full text-sm border-collapse min-w-[700px]">
+                    <thead class="bg-[#F8FAFC] text-slate-400 text-[11px] font-bold uppercase tracking-wider border-b border-[#E2E8F0]">
+                    <tr>
+                        <th class="px-5 py-4 text-left">User Name</th>
+                        <th class="px-4 py-4 text-left">Email Address</th>
+                        <th class="px-4 py-4 text-left">Contact</th>
+                        <th class="px-4 py-4 text-left">Role Access</th>
+                        <th class="px-4 py-4 text-left">Created Date</th>
+                        <th class="px-5 py-4 text-right">Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 text-slate-700">
+                    <?php if ($items === []): ?>
+                        <tr>
+                            <td colspan="6" class="px-5 py-12 text-center text-slate-400">
+                                No users found<?= $currentQ !== '' || $currentRole !== null ? ' matching your search query' : '' ?>.
+                            </td>
+                        </tr>
+                    <?php endif; ?>
+                    <?php foreach ($items as $item): ?>
+                        <tr class="hover:bg-[#FFFBF5]/60 transition-colors">
+                            <td class="px-5 py-4 font-bold text-[#0F172A]">
+                                <?= e($item['full_name']) ?>
+                                <?php if ((int) $item['id'] === (int) auth_id()): ?>
+                                    <span class="text-[10px] bg-[#FFF7ED] text-[#C2410C] px-2 py-0.5 rounded-full font-bold ml-1.5 border border-[#FED7AA]">You</span>
+                                <?php endif; ?>
+                            </td>
+                            <td class="px-4 py-4 text-xs font-semibold text-slate-600"><?= e($item['email']) ?></td>
+                            <td class="px-4 py-4 text-xs text-slate-500"><?= e($item['phone'] ?? '-') ?></td>
+                            <td class="px-4 py-4">
+                                <span class="px-3 py-1 rounded-full text-xs font-bold border
+                                    <?= $item['role_name'] === 'System Administrator' ? 'bg-[#FFF7ED] text-[#C2410C] border-[#FED7AA]'
+                                        : ($item['role_name'] === 'Customer' ? 'bg-slate-100 text-slate-600 border-slate-200'
+                                        : 'bg-sky-50 text-sky-700 border-sky-200') ?>">
+                                    <?= e($item['role_name']) ?>
+                                </span>
+                            </td>
+                            <td class="px-4 py-4 text-xs text-slate-500"><?= e(format_date($item['created_at'])) ?></td>
+                            <td class="px-5 py-4 text-right whitespace-nowrap">
+                                <a href="<?= url('/admin/users/' . (int) $item['id'] . '/edit') ?>" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] border border-slate-200 hover:border-[#FED7AA] font-bold text-xs transition-colors inline-block">Edit</a>
+                                <?php if ((int) $item['id'] !== (int) auth_id()): ?>
+                                    <form method="post" action="<?= url('/admin/users/' . (int) $item['id'] . '/delete') ?>" class="inline"
+                                          onsubmit="return confirm('Delete this user?');">
+                                        <?= csrf_field() ?>
+                                        <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs transition-colors ml-1.5">Delete</button>
+                                    </form>
+                                <?php endif; ?>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </div>
 </div>
 

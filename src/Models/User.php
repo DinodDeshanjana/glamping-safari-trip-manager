@@ -16,7 +16,7 @@ class User extends Model
         return static::firstWhere('email', $email);
     }
 
-    public static function withRole(int|string $id): ?array
+    public static function withRole($id): ?array
     {
         return static::db()->fetch(
             'SELECT u.*, r.role_name FROM users u

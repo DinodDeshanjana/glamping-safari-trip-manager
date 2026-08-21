@@ -13,7 +13,7 @@ class Safari extends Model
         'booking_id', 'safari_package_id', 'time_slot_id', 'safari_date', 'guest_count', 'status',
     ];
 
-    public static function withRelations(int|string $id): ?array
+    public static function withRelations($id): ?array
     {
         return static::db()->fetch(
             'SELECT s.*, sp.name AS package_name, sp.base_price_per_person,

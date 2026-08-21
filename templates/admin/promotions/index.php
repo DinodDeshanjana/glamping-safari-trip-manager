@@ -1,43 +1,68 @@
 <?php include __DIR__ . '/../../layouts/header.php'; ?>
 
-<div class="max-w-6xl mx-auto px-4 py-10">
-    <div class="flex items-center justify-between mb-6">
-        <h1 class="text-2xl font-bold text-safari-800">Promotions</h1>
-        <a href="<?= url('/admin/promotions/create') ?>" class="bg-amber-500 hover:bg-amber-400 text-safari-900 font-bold px-4 py-2 rounded-lg text-sm">+ New</a>
-    </div>
+<div class="min-h-screen bg-[#FFF7ED] pb-16 pt-8 text-[#0F172A]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <!-- Header Strip -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 bg-white p-6 rounded-3xl shadow-[0_8px_30px_rgba(40,55,120,0.04)] border border-[#E2E8F0]">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-[#FFF7ED] border border-[#FED7AA] flex items-center justify-center text-[#C2410C] shadow-sm">
+                    <span class="material-symbols-outlined text-[22px]">loyalty</span>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-black text-[#0F172A] font-display">Promotions &amp; Promo Codes</h1>
+                    <p class="text-xs text-slate-500 font-medium">Manage seasonal coupons, percentage discounts, and voucher restrictions</p>
+                </div>
+            </div>
+            <a href="<?= url('/admin/promotions/create') ?>" class="inline-flex items-center gap-1.5 bg-[#F68A1E] hover:bg-[#E57B10] text-white font-bold text-xs px-5 py-2.5 rounded-full shadow-md shadow-orange-500/20 transition-all">
+                <span class="material-symbols-outlined text-[16px]">add</span>
+                New Promotion
+            </a>
+        </div>
 
-    <div class="bg-white rounded-xl shadow border border-stone-200 overflow-x-auto">
-        <table class="w-full text-sm">
-            <thead class="bg-stone-100 text-stone-600 text-left">
-            <tr>
-                <th class="px-4 py-3">Code</th>
-                <th class="px-4 py-3">Discount</th>
-                <th class="px-4 py-3">Valid from</th>
-                <th class="px-4 py-3">Valid to</th>
-                <th class="px-4 py-3">Min nights</th>
-                <th class="px-4 py-3 text-right">Actions</th>
-            </tr>
-            </thead>
-            <tbody class="divide-y divide-stone-100">
-            <?php foreach ($items as $item): ?>
-                <tr>
-                    <td class="px-4 py-3 font-mono font-bold text-safari-700"><?= e($item['code']) ?></td>
-                    <td class="px-4 py-3"><?= $item['discount_type'] === 'percent' ? e($item['value']) . '%' : lkr($item['value']) ?></td>
-                    <td class="px-4 py-3"><?= e(format_date($item['valid_from'])) ?></td>
-                    <td class="px-4 py-3"><?= e(format_date($item['valid_to'])) ?></td>
-                    <td class="px-4 py-3"><?= (int) $item['min_nights'] ?></td>
-                    <td class="px-4 py-3 text-right whitespace-nowrap">
-                        <a href="<?= url('/admin/promotions/' . (int) $item['id'] . '/edit') ?>" class="text-safari-600 hover:underline font-semibold text-xs">Edit</a>
-                        <form method="post" action="<?= url('/admin/promotions/' . (int) $item['id'] . '/delete') ?>" class="inline"
-                              onsubmit="return confirm('Delete this promotion?');">
-                            <?= csrf_field() ?>
-                            <button type="submit" class="text-red-600 hover:underline font-semibold text-xs ml-2">Delete</button>
-                        </form>
-                    </td>
-                </tr>
-            <?php endforeach; ?>
-            </tbody>
-        </table>
+        <!-- Table Card -->
+        <div class="bg-white rounded-3xl shadow-[0_12px_40px_rgba(40,55,120,0.05)] border border-[#E2E8F0] overflow-hidden">
+            <div class="overflow-x-auto no-scrollbar">
+                <table class="w-full text-sm border-collapse min-w-[700px]">
+                    <thead class="bg-[#F8FAFC] text-slate-400 text-[11px] font-bold uppercase tracking-wider border-b border-[#E2E8F0]">
+                    <tr>
+                        <th class="px-5 py-4 text-left">Coupon Code</th>
+                        <th class="px-4 py-4 text-left">Discount Value</th>
+                        <th class="px-4 py-4 text-left">Valid From</th>
+                        <th class="px-4 py-4 text-left">Valid To</th>
+                        <th class="px-4 py-4 text-center">Min Nights</th>
+                        <th class="px-5 py-4 text-right">Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 text-slate-700">
+                    <?php foreach ($items as $item): ?>
+                        <tr class="hover:bg-[#FFFBF5]/60 transition-colors">
+                            <td class="px-5 py-4 font-mono font-black text-[#C2410C]">
+                                <span class="px-3 py-1 rounded-xl bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]">
+                                    <?= e($item['code']) ?>
+                                </span>
+                            </td>
+                            <td class="px-4 py-4 font-black text-[#0F172A]">
+                                <?= $item['discount_type'] === 'percent' ? e($item['value']) . '% OFF' : lkr($item['value']) . ' OFF' ?>
+                            </td>
+                            <td class="px-4 py-4 text-xs font-semibold text-slate-600"><?= e(format_date($item['valid_from'])) ?></td>
+                            <td class="px-4 py-4 text-xs font-semibold text-slate-600"><?= e(format_date($item['valid_to'])) ?></td>
+                            <td class="px-4 py-4 text-center text-xs font-semibold text-slate-600"><?= (int) $item['min_nights'] ?> Night(s)</td>
+                            <td class="px-5 py-4 text-right whitespace-nowrap">
+                                <a href="<?= url('/admin/promotions/' . (int) $item['id'] . '/edit') ?>" class="px-3.5 py-1.5 rounded-xl bg-[#FFF7ED] hover:bg-[#FED7AA] text-[#C2410C] font-bold text-xs transition-colors inline-block">Edit</a>
+                                <form method="post" action="<?= url('/admin/promotions/' . (int) $item['id'] . '/delete') ?>" class="inline"
+                                      onsubmit="return confirm('Delete this promotion?');">
+                                    <?= csrf_field() ?>
+                                    <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs transition-colors ml-1.5">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
     </div>
 </div>
 

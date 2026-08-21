@@ -5,6 +5,26 @@ declare(strict_types=1);
 use App\Core\Database;
 use App\Core\Router;
 
+/* Polyfills for PHP < 8.0 compatibility */
+if (!function_exists('str_starts_with')) {
+    function str_starts_with(string $haystack, string $needle): bool
+    {
+        return $needle === '' || strncmp($haystack, $needle, strlen($needle)) === 0;
+    }
+}
+if (!function_exists('str_ends_with')) {
+    function str_ends_with(string $haystack, string $needle): bool
+    {
+        return $needle === '' || (strlen($haystack) >= strlen($needle) && substr_compare($haystack, $needle, -strlen($needle)) === 0);
+    }
+}
+if (!function_exists('str_contains')) {
+    function str_contains(string $haystack, string $needle): bool
+    {
+        return $needle === '' || strpos($haystack, $needle) !== false;
+    }
+}
+
 /* ---------------------------------------------------------------------
  | Session
  | --------------------------------------------------------------------- */
@@ -33,9 +53,9 @@ function start_session(): void
  | Output escaping
  | --------------------------------------------------------------------- */
 
-function e(mixed $value): string
+function e($value): string
 {
-    return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+    return htmlspecialchars((string) ($value ?? ''), ENT_QUOTES, 'UTF-8');
 }
 
 /* ---------------------------------------------------------------------
@@ -223,7 +243,7 @@ function clear_old(): void
  | System settings
  | --------------------------------------------------------------------- */
 
-function settings(string $key, mixed $default = null): mixed
+function settings(string $key, $default = null)
 {
     static $cache = null;
 
@@ -243,9 +263,9 @@ function currency(): string
     return (string) settings('currency', 'LKR');
 }
 
-function lkr(float|int|string $amount): string
+function lkr($amount = 0): string
 {
-    return currency() . ' ' . number_format((float) $amount, 2);
+    return currency() . ' ' . number_format((float) ($amount ?? 0), 2);
 }
 
 function format_date(?string $date): string
@@ -347,13 +367,19 @@ function notification_url(array $notification): string
         return url('/notifications');
     }
 
-    return match (auth_role()) {
-        'Front Office Officer' => url('/staff/front_office/booking/' . $bookingId),
-        'Finance Officer' => url('/staff/finance/booking/' . $bookingId),
-        'Safari Manager' => url('/staff/safari_manager/assign/' . $bookingId),
-        'System Administrator' => url('/admin/bookings'),
-        default => url('/booking/' . $bookingId),
-    };
+    $role = auth_role();
+    switch ($role) {
+        case 'Front Office Officer':
+            return url('/staff/front_office/booking/' . $bookingId);
+        case 'Finance Officer':
+            return url('/staff/finance/booking/' . $bookingId);
+        case 'Safari Manager':
+            return url('/staff/safari_manager/assign/' . $bookingId);
+        case 'System Administrator':
+            return url('/admin/bookings');
+        default:
+            return url('/booking/' . $bookingId);
+    }
 }
 
 function view(string $template, array $data = []): void
@@ -378,7 +404,7 @@ function make_router(): Router
     return new Router();
 }
 
-function env(string $key, mixed $default = null): mixed
+function env(string $key, $default = null)
 {
     return App\Config\Config::get($key, $default);
 }

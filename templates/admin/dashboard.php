@@ -1,22 +1,26 @@
 <?php
 /**
- * Modern Premium Admin Dashboard
- * Web-Based Glamping and Wildlife Safari Trip Management System
- * Perfectly matched with live website theme: Charcoal (#181514), Creamy Gold (#F6DE95), Safari Terracotta (#C86D44), and Sand Surface (#FAF7F2)
+ * Modern & Cohesive Admin Operations Dashboard
+ * Primary Brand Color: #F68A1E (Sunset Orange / Warm Safari Amber)
+ * Complementary Palette: Deep Charcoal Slate (#0F172A), Eco Emerald (#10B981), Warm Sand (#FFF7ED)
+ * Web-Based Glamping and Wildlife Safari Trip Management System (Yala, Sri Lanka)
  */
 include __DIR__ . '/../layouts/header.php';
 
-// Helper for status badge styling matching live website palette
+// Helper for status badge styling
 $statusBadgeClasses = static function (string $status): string {
-    return match ($status) {
-        'confirmed', 'checked_in' => 'bg-emerald-50 text-emerald-900 border-emerald-200/90',
-        'payment_verified' => 'bg-[#FAF7F2] text-[#181514] border-[#E2D9CB] font-bold',
-        'payment_slip_uploaded' => 'bg-[#FDF6F2] text-[#8C4A28] border-[#F5D6C7] font-bold',
-        'payment_pending', 'pre_booking' => 'bg-amber-50 text-amber-900 border-[#F6DE95] font-bold',
-        'cancelled' => 'bg-rose-50 text-rose-700 border-rose-200/90',
-        'checked_out', 'completed' => 'bg-stone-100 text-stone-700 border-stone-200/90',
-        default => 'bg-[#FAF7F2] text-stone-700 border-[#E2D9CB]',
-    };
+    $map = [
+        'confirmed' => 'bg-emerald-50 text-emerald-700 border-emerald-200 font-bold',
+        'checked_in' => 'bg-sky-50 text-sky-700 border-sky-200 font-bold',
+        'payment_verified' => 'bg-[#FFF7ED] text-[#C2410C] border-[#FED7AA] font-bold',
+        'payment_slip_uploaded' => 'bg-orange-50 text-orange-700 border-orange-200 font-bold',
+        'payment_pending' => 'bg-amber-50 text-amber-800 border-amber-200 font-bold',
+        'pre_booking' => 'bg-amber-50 text-amber-800 border-amber-200 font-bold',
+        'cancelled' => 'bg-rose-50 text-rose-700 border-rose-200 font-bold',
+        'checked_out' => 'bg-slate-100 text-slate-700 border-slate-200 font-medium',
+        'completed' => 'bg-slate-100 text-slate-700 border-slate-200 font-medium',
+    ];
+    return $map[$status] ?? 'bg-slate-50 text-slate-700 border-slate-200 font-medium';
 };
 
 $totalTentInventory = (int) ($tentCount ?? 0);
@@ -24,696 +28,663 @@ $availableTents = (int) ($tentStatusCounts['available'] ?? 0);
 $occupiedTents = (int) ($tentStatusCounts['occupied'] ?? 0);
 $maintenanceTents = (int) ($tentStatusCounts['maintenance'] ?? 0);
 
-$availablePct = $totalTentInventory > 0 ? round(($availableTents / $totalTentInventory) * 100, 1) : 0;
-$occupiedPct = $totalTentInventory > 0 ? round(($occupiedTents / $totalTentInventory) * 100, 1) : 0;
-$maintenancePct = $totalTentInventory > 0 ? round(($maintenanceTents / $totalTentInventory) * 100, 1) : 0;
+$totalRevenueVal = (float) ($stats['revenue'] ?? ($stats['total_revenue'] ?? 0));
+$currentMonthRevVal = (float) ($currentMonthRevenue ?? ($monthlyRevenue[0]['total'] ?? $totalRevenueVal));
+$confirmedBookingsCount = (int) ($stats['confirmed'] ?? ($stats['confirmed_bookings'] ?? 0));
+$totalBookingsCount = (int) ($stats['total_bookings'] ?? 0);
+
+$staleCount = is_array($stalePayments ?? null) ? count($stalePayments) : (int) ($pendingStalePaymentsCount ?? 0);
+$arrivalsCount = is_array($arrivalsToday ?? null) ? count($arrivalsToday) : (int) ($todayArrivals ?? 0);
+$departuresCount = is_array($departuresToday ?? null) ? count($departuresToday) : (int) ($todayDepartures ?? 0);
+$unassignedCount = is_array($unassignedSafarisList ?? null) ? count($unassignedSafarisList) : (int) ($unassignedSafaris ?? 0);
+$pendingSlipsCount = is_array($pendingSlips ?? null) ? count($pendingSlips) : 0;
 ?>
 
-<div class="min-h-screen bg-[#FAF7F2] pb-16 pt-6 text-[#1C1917]">
-    <div class="max-w-[1650px] mx-auto px-4 sm:px-6 lg:px-8">
+<div class="min-h-screen bg-[#F8FAFC] pb-16 pt-6 text-[#0F172A] relative overflow-hidden">
+    
+    <!-- Subtle Ambient Glows (No isolated dots) -->
+    <div class="absolute top-12 right-20 w-96 h-96 rounded-full bg-[#F68A1E]/5 blur-3xl pointer-events-none"></div>
+    <div class="absolute bottom-20 left-16 w-96 h-96 rounded-full bg-[#F68A1E]/4 blur-3xl pointer-events-none"></div>
 
-        <!-- ================================================================= -->
-        <!-- 1. Header Banner (Compact, Sleek Charcoal & Gold Luxury Strip)    -->
-        <!-- ================================================================= -->
-        <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-gradient-to-r from-[#181514] via-[#24201E] to-[#181514] text-white py-4 px-6 sm:px-7 rounded-2xl shadow-md relative overflow-hidden border border-[#2E2825]">
-            <!-- Decorative Ambient Glow -->
-            <div class="absolute -top-16 -right-16 w-56 h-56 bg-[#F6DE95]/10 rounded-full blur-2xl pointer-events-none"></div>
+    <div class="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6 relative z-10">
 
-            <div class="relative z-10 flex flex-wrap items-center gap-3">
-                <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight font-display text-white">
-                    Administrator Command Center
-                </h1>
-                <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-white/10 text-[#F6DE95] text-[11px] font-bold border border-[#F6DE95]/20">
-                    <span class="w-1.5 h-1.5 rounded-full bg-[#F6DE95] animate-pulse"></span>
-                    <?= e(date('D, d M Y', strtotime($today ?? date('Y-m-d')))) ?>
-                </span>
+        <!-- 1. Top Header & Operations Greeting Strip -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white rounded-3xl p-5 sm:p-6 shadow-[0_8px_30px_rgba(15,23,42,0.03)] border border-[#E2E8F0]">
+            <div class="flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-2xl bg-[#FFF7ED] border border-[#FED7AA] flex items-center justify-center text-[#F68A1E] shadow-sm">
+                    <span class="material-symbols-outlined text-[26px]">cabin</span>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <h1 class="text-xl sm:text-2xl font-black text-[#0F172A] font-display">Resort Operations Dashboard</h1>
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            Yala Eco-Camp Active
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-500 font-medium mt-0.5">Welcome, <?= e(auth_user()['full_name'] ?? 'Administrator') ?> &middot; Live safari bookings, tent occupancy &amp; guest operations</p>
+                </div>
             </div>
 
-            <div class="relative z-10 flex items-center gap-2.5 shrink-0">
-                <a href="<?= url('/admin/bookings') ?>"
-                   class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#F6DE95] hover:bg-[#EBD074] text-[#181514] text-xs font-extrabold shadow-sm hover:scale-105 active:scale-95 transition-all">
-                    <svg class="w-3.5 h-3.5 text-[#181514]" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 12h16.5m-16.5 3.75h16.5M3.75 19.5h16.5M5.625 4.5h12.75a1.875 1.875 0 0 1 0 3.75H5.625a1.875 1.875 0 0 1 0-3.75Z" />
-                    </svg>
-                    Manage Bookings
+            <!-- Quick Action Links -->
+            <div class="flex flex-wrap items-center gap-2.5">
+                <a href="<?= url('/admin/bookings') ?>" class="inline-flex items-center gap-1.5 bg-[#0F172A] hover:bg-[#1E293B] text-white font-bold text-xs px-4 py-2.5 rounded-full shadow-md shadow-slate-900/10 transition-all">
+                    <span class="material-symbols-outlined text-[16px]">book_online</span>
+                    All Bookings
                 </a>
-                <a href="<?= url('/admin/payments') ?>"
-                   class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-semibold border border-white/20 backdrop-blur-md transition-all">
-                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-                    </svg>
-                    Payment Overrides
-                    <?php if (($pendingStalePaymentsCount ?? 0) > 0): ?>
-                        <span class="w-2 h-2 rounded-full bg-[#C86D44] animate-ping"></span>
-                    <?php endif; ?>
+                <a href="<?= url('/admin/tents/create') ?>" class="inline-flex items-center gap-1.5 bg-[#F68A1E] hover:bg-[#E57B10] text-white font-bold text-xs px-4 py-2.5 rounded-full shadow-md shadow-orange-500/20 transition-all">
+                    <span class="material-symbols-outlined text-[16px]">add</span>
+                    New Tent
+                </a>
+                <a href="<?= url('/admin/seasonal-pricing/create') ?>" class="inline-flex items-center gap-1.5 bg-white hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] font-bold text-xs px-4 py-2.5 rounded-full border border-[#E2E8F0] transition-all">
+                    <span class="material-symbols-outlined text-[16px] text-[#F68A1E]">event_repeat</span>
+                    Seasonal Surge
+                </a>
+                <a href="<?= url('/admin/payments') ?>" class="inline-flex items-center gap-1.5 bg-white hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] font-bold text-xs px-4 py-2.5 rounded-full border border-[#E2E8F0] transition-all">
+                    <span class="material-symbols-outlined text-[16px] text-[#F68A1E]">receipt_long</span>
+                    Overrides (<?= $staleCount ?>)
                 </a>
             </div>
         </div>
 
-        <!-- ================================================================= -->
-        <!-- 2. Top Row: 4 Premium KPI Stat Cards                              -->
-        <!-- ================================================================= -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+        <!-- 2. 4 Top KPI Stat Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
             
-            <!-- Card 1: Total Revenue -->
-            <div class="bg-white rounded-3xl p-6 shadow-[0_2px_15px_rgba(0,0,0,0.03)] border border-[#E2D9CB] hover:shadow-md hover:border-[#F6DE95] transition-all duration-200 relative group">
-                <div class="flex items-center justify-between">
-                    <span class="text-[11px] font-bold uppercase tracking-widest text-[#78716C]">Total Revenue</span>
-                    <div class="w-11 h-11 rounded-2xl bg-[#FAF7F2] border border-[#E2D9CB] flex items-center justify-center text-[#8C4A28] group-hover:scale-105 transition-transform duration-200">
-                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-                        </svg>
+            <!-- KPI 1: Total Verified Revenue -->
+            <div class="bg-white rounded-[28px] p-6 shadow-[0_8px_30px_rgba(15,23,42,0.03)] border border-[#E2E8F0] flex items-center justify-between hover:-translate-y-0.5 transition-all">
+                <div>
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Total Net Revenue</span>
+                    <h3 class="text-2xl font-black text-[#0F172A] mt-1.5"><?= lkr($totalRevenueVal) ?></h3>
+                    <div class="flex items-center gap-1.5 mt-2 text-xs font-bold text-emerald-600">
+                        <span class="material-symbols-outlined text-[14px]">trending_up</span>
+                        <span><?= $revenueGrowthPercent !== null ? (($revenueGrowthPercent >= 0 ? '+' : '') . $revenueGrowthPercent . '% vs last month') : 'Verified net total' ?></span>
                     </div>
                 </div>
-                <div class="mt-4">
-                    <p class="text-2xl sm:text-3xl font-extrabold text-[#181514] tracking-tight font-display">
-                        <?= lkr($stats['revenue'] ?? 0) ?>
-                    </p>
-                </div>
-                <div class="mt-3 flex items-center gap-2 text-xs">
-                    <?php if ($revenueGrowthPercent !== null): ?>
-                        <?php if ($revenueGrowthPercent >= 0): ?>
-                            <span class="inline-flex items-center gap-1 font-bold text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
-                                <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18 9 11.25l4.306 4.306a11.95 11.95 0 0 1 5.814-5.518l2.74-1.22m0 0-5.94-2.281m5.94 2.28-2.28 5.941" />
-                                </svg>
-                                +<?= $revenueGrowthPercent ?>%
-                            </span>
-                            <span class="text-stone-500 font-medium">vs last month</span>
-                        <?php else: ?>
-                            <span class="inline-flex items-center gap-1 font-bold text-rose-700 bg-rose-50 px-2.5 py-0.5 rounded-full border border-rose-200">
-                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6 9 12.75l4.286-4.286a11.948 11.948 0 0 1 4.306 6.43l.776 2.898m0 0 3.182-5.511m-3.182 5.51-5.511-3.181" />
-                                </svg>
-                                <?= $revenueGrowthPercent ?>%
-                            </span>
-                            <span class="text-stone-500 font-medium">vs last month</span>
-                        <?php endif; ?>
-                    <?php else: ?>
-                        <span class="text-stone-500">Current mo: <strong class="text-[#181514] font-semibold"><?= lkr($currentMonthRevenue ?? 0) ?></strong></span>
-                    <?php endif; ?>
+                <div class="w-12 h-12 rounded-2xl bg-[#FFF7ED] text-[#F68A1E] border border-[#FED7AA]/60 flex items-center justify-center shadow-inner">
+                    <span class="material-symbols-outlined text-[24px]">account_balance_wallet</span>
                 </div>
             </div>
 
-            <!-- Card 2: Total Bookings -->
-            <div class="bg-white rounded-3xl p-6 shadow-[0_2px_15px_rgba(0,0,0,0.03)] border border-[#E2D9CB] hover:shadow-md hover:border-[#F6DE95] transition-all duration-200 relative group">
-                <div class="flex items-center justify-between">
-                    <span class="text-[11px] font-bold uppercase tracking-widest text-[#78716C]">Total Bookings</span>
-                    <div class="w-11 h-11 rounded-2xl bg-[#FAF7F2] border border-[#E2D9CB] flex items-center justify-center text-[#181514] group-hover:scale-105 transition-transform duration-200">
-                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" />
-                        </svg>
+            <!-- KPI 2: Monthly Cashflow -->
+            <div class="bg-white rounded-[28px] p-6 shadow-[0_8px_30px_rgba(15,23,42,0.03)] border border-[#E2E8F0] flex items-center justify-between hover:-translate-y-0.5 transition-all">
+                <div>
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Monthly Cashflow</span>
+                    <h3 class="text-2xl font-black text-[#0F172A] mt-1.5"><?= lkr($currentMonthRevVal) ?></h3>
+                    <div class="flex items-center gap-1.5 mt-2 text-xs font-bold text-[#C2410C]">
+                        <span class="material-symbols-outlined text-[14px]">calendar_today</span>
+                        <span><?= date('F Y') ?> Billing</span>
                     </div>
                 </div>
-                <div class="mt-4">
-                    <p class="text-2xl sm:text-3xl font-extrabold text-[#181514] tracking-tight font-display">
-                        <?= (int) ($stats['total_bookings'] ?? 0) ?>
-                    </p>
-                </div>
-                <div class="mt-3 flex items-center gap-2 text-xs">
-                    <span class="inline-flex items-center gap-1 font-bold text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
-                        <?= (int) ($stats['confirmed'] ?? 0) ?> Confirmed
-                    </span>
-                    <span class="text-stone-500 font-medium">&bull; <?= (int) ($stats['slips_uploaded'] ?? 0) ?> Slips</span>
+                <div class="w-12 h-12 rounded-2xl bg-[#FFF7ED] text-[#F68A1E] border border-[#FED7AA]/60 flex items-center justify-center shadow-inner">
+                    <span class="material-symbols-outlined text-[24px]">payments</span>
                 </div>
             </div>
 
-            <!-- Card 3: Pending Verifications -->
-            <a href="<?= url('/admin/payments') ?>" class="block bg-white rounded-3xl p-6 shadow-[0_2px_15px_rgba(0,0,0,0.03)] border border-[#E2D9CB] hover:shadow-md hover:border-[#F6DE95] transition-all duration-200 relative group">
-                <div class="flex items-center justify-between">
-                    <span class="text-[11px] font-bold uppercase tracking-widest text-[#78716C]">Pending Actions</span>
-                    <div class="w-11 h-11 rounded-2xl bg-[#FAF7F2] border border-[#E2D9CB] flex items-center justify-center text-[#C86D44] group-hover:scale-105 transition-transform duration-200">
-                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-                        </svg>
+            <!-- KPI 3: Total Bookings -->
+            <div class="bg-white rounded-[28px] p-6 shadow-[0_8px_30px_rgba(15,23,42,0.03)] border border-[#E2E8F0] flex items-center justify-between hover:-translate-y-0.5 transition-all">
+                <div>
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Total Bookings</span>
+                    <h3 class="text-2xl font-black text-[#0F172A] mt-1.5"><?= $totalBookingsCount ?></h3>
+                    <div class="flex items-center gap-2 mt-2 text-xs font-bold">
+                        <span class="text-emerald-600"><?= $confirmedBookingsCount ?> Confirmed</span>
+                        <span class="text-slate-300">&bull;</span>
+                        <span class="text-amber-700"><?= (int) ($stats['payment_pending'] ?? 0) ?> Pending</span>
                     </div>
                 </div>
-                <div class="mt-4">
-                    <p class="text-2xl sm:text-3xl font-extrabold text-[#C86D44] tracking-tight font-display">
-                        <?= (int) ($pendingVerificationsCount ?? 0) ?>
-                    </p>
+                <div class="w-12 h-12 rounded-2xl bg-[#FFF7ED] text-[#F68A1E] border border-[#FED7AA]/60 flex items-center justify-center shadow-inner">
+                    <span class="material-symbols-outlined text-[24px]">confirmation_number</span>
                 </div>
-                <div class="mt-3 flex items-center gap-2 text-xs">
-                    <?php if (($pendingStalePaymentsCount ?? 0) > 0): ?>
-                        <span class="inline-flex items-center gap-1 font-bold text-rose-700 bg-rose-50 px-2.5 py-0.5 rounded-full border border-rose-200">
-                            <span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span>
-                            <?= (int) $pendingStalePaymentsCount ?> Stale (&gt;24h)
-                        </span>
-                    <?php else: ?>
-                        <span class="text-stone-500 font-medium">
-                            <?= (int) ($pendingPayments ?? 0) ?> pending payments
-                        </span>
-                    <?php endif; ?>
-                </div>
-            </a>
+            </div>
 
-            <!-- Card 4: Occupancy Rate -->
-            <a href="<?= url('/admin/tents') ?>" class="block bg-white rounded-3xl p-6 shadow-[0_2px_15px_rgba(0,0,0,0.03)] border border-[#E2D9CB] hover:shadow-md hover:border-[#F6DE95] transition-all duration-200 relative group">
-                <div class="flex items-center justify-between">
-                    <span class="text-[11px] font-bold uppercase tracking-widest text-[#78716C]">Occupancy Today</span>
-                    <div class="w-11 h-11 rounded-2xl bg-[#FAF7F2] border border-[#E2D9CB] flex items-center justify-center text-[#181514] group-hover:scale-105 transition-transform duration-200">
-                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="m2.25 12 8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" />
-                        </svg>
+            <!-- KPI 4: Live Occupancy Rate -->
+            <div class="bg-white rounded-[28px] p-6 shadow-[0_8px_30px_rgba(15,23,42,0.03)] border border-[#E2E8F0] flex items-center justify-between hover:-translate-y-0.5 transition-all">
+                <div>
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Live Occupancy Rate</span>
+                    <h3 class="text-2xl font-black text-[#0F172A] mt-1.5"><?= $occupancyRate ?>%</h3>
+                    <div class="flex items-center gap-1.5 mt-2 text-xs font-bold text-emerald-600">
+                        <span><?= $availableTents ?> of <?= $totalTentInventory ?> Tents Available</span>
                     </div>
                 </div>
-                <div class="mt-4">
-                    <p class="text-2xl sm:text-3xl font-extrabold text-[#181514] tracking-tight font-display">
-                        <?= (float) ($occupancyRate ?? 0) ?>%
-                    </p>
+                <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 border border-emerald-200/60 flex items-center justify-center shadow-inner">
+                    <span class="material-symbols-outlined text-[24px]">hotel</span>
                 </div>
-                <div class="mt-3 flex items-center gap-2 text-xs">
-                    <span class="inline-flex items-center gap-1 font-bold text-[#181514] bg-[#FAF7F2] px-2.5 py-0.5 rounded-full border border-[#E2D9CB]">
-                        <?= (int) ($occupiedTents ?? 0) ?> / <?= (int) $totalTentInventory ?> Tents
-                    </span>
-                    <span class="text-stone-500 font-medium">&bull; <?= (int) ($userCount ?? 0) ?> Users</span>
-                </div>
-            </a>
+            </div>
 
         </div>
 
-        <!-- ================================================================= -->
-        <!-- 3. Main Grid (2/3 Left Column, 1/3 Right Column)                  -->
-        <!-- ================================================================= -->
-        <div class="grid lg:grid-cols-3 gap-6 mb-8">
-
-            <!-- LEFT COLUMN (2/3 width on desktop) -->
-            <div class="lg:col-span-2 space-y-6">
-
-                <!-- Monthly Revenue Chart -->
-                <div class="bg-white rounded-3xl p-6 sm:p-7 shadow-[0_2px_15px_rgba(0,0,0,0.03)] border border-[#E2D9CB]">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-4 border-b border-stone-100">
-                        <div>
-                            <h2 class="text-lg font-bold text-[#181514] font-display flex items-center gap-2">
-                                <span class="w-2.5 h-2.5 rounded-full bg-[#C86D44]"></span>
-                                Verified Revenue Trend
-                            </h2>
-                            <p class="text-xs text-stone-500 mt-0.5">Last 6 months verified cashflow from glamping &amp; safaris</p>
+        <!-- 3. Operational Action Center (3 Columns) -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+            
+            <!-- Col 1: Front Desk Guest Flow -->
+            <div class="bg-white rounded-[32px] p-6 shadow-[0_12px_40px_rgba(15,23,42,0.03)] border border-[#E2E8F0] space-y-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-[#FFF7ED] text-[#F68A1E] flex items-center justify-center">
+                            <span class="material-symbols-outlined text-[20px]">luggage</span>
                         </div>
-                        <div class="flex items-center gap-3">
-                            <span class="text-xs font-bold px-3.5 py-1 rounded-full bg-[#FAF7F2] text-[#181514] border border-[#E2D9CB]">
-                                6-Mo Total: <?= lkr(array_sum(array_column($monthlyRevenue ?? [], 'total'))) ?>
-                            </span>
+                        <div>
+                            <h3 class="text-base font-black text-[#0F172A]">Today's Guest Flow</h3>
+                            <p class="text-[11px] text-slate-500 font-medium"><?= date('l, d F Y') ?></p>
                         </div>
                     </div>
-
-                    <div class="relative h-72 w-full">
-                        <canvas id="revenueChart"></canvas>
+                    <div class="flex items-center gap-1.5">
+                        <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]">
+                            <?= $arrivalsCount ?> In
+                        </span>
+                        <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                            <?= $departuresCount ?> Out
+                        </span>
                     </div>
                 </div>
 
-                <!-- Recent Bookings Table (Responsive & Clean) -->
-                <div class="bg-white rounded-3xl shadow-[0_2px_15px_rgba(0,0,0,0.03)] border border-[#E2D9CB] overflow-hidden">
-                    <div class="flex items-center justify-between px-6 py-4 border-b border-[#E2D9CB] bg-[#FAF7F2]/60">
-                        <div>
-                            <h2 class="text-lg font-bold text-[#181514] font-display flex items-center gap-2">
-                                <svg class="w-5 h-5 text-[#8C4A28]" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25" />
-                                </svg>
-                                Recent Bookings
-                            </h2>
-                            <p class="text-xs text-stone-500 mt-0.5">Latest guest reservations submitted through the platform</p>
+                <div class="space-y-3 pt-1">
+                    <?php if (empty($arrivalsToday) && empty($departuresToday)): ?>
+                        <div class="p-6 rounded-2xl bg-[#F8FAFC] border border-slate-100 text-center space-y-2">
+                            <div class="w-10 h-10 mx-auto rounded-full bg-slate-100 text-slate-500 flex items-center justify-center">
+                                <span class="material-symbols-outlined text-[20px]">hotel_class</span>
+                            </div>
+                            <div class="font-bold text-xs text-slate-700">All caught up for today</div>
+                            <p class="text-[11px] text-slate-400">No pending check-ins or check-outs scheduled for <?= date('d M Y') ?>.</p>
                         </div>
-                        <a href="<?= url('/admin/bookings') ?>"
-                           class="inline-flex items-center gap-1.5 text-xs font-bold text-[#181514] hover:text-[#8C4A28] bg-white hover:bg-[#FAF7F2] px-3.5 py-1.5 rounded-full border border-[#E2D9CB] transition-colors shadow-sm">
-                            View All
-                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
-                            </svg>
-                        </a>
-                    </div>
+                    <?php else: ?>
+                        <?php if (!empty($arrivalsToday)): ?>
+                            <div>
+                                <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1.5">Arrivals Scheduled Today</span>
+                                <?php foreach (array_slice($arrivalsToday, 0, 2) as $arr): ?>
+                                    <div class="flex items-center justify-between p-3 rounded-2xl bg-[#F8FAFC] border border-slate-100 hover:border-[#FED7AA] transition-all mb-2">
+                                        <div class="min-w-0">
+                                            <div class="font-bold text-xs text-[#0F172A] truncate"><?= e($arr['full_name']) ?></div>
+                                            <div class="text-[11px] text-slate-500">Tent <?= e($arr['tent_number']) ?> &middot; <?= e($arr['tent_type_name']) ?></div>
+                                        </div>
+                                        <a href="<?= url('/staff/front_office/check_in/' . (int) $arr['id']) ?>" class="px-3 py-1.5 bg-[#0F172A] hover:bg-[#1E293B] text-white font-bold text-xs rounded-xl shadow-sm transition-all whitespace-nowrap">
+                                            Check In
+                                        </a>
+                                    </div>
+                                <?php endforeach; ?>
+                            </div>
+                        <?php endif; ?>
 
-                    <div class="overflow-x-auto no-scrollbar">
-                        <table class="w-full text-left text-sm border-collapse min-w-[720px]">
-                            <thead class="bg-[#FAF7F2]/90 text-[#78716C] text-[11px] font-bold uppercase tracking-wider border-b border-[#E2D9CB]">
+                        <?php if (!empty($departuresToday)): ?>
+                            <div>
+                                <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1.5">Departures Due Today</span>
+                                <?php foreach (array_slice($departuresToday, 0, 2) as $dep): ?>
+                                    <div class="flex items-center justify-between p-3 rounded-2xl bg-[#F8FAFC] border border-slate-100 hover:border-[#FED7AA] transition-all mb-2">
+                                        <div class="min-w-0">
+                                            <div class="font-bold text-xs text-[#0F172A] truncate"><?= e($dep['full_name']) ?></div>
+                                            <div class="text-[11px] text-slate-500">Tent <?= e($dep['tent_number']) ?> &middot; <?= e($dep['tent_type_name']) ?></div>
+                                        </div>
+                                        <a href="<?= url('/staff/front_office/check_out/' . (int) $dep['id']) ?>" class="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs rounded-xl shadow-sm transition-all whitespace-nowrap">
+                                            Check Out
+                                        </a>
+                                    </div>
+                                <?php endforeach; ?>
+                            </div>
+                        <?php endif; ?>
+                    <?php endif; ?>
+                </div>
+
+                <div class="pt-2 border-t border-slate-100">
+                    <a href="<?= url('/staff/front_office/arrivals') ?>" class="text-xs font-bold text-[#C2410C] hover:underline flex items-center justify-between">
+                        <span>View Front Office Desk &rarr;</span>
+                        <span class="text-slate-400 text-[11px]">Full Guest Roster</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Col 2: Pending Bank Slip Verifications -->
+            <div class="bg-white rounded-[32px] p-6 shadow-[0_12px_40px_rgba(15,23,42,0.03)] border border-[#E2E8F0] space-y-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-[#FFF7ED] text-[#F68A1E] flex items-center justify-center">
+                            <span class="material-symbols-outlined text-[20px]">receipt_long</span>
+                        </div>
+                        <div>
+                            <h3 class="text-base font-black text-[#0F172A]">Payment Slips Review</h3>
+                            <p class="text-[11px] text-slate-500 font-medium">Bank transfer verification queue</p>
+                        </div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]">
+                        <?= $pendingSlipsCount ?> Slips
+                    </span>
+                </div>
+
+                <div class="space-y-2.5 pt-1">
+                    <?php if (empty($pendingSlips)): ?>
+                        <div class="p-6 rounded-2xl bg-[#F8FAFC] border border-slate-100 text-center space-y-2">
+                            <div class="w-10 h-10 mx-auto rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                                <span class="material-symbols-outlined text-[20px]">task_alt</span>
+                            </div>
+                            <div class="font-bold text-xs text-slate-700">All payment slips verified!</div>
+                            <p class="text-[11px] text-slate-400">No customer deposit slips currently awaiting review.</p>
+                        </div>
+                    <?php else: ?>
+                        <?php foreach ($pendingSlips as $slip): ?>
+                            <div class="p-3.5 rounded-2xl bg-[#F8FAFC] border border-slate-100 hover:border-[#FED7AA] transition-all space-y-2.5">
+                                <div class="flex items-center justify-between">
+                                    <div class="min-w-0">
+                                        <div class="font-bold text-xs text-[#0F172A] truncate"><?= e($slip['full_name']) ?></div>
+                                        <div class="text-[11px] font-mono text-[#C2410C]"><?= e($slip['booking_reference']) ?></div>
+                                    </div>
+                                    <span class="text-xs font-black text-[#0F172A]"><?= lkr((float) $slip['amount']) ?></span>
+                                </div>
+                                <div class="flex items-center justify-between pt-1 border-t border-slate-200/60">
+                                    <span class="text-[10px] text-slate-400">Uploaded: <?= e(format_datetime($slip['evidence_uploaded_at'] ?? $slip['payment_date'])) ?></span>
+                                    <a href="<?= url('/staff/finance/booking/' . (int) $slip['booking_id']) ?>" class="px-3 py-1 bg-[#F68A1E] hover:bg-[#E57B10] text-white font-bold text-xs rounded-lg shadow-sm transition-all">
+                                        Review Slip
+                                    </a>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                </div>
+
+                <div class="pt-2 border-t border-slate-100">
+                    <a href="<?= url('/staff/finance/pending') ?>" class="text-xs font-bold text-[#C2410C] hover:underline flex items-center justify-between">
+                        <span>Open Finance Review Queue &rarr;</span>
+                        <span class="text-slate-400 text-[11px]">Manage Slips</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Col 3: Safari Jeep & Naturalist Guide Dispatch -->
+            <div class="bg-white rounded-[32px] p-6 shadow-[0_12px_40px_rgba(15,23,42,0.03)] border border-[#E2E8F0] space-y-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                            <span class="material-symbols-outlined text-[20px]">explore</span>
+                        </div>
+                        <div>
+                            <h3 class="text-base font-black text-[#0F172A]">Safari Resource Dispatch</h3>
+                            <p class="text-[11px] text-slate-500 font-medium">Jeep &amp; Guide assignment</p>
+                        </div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full text-xs font-bold <?= $unassignedCount > 0 ? 'bg-rose-50 text-rose-600 border border-rose-200' : 'bg-emerald-50 text-emerald-600 border border-emerald-200' ?>">
+                        <?= $unassignedCount ?> Pending
+                    </span>
+                </div>
+
+                <div class="space-y-2.5 pt-1">
+                    <?php if (empty($unassignedSafarisList)): ?>
+                        <div class="p-6 rounded-2xl bg-[#F8FAFC] border border-slate-100 text-center space-y-2">
+                            <div class="w-10 h-10 mx-auto rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                                <span class="material-symbols-outlined text-[20px]">verified</span>
+                            </div>
+                            <div class="font-bold text-xs text-slate-700">All game drives allocated!</div>
+                            <p class="text-[11px] text-slate-400">Naturalist guides and safari jeeps are fully assigned.</p>
+                        </div>
+                    <?php else: ?>
+                        <?php foreach (array_slice($unassignedSafarisList, 0, 2) as $saf): ?>
+                            <?php $guestCount = (int) ($saf['guest_count'] ?? 1); ?>
+                            <div class="p-3.5 rounded-2xl bg-[#F8FAFC] border border-slate-100 hover:border-[#FED7AA] transition-all space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <div class="min-w-0">
+                                        <div class="font-bold text-xs text-[#0F172A] truncate"><?= e($saf['package_name']) ?></div>
+                                        <div class="text-[11px] text-slate-500"><?= e(format_date($saf['safari_date'])) ?> &middot; <?= e($saf['slot_name']) ?> Slot</div>
+                                    </div>
+                                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                                        <?= $guestCount ?> <?= $guestCount === 1 ? 'Guest' : 'Guests' ?>
+                                    </span>
+                                </div>
+                                <div class="flex items-center justify-between pt-1.5 border-t border-slate-200/60">
+                                    <span class="text-xs font-mono font-bold text-slate-600"><?= e($saf['booking_reference']) ?></span>
+                                    <a href="<?= url('/staff/safari_manager/assign/' . (int) $saf['booking_id']) ?>" class="px-3 py-1 bg-[#F68A1E] hover:bg-[#E57B10] text-white font-bold text-xs rounded-lg shadow-sm transition-all">
+                                        Assign Jeep &amp; Guide
+                                    </a>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                </div>
+
+                <div class="pt-2 border-t border-slate-100">
+                    <a href="<?= url('/staff/safari_manager') ?>" class="text-xs font-bold text-[#C2410C] hover:underline flex items-center justify-between">
+                        <span>Open Safari Operations Center &rarr;</span>
+                        <span class="text-slate-400 text-[11px]">Fleet &amp; Guides</span>
+                    </a>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- 4. Physical Glamping Tents & Occupancy Status -->
+        <div class="bg-white rounded-[32px] p-6 sm:p-7 shadow-[0_12px_40px_rgba(15,23,42,0.03)] border border-[#E2E8F0] space-y-5">
+            
+            <!-- Section Header & Filter Status -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-[#FFF7ED] text-[#F68A1E] border border-[#FED7AA]/60 flex items-center justify-center shadow-sm shrink-0">
+                        <span class="material-symbols-outlined text-[22px]">cottage</span>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-black text-[#0F172A]">Physical Glamping Tents &amp; Occupancy Status</h3>
+                        <p class="text-xs text-slate-500 font-medium">Real-time status of all 8 physical safari suites, guest capacities &amp; active stays</p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80 shadow-sm">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Available (<?= $availableTents ?>)
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA] shadow-sm">
+                        <span class="w-2 h-2 rounded-full bg-[#F68A1E]"></span> Occupied (<?= $occupiedTents ?>)
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200 shadow-sm">
+                        <span class="w-2 h-2 rounded-full bg-slate-400"></span> Maintenance (<?= $maintenanceTents ?>)
+                    </span>
+                    <a href="<?= url('/admin/tents') ?>" class="text-xs font-bold text-[#C2410C] hover:underline ml-1">
+                        Manage All &rarr;
+                    </a>
+                </div>
+            </div>
+
+            <!-- Balanced 4-Column Compact Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <?php foreach ($physicalTents as $tent): ?>
+                    <?php
+                    $isOccupied = $tent['status'] === 'occupied';
+                    $isAvailable = $tent['status'] === 'available';
+                    $isMaintenance = $tent['status'] === 'maintenance';
+                    ?>
+                    <div class="bg-white hover:bg-[#FFFBF5]/70 rounded-2xl p-4 border <?= $isOccupied ? 'border-[#FED7AA] bg-[#FFF7ED]/25' : ($isAvailable ? 'border-[#E2E8F0] hover:border-emerald-200' : 'border-slate-200 bg-slate-50/75') ?> shadow-sm hover:shadow-md transition-all duration-200 space-y-3">
+                        
+                        <!-- 1. Header: Unit Chip, Category & Status Pill -->
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div class="px-2.5 py-1 rounded-xl <?= $isOccupied ? 'bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]' : ($isAvailable ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-600 border border-slate-200') ?> font-mono font-bold text-xs shadow-xs shrink-0">
+                                    <?= e($tent['tent_number']) ?>
+                                </div>
+                                <div class="min-w-0">
+                                    <h4 class="font-bold text-sm text-[#0F172A] leading-tight truncate" title="<?= e($tent['tent_type_name']) ?>">
+                                        <?= e($tent['tent_type_name']) ?>
+                                    </h4>
+                                    <div class="text-[11px] font-semibold text-slate-400 mt-0.5">
+                                        <?= lkr((float) ($tent['base_price_per_night'] ?? 0)) ?><span class="font-normal text-slate-400">/nt</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Status Badge -->
+                            <?php if ($isAvailable): ?>
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
+                                    Available
+                                </span>
+                            <?php elseif ($isOccupied): ?>
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA] shrink-0">
+                                    Occupied
+                                </span>
+                            <?php else: ?>
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200 shrink-0">
+                                    Service
+                                </span>
+                            <?php endif; ?>
+                        </div>
+
+                        <!-- 2. Amenities Tag Strip -->
+                        <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-50 text-slate-600 border border-slate-200/60">
+                                <span class="material-symbols-outlined text-[12px] text-slate-400">group</span> <?= (int) $tent['capacity'] ?> Guests
+                            </span>
+                            <?php if (!empty($tent['has_ac'])): ?>
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-50 text-slate-600 border border-slate-200/60">
+                                    <span class="material-symbols-outlined text-[12px] text-slate-400">ac_unit</span> AC
+                                </span>
+                            <?php endif; ?>
+                            <?php if (!empty($tent['has_private_pool'])): ?>
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200/60">
+                                    <span class="material-symbols-outlined text-[12px] text-blue-400">pool</span> Pool
+                                </span>
+                            <?php endif; ?>
+                            <?php if (!empty($tent['has_private_bath'])): ?>
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-50 text-slate-600 border border-slate-200/60">
+                                    <span class="material-symbols-outlined text-[12px] text-slate-400">shower</span> Bath
+                                </span>
+                            <?php endif; ?>
+                        </div>
+
+                        <!-- 3. Clean Operational Status & Action Bar -->
+                        <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs">
+                            <?php if ($isOccupied && !empty($tent['active_booking_reference'])): ?>
+                                <div class="min-w-0 pr-2">
+                                    <a href="<?= url('/booking/' . (int) $tent['active_booking_id']) ?>" class="font-mono font-bold text-[#C2410C] hover:underline truncate block text-xs" title="Booking #<?= e($tent['active_booking_reference']) ?>">
+                                        #<?= e($tent['active_booking_reference']) ?>
+                                    </a>
+                                </div>
+                                <a href="<?= url('/booking/' . (int) $tent['active_booking_id']) ?>" class="px-2.5 py-1 bg-[#F68A1E] hover:bg-[#E57B10] text-white font-bold text-[11px] rounded-lg shadow-sm transition-all whitespace-nowrap">
+                                    View Stay
+                                </a>
+                            <?php elseif ($isOccupied): ?>
+                                <div class="min-w-0 pr-2">
+                                    <span class="text-xs font-bold text-[#C2410C]">In-House Stay</span>
+                                </div>
+                                <a href="<?= url('/admin/tents/' . (int) $tent['id'] . '/edit') ?>" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px] rounded-lg transition-all whitespace-nowrap">
+                                    Manage
+                                </a>
+                            <?php elseif ($isAvailable): ?>
+                                <div class="min-w-0 pr-2">
+                                    <span class="text-xs font-bold text-emerald-700 flex items-center gap-1.5">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Ready for Arrival
+                                    </span>
+                                </div>
+                                <a href="<?= url('/admin/tents/' . (int) $tent['id'] . '/edit') ?>" class="px-2.5 py-1 bg-slate-50 hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] border border-slate-200 hover:border-[#FED7AA] font-bold text-[11px] rounded-lg transition-all whitespace-nowrap">
+                                    Manage
+                                </a>
+                            <?php else: ?>
+                                <div class="min-w-0 pr-2">
+                                    <span class="text-xs font-bold text-slate-500">Out of Service</span>
+                                </div>
+                                <a href="<?= url('/admin/tents/' . (int) $tent['id'] . '/edit') ?>" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px] rounded-lg transition-all whitespace-nowrap">
+                                    Manage
+                                </a>
+                            <?php endif; ?>
+                        </div>
+
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        </div>
+
+        <!-- 5. Recent Live Bookings Feed & Performance Analytics Split -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            
+            <!-- Left: Recent Guest Bookings Stream (8 cols) -->
+            <div class="lg:col-span-8 bg-white rounded-[32px] p-6 sm:p-7 shadow-[0_12px_40px_rgba(15,23,42,0.03)] border border-[#E2E8F0] space-y-4">
+                <div class="flex items-center justify-between mb-2">
+                    <div>
+                        <h3 class="text-lg font-black text-[#0F172A]">Recent Guest Bookings Stream</h3>
+                        <p class="text-xs text-slate-500 font-medium">Live reservation feed across all accommodations &amp; excursions</p>
+                    </div>
+                    <a href="<?= url('/admin/bookings') ?>" class="text-xs font-bold text-[#C2410C] hover:underline">
+                        View All Bookings (<?= $totalBookingsCount ?>) &rarr;
+                    </a>
+                </div>
+
+                <div class="overflow-x-auto no-scrollbar">
+                    <table class="w-full text-sm border-collapse min-w-[700px]">
+                        <thead class="bg-[#F8FAFC] text-slate-400 text-[11px] font-bold uppercase tracking-wider border-b border-[#E2E8F0]">
+                            <tr>
+                                <th class="px-4 py-3.5 text-left">Booking Ref</th>
+                                <th class="px-4 py-3.5 text-left">Guest Name</th>
+                                <th class="px-4 py-3.5 text-left">Tent Allocated</th>
+                                <th class="px-4 py-3.5 text-left">Stay Dates</th>
+                                <th class="px-4 py-3.5 text-right">Total Amount</th>
+                                <th class="px-4 py-3.5 text-center">Status</th>
+                                <th class="px-4 py-3.5 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 text-slate-700">
+                            <?php if (empty($recentBookings)): ?>
                                 <tr>
-                                    <th scope="col" class="px-5 py-3.5">Reference</th>
-                                    <th scope="col" class="px-4 py-3.5">Customer</th>
-                                    <th scope="col" class="px-4 py-3.5">Accommodation</th>
-                                    <th scope="col" class="px-4 py-3.5">Stay Dates</th>
-                                    <th scope="col" class="px-4 py-3.5 text-right">Total Amount</th>
-                                    <th scope="col" class="px-5 py-3.5 text-center">Status</th>
+                                    <td colspan="7" class="py-8 text-center text-slate-400 text-xs">No bookings found in database.</td>
                                 </tr>
-                            </thead>
-                            <tbody class="divide-y divide-stone-100 text-stone-700">
-                                <?php if (empty($recentBookings)): ?>
-                                    <tr>
-                                        <td colspan="6" class="px-5 py-12 text-center text-stone-400">
-                                            <div class="flex flex-col items-center justify-center gap-2">
-                                                <svg class="w-8 h-8 text-stone-300" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
-                                                </svg>
-                                                <span>No recent bookings registered yet.</span>
-                                            </div>
+                            <?php else: ?>
+                                <?php foreach ($recentBookings as $b): ?>
+                                    <tr class="hover:bg-[#FFFBF5] transition-colors">
+                                        <td class="px-4 py-4">
+                                            <a href="<?= url('/booking/' . (int) $b['id']) ?>" class="font-mono font-bold text-[#C2410C] hover:underline bg-[#FFF7ED] px-2.5 py-1 rounded-lg border border-[#FED7AA]/60 text-xs inline-block">
+                                                <?= e($b['booking_reference']) ?>
+                                            </a>
+                                        </td>
+                                        <td class="px-4 py-4">
+                                            <div class="font-bold text-[#0F172A]"><?= e($b['full_name']) ?></div>
+                                            <div class="text-[11px] text-slate-400"><?= e($b['email']) ?></div>
+                                        </td>
+                                        <td class="px-4 py-4">
+                                            <div class="font-bold text-[#0F172A] whitespace-nowrap">Tent <?= e($b['tent_number']) ?></div>
+                                            <div class="text-[11px] text-slate-400 truncate max-w-[140px]"><?= e($b['tent_type_name']) ?></div>
+                                        </td>
+                                        <td class="px-4 py-4 text-xs font-semibold text-slate-600 whitespace-nowrap">
+                                            <?= e(format_date($b['check_in'])) ?> &rarr; <?= e(format_date($b['check_out'])) ?>
+                                        </td>
+                                        <td class="px-4 py-4 text-right font-black text-[#0F172A] whitespace-nowrap">
+                                            <?php if ((float) $b['total_amount'] > 0): ?>
+                                                <?= lkr((float) $b['total_amount']) ?>
+                                            <?php else: ?>
+                                                <span class="text-slate-400 text-xs font-medium">Pending Quote</span>
+                                            <?php endif; ?>
+                                        </td>
+                                        <td class="px-4 py-4 text-center whitespace-nowrap">
+                                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] border whitespace-nowrap <?= $statusBadgeClasses((string) $b['status']) ?>">
+                                                <?= e(ucwords(str_replace('_', ' ', (string) $b['status']))) ?>
+                                            </span>
+                                        </td>
+                                        <td class="px-4 py-4 text-right whitespace-nowrap">
+                                            <a href="<?= url('/booking/' . (int) $b['id']) ?>" class="px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] border border-[#E2E8F0] font-bold text-xs transition-colors inline-block">
+                                                Details
+                                            </a>
                                         </td>
                                     </tr>
-                                <?php else: ?>
-                                    <?php foreach ($recentBookings as $b): ?>
-                                        <?php $nights = nights_between((string) $b['check_in'], (string) $b['check_out']); ?>
-                                        <tr class="hover:bg-[#FAF7F2]/60 transition-colors">
-                                            <td class="px-5 py-3.5 whitespace-nowrap">
-                                                <a href="<?= url('/admin/bookings?status=' . urlencode((string) $b['status'])) ?>" class="font-mono font-bold text-[#181514] hover:text-[#C86D44] hover:underline flex items-center gap-1.5">
-                                                    <span class="w-1.5 h-1.5 rounded-full bg-[#F6DE95]"></span>
-                                                    <?= e($b['booking_reference']) ?>
-                                                </a>
-                                            </td>
-                                            <td class="px-4 py-3.5 whitespace-nowrap">
-                                                <div class="font-bold text-[#181514]"><?= e($b['full_name']) ?></div>
-                                                <div class="text-xs text-stone-400 font-normal"><?= e($b['email']) ?></div>
-                                            </td>
-                                            <td class="px-4 py-3.5 whitespace-nowrap">
-                                                <span class="inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-lg bg-[#FAF7F2] text-[#181514] border border-[#E2D9CB]">
-                                                    <?= e($b['tent_number']) ?>
-                                                </span>
-                                                <span class="text-xs text-stone-600 ml-1"><?= e($b['tent_type_name']) ?></span>
-                                            </td>
-                                            <td class="px-4 py-3.5 whitespace-nowrap text-xs">
-                                                <div class="text-stone-800 font-medium">
-                                                    <?= e(format_date($b['check_in'])) ?> &rarr; <?= e(format_date($b['check_out'])) ?>
-                                                </div>
-                                                <div class="text-[11px] text-stone-400">
-                                                    <?= $nights ?> <?= $nights === 1 ? 'night' : 'nights' ?>
-                                                </div>
-                                            </td>
-                                            <td class="px-4 py-3.5 whitespace-nowrap text-right font-extrabold text-[#181514]">
-                                                <?= lkr($b['total_amount']) ?>
-                                            </td>
-                                            <td class="px-5 py-3.5 whitespace-nowrap text-center">
-                                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold capitalize border <?= $statusBadgeClasses($b['status']) ?>">
-                                                    <?= e(str_replace('_', ' ', $b['status'])) ?>
-                                                </span>
-                                            </td>
-                                        </tr>
-                                    <?php endforeach; ?>
-                                <?php endif; ?>
-                            </tbody>
-                        </table>
-                    </div>
+                                <?php endforeach; ?>
+                            <?php endif; ?>
+                        </tbody>
+                    </table>
                 </div>
-
             </div>
 
-            <!-- RIGHT COLUMN (1/3 width on desktop) -->
-            <div class="space-y-6">
-
-                <!-- 1. Pending Actions Panel -->
-                <div class="bg-white rounded-3xl p-6 shadow-[0_2px_15px_rgba(0,0,0,0.03)] border border-[#E2D9CB]">
-                    <div class="flex items-center justify-between pb-3.5 mb-4 border-b border-stone-100">
-                        <h2 class="text-lg font-bold text-[#181514] font-display flex items-center gap-2">
-                            <svg class="w-5 h-5 text-[#C86D44]" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z" />
-                            </svg>
-                            Pending Actions
-                        </h2>
-                        <?php if (($pendingStalePaymentsCount ?? 0) > 0 || ($unassignedSafaris ?? 0) > 0): ?>
-                            <span class="px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider rounded-full bg-rose-50 text-rose-700 border border-rose-200">
-                                Action Needed
-                            </span>
-                        <?php else: ?>
-                            <span class="px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
-                                On Track
-                            </span>
-                        <?php endif; ?>
-                    </div>
-
-                    <div class="space-y-3">
-                        <!-- Stale Payments -->
-                        <a href="<?= url('/admin/payments') ?>"
-                           class="flex items-center justify-between p-3.5 rounded-2xl border border-[#E2D9CB]/70 hover:border-[#F6DE95] hover:bg-[#FAF7F2]/60 transition-all duration-200 group">
-                            <div class="flex items-center gap-3">
-                                <div class="w-9 h-9 rounded-xl <?= ($pendingStalePaymentsCount ?? 0) > 0 ? 'bg-rose-50 text-rose-600 border border-rose-100' : 'bg-[#FAF7F2] text-stone-600 border border-[#E2D9CB]' ?> flex items-center justify-center group-hover:scale-105 transition-transform">
-                                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-                                    </svg>
-                                </div>
-                                <div>
-                                    <div class="text-xs font-bold text-[#181514] group-hover:text-[#8C4A28]">Stale Payments (&gt;24h)</div>
-                                    <div class="text-[11px] text-stone-400">Payment verification override</div>
-                                </div>
-                            </div>
-                            <span class="px-2.5 py-1 rounded-full text-xs font-extrabold <?= ($pendingStalePaymentsCount ?? 0) > 0 ? 'bg-rose-100 text-rose-700 border border-rose-200' : 'bg-[#FAF7F2] text-stone-600 border border-[#E2D9CB]' ?>">
-                                <?= (int) ($pendingStalePaymentsCount ?? 0) ?>
-                            </span>
-                        </a>
-
-                        <!-- Arrivals Today -->
-                        <a href="<?= url('/admin/bookings') ?>"
-                           class="flex items-center justify-between p-3.5 rounded-2xl border border-[#E2D9CB]/70 hover:border-[#F6DE95] hover:bg-[#FAF7F2]/60 transition-all duration-200 group">
-                            <div class="flex items-center gap-3">
-                                <div class="w-9 h-9 rounded-xl <?= ($todayArrivals ?? 0) > 0 ? 'bg-sky-50 text-sky-700 border border-sky-100' : 'bg-[#FAF7F2] text-stone-600 border border-[#E2D9CB]' ?> flex items-center justify-center group-hover:scale-105 transition-transform">
-                                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 8.25H7.5a2.25 2.25 0 0 0-2.25 2.25v9a2.25 2.25 0 0 0 2.25 2.25h9a2.25 2.25 0 0 0 2.25-2.25v-9a2.25 2.25 0 0 0-2.25-2.25H15M9 12l3 3m0 0 3-3m-3 3V2.25" />
-                                    </svg>
-                                </div>
-                                <div>
-                                    <div class="text-xs font-bold text-[#181514] group-hover:text-[#8C4A28]">Today's Arrivals</div>
-                                    <div class="text-[11px] text-stone-400">Scheduled guest check-ins</div>
-                                </div>
-                            </div>
-                            <span class="px-2.5 py-1 rounded-full text-xs font-extrabold <?= ($todayArrivals ?? 0) > 0 ? 'bg-sky-100 text-sky-800 border border-sky-200' : 'bg-[#FAF7F2] text-stone-600 border border-[#E2D9CB]' ?>">
-                                <?= (int) ($todayArrivals ?? 0) ?>
-                            </span>
-                        </a>
-
-                        <!-- Departures Today -->
-                        <a href="<?= url('/admin/bookings') ?>"
-                           class="flex items-center justify-between p-3.5 rounded-2xl border border-[#E2D9CB]/70 hover:border-[#F6DE95] hover:bg-[#FAF7F2]/60 transition-all duration-200 group">
-                            <div class="flex items-center gap-3">
-                                <div class="w-9 h-9 rounded-xl <?= ($todayDepartures ?? 0) > 0 ? 'bg-purple-50 text-purple-700 border border-purple-100' : 'bg-[#FAF7F2] text-stone-600 border border-[#E2D9CB]' ?> flex items-center justify-center group-hover:scale-105 transition-transform">
-                                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 8.25H7.5a2.25 2.25 0 0 0-2.25 2.25v9a2.25 2.25 0 0 0 2.25 2.25h9a2.25 2.25 0 0 0 2.25-2.25v-9a2.25 2.25 0 0 0-2.25-2.25H15m0-3-3-3m0 0-3 3m3-3V15" />
-                                    </svg>
-                                </div>
-                                <div>
-                                    <div class="text-xs font-bold text-[#181514] group-hover:text-[#8C4A28]">Today's Departures</div>
-                                    <div class="text-[11px] text-stone-400">Scheduled guest check-outs</div>
-                                </div>
-                            </div>
-                            <span class="px-2.5 py-1 rounded-full text-xs font-extrabold <?= ($todayDepartures ?? 0) > 0 ? 'bg-purple-100 text-purple-800 border border-purple-200' : 'bg-[#FAF7F2] text-stone-600 border border-[#E2D9CB]' ?>">
-                                <?= (int) ($todayDepartures ?? 0) ?>
-                            </span>
-                        </a>
-
-                        <!-- Unassigned Safaris -->
-                        <a href="<?= url('/staff/safari_manager') ?>"
-                           class="flex items-center justify-between p-3.5 rounded-2xl border border-[#E2D9CB]/70 hover:border-[#F6DE95] hover:bg-[#FAF7F2]/60 transition-all duration-200 group">
-                            <div class="flex items-center gap-3">
-                                <div class="w-9 h-9 rounded-xl <?= ($unassignedSafaris ?? 0) > 0 ? 'bg-[#FDF6F2] text-[#8C4A28] border border-[#F5D6C7]' : 'bg-[#FAF7F2] text-stone-600 border border-[#E2D9CB]' ?> flex items-center justify-center group-hover:scale-105 transition-transform">
-                                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 6.75V15m6-6v8.25m.503 3.498 4.875-2.437c.381-.19.622-.58.622-1.006V4.82c0-.836-.88-1.38-1.628-1.006l-3.869 1.934c-.317.159-.69.159-1.006 0L9.503 3.252a1.125 1.125 0 0 0-1.006 0L3.622 5.689C3.24 5.88 3 6.27 3 6.695V19.18c0 .836.88 1.38 1.628 1.006l3.869-1.934c.317-.159.69-.159 1.006 0l4.994 2.497c.317.158.69.158 1.006 0Z" />
-                                    </svg>
-                                </div>
-                                <div>
-                                    <div class="text-xs font-bold text-[#181514] group-hover:text-[#8C4A28]">Unassigned Safaris</div>
-                                    <div class="text-[11px] text-stone-400">Needs guide &amp; vehicle allocation</div>
-                                </div>
-                            </div>
-                            <span class="px-2.5 py-1 rounded-full text-xs font-extrabold <?= ($unassignedSafaris ?? 0) > 0 ? 'bg-[#FDF6F2] text-[#8C4A28] border border-[#F5D6C7]' : 'bg-emerald-100 text-emerald-800' ?>">
-                                <?= (int) ($unassignedSafaris ?? 0) ?>
-                            </span>
-                        </a>
-                    </div>
-                </div>
-
-                <!-- 2. Quick Links Master Cards -->
-                <div class="space-y-4">
-
-                    <!-- Master Data Card -->
-                    <div class="bg-white rounded-3xl p-5 shadow-[0_2px_15px_rgba(0,0,0,0.03)] border border-[#E2D9CB] hover:shadow-md transition-shadow">
-                        <div class="flex items-center gap-2 mb-3 text-[#181514] font-bold font-display text-sm">
-                            <span class="p-1.5 rounded-xl bg-[#FAF7F2] text-[#8C4A28] border border-[#E2D9CB]">
-                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 0 1 4.5 9.75h15A2.25 2.25 0 0 1 21.75 12v.75m-8.69-6.44-2.12-2.12a1.5 1.5 0 0 0-1.061-.44H4.5A2.25 2.25 0 0 0 2.25 6v12a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9a2.25 2.25 0 0 0-2.25-2.25h-5.379a1.5 1.5 0 0 1-1.06-.44Z" />
-                                </svg>
-                            </span>
-                            Master Data
-                        </div>
-                        <div class="grid grid-cols-2 gap-2 text-xs">
-                            <a href="<?= url('/admin/tent-types') ?>" class="p-2.5 rounded-xl bg-[#FAF7F2] hover:bg-[#F5F0E6] text-[#181514] font-bold border border-[#E2D9CB]/60 transition-colors flex items-center justify-between">
-                                <span>Tent Types</span>
-                                <svg class="w-3.5 h-3.5 text-stone-400" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" /></svg>
-                            </a>
-                            <a href="<?= url('/admin/tents') ?>" class="p-2.5 rounded-xl bg-[#FAF7F2] hover:bg-[#F5F0E6] text-[#181514] font-bold border border-[#E2D9CB]/60 transition-colors flex items-center justify-between">
-                                <span>Tents</span>
-                                <svg class="w-3.5 h-3.5 text-stone-400" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" /></svg>
-                            </a>
-                            <a href="<?= url('/admin/safari-packages') ?>" class="p-2.5 rounded-xl bg-[#FAF7F2] hover:bg-[#F5F0E6] text-[#181514] font-bold border border-[#E2D9CB]/60 transition-colors flex items-center justify-between">
-                                <span>Safari Packages</span>
-                                <svg class="w-3.5 h-3.5 text-stone-400" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" /></svg>
-                            </a>
-                            <a href="<?= url('/admin/meal-plans') ?>" class="p-2.5 rounded-xl bg-[#FAF7F2] hover:bg-[#F5F0E6] text-[#181514] font-bold border border-[#E2D9CB]/60 transition-colors flex items-center justify-between">
-                                <span>Meal Plans</span>
-                                <svg class="w-3.5 h-3.5 text-stone-400" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" /></svg>
-                            </a>
-                        </div>
-                    </div>
-
-                    <!-- Pricing & Access Card -->
-                    <div class="bg-white rounded-3xl p-5 shadow-[0_2px_15px_rgba(0,0,0,0.03)] border border-[#E2D9CB] hover:shadow-md transition-shadow">
-                        <div class="flex items-center gap-2 mb-3 text-[#181514] font-bold font-display text-sm">
-                            <span class="p-1.5 rounded-xl bg-[#FAF7F2] text-[#8C4A28] border border-[#E2D9CB]">
-                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 0 0 3 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 0 0 5.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 0 0 9.568 3Z" />
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 6h.008v.008H6V6Z" />
-                                </svg>
-                            </span>
-                            Pricing &amp; Access
-                        </div>
-                        <div class="grid grid-cols-2 gap-2 text-xs">
-                            <a href="<?= url('/admin/seasonal-pricing') ?>" class="p-2.5 rounded-xl bg-[#FAF7F2] hover:bg-[#F5F0E6] text-[#181514] font-bold border border-[#E2D9CB]/60 transition-colors flex items-center justify-between">
-                                <span>Seasonal Pricing</span>
-                                <svg class="w-3.5 h-3.5 text-stone-400" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" /></svg>
-                            </a>
-                            <a href="<?= url('/admin/promotions') ?>" class="p-2.5 rounded-xl bg-[#FAF7F2] hover:bg-[#F5F0E6] text-[#181514] font-bold border border-[#E2D9CB]/60 transition-colors flex items-center justify-between">
-                                <span>Promotions</span>
-                                <svg class="w-3.5 h-3.5 text-stone-400" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" /></svg>
-                            </a>
-                            <a href="<?= url('/admin/users') ?>" class="p-2.5 rounded-xl bg-[#FAF7F2] hover:bg-[#F5F0E6] text-[#181514] font-bold border border-[#E2D9CB]/60 transition-colors flex items-center justify-between">
-                                <span>Users &amp; Roles</span>
-                                <svg class="w-3.5 h-3.5 text-stone-400" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" /></svg>
-                            </a>
-                            <a href="<?= url('/admin/settings') ?>" class="p-2.5 rounded-xl bg-[#FAF7F2] hover:bg-[#F5F0E6] text-[#181514] font-bold border border-[#E2D9CB]/60 transition-colors flex items-center justify-between">
-                                <span>System Settings</span>
-                                <svg class="w-3.5 h-3.5 text-stone-400" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" /></svg>
-                            </a>
-                        </div>
-                    </div>
-
-                    <!-- Operations Card -->
-                    <div class="bg-white rounded-3xl p-5 shadow-[0_2px_15px_rgba(0,0,0,0.03)] border border-[#E2D9CB] hover:shadow-md transition-shadow">
-                        <div class="flex items-center gap-2 mb-3 text-[#181514] font-bold font-display text-sm">
-                            <span class="p-1.5 rounded-xl bg-[#FAF7F2] text-[#8C4A28] border border-[#E2D9CB]">
-                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 1 1-3 0m3 0a1.5 1.5 0 1 0-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-9.75 0h9.75" />
-                                </svg>
-                            </span>
-                            Operations &amp; Controls
-                        </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                            <a href="<?= url('/admin/bookings') ?>" class="p-2.5 rounded-xl bg-[#FAF7F2] hover:bg-[#F5F0E6] text-[#181514] font-bold border border-[#E2D9CB]/60 transition-colors flex items-center justify-between">
-                                <span>All Bookings</span>
-                                <svg class="w-3.5 h-3.5 text-stone-400" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" /></svg>
-                            </a>
-                            <a href="<?= url('/admin/payments') ?>" class="p-2.5 rounded-xl bg-[#FAF7F2] hover:bg-[#F5F0E6] text-[#181514] font-bold border border-[#E2D9CB]/60 transition-colors flex items-center justify-between">
-                                <span>Payment Overrides</span>
-                                <svg class="w-3.5 h-3.5 text-stone-400" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" /></svg>
-                            </a>
-                        </div>
-                    </div>
-
-                </div>
-
-            </div>
-
-        </div>
-
-        <!-- ================================================================= -->
-        <!-- 4. Bottom Section: Tent Inventory & Occupancy Breakdown            -->
-        <!-- ================================================================= -->
-        <div class="bg-white rounded-3xl p-6 sm:p-7 shadow-[0_2px_15px_rgba(0,0,0,0.03)] border border-[#E2D9CB]">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 mb-5 border-b border-stone-100">
-                <div>
-                    <h2 class="text-lg font-bold text-[#181514] font-display flex items-center gap-2">
-                        <svg class="w-5 h-5 text-[#8C4A28]" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 21v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21m0 0h4.5V3.545M12.75 21h7.5V10.75M2.25 21h1.5m18 0h-18M2.25 9l4.5-1.636M18.75 3l-1.5.545m0 6.205 3 1m1.5.5-1.5-.5" />
-                        </svg>
-                        Tent Inventory Status Breakdown
-                    </h2>
-                    <p class="text-xs text-stone-500 mt-0.5">Real-time status of physical glamping suites in Yala</p>
-                </div>
-                <a href="<?= url('/admin/tents') ?>"
-                   class="inline-flex items-center gap-1.5 text-xs font-bold text-[#181514] hover:text-[#8C4A28] bg-[#FAF7F2] hover:bg-[#F5F0E6] px-3.5 py-1.5 rounded-full border border-[#E2D9CB] transition-colors shadow-sm">
-                    Manage All Tents
-                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
-                    </svg>
-                </a>
-            </div>
-
-            <!-- Multi-segment visual progress bar matching live website palette -->
-            <div class="w-full bg-[#FAF7F2] h-4 rounded-full overflow-hidden flex gap-1 p-0.5 border border-[#E2D9CB] mb-6">
-                <?php if ($availablePct > 0): ?>
-                    <div class="bg-[#F6DE95] h-full rounded-full transition-all duration-500" style="width: <?= $availablePct ?>%" title="Available: <?= $availableTents ?> (<?= $availablePct ?>%)"></div>
-                <?php endif; ?>
-                <?php if ($occupiedPct > 0): ?>
-                    <div class="bg-[#181514] h-full rounded-full transition-all duration-500" style="width: <?= $occupiedPct ?>%" title="Occupied: <?= $occupiedTents ?> (<?= $occupiedPct ?>%)"></div>
-                <?php endif; ?>
-                <?php if ($maintenancePct > 0): ?>
-                    <div class="bg-[#C86D44] h-full rounded-full transition-all duration-500" style="width: <?= $maintenancePct ?>%" title="Maintenance: <?= $maintenanceTents ?> (<?= $maintenancePct ?>%)"></div>
-                <?php endif; ?>
-            </div>
-
-            <!-- Mini Status Cards (20+ Luxury Tents card style) -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div class="flex items-center justify-between p-4 rounded-2xl bg-[#FAF7F2] border border-[#E2D9CB]">
-                    <div class="flex items-center gap-3">
-                        <span class="w-3.5 h-3.5 rounded-full bg-[#F6DE95] shadow-sm border border-[#D4B34B]"></span>
+            <!-- Right: Financial Trends & Fast Shortcuts (4 cols) -->
+            <div class="lg:col-span-4 space-y-6">
+                
+                <!-- Chart Container Card -->
+                <div class="bg-white rounded-[32px] p-6 shadow-[0_12px_40px_rgba(15,23,42,0.03)] border border-[#E2E8F0] space-y-4">
+                    <div class="flex items-center justify-between">
                         <div>
-                            <div class="text-xs font-bold text-[#181514]">Available Tents</div>
-                            <div class="text-[11px] text-stone-500">Ready for guest check-in</div>
+                            <h3 class="text-base font-black text-[#0F172A]">Revenue Collections</h3>
+                            <p class="text-[11px] text-slate-500 font-medium">Verified cashflow (Last 6 Months)</p>
+                        </div>
+                        <div class="w-8 h-8 rounded-xl bg-[#FFF7ED] text-[#F68A1E] flex items-center justify-center">
+                            <span class="material-symbols-outlined text-[18px]">bar_chart</span>
                         </div>
                     </div>
-                    <div class="text-right">
-                        <span class="text-xl font-extrabold text-[#181514] font-display"><?= $availableTents ?></span>
-                        <span class="text-xs text-stone-400 font-medium ml-1">(<?= $availablePct ?>%)</span>
+
+                    <div class="h-56 relative">
+                        <canvas id="performanceChart"></canvas>
                     </div>
                 </div>
 
-                <div class="flex items-center justify-between p-4 rounded-2xl bg-[#181514] border border-[#24201E] text-white">
-                    <div class="flex items-center gap-3">
-                        <span class="w-3.5 h-3.5 rounded-full bg-[#F6DE95] shadow-sm"></span>
-                        <div>
-                            <div class="text-xs font-bold text-white">Occupied Tents</div>
-                            <div class="text-[11px] text-stone-400">Currently in-house</div>
+                <!-- Admin Management Quick Center (Deep Charcoal Slate Card) -->
+                <div class="bg-[#0F172A] text-white rounded-[32px] p-6 shadow-xl shadow-slate-900/10 space-y-4 relative overflow-hidden border border-slate-800">
+                    <div class="relative z-10 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h4 class="text-base font-black">Management Hub</h4>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#F68A1E]/20 text-[#F68A1E] border border-[#F68A1E]/40">Admin Tools</span>
                         </div>
-                    </div>
-                    <div class="text-right">
-                        <span class="text-xl font-extrabold text-[#F6DE95] font-display"><?= $occupiedTents ?></span>
-                        <span class="text-xs text-stone-400 font-medium ml-1">(<?= $occupiedPct ?>%)</span>
+                        <p class="text-xs text-slate-400 font-medium">Direct shortcuts to configure resort modules &amp; team access</p>
+
+                        <div class="grid grid-cols-2 gap-2.5 pt-2 text-xs font-bold">
+                            <a href="<?= url('/admin/tent-types') ?>" class="p-3 bg-slate-800/80 hover:bg-[#F68A1E] rounded-2xl border border-slate-700/60 flex items-center gap-2 transition-all group">
+                                <span class="material-symbols-outlined text-[18px] text-[#F68A1E] group-hover:text-white transition-colors">holiday_village</span>
+                                <span class="truncate">Tent Categories</span>
+                            </a>
+                            <a href="<?= url('/admin/safari-packages') ?>" class="p-3 bg-slate-800/80 hover:bg-[#F68A1E] rounded-2xl border border-slate-700/60 flex items-center gap-2 transition-all group">
+                                <span class="material-symbols-outlined text-[18px] text-[#F68A1E] group-hover:text-white transition-colors">directions_car</span>
+                                <span class="truncate">Safari Packages</span>
+                            </a>
+                            <a href="<?= url('/admin/meal-plans') ?>" class="p-3 bg-slate-800/80 hover:bg-[#F68A1E] rounded-2xl border border-slate-700/60 flex items-center gap-2 transition-all group">
+                                <span class="material-symbols-outlined text-[18px] text-[#F68A1E] group-hover:text-white transition-colors">restaurant</span>
+                                <span class="truncate">Meal Plans</span>
+                            </a>
+                            <a href="<?= url('/admin/promotions') ?>" class="p-3 bg-slate-800/80 hover:bg-[#F68A1E] rounded-2xl border border-slate-700/60 flex items-center gap-2 transition-all group">
+                                <span class="material-symbols-outlined text-[18px] text-[#F68A1E] group-hover:text-white transition-colors">loyalty</span>
+                                <span class="truncate">Promo Vouchers</span>
+                            </a>
+                            <a href="<?= url('/admin/users') ?>" class="p-3 bg-slate-800/80 hover:bg-[#F68A1E] rounded-2xl border border-slate-700/60 flex items-center gap-2 transition-all group">
+                                <span class="material-symbols-outlined text-[18px] text-[#F68A1E] group-hover:text-white transition-colors">group</span>
+                                <span class="truncate">Team &amp; Roles</span>
+                            </a>
+                            <a href="<?= url('/admin/settings') ?>" class="p-3 bg-slate-800/80 hover:bg-[#F68A1E] rounded-2xl border border-slate-700/60 flex items-center gap-2 transition-all group">
+                                <span class="material-symbols-outlined text-[18px] text-[#F68A1E] group-hover:text-white transition-colors">settings</span>
+                                <span class="truncate">System Config</span>
+                            </a>
+                        </div>
                     </div>
                 </div>
 
-                <div class="flex items-center justify-between p-4 rounded-2xl bg-[#FDF6F2] border border-[#F5D6C7]">
-                    <div class="flex items-center gap-3">
-                        <span class="w-3.5 h-3.5 rounded-full bg-[#C86D44] shadow-sm"></span>
-                        <div>
-                            <div class="text-xs font-bold text-[#8C4A28]">In Maintenance</div>
-                            <div class="text-[11px] text-stone-500">Cleaning &amp; repairs</div>
-                        </div>
-                    </div>
-                    <div class="text-right">
-                        <span class="text-xl font-extrabold text-[#8C4A28] font-display"><?= $maintenanceTents ?></span>
-                        <span class="text-xs text-stone-400 font-medium ml-1">(<?= $maintenancePct ?>%)</span>
-                    </div>
-                </div>
             </div>
+
         </div>
 
     </div>
 </div>
 
-<!-- ===================================================================== -->
-<!-- 5. Chart.js CDN & Warm Gold/Terracotta Luxury Gradient Initialization   -->
-<!-- ===================================================================== -->
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<!-- Chart.js initialization script -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-(function () {
-    var canvas = document.getElementById('revenueChart');
-    if (!canvas || typeof Chart === 'undefined') { return; }
+document.addEventListener('DOMContentLoaded', function () {
+    var ctx = document.getElementById('performanceChart');
+    if (!ctx) return;
 
-    var revenueData = <?= json_encode($monthlyRevenue ?? $revenueSeries ?? [], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
-    var currencySymbol = <?= json_encode(currency(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+    var chartData = <?= json_encode($monthlyRevenue ?? []) ?>;
+    var labels = chartData.map(function(item) { return item.label || item.month || ''; });
+    var revenues = chartData.map(function(item) { return parseFloat(item.total || item.revenue || 0); });
 
-    var ctx = canvas.getContext('2d');
-    
-    // Create warm golden-sand to safari-terracotta gradient matching live website
-    var barGradient = ctx.createLinearGradient(0, 0, 0, 300);
-    barGradient.addColorStop(0, '#F6DE95');
-    barGradient.addColorStop(1, '#C86D44');
-
-    var barHoverGradient = ctx.createLinearGradient(0, 0, 0, 300);
-    barHoverGradient.addColorStop(0, '#FFF0BE');
-    barHoverGradient.addColorStop(1, '#D98157');
-
-    new Chart(canvas, {
+    new Chart(ctx, {
         type: 'bar',
         data: {
-            labels: revenueData.map(function (r) { return r.label || r.month; }),
-            datasets: [{
-                label: 'Verified Revenue (' + currencySymbol + ')',
-                data: revenueData.map(function (r) { return Number(r.total || 0); }),
-                backgroundColor: barGradient,
-                hoverBackgroundColor: barHoverGradient,
-                borderRadius: 10,
-                borderSkipped: false,
-                barPercentage: 0.55,
-                categoryPercentage: 0.7
-            }]
+            labels: labels,
+            datasets: [
+                {
+                    label: 'Verified Revenue (LKR)',
+                    data: revenues,
+                    backgroundColor: '#F68A1E',
+                    hoverBackgroundColor: '#E57B10',
+                    borderRadius: 8,
+                    barPercentage: 0.5,
+                    categoryPercentage: 0.7
+                }
+            ]
         },
         options: {
             responsive: true,
             maintainAspectRatio: false,
-            animation: {
-                duration: 750,
-                easing: 'easeOutQuart'
-            },
             plugins: {
-                legend: {
-                    display: false
-                },
+                legend: { display: false },
                 tooltip: {
-                    backgroundColor: '#181514',
-                    titleColor: '#FAF7F2',
-                    titleFont: {
-                        family: 'Plus Jakarta Sans, Inter, sans-serif',
-                        size: 13,
-                        weight: 'bold'
-                    },
-                    bodyColor: '#F6DE95',
-                    bodyFont: {
-                        family: 'Inter, sans-serif',
-                        size: 12,
-                        weight: 'bold'
-                    },
-                    padding: 12,
-                    cornerRadius: 12,
-                    boxPadding: 4,
-                    borderColor: '#2E2825',
-                    borderWidth: 1,
                     callbacks: {
-                        title: function (items) {
-                            if (!items.length) { return ''; }
-                            var idx = items[0].dataIndex;
-                            return revenueData[idx].full_label || items[0].label;
-                        },
-                        label: function (ctx) {
-                            var val = Number(ctx.raw || 0);
-                            return ' Verified Revenue: ' + currencySymbol + ' ' + val.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                        label: function(context) {
+                            return 'LKR ' + Number(context.raw).toLocaleString('en-US', { minimumFractionDigits: 2 });
                         }
                     }
                 }
             },
             scales: {
                 x: {
-                    grid: {
-                        display: false
-                    },
-                    ticks: {
-                        color: '#78716C',
-                        font: {
-                            family: 'Inter, sans-serif',
-                            size: 12,
-                            weight: '600'
-                        }
-                    }
+                    grid: { display: false },
+                    ticks: { color: '#94A3B8', font: { size: 11, weight: '600' } }
                 },
                 y: {
-                    beginAtZero: true,
-                    grid: {
-                        color: '#F5F0E6',
-                        drawBorder: false
-                    },
+                    grid: { color: '#F1F5F9' },
                     ticks: {
-                        color: '#78716C',
-                        font: {
-                            family: 'Inter, sans-serif',
-                            size: 11
-                        },
-                        callback: function (value) {
-                            if (value >= 1000000) {
-                                return currencySymbol + ' ' + (value / 1000000).toFixed(1) + 'M';
-                            }
-                            if (value >= 1000) {
-                                return currencySymbol + ' ' + (value / 1000).toFixed(0) + 'k';
-                            }
-                            return currencySymbol + ' ' + value;
+                        color: '#94A3B8',
+                        font: { size: 10 },
+                        maxTicksLimit: 5,
+                        callback: function(value) {
+                            if (value >= 1000000) return (value / 1000000).toFixed(1) + 'M';
+                            if (value >= 1000) return (value / 1000).toFixed(0) + 'k';
+                            return value;
                         }
                     }
                 }
             }
         }
     });
-})();
+});
 </script>
 
 <?php include __DIR__ . '/../layouts/footer.php'; ?>

@@ -15,7 +15,7 @@ class Booking extends Model
         'cancellation_reason',
     ];
 
-    public static function withDetails(int|string $id): ?array
+    public static function withDetails($id): ?array
     {
         return static::db()->fetch(
             'SELECT b.*, u.full_name, u.email, u.phone,

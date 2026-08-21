@@ -11,7 +11,7 @@ class Tent extends Model
     protected static string $table = 'tents';
     protected static array $fillable = ['tent_type_id', 'tent_number', 'status'];
 
-    public static function withType(int|string $id): ?array
+    public static function withType($id): ?array
     {
         return static::db()->fetch(
             'SELECT t.*, tt.name AS tent_type_name, tt.capacity, tt.base_price_per_night, tt.has_ac,
@@ -26,7 +26,7 @@ class Tent extends Model
     public static function allWithTypeAndActiveBooking(): array
     {
         return static::db()->fetchAll(
-            'SELECT t.*, tt.name AS tent_type_name, tt.capacity, tt.has_ac,
+            'SELECT t.*, tt.name AS tent_type_name, tt.capacity, tt.base_price_per_night, tt.has_ac,
                     tt.has_private_bath, tt.has_private_pool,
                     (SELECT b.id FROM bookings b
                      WHERE b.tent_id = t.id
@@ -37,10 +37,25 @@ class Tent extends Model
                      WHERE b.tent_id = t.id
                        AND b.status IN (\'payment_verified\', \'confirmed\', \'checked_in\')
                        AND b.check_in <= CURDATE() AND b.check_out > CURDATE()
-                     ORDER BY b.id DESC LIMIT 1) AS active_booking_reference
+                     ORDER BY b.id DESC LIMIT 1) AS active_booking_reference,
+                    (SELECT u.full_name FROM bookings b JOIN users u ON u.id = b.user_id
+                     WHERE b.tent_id = t.id
+                       AND b.status IN (\'payment_verified\', \'confirmed\', \'checked_in\')
+                       AND b.check_in <= CURDATE() AND b.check_out > CURDATE()
+                     ORDER BY b.id DESC LIMIT 1) AS active_guest_name,
+                    (SELECT b.check_out FROM bookings b
+                     WHERE b.tent_id = t.id
+                       AND b.status IN (\'payment_verified\', \'confirmed\', \'checked_in\')
+                       AND b.check_in <= CURDATE() AND b.check_out > CURDATE()
+                     ORDER BY b.id DESC LIMIT 1) AS active_check_out,
+                    (SELECT b.check_in FROM bookings b
+                     WHERE b.tent_id = t.id
+                       AND b.status IN (\'payment_verified\', \'confirmed\')
+                       AND b.check_in > CURDATE()
+                     ORDER BY b.check_in ASC LIMIT 1) AS next_booking_check_in
              FROM tents t
              JOIN tent_types tt ON tt.id = t.tent_type_id
-             ORDER BY tt.name ASC, t.tent_number ASC'
+             ORDER BY t.tent_number ASC'
         );
     }
 

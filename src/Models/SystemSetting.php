@@ -11,7 +11,7 @@ class SystemSetting extends Model
     protected static string $table = 'system_settings';
     protected static array $fillable = ['setting_key', 'setting_value'];
 
-    public static function get(string $key, mixed $default = null): mixed
+    public static function get(string $key, $default = null)
     {
         $row = static::firstWhere('setting_key', $key);
 

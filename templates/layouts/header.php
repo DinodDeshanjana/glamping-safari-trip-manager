@@ -25,7 +25,8 @@ $isStaff = in_array($role, ['Front Office Officer', 'Safari Manager', 'Finance O
 $isFrontOffice = $role === 'Front Office Officer';
 $isSafariManager = $role === 'Safari Manager';
 $isAdmin = $role === 'System Administrator';
-$isAdminArea = $isAdmin && str_starts_with($currentPath, '/admin');
+$isPublicGuestPage = $isHome || $currentPath === '/' || $currentPath === '' || $currentPath === '/search' || str_starts_with($currentPath, '/booking/step');
+$isAdminArea = $isAdmin && !$isPublicGuestPage;
 $isSafariArea = ($isSafariManager || $isAdmin) && (str_starts_with($currentPath, '/staff/safari_manager') || str_starts_with($currentPath, '/staff/front_office/safari-schedule'));
 $isFrontOfficeArea = ($isFrontOffice || $isAdmin) && str_starts_with($currentPath, '/staff/front_office');
 $adminActive = static function (string $prefix) use ($currentPath): bool {
@@ -274,27 +275,28 @@ $isInventoryActive = $adminActive('/admin/tents') || $adminActive('/admin/tent-t
 $isSystemActive = $adminActive('/admin/seasonal-pricing') || $adminActive('/admin/promotions') || $adminActive('/admin/users') || $adminActive('/admin/settings');
 ?>
 
-<!-- Streamlined Modern Compact Admin Header -->
-<header class="bg-white/95 backdrop-blur-md border-b border-[#E2D9CB] shadow-sm top-0 z-50 sticky transition-all duration-300" id="main-nav">
-    <div class="flex items-center justify-between w-full px-4 sm:px-6 lg:px-8 py-2 max-w-[1600px] mx-auto gap-4">
+<!-- Streamlined Modern #F68A1E Admin Header -->
+<header class="bg-white/90 backdrop-blur-xl border-b border-[#E2E8F0] shadow-[0_4px_25px_rgba(246,138,30,0.04)] top-0 z-50 sticky transition-all duration-300" id="main-nav">
+    <div class="flex items-center justify-between w-full px-4 sm:px-6 lg:px-8 py-3 max-w-[1680px] mx-auto gap-4">
         
         <!-- 1. Left: Brand & Admin Badge -->
-        <div class="flex items-center gap-2 shrink-0">
-            <a class="text-base sm:text-lg font-extrabold text-[#181514] tracking-tight font-display hover:opacity-90 transition-opacity flex items-center gap-1.5" href="<?= url('/admin') ?>">
+        <div class="flex items-center gap-2.5 shrink-0">
+            <a class="text-base sm:text-lg font-black text-[#0F172A] tracking-tight font-display hover:opacity-90 transition-opacity flex items-center gap-2" href="<?= url('/admin') ?>">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#F68A1E] shadow-[0_0_8px_rgba(246,138,30,0.6)]"></span>
                 <span>Yala Green Trails</span>
             </a>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-[#FAF7F2] text-[#8C4A28] border border-[#E2D9CB]">
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]">
                 Admin
             </span>
         </div>
 
-        <!-- 2. Center: Compact Grouped Navigation -->
+        <!-- 2. Center: Compact Grouped Navigation with #F68A1E Active Pill -->
         <nav class="hidden md:flex items-center gap-1 lg:gap-1.5 overflow-visible">
             
             <!-- Dashboard -->
             <a href="<?= url('/admin') ?>"
-               class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all
-                      <?= ($currentPath === '/admin' || $currentPath === '/admin/') ? 'bg-[#181514] text-[#F6DE95] font-extrabold shadow-sm' : 'text-stone-600 hover:text-[#181514] hover:bg-[#FAF7F2]' ?>">
+               class="flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all
+                      <?= ($currentPath === '/admin' || $currentPath === '/admin/') ? 'bg-[#F68A1E] text-white shadow-md shadow-orange-500/25' : 'text-[#64748B] hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
                 <span class="material-symbols-outlined text-[16px]">dashboard</span>
                 Dashboard
             </a>
@@ -302,17 +304,17 @@ $isSystemActive = $adminActive('/admin/seasonal-pricing') || $adminActive('/admi
             <!-- Operations Dropdown (Bookings, Payments) -->
             <div class="relative group">
                 <button type="button"
-                        class="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all
-                               <?= $isOpsActive ? 'bg-[#181514] text-[#F6DE95] font-extrabold shadow-sm' : 'text-stone-600 hover:text-[#181514] hover:bg-[#FAF7F2]' ?>">
+                        class="flex items-center gap-1 px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all
+                               <?= $isOpsActive ? 'bg-[#F68A1E] text-white shadow-md shadow-orange-500/25' : 'text-[#64748B] hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
                     <span class="material-symbols-outlined text-[16px]">receipt_long</span>
                     Operations
                     <span class="material-symbols-outlined text-[14px] opacity-70 group-hover:rotate-180 transition-transform">expand_more</span>
                 </button>
-                <div class="hidden group-hover:block group-focus-within:block absolute left-0 mt-1 w-44 bg-white border border-[#E2D9CB] rounded-2xl shadow-xl py-1.5 z-50 text-xs">
-                    <a href="<?= url('/admin/bookings') ?>" class="flex items-center gap-2 px-3.5 py-2 <?= $adminActive('/admin/bookings') ? 'text-[#8C4A28] font-bold bg-[#FAF7F2]' : 'text-stone-700 hover:text-[#181514] hover:bg-[#FAF7F2]' ?>">
+                <div class="hidden group-hover:block group-focus-within:block absolute left-0 mt-1.5 w-48 bg-white border border-[#E2E8F0] rounded-2xl shadow-xl py-1.5 z-50 text-xs">
+                    <a href="<?= url('/admin/bookings') ?>" class="flex items-center gap-2 px-3.5 py-2.5 <?= $adminActive('/admin/bookings') ? 'text-[#C2410C] font-bold bg-[#FFF7ED]' : 'text-slate-700 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
                         <span class="material-symbols-outlined text-[16px]">event_note</span> All Bookings
                     </a>
-                    <a href="<?= url('/admin/payments') ?>" class="flex items-center gap-2 px-3.5 py-2 <?= $adminActive('/admin/payments') ? 'text-[#8C4A28] font-bold bg-[#FAF7F2]' : 'text-stone-700 hover:text-[#181514] hover:bg-[#FAF7F2]' ?>">
+                    <a href="<?= url('/admin/payments') ?>" class="flex items-center gap-2 px-3.5 py-2.5 <?= $adminActive('/admin/payments') ? 'text-[#C2410C] font-bold bg-[#FFF7ED]' : 'text-slate-700 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
                         <span class="material-symbols-outlined text-[16px]">payments</span> Payments Overrides
                     </a>
                 </div>
@@ -321,23 +323,23 @@ $isSystemActive = $adminActive('/admin/seasonal-pricing') || $adminActive('/admi
             <!-- Inventory & Safaris Dropdown -->
             <div class="relative group">
                 <button type="button"
-                        class="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all
-                               <?= $isInventoryActive ? 'bg-[#181514] text-[#F6DE95] font-extrabold shadow-sm' : 'text-stone-600 hover:text-[#181514] hover:bg-[#FAF7F2]' ?>">
+                        class="flex items-center gap-1 px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all
+                               <?= $isInventoryActive ? 'bg-[#F68A1E] text-white shadow-md shadow-orange-500/25' : 'text-[#64748B] hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
                     <span class="material-symbols-outlined text-[16px]">cottage</span>
                     Inventory &amp; Tours
                     <span class="material-symbols-outlined text-[14px] opacity-70 group-hover:rotate-180 transition-transform">expand_more</span>
                 </button>
-                <div class="hidden group-hover:block group-focus-within:block absolute left-0 mt-1 w-48 bg-white border border-[#E2D9CB] rounded-2xl shadow-xl py-1.5 z-50 text-xs">
-                    <a href="<?= url('/admin/tents') ?>" class="flex items-center gap-2 px-3.5 py-2 <?= $adminActive('/admin/tents') ? 'text-[#8C4A28] font-bold bg-[#FAF7F2]' : 'text-stone-700 hover:text-[#181514] hover:bg-[#FAF7F2]' ?>">
+                <div class="hidden group-hover:block group-focus-within:block absolute left-0 mt-1.5 w-52 bg-white border border-[#E2E8F0] rounded-2xl shadow-xl py-1.5 z-50 text-xs">
+                    <a href="<?= url('/admin/tents') ?>" class="flex items-center gap-2 px-3.5 py-2 <?= $adminActive('/admin/tents') ? 'text-[#C2410C] font-bold bg-[#FFF7ED]' : 'text-slate-700 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
                         <span class="material-symbols-outlined text-[16px]">cottage</span> Tents Inventory
                     </a>
-                    <a href="<?= url('/admin/tent-types') ?>" class="flex items-center gap-2 px-3.5 py-2 <?= $adminActive('/admin/tent-types') ? 'text-[#8C4A28] font-bold bg-[#FAF7F2]' : 'text-stone-700 hover:text-[#181514] hover:bg-[#FAF7F2]' ?>">
+                    <a href="<?= url('/admin/tent-types') ?>" class="flex items-center gap-2 px-3.5 py-2 <?= $adminActive('/admin/tent-types') ? 'text-[#C2410C] font-bold bg-[#FFF7ED]' : 'text-slate-700 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
                         <span class="material-symbols-outlined text-[16px]">tent</span> Tent Types
                     </a>
-                    <a href="<?= url('/admin/safari-packages') ?>" class="flex items-center gap-2 px-3.5 py-2 <?= $adminActive('/admin/safari-packages') ? 'text-[#8C4A28] font-bold bg-[#FAF7F2]' : 'text-stone-700 hover:text-[#181514] hover:bg-[#FAF7F2]' ?>">
+                    <a href="<?= url('/admin/safari-packages') ?>" class="flex items-center gap-2 px-3.5 py-2 <?= $adminActive('/admin/safari-packages') ? 'text-[#C2410C] font-bold bg-[#FFF7ED]' : 'text-slate-700 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
                         <span class="material-symbols-outlined text-[16px]">pets</span> Safari Packages
                     </a>
-                    <a href="<?= url('/admin/meal-plans') ?>" class="flex items-center gap-2 px-3.5 py-2 <?= $adminActive('/admin/meal-plans') ? 'text-[#8C4A28] font-bold bg-[#FAF7F2]' : 'text-stone-700 hover:text-[#181514] hover:bg-[#FAF7F2]' ?>">
+                    <a href="<?= url('/admin/meal-plans') ?>" class="flex items-center gap-2 px-3.5 py-2 <?= $adminActive('/admin/meal-plans') ? 'text-[#C2410C] font-bold bg-[#FFF7ED]' : 'text-slate-700 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
                         <span class="material-symbols-outlined text-[16px]">restaurant</span> Meal Plans
                     </a>
                 </div>
@@ -346,24 +348,24 @@ $isSystemActive = $adminActive('/admin/seasonal-pricing') || $adminActive('/admi
             <!-- Settings & Pricing Dropdown -->
             <div class="relative group">
                 <button type="button"
-                        class="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all
-                               <?= $isSystemActive ? 'bg-[#181514] text-[#F6DE95] font-extrabold shadow-sm' : 'text-stone-600 hover:text-[#181514] hover:bg-[#FAF7F2]' ?>">
+                        class="flex items-center gap-1 px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all
+                               <?= $isSystemActive ? 'bg-[#F68A1E] text-white shadow-md shadow-orange-500/25' : 'text-[#64748B] hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
                     <span class="material-symbols-outlined text-[16px]">tune</span>
                     Pricing &amp; Settings
                     <span class="material-symbols-outlined text-[14px] opacity-70 group-hover:rotate-180 transition-transform">expand_more</span>
                 </button>
-                <div class="hidden group-hover:block group-focus-within:block absolute right-0 mt-1 w-48 bg-white border border-[#E2D9CB] rounded-2xl shadow-xl py-1.5 z-50 text-xs">
-                    <a href="<?= url('/admin/seasonal-pricing') ?>" class="flex items-center gap-2 px-3.5 py-2 <?= $adminActive('/admin/seasonal-pricing') ? 'text-[#8C4A28] font-bold bg-[#FAF7F2]' : 'text-stone-700 hover:text-[#181514] hover:bg-[#FAF7F2]' ?>">
+                <div class="hidden group-hover:block group-focus-within:block absolute right-0 mt-1.5 w-52 bg-white border border-[#E2E8F0] rounded-2xl shadow-xl py-1.5 z-50 text-xs">
+                    <a href="<?= url('/admin/seasonal-pricing') ?>" class="flex items-center gap-2 px-3.5 py-2 <?= $adminActive('/admin/seasonal-pricing') ? 'text-[#C2410C] font-bold bg-[#FFF7ED]' : 'text-slate-700 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
                         <span class="material-symbols-outlined text-[16px]">event_available</span> Seasonal Pricing
                     </a>
-                    <a href="<?= url('/admin/promotions') ?>" class="flex items-center gap-2 px-3.5 py-2 <?= $adminActive('/admin/promotions') ? 'text-[#8C4A28] font-bold bg-[#FAF7F2]' : 'text-stone-700 hover:text-[#181514] hover:bg-[#FAF7F2]' ?>">
+                    <a href="<?= url('/admin/promotions') ?>" class="flex items-center gap-2 px-3.5 py-2 <?= $adminActive('/admin/promotions') ? 'text-[#C2410C] font-bold bg-[#FFF7ED]' : 'text-slate-700 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
                         <span class="material-symbols-outlined text-[16px]">percent</span> Promotions
                     </a>
-                    <hr class="border-stone-100 my-1">
-                    <a href="<?= url('/admin/users') ?>" class="flex items-center gap-2 px-3.5 py-2 <?= $adminActive('/admin/users') ? 'text-[#8C4A28] font-bold bg-[#FAF7F2]' : 'text-stone-700 hover:text-[#181514] hover:bg-[#FAF7F2]' ?>">
+                    <hr class="border-slate-100 my-1">
+                    <a href="<?= url('/admin/users') ?>" class="flex items-center gap-2 px-3.5 py-2 <?= $adminActive('/admin/users') ? 'text-[#C2410C] font-bold bg-[#FFF7ED]' : 'text-slate-700 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
                         <span class="material-symbols-outlined text-[16px]">group</span> Users &amp; Roles
                     </a>
-                    <a href="<?= url('/admin/settings') ?>" class="flex items-center gap-2 px-3.5 py-2 <?= $adminActive('/admin/settings') ? 'text-[#8C4A28] font-bold bg-[#FAF7F2]' : 'text-stone-700 hover:text-[#181514] hover:bg-[#FAF7F2]' ?>">
+                    <a href="<?= url('/admin/settings') ?>" class="flex items-center gap-2 px-3.5 py-2 <?= $adminActive('/admin/settings') ? 'text-[#C2410C] font-bold bg-[#FFF7ED]' : 'text-slate-700 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
                         <span class="material-symbols-outlined text-[16px]">settings</span> System Settings
                     </a>
                 </div>
@@ -372,18 +374,18 @@ $isSystemActive = $adminActive('/admin/seasonal-pricing') || $adminActive('/admi
         </nav>
 
         <!-- 3. Right: Compact Search, Live Site, Bell & User Profile -->
-        <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        <div class="flex items-center gap-2.5 shrink-0">
             
             <!-- Compact Search -->
             <form action="<?= url('/staff/front_office/search') ?>" method="get" class="relative hidden sm:block w-36 lg:w-48">
-                <span class="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-stone-400 text-[16px]">search</span>
+                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-[16px]">search</span>
                 <input type="text" name="q" placeholder="Search..."
-                       class="w-full pl-8 pr-2.5 py-1.5 rounded-full bg-stone-100 hover:bg-stone-150 focus:bg-white border border-stone-200 focus:border-[#D4B34B] text-xs text-[#181514] placeholder-stone-400 transition-all outline-none">
+                       class="w-full pl-8 pr-3 py-1.5 rounded-full bg-[#F8FAFC] hover:bg-[#FFF7ED]/60 focus:bg-white border border-[#E2E8F0] focus:border-[#F68A1E] text-xs text-[#0F172A] placeholder-slate-400 transition-all outline-none">
             </form>
 
             <!-- Live Site Link -->
             <a href="<?= url('/') ?>" target="_blank" rel="noopener"
-               class="hidden sm:inline-flex items-center gap-1 text-xs text-[#8C4A28] hover:text-[#181514] font-bold px-2.5 py-1 rounded-full bg-[#FAF7F2] hover:bg-[#F5F0E6] border border-[#E2D9CB] transition-all" title="View live public site">
+               class="hidden sm:inline-flex items-center gap-1 text-xs text-[#C2410C] hover:text-white hover:bg-[#F68A1E] font-bold px-3 py-1.5 rounded-full bg-[#FFF7ED] border border-[#FED7AA] transition-all" title="View live public site">
                 <span>Live Site</span>
                 <span class="material-symbols-outlined text-[12px]">open_in_new</span>
             </a>
@@ -393,61 +395,61 @@ $isSystemActive = $adminActive('/admin/seasonal-pricing') || $adminActive('/admi
                 <button id="notification-bell" type="button" aria-label="Notifications"
                         data-csrf="<?= e(csrf_token()) ?>"
                         data-base="<?= e(url('/notifications')) ?>"
-                        class="relative flex items-center justify-center w-8 h-8 rounded-full text-stone-600 hover:text-[#181514] hover:bg-stone-100 transition-colors">
-                    <span class="material-symbols-outlined text-[19px]">notifications</span>
+                        class="relative flex items-center justify-center w-8 h-8 rounded-full text-slate-600 hover:text-[#111827] hover:bg-[#F3F6FD] transition-colors">
+                    <span class="material-symbols-outlined text-[20px]">notifications</span>
                     <?php if ($unreadCount > 0): ?>
                         <span id="notif-badge"
-                              class="absolute top-1 right-1 min-w-3.5 h-3.5 px-1 rounded-full bg-[#C86D44] text-white text-[9px] font-bold flex items-center justify-center"><?= min($unreadCount, 99) ?></span>
+                              class="absolute top-1 right-1 min-w-3.5 h-3.5 px-1 rounded-full bg-[#F68A1E] text-white text-[9px] font-bold flex items-center justify-center"><?= min($unreadCount, 99) ?></span>
                     <?php endif; ?>
                 </button>
-                <div id="notif-panel" class="hidden absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-xl border border-[#E2D9CB] z-50 overflow-hidden text-[#181514]">
-                    <div class="px-4 py-3 border-b border-[#E2D9CB] flex items-center justify-between bg-[#FAF7F2]">
-                        <span class="font-bold text-sm text-[#181514]">Notifications</span>
+                <div id="notif-panel" class="hidden absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-xl border border-[#E4EBF8] z-50 overflow-hidden text-[#111827]">
+                    <div class="px-4 py-3 border-b border-[#E4EBF8] flex items-center justify-between bg-[#F8FAFC]">
+                        <span class="font-bold text-sm text-[#111827]">Notifications</span>
                         <?php if ($unreadCount > 0): ?>
                             <form method="post" action="<?= url('/notifications/read-all') ?>">
                                 <?= csrf_field() ?>
-                                <button type="submit" class="text-xs text-[#8C4A28] hover:underline font-semibold">Mark all as read</button>
+                                <button type="submit" class="text-xs text-[#C2410C] hover:underline font-semibold">Mark all as read</button>
                             </form>
                         <?php endif; ?>
                     </div>
-                    <ul class="max-h-80 overflow-y-auto divide-y divide-stone-100">
+                    <ul class="max-h-80 overflow-y-auto divide-y divide-slate-100">
                         <?php if ($latestNotifications === []): ?>
-                            <li class="px-4 py-6 text-sm text-stone-500 text-center">No notifications yet.</li>
+                            <li class="px-4 py-6 text-sm text-slate-400 text-center">No notifications yet.</li>
                         <?php else: ?>
                             <?php foreach ($latestNotifications as $n): ?>
-                                <li class="<?= (int) $n['is_read'] ? '' : 'bg-[#FAF7F2]' ?>">
+                                <li class="<?= (int) $n['is_read'] ? '' : 'bg-[#FFF7ED]/50' ?>">
                                     <a href="<?= e(notification_url($n)) ?>"
                                        <?= (int) $n['is_read'] ? '' : 'onclick="markNotificationRead(' . (int) $n['id'] . '); return true;"' ?>
-                                       class="block px-4 py-3 hover:bg-[#FAF7F2]">
-                                        <p class="text-sm <?= (int) $n['is_read'] ? 'text-stone-600' : 'text-[#181514] font-bold' ?>"><?= e($n['message']) ?></p>
-                                        <p class="text-xs text-stone-400 mt-0.5"><?= e(format_datetime($n['created_at'])) ?></p>
+                                       class="block px-4 py-3 hover:bg-[#FFF7ED] transition-colors">
+                                        <p class="text-sm <?= (int) $n['is_read'] ? 'text-slate-600' : 'text-[#0F172A] font-bold' ?>"><?= e($n['message']) ?></p>
+                                        <p class="text-xs text-slate-400 mt-0.5"><?= e(format_datetime($n['created_at'])) ?></p>
                                     </a>
                                 </li>
                             <?php endforeach; ?>
                         <?php endif; ?>
                     </ul>
-                    <div class="px-4 py-2.5 border-t border-[#E2D9CB] text-center bg-[#FAF7F2]">
-                        <a href="<?= url('/notifications') ?>" class="text-xs text-[#8C4A28] hover:underline font-bold">View all</a>
+                    <div class="px-4 py-2.5 border-t border-[#E2E8F0] text-center bg-[#F8FAFC]">
+                        <a href="<?= url('/notifications') ?>" class="text-xs text-[#C2410C] hover:underline font-bold">View all</a>
                     </div>
                 </div>
             </div>
 
             <!-- User Profile Avatar & Dropdown -->
             <div class="relative" id="userMenuWrap">
-                <button id="userMenuBtn" type="button" class="flex items-center gap-1.5 p-1 rounded-full hover:bg-stone-100 transition-colors text-left" title="<?= e($user['full_name'] ?? 'Administrator') ?>">
-                    <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#181514] text-[#F6DE95] font-extrabold text-xs flex items-center justify-center shadow-sm ring-1 ring-[#E2D9CB]">
+                <button id="userMenuBtn" type="button" class="flex items-center gap-1.5 p-0.5 rounded-full hover:bg-slate-100 transition-colors text-left" title="<?= e($user['full_name'] ?? 'Administrator') ?>">
+                    <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#F68A1E] text-white font-extrabold text-xs flex items-center justify-center shadow-sm ring-2 ring-[#FED7AA]">
                         <?= strtoupper(substr($user['full_name'] ?? 'A', 0, 2)) ?>
                     </div>
-                    <span class="material-symbols-outlined text-stone-400 text-[16px]">expand_more</span>
+                    <span class="material-symbols-outlined text-slate-400 text-[16px]">expand_more</span>
                 </button>
-                <div id="userDropdown" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-2xl shadow-xl border border-[#E2D9CB] py-2 z-50 text-xs">
-                    <div class="px-3.5 py-2 border-b border-stone-100">
-                        <div class="font-bold text-[#181514]"><?= e($user['full_name'] ?? 'Administrator') ?></div>
-                        <div class="text-[10px] text-stone-400">Lodge Administrator</div>
+                <div id="userDropdown" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-2xl shadow-xl border border-[#E2E8F0] py-2 z-50 text-xs">
+                    <div class="px-3.5 py-2 border-b border-slate-100">
+                        <div class="font-bold text-[#0F172A]"><?= e($user['full_name'] ?? 'Administrator') ?></div>
+                        <div class="text-[10px] text-slate-400">Lodge Administrator</div>
                     </div>
-                    <a href="<?= url('/profile') ?>" class="flex items-center gap-2 px-3.5 py-2 hover:bg-[#FAF7F2] text-stone-700 font-medium"><span class="material-symbols-outlined text-[15px]">account_circle</span> My Profile</a>
-                    <a href="<?= url('/admin/settings') ?>" class="flex items-center gap-2 px-3.5 py-2 hover:bg-[#FAF7F2] text-stone-700 font-medium"><span class="material-symbols-outlined text-[15px]">settings</span> Settings</a>
-                    <hr class="border-stone-100 my-1">
+                    <a href="<?= url('/profile') ?>" class="flex items-center gap-2 px-3.5 py-2 hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] font-medium"><span class="material-symbols-outlined text-[15px]">account_circle</span> My Profile</a>
+                    <a href="<?= url('/admin/settings') ?>" class="flex items-center gap-2 px-3.5 py-2 hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] font-medium"><span class="material-symbols-outlined text-[15px]">settings</span> Settings</a>
+                    <hr class="border-slate-100 my-1">
                     <form method="post" action="<?= url('/auth/logout') ?>">
                         <?= csrf_field() ?>
                         <button type="submit" class="w-full text-left flex items-center gap-2 px-3.5 py-2 hover:bg-rose-50 text-rose-600 font-bold"><span class="material-symbols-outlined text-[15px]">logout</span> Logout</button>
@@ -456,35 +458,35 @@ $isSystemActive = $adminActive('/admin/seasonal-pricing') || $adminActive('/admi
             </div>
 
             <!-- Mobile Menu Toggle -->
-            <button id="navToggle" class="md:hidden text-stone-700 hover:text-stone-950 p-1 focus:outline-none" aria-label="Toggle menu">
+            <button id="navToggle" class="md:hidden text-slate-700 hover:text-slate-950 p-1 focus:outline-none" aria-label="Toggle menu">
                 <span class="material-symbols-outlined text-[22px]">menu</span>
             </button>
         </div>
     </div>
 
     <!-- Admin Mobile Menu Drawer -->
-    <div id="mobileMenu" class="hidden md:hidden bg-white border-t border-[#E2D9CB] px-5 py-3 space-y-2.5 shadow-xl">
+    <div id="mobileMenu" class="hidden md:hidden bg-white border-t border-[#E4EBF8] px-5 py-3 space-y-2.5 shadow-xl">
         <form action="<?= url('/staff/front_office/search') ?>" method="get" class="relative w-full mb-2">
-            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-stone-400 text-[16px]">search</span>
+            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-[16px]">search</span>
             <input type="text" name="q" placeholder="Search bookings, guests..."
-                   class="w-full pl-8 pr-3 py-1.5 rounded-xl bg-stone-100 border border-stone-200 text-xs text-[#181514] placeholder-stone-400">
+                   class="w-full pl-8 pr-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs text-[#111827] placeholder-slate-400">
         </form>
 
         <?php foreach ($adminGroups as $groupName => $links): ?>
-            <div class="text-[10px] font-bold uppercase tracking-wider text-[#8C4A28] pt-1"><?= $groupName ?></div>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-[#2D5DF6] pt-1"><?= $groupName ?></div>
             <div class="grid grid-cols-2 gap-1.5">
                 <?php foreach ($links as $link): ?>
                     <a href="<?= url($link[1]) ?>"
                        class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors
-                              <?= $adminActive($link[3]) ? 'bg-[#181514] text-[#F6DE95] font-bold' : 'text-stone-700 hover:bg-[#FAF7F2]' ?>">
+                              <?= $adminActive($link[3]) ? 'bg-[#2D5DF6] text-white font-bold' : 'text-slate-700 hover:bg-[#F3F6FD]' ?>">
                         <span class="material-symbols-outlined text-[15px]"><?= $link[2] ?></span>
                         <?= $link[0] ?>
                     </a>
                 <?php endforeach; ?>
             </div>
         <?php endforeach; ?>
-        <hr class="border-stone-100 my-1">
-        <a href="<?= url('/') ?>" target="_blank" rel="noopener" class="block px-3 py-1.5 text-xs text-[#8C4A28] hover:underline font-bold">View Live Site &nearr;</a>
+        <hr class="border-slate-100 my-1">
+        <a href="<?= url('/') ?>" target="_blank" rel="noopener" class="block px-3 py-1.5 text-xs text-[#2563EB] hover:underline font-bold">View Live Site &nearr;</a>
         <form method="post" action="<?= url('/auth/logout') ?>">
             <?= csrf_field() ?>
             <button type="submit" class="block w-full text-left px-3 py-1.5 text-xs text-rose-600 hover:bg-rose-50 font-bold rounded-xl">Logout (<?= e($user['full_name'] ?? 'Admin') ?>)</button>

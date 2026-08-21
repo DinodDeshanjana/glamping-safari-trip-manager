@@ -30,7 +30,7 @@ abstract class Model
         return Database::instance();
     }
 
-    public static function find(int|string $id): ?array
+    public static function find($id): ?array
     {
         return static::db()->fetch(
             sprintf('SELECT * FROM `%s` WHERE `%s` = ? LIMIT 1', static::table(), static::$primaryKey),
@@ -45,7 +45,7 @@ abstract class Model
         );
     }
 
-    public static function where(string $column, mixed $value, string $orderBy = 'id ASC'): array
+    public static function where(string $column, $value, string $orderBy = 'id ASC'): array
     {
         return static::db()->fetchAll(
             sprintf('SELECT * FROM `%s` WHERE `%s` = ? ORDER BY %s', static::table(), $column, $orderBy),
@@ -53,7 +53,7 @@ abstract class Model
         );
     }
 
-    public static function firstWhere(string $column, mixed $value): ?array
+    public static function firstWhere(string $column, $value): ?array
     {
         return static::db()->fetch(
             sprintf('SELECT * FROM `%s` WHERE `%s` = ? ORDER BY `%s` ASC LIMIT 1', static::table(), $column, static::$primaryKey),
@@ -61,7 +61,7 @@ abstract class Model
         );
     }
 
-    public static function count(string $column = '*', mixed $value = null): int
+    public static function count(string $column = '*', $value = null): int
     {
         if ($value === null) {
             $row = static::db()->fetch(sprintf('SELECT COUNT(%s) AS c FROM `%s`', $column, static::table()));
@@ -103,7 +103,7 @@ abstract class Model
         return (int) static::db()->lastInsertId();
     }
 
-    public static function update(int|string $id, array $data): bool
+    public static function update($id, array $data): bool
     {
         $data = static::filterFillable($data);
 
@@ -128,7 +128,7 @@ abstract class Model
         return static::db()->execute($sql, $params) > 0;
     }
 
-    public static function delete(int|string $id): bool
+    public static function delete($id): bool
     {
         return static::db()->execute(
             sprintf('DELETE FROM `%s` WHERE `%s` = ?', static::table(), static::$primaryKey),

@@ -67,7 +67,9 @@ class AdminController extends Controller
         $unassignedSafarisList = Safari::unassigned();
         $unassignedSafaris = count($unassignedSafarisList);
 
-        $recentBookings = Booking::recent(5);
+        $physicalTents = Tent::allWithTypeAndActiveBooking();
+        $pendingSlips = Payment::pendingWithEvidence(4);
+        $recentBookings = Booking::recent(8);
 
         $this->view('admin/dashboard', [
             'pageTitle' => 'Admin Dashboard',
@@ -77,6 +79,8 @@ class AdminController extends Controller
             'occupancyRate' => $occupancyRate,
             'occupancyPercent' => $occupancyRate,
             'tentStatusCounts' => $tentStatusCounts,
+            'physicalTents' => $physicalTents,
+            'pendingSlips' => $pendingSlips,
             'pendingPayments' => $pendingPayments,
             'pendingVerificationsCount' => $pendingVerificationsCount,
             'pendingStalePaymentsCount' => $pendingStalePaymentsCount,
