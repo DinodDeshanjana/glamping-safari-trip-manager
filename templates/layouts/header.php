@@ -1,7 +1,8 @@
 <?php
 /**
  * Shared layout header.
- * Expects: $pageTitle (optional), $isHome (optional)
+ * Primary Brand Color: #F68A1E (Sunset Orange / Safari Amber)
+ * Complementary Palette: Deep Charcoal Slate (#0F172A), Clean Slate Canvas (#F8FAFC)
  */
 use App\Services\NotificationService;
 
@@ -13,7 +14,7 @@ $unreadCount = 0;
 $latestNotifications = [];
 if ($user) {
     $unreadCount = NotificationService::unreadCountForCurrentUser();
-    $latestNotifications = NotificationService::latestForCurrentUser(5);
+    $latestNotifications = NotificationService::latestForCurrentUser(6);
 }
 $currentPath = $_SERVER['REQUEST_URI'] ?? '/';
 $currentPath = explode('?', $currentPath)[0];
@@ -21,56 +22,26 @@ $basePath = base_path();
 if ($basePath !== '' && str_starts_with($currentPath, $basePath)) {
     $currentPath = substr($currentPath, strlen($basePath));
 }
-$isStaff = in_array($role, ['Front Office Officer', 'Safari Manager', 'Finance Officer'], true);
+
+$isAdmin = $role === 'System Administrator';
 $isFrontOffice = $role === 'Front Office Officer';
 $isSafariManager = $role === 'Safari Manager';
-$isAdmin = $role === 'System Administrator';
+$isFinance = $role === 'Finance Officer';
+$isStaff = in_array($role, ['Front Office Officer', 'Safari Manager', 'Finance Officer'], true);
+
 $isPublicGuestPage = $isHome || $currentPath === '/' || $currentPath === '' || $currentPath === '/search' || str_starts_with($currentPath, '/booking/step');
+
 $isAdminArea = $isAdmin && !$isPublicGuestPage;
-$isSafariArea = ($isSafariManager || $isAdmin) && (str_starts_with($currentPath, '/staff/safari_manager') || str_starts_with($currentPath, '/staff/front_office/safari-schedule'));
-$isFrontOfficeArea = ($isFrontOffice || $isAdmin) && str_starts_with($currentPath, '/staff/front_office');
+$isFrontOfficeArea = ($isFrontOffice || $isAdmin) && (str_starts_with($currentPath, '/staff/front_office') || ($isFrontOffice && !$isPublicGuestPage));
+$isSafariArea = ($isSafariManager || $isAdmin) && (str_starts_with($currentPath, '/staff/safari_manager') || ($isSafariManager && !$isPublicGuestPage));
+$isFinanceArea = ($isFinance || $isAdmin) && (str_starts_with($currentPath, '/staff/finance') || ($isFinance && !$isPublicGuestPage));
+
 $adminActive = static function (string $prefix) use ($currentPath): bool {
     return $currentPath === $prefix || str_starts_with($currentPath, $prefix . '/');
 };
 $staffActive = static function (string $prefix) use ($currentPath): bool {
     return $currentPath === $prefix || str_starts_with($currentPath, $prefix . '/');
 };
-$frontOfficeLinks = [
-    ['Dashboard', '/staff/front_office', 'dashboard'],
-    ['Arrivals', '/staff/front_office/arrivals', 'flight_takeoff'],
-    ['Departures', '/staff/front_office/departures', 'flight_land'],
-    ['In-House', '/staff/front_office/in-house', 'bed'],
-    ['Tent Status', '/staff/front_office/tent-status', 'cottage'],
-    ['Safari Schedule', '/staff/front_office/safari-schedule', 'pets'],
-    ['Reports', '/staff/front_office/reports', 'monitoring'],
-    ['Search', '/staff/front_office/search', 'search'],
-    ['Walk-in', '/staff/front_office/walkin', 'person_add'],
-];
-$adminGroups = [
-    'Overview' => [
-        ['Dashboard', '/admin', 'dashboard', '/admin'],
-    ],
-    'Operations' => [
-        ['All Bookings', '/admin/bookings', 'event_note', '/admin/bookings'],
-        ['Payments', '/admin/payments', 'payments', '/admin/payments'],
-    ],
-    'Accommodation' => [
-        ['Tent Types', '/admin/tent-types', 'tent', '/admin/tent-types'],
-        ['Tents', '/admin/tents', 'cottage', '/admin/tents'],
-    ],
-    'Tours & Dining' => [
-        ['Safari Packages', '/admin/safari-packages', 'pets', '/admin/safari-packages'],
-        ['Meal Plans', '/admin/meal-plans', 'restaurant', '/admin/meal-plans'],
-    ],
-    'Pricing' => [
-        ['Seasonal Pricing', '/admin/seasonal-pricing', 'event_available', '/admin/seasonal-pricing'],
-        ['Promotions', '/admin/promotions', 'percent', '/admin/promotions'],
-    ],
-    'Access' => [
-        ['Users & Roles', '/admin/users', 'group', '/admin/users'],
-        ['System Settings', '/admin/settings', 'settings', '/admin/settings'],
-    ],
-];
 ?>
 <!doctype html>
 <html lang="en" class="scroll-smooth">
@@ -83,7 +54,7 @@ $adminGroups = [
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
     
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
     <script>
@@ -92,194 +63,202 @@ $adminGroups = [
             theme: {
                 extend: {
                     colors: {
-                        "primary": "#181514",
-                        "primary-dark": "#100e0d",
-                        "primary-container": "#24201e",
+                        "primary": "#F68A1E",
+                        "primary-dark": "#E57B10",
                         "on-primary": "#ffffff",
-                        "on-primary-container": "#f0e8e4",
-                        "secondary": "#c86d44",
-                        "secondary-hover": "#ad552e",
-                        "secondary-container": "#fbebe3",
-                        "on-secondary-container": "#63270f",
-                        "secondary-fixed": "#e8956e",
-                        "secondary-fixed-dim": "#d98157",
-                        "accent-gold": "#F6DE95",
-                        "accent-gold-hover": "#EBD074",
-                        "accent-gold-dark": "#D4B34B",
-                        "terracotta": {
-                            50: '#fdf6f2',
-                            100: '#faeae2',
-                            200: '#f5d6c7',
-                            300: '#ebb9a1',
-                            400: '#de9475',
-                            500: '#c86d44',
-                            600: '#b85832',
-                            700: '#994426',
-                            800: '#7d3822',
-                            900: '#66301f'
-                        },
-                        "safari": {
-                            50: '#fdf6f2',
-                            100: '#faeae2',
-                            200: '#f5d6c7',
-                            300: '#ebb9a1',
-                            400: '#de9475',
-                            500: '#c86d44',
-                            600: '#b85832',
-                            700: '#994426',
-                            800: '#7d3822',
-                            900: '#66301f'
-                        },
-                        "surface": "#faf7f2",
-                        "surface-container-lowest": "#ffffff",
-                        "surface-container-low": "#f5f0e6",
-                        "surface-container": "#ede5d8",
-                        "surface-container-high": "#e4dbc9",
-                        "surface-container-highest": "#ded3be",
-                        "surface-dim": "#d6caa9",
-                        "surface-bright": "#faf7f2",
-                        "on-surface": "#1c1917",
-                        "on-surface-variant": "#57524e",
-                        "outline": "#8a837c",
-                        "outline-variant": "#e2d9cb",
-                        "inverse-surface": "#292524",
-                        "inverse-on-surface": "#f5f5f4",
-                        "error": "#ba1a1a",
-                        "error-container": "#ffdad6",
-                        "on-error": "#ffffff",
-                        "on-error-container": "#93000a"
-                    },
-                    borderRadius: {
-                        "DEFAULT": "0.25rem",
-                        "lg": "0.5rem",
-                        "xl": "0.75rem",
-                        "2xl": "1.5rem",
-                        "3xl": "2rem",
-                        "full": "9999px"
-                    },
-                    spacing: {
-                        "panel-inner-padding": "32px",
-                        "gutter": "24px",
-                        "container-padding-mobile": "24px",
-                        "container-padding": "64px",
-                        "section-gap": "120px",
-                        "base": "8px"
+                        "secondary": "#0F172A",
                     },
                     fontFamily: {
-                        "display-lg-mobile": ["Plus Jakarta Sans", "sans-serif"],
-                        "headline-lg": ["Plus Jakarta Sans", "sans-serif"],
-                        "body-lg": ["Inter", "sans-serif"],
-                        "body-md": ["Inter", "sans-serif"],
-                        "headline-md": ["Plus Jakarta Sans", "sans-serif"],
-                        "label-md": ["Inter", "sans-serif"],
-                        "button": ["Inter", "sans-serif"],
-                        "display-lg": ["Plus Jakarta Sans", "sans-serif"],
-                        "display": ["Plus Jakarta Sans", "sans-serif"]
-                    },
-                    fontSize: {
-                        "display-lg-mobile": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
-                        "headline-lg": ["30px", { "lineHeight": "38px", "fontWeight": "600" }],
-                        "body-lg": ["17px", { "lineHeight": "27px", "fontWeight": "400" }],
-                        "body-md": ["15px", { "lineHeight": "23px", "fontWeight": "400" }],
-                        "headline-md": ["22px", { "lineHeight": "30px", "fontWeight": "600" }],
-                        "label-md": ["13px", { "lineHeight": "18px", "letterSpacing": "0.01em", "fontWeight": "600" }],
-                        "button": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
-                        "display-lg": ["64px", { "lineHeight": "72px", "letterSpacing": "-0.02em", "fontWeight": "700" }]
+                        "display": ["Plus Jakarta Sans", "system-ui", "sans-serif"],
+                        "body": ["Inter", "system-ui", "sans-serif"],
+                        "mono": ["JetBrains Mono", "ui-monospace", "monospace"]
                     }
                 }
             }
         };
     </script>
     <style>
-        .glass-panel {
-            background: rgba(255, 255, 255, 0.15);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-        }
-        .text-glow {
-            text-shadow: 0 2px 10px rgba(0,0,0,0.6);
-        }
-        .fade-in-up {
-            opacity: 0;
-            transform: translateY(20px);
-            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
-        }
-        .fade-in-up.visible, .fade-in-up.revealed, [data-reveal].revealed {
-            opacity: 1;
-            transform: translateY(0);
-        }
+        html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        input[type="date"]::-webkit-calendar-picker-indicator { cursor: pointer; opacity: 0.6; }
+        body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
 
-        /* ---- Micro animations & transitions ---- */
-        [data-reveal] {
-            opacity: 0;
-            transform: translateY(28px);
-            filter: blur(4px);
-            transition: opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1),
-                        transform 0.85s cubic-bezier(0.16, 1, 0.3, 1),
-                        filter 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+        /* Page Transition & Loading Bar - Admin Smooth */
+        #appProgressBar {
+            transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+            background: linear-gradient(90deg, #F68A1E 0%, #FB923C 50%, #E57B10 100%);
+            background-size: 200% 100%;
+            animation: progressShimmer 1.2s linear infinite;
+        }
+        @keyframes progressShimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+        
+        @keyframes appPageEnter {
+            0% {
+                opacity: 0;
+                transform: translate3d(0, 16px, 0);
+                filter: blur(4px);
+            }
+            100% {
+                opacity: 1;
+                transform: translate3d(0, 0, 0);
+                filter: blur(0);
+            }
+        }
+        .app-page-transition {
+            animation: appPageEnter 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
             will-change: opacity, transform, filter;
         }
-        [data-reveal="left"] { transform: translateX(-36px); }
-        [data-reveal="right"] { transform: translateX(36px); }
-        [data-reveal="zoom"] { transform: scale(0.95); }
-        [data-reveal="fade"] { transform: none; }
-        [data-reveal].revealed {
-            opacity: 1;
-            transform: none;
-            filter: blur(0);
+        /* Admin & Staff panel: slightly longer page enter for premium feel */
+        .admin-panel .app-page-transition,
+        .staff-panel .app-page-transition {
+            animation-duration: 0.65s;
         }
 
-        /* ---- Hero background fade + settle ---- */
-        .hero-bg-img {
+        /* Modern Scroll Reveal Animation Engine - smooth on scroll */
+        [data-reveal] {
             opacity: 0;
-            transform: scale(1.05);
-            transition: opacity 1s ease-out, transform 3.5s cubic-bezier(0.16, 1, 0.3, 1);
+            transform: translate3d(0, 22px, 0);
+            transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
             will-change: opacity, transform;
         }
-        .hero-bg-img.loaded {
-            opacity: 1;
-            transform: scale(1);
+        [data-reveal="left"] {
+            transform: translate3d(-22px, 0, 0);
+        }
+        [data-reveal="right"] {
+            transform: translate3d(22px, 0, 0);
+        }
+        [data-reveal="zoom"] {
+            transform: scale3d(0.96, 0.96, 1);
+        }
+        /* Staggered group children */
+        [data-reveal-group] > [data-reveal] {
+            transition-delay: var(--reveal-delay, 0ms);
+        }
+        [data-reveal].revealed {
+            opacity: 1 !important;
+            transform: translate3d(0, 0, 0) scale3d(1, 1, 1) !important;
+        }
+        /* Admin & Staff cards hover lift is soft */
+        .admin-panel [data-reveal].revealed,
+        .staff-panel [data-reveal].revealed {
+            transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
         }
 
-        /* ---- Date input styling ---- */
-        input[type="date"]::-webkit-calendar-picker-indicator {
-            cursor: pointer;
-            opacity: 0.5;
-            transition: opacity 0.2s;
-        }
-        input[type="date"]::-webkit-calendar-picker-indicator:hover {
-            opacity: 1;
-        }
-        input[type="date"] {
-            font-family: inherit;
-        }
-
+        /* Respect reduced motion */
         @media (prefers-reduced-motion: reduce) {
-            [data-reveal], .hero-bg-img { transition: none; opacity: 1; transform: none; }
+            html { scroll-behavior: auto; }
+            .app-page-transition { animation: none !important; }
+            [data-reveal] { opacity: 1 !important; transform: none !important; transition: none !important; }
+            #appProgressBar { animation: none !important; }
         }
 
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
+        /* Hero Image Smooth Zoom & Entrance */
+        .hero-bg-img {
+            transition: transform 1.8s cubic-bezier(0.16, 1, 0.3, 1), filter 1.2s ease-out;
+            transform: scale(1.06);
         }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
+        .hero-bg-img.loaded {
+            transform: scale(1);
         }
     </style>
 </head>
-<body class="bg-surface text-on-surface font-body-md selection:bg-terracotta-100 selection:text-terracotta-900 min-h-screen flex flex-col<?= $isHome ? ' is-landing' : '' ?>"><!-- Header component -->
+<body class="bg-[#F8FAFC] text-[#0F172A] font-body min-h-screen flex flex-col<?= $isHome ? ' is-landing' : '' ?><?= $isAdminArea ? ' admin-panel' : '' ?><?= ($isFrontOfficeArea || $isSafariArea || $isFinanceArea) ? ' staff-panel' : '' ?>">
+
+<!-- Top Page Loading Progress Bar -->
+<div id="appProgressBar" class="fixed top-0 left-0 h-[3px] bg-linear-to-r from-[#F68A1E] via-[#FB923C] to-[#E57B10] z-[99999] pointer-events-none opacity-0 w-0 shadow-[0_0_10px_rgba(246,138,30,0.8)]"></div>
+
+<?php
+// Notification Bell Component Helper
+$renderNotificationBell = function () use ($unreadCount, $latestNotifications) {
+    ob_start(); ?>
+    <div class="relative notif-container shrink-0">
+        <button type="button" aria-label="Notifications"
+                data-notif-toggle
+                data-csrf="<?= e(csrf_token()) ?>"
+                data-base="<?= e(url('/notifications')) ?>"
+                class="relative flex items-center justify-center w-8 h-8 rounded-full text-slate-600 hover:text-[#0F172A] hover:bg-slate-100 transition-colors">
+            <span class="material-symbols-outlined text-[20px]">notifications</span>
+            <?php if ($unreadCount > 0): ?>
+                <span class="notif-badge absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 rounded-full bg-[#F68A1E] text-white text-[9px] font-extrabold flex items-center justify-center shadow-xs">
+                    <?= min($unreadCount, 99) ?>
+                </span>
+            <?php endif; ?>
+        </button>
+        <div class="notif-panel hidden absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-xl border border-[#E2E8F0] z-50 overflow-hidden text-[#0F172A]">
+            <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between bg-[#F8FAFC]">
+                <span class="font-bold text-xs uppercase tracking-wider text-[#0F172A]">Notifications</span>
+                <?php if ($unreadCount > 0): ?>
+                    <form method="post" action="<?= url('/notifications/read-all') ?>">
+                        <?= csrf_field() ?>
+                        <button type="submit" class="text-[11px] text-[#C2410C] hover:underline font-bold">Mark all as read</button>
+                    </form>
+                <?php endif; ?>
+            </div>
+            <ul class="max-h-80 overflow-y-auto divide-y divide-slate-100 text-xs">
+                <?php if ($latestNotifications === []): ?>
+                    <li class="px-4 py-6 text-slate-400 text-center">No notifications yet.</li>
+                <?php else: ?>
+                    <?php foreach ($latestNotifications as $n): ?>
+                        <li class="<?= (int) $n['is_read'] ? '' : 'bg-[#FFF7ED]/50' ?>" data-notif-item="<?= (int) $n['id'] ?>">
+                            <a href="<?= e(notification_url($n)) ?>"
+                               <?= (int) $n['is_read'] ? '' : 'onclick="markNotificationRead(' . (int) $n['id'] . '); return true;"' ?>
+                               class="block px-4 py-3 hover:bg-[#FFF7ED] transition-colors">
+                                <p class="<?= (int) $n['is_read'] ? 'text-slate-600' : 'text-[#0F172A] font-bold' ?>"><?= e($n['message']) ?></p>
+                                <p class="text-[10px] text-slate-400 mt-0.5"><?= e(format_datetime($n['created_at'])) ?></p>
+                            </a>
+                        </li>
+                    <?php endforeach; ?>
+                <?php endif; ?>
+            </ul>
+            <div class="px-4 py-2 border-t border-slate-100 text-center bg-[#F8FAFC]">
+                <a href="<?= url('/notifications') ?>" class="text-xs text-[#C2410C] hover:underline font-bold">View all notifications &rarr;</a>
+            </div>
+        </div>
+    </div>
+    <?php return ob_get_clean();
+};
+
+// User Avatar Menu Helper
+$renderUserMenu = function ($roleLabel) use ($user) {
+    ob_start(); ?>
+    <div class="relative user-menu-container shrink-0">
+        <button type="button" data-user-toggle class="flex items-center gap-1.5 p-0.5 rounded-full hover:bg-slate-100 transition-colors" title="<?= e($user['full_name'] ?? 'User') ?>">
+            <div class="w-8 h-8 rounded-full bg-[#F68A1E] text-white font-extrabold text-xs flex items-center justify-center shadow-xs ring-2 ring-[#FED7AA]">
+                <?= strtoupper(substr($user['full_name'] ?? 'U', 0, 2)) ?>
+            </div>
+        </button>
+        <div class="user-dropdown hidden absolute right-0 mt-2 w-48 bg-white rounded-2xl shadow-xl border border-[#E2E8F0] py-2 z-50 text-xs">
+            <div class="px-3.5 py-2 border-b border-slate-100">
+                <div class="font-bold text-[#0F172A]"><?= e($user['full_name'] ?? 'User') ?></div>
+                <div class="text-[10px] text-slate-400"><?= e($roleLabel) ?></div>
+            </div>
+            <a href="<?= url('/profile') ?>" class="flex items-center gap-2 px-3.5 py-2 hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] font-medium"><span class="material-symbols-outlined text-[15px]">account_circle</span> My Profile</a>
+            <hr class="border-slate-100 my-1">
+            <form method="post" action="<?= url('/auth/logout') ?>">
+                <?= csrf_field() ?>
+                <button type="submit" class="w-full text-left flex items-center gap-2 px-3.5 py-2 hover:bg-rose-50 text-rose-600 font-bold"><span class="material-symbols-outlined text-[15px]">logout</span> Logout</button>
+            </form>
+        </div>
+    </div>
+    <?php return ob_get_clean();
+};
+?>
+
 <?php if ($isAdminArea): ?>
+<!-- 1. Administrator Header -->
 <?php
 $isOpsActive = $adminActive('/admin/bookings') || $adminActive('/admin/payments');
 $isInventoryActive = $adminActive('/admin/tents') || $adminActive('/admin/tent-types') || $adminActive('/admin/meal-plans') || $adminActive('/admin/safari-packages') || str_starts_with($currentPath, '/staff/front_office/safari-schedule');
 $isSystemActive = $adminActive('/admin/seasonal-pricing') || $adminActive('/admin/promotions') || $adminActive('/admin/users') || $adminActive('/admin/settings');
 ?>
-
-<!-- Streamlined Modern #F68A1E Admin Header -->
 <header class="bg-white/90 backdrop-blur-xl border-b border-[#E2E8F0] shadow-[0_4px_25px_rgba(246,138,30,0.04)] top-0 z-50 sticky transition-all duration-300" id="main-nav">
     <div class="flex items-center justify-between w-full px-4 sm:px-6 lg:px-8 py-3 max-w-[1680px] mx-auto gap-4">
         
-        <!-- 1. Left: Brand & Admin Badge -->
+        <!-- Left: Brand & Admin Badge -->
         <div class="flex items-center gap-2.5 shrink-0">
             <a class="text-base sm:text-lg font-black text-[#0F172A] tracking-tight font-display hover:opacity-90 transition-opacity flex items-center gap-2" href="<?= url('/admin') ?>">
                 <span class="w-2.5 h-2.5 rounded-full bg-[#F68A1E] shadow-[0_0_8px_rgba(246,138,30,0.6)]"></span>
@@ -290,10 +269,8 @@ $isSystemActive = $adminActive('/admin/seasonal-pricing') || $adminActive('/admi
             </span>
         </div>
 
-        <!-- 2. Center: Compact Grouped Navigation with #F68A1E Active Pill -->
+        <!-- Center: Grouped Navigation -->
         <nav class="hidden md:flex items-center gap-1 lg:gap-1.5 overflow-visible">
-            
-            <!-- Dashboard -->
             <a href="<?= url('/admin') ?>"
                class="flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all
                       <?= ($currentPath === '/admin' || $currentPath === '/admin/') ? 'bg-[#F68A1E] text-white shadow-md shadow-orange-500/25' : 'text-[#64748B] hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
@@ -301,7 +278,7 @@ $isSystemActive = $adminActive('/admin/seasonal-pricing') || $adminActive('/admi
                 Dashboard
             </a>
 
-            <!-- Operations Dropdown (Bookings, Payments) -->
+            <!-- Operations Dropdown -->
             <div class="relative group">
                 <button type="button"
                         class="flex items-center gap-1 px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all
@@ -370,386 +347,261 @@ $isSystemActive = $adminActive('/admin/seasonal-pricing') || $adminActive('/admi
                     </a>
                 </div>
             </div>
-
         </nav>
 
-        <!-- 3. Right: Compact Search, Live Site, Bell & User Profile -->
+        <!-- Right: Search, Bell & User Profile -->
         <div class="flex items-center gap-2.5 shrink-0">
-            
-            <!-- Compact Search -->
             <form action="<?= url('/staff/front_office/search') ?>" method="get" class="relative hidden sm:block w-36 lg:w-48">
                 <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-[16px]">search</span>
                 <input type="text" name="q" placeholder="Search..."
                        class="w-full pl-8 pr-3 py-1.5 rounded-full bg-[#F8FAFC] hover:bg-[#FFF7ED]/60 focus:bg-white border border-[#E2E8F0] focus:border-[#F68A1E] text-xs text-[#0F172A] placeholder-slate-400 transition-all outline-none">
             </form>
 
-            <!-- Live Site Link -->
             <a href="<?= url('/') ?>" target="_blank" rel="noopener"
                class="hidden sm:inline-flex items-center gap-1 text-xs text-[#C2410C] hover:text-white hover:bg-[#F68A1E] font-bold px-3 py-1.5 rounded-full bg-[#FFF7ED] border border-[#FED7AA] transition-all" title="View live public site">
                 <span>Live Site</span>
                 <span class="material-symbols-outlined text-[12px]">open_in_new</span>
             </a>
 
-            <!-- Notification Bell -->
-            <div class="relative" id="notifWrap">
-                <button id="notification-bell" type="button" aria-label="Notifications"
-                        data-csrf="<?= e(csrf_token()) ?>"
-                        data-base="<?= e(url('/notifications')) ?>"
-                        class="relative flex items-center justify-center w-8 h-8 rounded-full text-slate-600 hover:text-[#111827] hover:bg-[#F3F6FD] transition-colors">
-                    <span class="material-symbols-outlined text-[20px]">notifications</span>
-                    <?php if ($unreadCount > 0): ?>
-                        <span id="notif-badge"
-                              class="absolute top-1 right-1 min-w-3.5 h-3.5 px-1 rounded-full bg-[#F68A1E] text-white text-[9px] font-bold flex items-center justify-center"><?= min($unreadCount, 99) ?></span>
-                    <?php endif; ?>
-                </button>
-                <div id="notif-panel" class="hidden absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-xl border border-[#E4EBF8] z-50 overflow-hidden text-[#111827]">
-                    <div class="px-4 py-3 border-b border-[#E4EBF8] flex items-center justify-between bg-[#F8FAFC]">
-                        <span class="font-bold text-sm text-[#111827]">Notifications</span>
-                        <?php if ($unreadCount > 0): ?>
-                            <form method="post" action="<?= url('/notifications/read-all') ?>">
-                                <?= csrf_field() ?>
-                                <button type="submit" class="text-xs text-[#C2410C] hover:underline font-semibold">Mark all as read</button>
-                            </form>
-                        <?php endif; ?>
-                    </div>
-                    <ul class="max-h-80 overflow-y-auto divide-y divide-slate-100">
-                        <?php if ($latestNotifications === []): ?>
-                            <li class="px-4 py-6 text-sm text-slate-400 text-center">No notifications yet.</li>
-                        <?php else: ?>
-                            <?php foreach ($latestNotifications as $n): ?>
-                                <li class="<?= (int) $n['is_read'] ? '' : 'bg-[#FFF7ED]/50' ?>">
-                                    <a href="<?= e(notification_url($n)) ?>"
-                                       <?= (int) $n['is_read'] ? '' : 'onclick="markNotificationRead(' . (int) $n['id'] . '); return true;"' ?>
-                                       class="block px-4 py-3 hover:bg-[#FFF7ED] transition-colors">
-                                        <p class="text-sm <?= (int) $n['is_read'] ? 'text-slate-600' : 'text-[#0F172A] font-bold' ?>"><?= e($n['message']) ?></p>
-                                        <p class="text-xs text-slate-400 mt-0.5"><?= e(format_datetime($n['created_at'])) ?></p>
-                                    </a>
-                                </li>
-                            <?php endforeach; ?>
-                        <?php endif; ?>
-                    </ul>
-                    <div class="px-4 py-2.5 border-t border-[#E2E8F0] text-center bg-[#F8FAFC]">
-                        <a href="<?= url('/notifications') ?>" class="text-xs text-[#C2410C] hover:underline font-bold">View all</a>
-                    </div>
-                </div>
-            </div>
-
-            <!-- User Profile Avatar & Dropdown -->
-            <div class="relative" id="userMenuWrap">
-                <button id="userMenuBtn" type="button" class="flex items-center gap-1.5 p-0.5 rounded-full hover:bg-slate-100 transition-colors text-left" title="<?= e($user['full_name'] ?? 'Administrator') ?>">
-                    <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#F68A1E] text-white font-extrabold text-xs flex items-center justify-center shadow-sm ring-2 ring-[#FED7AA]">
-                        <?= strtoupper(substr($user['full_name'] ?? 'A', 0, 2)) ?>
-                    </div>
-                    <span class="material-symbols-outlined text-slate-400 text-[16px]">expand_more</span>
-                </button>
-                <div id="userDropdown" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-2xl shadow-xl border border-[#E2E8F0] py-2 z-50 text-xs">
-                    <div class="px-3.5 py-2 border-b border-slate-100">
-                        <div class="font-bold text-[#0F172A]"><?= e($user['full_name'] ?? 'Administrator') ?></div>
-                        <div class="text-[10px] text-slate-400">Lodge Administrator</div>
-                    </div>
-                    <a href="<?= url('/profile') ?>" class="flex items-center gap-2 px-3.5 py-2 hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] font-medium"><span class="material-symbols-outlined text-[15px]">account_circle</span> My Profile</a>
-                    <a href="<?= url('/admin/settings') ?>" class="flex items-center gap-2 px-3.5 py-2 hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] font-medium"><span class="material-symbols-outlined text-[15px]">settings</span> Settings</a>
-                    <hr class="border-slate-100 my-1">
-                    <form method="post" action="<?= url('/auth/logout') ?>">
-                        <?= csrf_field() ?>
-                        <button type="submit" class="w-full text-left flex items-center gap-2 px-3.5 py-2 hover:bg-rose-50 text-rose-600 font-bold"><span class="material-symbols-outlined text-[15px]">logout</span> Logout</button>
-                    </form>
-                </div>
-            </div>
-
-            <!-- Mobile Menu Toggle -->
-            <button id="navToggle" class="md:hidden text-slate-700 hover:text-slate-950 p-1 focus:outline-none" aria-label="Toggle menu">
-                <span class="material-symbols-outlined text-[22px]">menu</span>
-            </button>
+            <?= $renderNotificationBell() ?>
+            <?= $renderUserMenu('System Administrator') ?>
         </div>
-    </div>
-
-    <!-- Admin Mobile Menu Drawer -->
-    <div id="mobileMenu" class="hidden md:hidden bg-white border-t border-[#E4EBF8] px-5 py-3 space-y-2.5 shadow-xl">
-        <form action="<?= url('/staff/front_office/search') ?>" method="get" class="relative w-full mb-2">
-            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-[16px]">search</span>
-            <input type="text" name="q" placeholder="Search bookings, guests..."
-                   class="w-full pl-8 pr-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs text-[#111827] placeholder-slate-400">
-        </form>
-
-        <?php foreach ($adminGroups as $groupName => $links): ?>
-            <div class="text-[10px] font-bold uppercase tracking-wider text-[#2D5DF6] pt-1"><?= $groupName ?></div>
-            <div class="grid grid-cols-2 gap-1.5">
-                <?php foreach ($links as $link): ?>
-                    <a href="<?= url($link[1]) ?>"
-                       class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors
-                              <?= $adminActive($link[3]) ? 'bg-[#2D5DF6] text-white font-bold' : 'text-slate-700 hover:bg-[#F3F6FD]' ?>">
-                        <span class="material-symbols-outlined text-[15px]"><?= $link[2] ?></span>
-                        <?= $link[0] ?>
-                    </a>
-                <?php endforeach; ?>
-            </div>
-        <?php endforeach; ?>
-        <hr class="border-slate-100 my-1">
-        <a href="<?= url('/') ?>" target="_blank" rel="noopener" class="block px-3 py-1.5 text-xs text-[#2563EB] hover:underline font-bold">View Live Site &nearr;</a>
-        <form method="post" action="<?= url('/auth/logout') ?>">
-            <?= csrf_field() ?>
-            <button type="submit" class="block w-full text-left px-3 py-1.5 text-xs text-rose-600 hover:bg-rose-50 font-bold rounded-xl">Logout (<?= e($user['full_name'] ?? 'Admin') ?>)</button>
-        </form>
     </div>
 </header>
-<?php else: ?>
-<!-- Consumer Header component -->
-<header class="bg-white/95 backdrop-blur-2xl shadow-[0_2px_20px_rgba(0,0,0,0.03)] border-b border-stone-200/60 top-0 z-50 sticky transition-all duration-300" id="main-nav">
-    <div class="flex justify-between items-center w-full px-4 sm:px-6 md:px-8 py-3.5 max-w-[1600px] mx-auto">
-        <!-- Brand -->
-        <div class="flex items-center gap-2">
-            <a class="text-xl md:text-2xl font-extrabold text-stone-900 tracking-tight font-display hover:opacity-90 transition-opacity" href="<?= url('/') ?>">
-                Yala Green Trails
+
+<?php elseif ($isFrontOfficeArea): ?>
+<!-- 2. Front Office Staff Header -->
+<header class="bg-white/90 backdrop-blur-xl border-b border-[#E2E8F0] shadow-sm top-0 z-50 sticky transition-all duration-300" id="main-nav">
+    <div class="flex items-center justify-between w-full px-4 sm:px-6 lg:px-8 py-3 max-w-[1680px] mx-auto gap-3">
+        
+        <!-- Brand & Role Badge -->
+        <div class="flex items-center gap-2.5 shrink-0">
+            <a class="text-base sm:text-lg font-black text-[#0F172A] tracking-tight font-display hover:opacity-90 flex items-center gap-2 whitespace-nowrap" href="<?= url('/staff/front_office') ?>">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#F68A1E]"></span>
+                <span>Yala Green Trails</span>
             </a>
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
+                Front Office
+            </span>
         </div>
 
-        <!-- Navigation Links -->
-        <nav class="hidden md:flex items-center gap-7 lg:gap-8">
-            <a class="text-sm text-stone-900 font-bold relative after:content-[''] after:absolute after:-bottom-1.5 after:left-1/2 after:-translate-x-1/2 after:w-1 after:h-1 after:bg-[#F6DE95] after:rounded-full hover:text-stone-950 transition-colors" href="<?= url('/') ?>">Home</a>
-            <a class="text-sm text-stone-600 hover:text-stone-950 font-medium transition-colors" href="<?= url('/#safari') ?>">Safari</a>
-            <a class="text-sm text-stone-600 hover:text-stone-950 font-medium transition-colors" href="<?= url('/#glamping') ?>">Glamping</a>
-            <a class="text-sm text-stone-600 hover:text-stone-950 font-medium transition-colors" href="<?= url('/#packages') ?>">Packages</a>
-            <a class="text-sm text-stone-600 hover:text-stone-950 font-medium transition-colors" href="<?= url('/#about') ?>">About Us</a>
-            <a class="text-sm text-stone-600 hover:text-stone-950 font-medium transition-colors" href="<?= url('/#contact') ?>">Contact</a>
+        <!-- Center Navigation -->
+        <nav class="hidden lg:flex items-center gap-1 xl:gap-1.5">
+            <a href="<?= url('/staff/front_office') ?>" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap <?= $staffActive('/staff/front_office') && $currentPath === '/staff/front_office' ? 'bg-[#F68A1E] text-white shadow-xs' : 'text-slate-600 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
+                <span class="material-symbols-outlined text-[16px]">desk</span>
+                <span>Dashboard</span>
+            </a>
+            <a href="<?= url('/staff/front_office/arrivals') ?>" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap <?= $staffActive('/staff/front_office/arrivals') ? 'bg-[#F68A1E] text-white shadow-xs' : 'text-slate-600 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
+                <span class="material-symbols-outlined text-[16px]">flight_land</span>
+                <span>Arrivals</span>
+            </a>
+            <a href="<?= url('/staff/front_office/departures') ?>" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap <?= $staffActive('/staff/front_office/departures') ? 'bg-[#F68A1E] text-white shadow-xs' : 'text-slate-600 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
+                <span class="material-symbols-outlined text-[16px]">flight_takeoff</span>
+                <span>Departures</span>
+            </a>
+            <a href="<?= url('/staff/front_office/in-house') ?>" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap <?= $staffActive('/staff/front_office/in-house') ? 'bg-[#F68A1E] text-white shadow-xs' : 'text-slate-600 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
+                <span class="material-symbols-outlined text-[16px]">bed</span>
+                <span>In-House</span>
+            </a>
+            <a href="<?= url('/staff/front_office/tent-status') ?>" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap <?= $staffActive('/staff/front_office/tent-status') ? 'bg-[#F68A1E] text-white shadow-xs' : 'text-slate-600 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
+                <span class="material-symbols-outlined text-[16px]">cottage</span>
+                <span>Tent PMS</span>
+            </a>
+            <a href="<?= url('/staff/front_office/safari-schedule') ?>" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap <?= $staffActive('/staff/front_office/safari-schedule') ? 'bg-[#F68A1E] text-white shadow-xs' : 'text-slate-600 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
+                <span class="material-symbols-outlined text-[16px]">pets</span>
+                <span>Safaris</span>
+            </a>
+            <a href="<?= url('/staff/front_office/reports') ?>" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap <?= $staffActive('/staff/front_office/reports') ? 'bg-[#F68A1E] text-white shadow-xs' : 'text-slate-600 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
+                <span class="material-symbols-outlined text-[16px]">monitoring</span>
+                <span>Reports</span>
+            </a>
+            <a href="<?= url('/staff/front_office/walkin') ?>" class="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA] hover:bg-[#F68A1E] hover:text-white transition-all whitespace-nowrap shrink-0">
+                <span class="material-symbols-outlined text-[15px]">person_add</span>
+                <span>+ Walk-in</span>
+            </a>
         </nav>
 
-        <!-- Right Action Items -->
-        <div class="flex items-center gap-4">
-            <a href="<?= url('/search') ?>" class="hidden md:flex items-center justify-center w-9 h-9 rounded-full text-stone-700 hover:text-stone-950 hover:bg-stone-100 transition-colors" title="Search Tents & Safaris">
-                <span class="material-symbols-outlined text-[20px]">search</span>
-            </a>
-            <?php if ($user): ?>
-                <a class="hidden md:block text-sm text-stone-700 hover:text-stone-950 font-medium transition-colors" href="<?= url('/dashboard') ?>">My Bookings</a>
-                <a class="hidden md:block text-sm text-stone-700 hover:text-stone-950 font-medium transition-colors" href="<?= url('/profile') ?>">My Profile</a>
-                <div class="relative" id="notifWrap">
-                    <button id="notification-bell" type="button" aria-label="Notifications"
-                            data-csrf="<?= e(csrf_token()) ?>"
-                            data-base="<?= e(url('/notifications')) ?>"
-                            class="relative flex items-center justify-center w-9 h-9 rounded-full text-stone-700 hover:text-stone-950 hover:bg-stone-100 transition-colors">
-                        <span class="material-symbols-outlined text-[20px]">notifications</span>
-                        <?php if ($unreadCount > 0): ?>
-                            <span id="notif-badge"
-                                  class="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 rounded-full bg-red-600 text-white text-[10px] font-bold flex items-center justify-center"><?= min($unreadCount, 99) ?></span>
-                        <?php endif; ?>
-                    </button>
-                    <div id="notif-panel" class="hidden absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] bg-white rounded-xl shadow-lg border border-stone-200 z-50 overflow-hidden">
-                        <div class="px-4 py-3 border-b border-stone-200 flex items-center justify-between">
-                            <span class="font-bold text-sm text-stone-800">Notifications</span>
-                            <?php if ($unreadCount > 0): ?>
-                                <form method="post" action="<?= url('/notifications/read-all') ?>">
-                                    <?= csrf_field() ?>
-                                    <button type="submit" class="text-xs text-safari-600 hover:underline font-semibold">Mark all as read</button>
-                                </form>
-                            <?php endif; ?>
-                        </div>
-                        <ul class="max-h-80 overflow-y-auto divide-y divide-stone-100">
-                            <?php if ($latestNotifications === []): ?>
-                                <li class="px-4 py-6 text-sm text-stone-500 text-center">No notifications yet.</li>
-                            <?php else: ?>
-                                <?php foreach ($latestNotifications as $n): ?>
-                                    <li class="<?= (int) $n['is_read'] ? '' : 'bg-safari-50' ?>">
-                                        <a href="<?= e(notification_url($n)) ?>"
-                                           <?= (int) $n['is_read'] ? '' : 'onclick="markNotificationRead(' . (int) $n['id'] . '); return true;"' ?>
-                                           class="block px-4 py-3 hover:bg-stone-50">
-                                            <p class="text-sm <?= (int) $n['is_read'] ? 'text-stone-600' : 'text-stone-900 font-semibold' ?>"><?= e($n['message']) ?></p>
-                                            <p class="text-xs text-stone-400 mt-0.5"><?= e(format_datetime($n['created_at'])) ?></p>
-                                        </a>
-                                    </li>
-                                <?php endforeach; ?>
-                            <?php endif; ?>
-                        </ul>
-                        <div class="px-4 py-2.5 border-t border-stone-200 text-center">
-                            <a href="<?= url('/notifications') ?>" class="text-sm text-safari-600 hover:underline font-semibold">View all</a>
-                        </div>
-                    </div>
-                </div>
-                <?php if ($isAdmin): ?>
-                    <a class="hidden md:block text-sm text-stone-900 font-bold hover:underline transition-colors" href="<?= url('/admin') ?>">Admin Panel</a>
-                <?php elseif ($isStaff): ?>
-                    <a class="hidden md:block text-sm text-stone-900 font-bold hover:underline transition-colors" href="<?= url('/staff/front_office') ?>">Staff Portal</a>
-                <?php endif; ?>
-                <form method="post" action="<?= url('/auth/logout') ?>" class="inline">
-                    <?= csrf_field() ?>
-                    <button type="submit" class="hidden md:block text-sm text-red-600 hover:text-red-700 font-medium transition-colors">Logout</button>
-                </form>
-            <?php else: ?>
-                <a class="hidden md:block text-sm text-stone-700 hover:text-stone-950 font-medium transition-colors" href="<?= url('/auth/login') ?>">Login</a>
-            <?php endif; ?>
-            <a class="bg-[#F6DE95] hover:bg-[#EBD074] text-stone-900 font-bold text-xs sm:text-sm px-5 sm:px-6 py-2.5 rounded-full shadow-sm hover:shadow-md hover:scale-105 active:scale-95 transition-all duration-300 whitespace-nowrap" href="<?= url('/search') ?>">Book Your Adventure</a>
-            <button id="navToggle" class="md:hidden text-stone-900 p-2 focus:outline-none" aria-label="Toggle menu">
-                <span class="material-symbols-outlined">menu</span>
-            </button>
+        <!-- Right Actions -->
+        <div class="flex items-center gap-2.5 shrink-0">
+            <form action="<?= url('/staff/front_office/search') ?>" method="get" class="relative hidden sm:block w-32 md:w-40">
+                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-[16px]">search</span>
+                <input type="text" name="q" placeholder="Search..." class="w-full pl-8 pr-3 py-1.5 rounded-full bg-[#F8FAFC] border border-[#E2E8F0] text-xs text-[#0F172A] outline-none">
+            </form>
+            
+            <?= $renderNotificationBell() ?>
+            <?= $renderUserMenu('Front Office Officer') ?>
         </div>
     </div>
+</header>
 
-    <!-- Mobile menu -->
-    <div id="mobileMenu" class="hidden md:hidden bg-white border-t border-stone-200/70 px-6 py-4 space-y-3 shadow-xl">
-        <a href="<?= url('/') ?>" class="block text-stone-900 font-bold">Home</a>
-        <a href="<?= url('/#safari') ?>" class="block text-stone-700 hover:text-stone-950">Safari</a>
-        <a href="<?= url('/#glamping') ?>" class="block text-stone-700 hover:text-stone-950">Glamping</a>
-        <a href="<?= url('/#packages') ?>" class="block text-stone-700 hover:text-stone-950">Packages</a>
-        <a href="<?= url('/#about') ?>" class="block text-stone-700 hover:text-stone-950">About Us</a>
-        <a href="<?= url('/#contact') ?>" class="block text-stone-700 hover:text-stone-950">Contact</a>
-        <hr class="border-stone-200">
-        <?php if ($user): ?>
-            <a href="<?= url('/dashboard') ?>" class="block text-stone-800">My Bookings (<?= e($user['full_name']) ?>)</a>
-            <a href="<?= url('/profile') ?>" class="block text-stone-800">My Profile</a>
-            <?php if ($isAdmin): ?>
-                <a href="<?= url('/admin') ?>" class="block text-stone-800 font-semibold">Admin Panel</a>
+<?php elseif ($isSafariArea): ?>
+<!-- 3. Safari Operations Header -->
+<header class="bg-white/90 backdrop-blur-xl border-b border-[#E2E8F0] shadow-sm top-0 z-50 sticky transition-all duration-300" id="main-nav">
+    <div class="flex items-center justify-between w-full px-4 sm:px-6 lg:px-8 py-3 max-w-[1680px] mx-auto gap-4">
+        <div class="flex items-center gap-2.5 shrink-0">
+            <a class="text-base sm:text-lg font-black text-[#0F172A] tracking-tight font-display hover:opacity-90 flex items-center gap-2 whitespace-nowrap" href="<?= url('/staff/safari_manager') ?>">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#F68A1E]"></span>
+                <span>Yala Green Trails</span>
+            </a>
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap">
+                Safari Ops
+            </span>
+        </div>
+
+        <nav class="hidden md:flex items-center gap-1.5">
+            <a href="<?= url('/staff/safari_manager') ?>" class="flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap <?= $staffActive('/staff/safari_manager') && $currentPath === '/staff/safari_manager' ? 'bg-[#F68A1E] text-white shadow-xs' : 'text-slate-600 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>"><span class="material-symbols-outlined text-[16px]">explore</span> Dispatch Center</a>
+            <a href="<?= url('/staff/safari_manager/guides') ?>" class="flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap <?= $staffActive('/staff/safari_manager/guides') ? 'bg-[#F68A1E] text-white shadow-xs' : 'text-slate-600 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>"><span class="material-symbols-outlined text-[16px]">person_search</span> Guides Team</a>
+            <a href="<?= url('/staff/safari_manager/vehicles') ?>" class="flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap <?= $staffActive('/staff/safari_manager/vehicles') ? 'bg-[#F68A1E] text-white shadow-xs' : 'text-slate-600 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>"><span class="material-symbols-outlined text-[16px]">directions_car</span> 4x4 Fleet</a>
+            <a href="<?= url('/staff/front_office/safari-schedule') ?>" class="flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap <?= $staffActive('/staff/front_office/safari-schedule') ? 'bg-[#F68A1E] text-white shadow-xs' : 'text-slate-600 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>"><span class="material-symbols-outlined text-[16px]">calendar_month</span> Daily Schedule</a>
+        </nav>
+
+        <div class="flex items-center gap-2.5 shrink-0">
+            <?= $renderNotificationBell() ?>
+            <?= $renderUserMenu('Safari Manager') ?>
+        </div>
+    </div>
+</header>
+
+<?php elseif ($isFinanceArea): ?>
+<!-- 4. Finance Desk Header -->
+<header class="bg-white/90 backdrop-blur-xl border-b border-[#E2E8F0] shadow-sm top-0 z-50 sticky transition-all duration-300" id="main-nav">
+    <div class="flex items-center justify-between w-full px-4 sm:px-6 lg:px-8 py-3 max-w-[1680px] mx-auto gap-4">
+        <div class="flex items-center gap-2.5 shrink-0">
+            <a class="text-base sm:text-lg font-black text-[#0F172A] tracking-tight font-display hover:opacity-90 flex items-center gap-2 whitespace-nowrap" href="<?= url('/staff/finance') ?>">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#F68A1E]"></span>
+                <span>Yala Green Trails</span>
+            </a>
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-sky-50 text-sky-700 border border-sky-200 whitespace-nowrap">
+                Finance Desk
+            </span>
+        </div>
+
+        <nav class="hidden md:flex items-center gap-1.5">
+            <a href="<?= url('/staff/finance') ?>" class="flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap <?= $staffActive('/staff/finance') && $currentPath === '/staff/finance' ? 'bg-[#F68A1E] text-white shadow-xs' : 'text-slate-600 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>"><span class="material-symbols-outlined text-[16px]">account_balance_wallet</span> Finance Dashboard</a>
+            <a href="<?= url('/staff/finance/pending') ?>" class="flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap <?= $staffActive('/staff/finance/pending') ? 'bg-[#F68A1E] text-white shadow-xs' : 'text-slate-600 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>"><span class="material-symbols-outlined text-[16px]">receipt_long</span> Verify Slips</a>
+            <a href="<?= url('/staff/finance/payments') ?>" class="flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap <?= $staffActive('/staff/finance/payments') ? 'bg-[#F68A1E] text-white shadow-xs' : 'text-slate-600 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>"><span class="material-symbols-outlined text-[16px]">history</span> Payment History</a>
+            <a href="<?= url('/staff/finance/reports') ?>" class="flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap <?= $staffActive('/staff/finance/reports') ? 'bg-[#F68A1E] text-white shadow-xs' : 'text-slate-600 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>"><span class="material-symbols-outlined text-[16px]">monitoring</span> Revenue Reports</a>
+        </nav>
+
+        <div class="flex items-center gap-2.5 shrink-0">
+            <?= $renderNotificationBell() ?>
+            <?= $renderUserMenu('Finance Officer') ?>
+        </div>
+    </div>
+</header>
+
+<?php else: ?>
+<!-- 5. Customer & Public Visitor Header -->
+<header class="bg-white/95 backdrop-blur-2xl shadow-[0_2px_20px_rgba(0,0,0,0.03)] border-b border-slate-200/70 top-0 z-50 sticky transition-all duration-300" id="main-nav">
+    <div class="flex justify-between items-center w-full px-4 sm:px-6 md:px-8 py-3.5 max-w-[1600px] mx-auto gap-4">
+        
+        <div class="flex items-center gap-2 shrink-0">
+            <a class="text-xl md:text-2xl font-extrabold text-[#0F172A] tracking-tight font-display hover:opacity-90 flex items-center gap-2" href="<?= url('/') ?>">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#F68A1E]"></span>
+                <span>Yala Green Trails</span>
+            </a>
+        </div>
+
+        <nav class="hidden md:flex items-center gap-6 lg:gap-7 text-xs font-bold text-slate-700">
+            <a class="hover:text-[#F68A1E] transition-colors <?= $currentPath === '/' ? 'text-[#F68A1E]' : '' ?>" href="<?= url('/') ?>">Home</a>
+            <a class="hover:text-[#F68A1E] transition-colors" href="<?= url('/#safari') ?>">Safari Tours</a>
+            <a class="hover:text-[#F68A1E] transition-colors" href="<?= url('/#glamping') ?>">Glamping Tents</a>
+            <a class="hover:text-[#F68A1E] transition-colors" href="<?= url('/#packages') ?>">Packages</a>
+            <a class="hover:text-[#F68A1E] transition-colors" href="<?= url('/#about') ?>">About Us</a>
+            <a class="hover:text-[#F68A1E] transition-colors" href="<?= url('/#contact') ?>">Contact</a>
+            
+            <?php if ($user): ?>
+                <span class="h-4 w-px bg-slate-200"></span>
+                <a href="<?= url('/dashboard') ?>" class="px-3.5 py-1.5 rounded-full transition-all <?= $currentPath === '/dashboard' ? 'bg-[#F68A1E] text-white shadow-xs' : 'bg-slate-100 text-slate-700 hover:bg-[#FFF7ED] hover:text-[#C2410C]' ?>">My Bookings</a>
+                <a href="<?= url('/profile') ?>" class="px-3.5 py-1.5 rounded-full transition-all <?= $currentPath === '/profile' ? 'bg-[#F68A1E] text-white shadow-xs' : 'bg-slate-100 text-slate-700 hover:bg-[#FFF7ED] hover:text-[#C2410C]' ?>">My Profile</a>
             <?php endif; ?>
-            <form method="post" action="<?= url('/auth/logout') ?>">
-                <?= csrf_field() ?>
-                <button type="submit" class="block text-red-600 font-semibold">Logout</button>
-            </form>
-        <?php else: ?>
-            <a href="<?= url('/auth/login') ?>" class="block text-stone-700 hover:text-stone-950">Login</a>
-            <a href="<?= url('/auth/register') ?>" class="block text-stone-900 font-bold">Register Account</a>
-        <?php endif; ?>
+        </nav>
+
+        <div class="flex items-center gap-3 shrink-0">
+            <?php if ($user): ?>
+                <?= $renderNotificationBell() ?>
+                <form method="post" action="<?= url('/auth/logout') ?>" class="inline">
+                    <?= csrf_field() ?>
+                    <button type="submit" class="text-xs text-rose-600 hover:underline font-bold">Logout</button>
+                </form>
+            <?php else: ?>
+                <a class="hidden sm:block text-xs font-bold text-slate-700 hover:text-[#C2410C]" href="<?= url('/auth/login') ?>">Login</a>
+                <a class="hidden sm:block text-xs font-bold text-slate-700 hover:text-[#C2410C]" href="<?= url('/auth/register') ?>">Register</a>
+            <?php endif; ?>
+
+            <a class="bg-[#F68A1E] hover:bg-[#E57B10] text-white font-bold text-xs sm:text-xs px-4 sm:px-5 py-2.5 rounded-full shadow-md shadow-orange-500/20 hover:scale-105 active:scale-95 transition-all whitespace-nowrap" href="<?= url('/search') ?>">
+                Book Your Adventure &rarr;
+            </a>
+        </div>
     </div>
 </header>
 <?php endif; ?>
 
 <script>
 (function () {
-    var bell = document.getElementById('notification-bell');
-    var panel = document.getElementById('notif-panel');
-    if (bell && panel) {
-        bell.addEventListener('click', function (e) {
+    // Universal Notification Dropdown Handler
+    document.querySelectorAll('[data-notif-toggle]').forEach(function (btn) {
+        btn.addEventListener('click', function (e) {
             e.stopPropagation();
-            panel.classList.toggle('hidden');
+            var container = btn.closest('.notif-container');
+            if (!container) return;
+            var panel = container.querySelector('.notif-panel');
+            if (panel) {
+                document.querySelectorAll('.notif-panel').forEach(function(p) {
+                    if (p !== panel) p.classList.add('hidden');
+                });
+                panel.classList.toggle('hidden');
+            }
         });
-        document.addEventListener('click', function (e) {
-            if (!panel.contains(e.target) && e.target !== bell) {
+    });
+
+    // Universal User Dropdown Handler
+    document.querySelectorAll('[data-user-toggle]').forEach(function (btn) {
+        btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            var container = btn.closest('.user-menu-container');
+            if (!container) return;
+            var dropdown = container.querySelector('.user-dropdown');
+            if (dropdown) {
+                document.querySelectorAll('.user-dropdown').forEach(function(d) {
+                    if (d !== dropdown) d.classList.add('hidden');
+                });
+                dropdown.classList.toggle('hidden');
+            }
+        });
+    });
+
+    // Close on Outside Click
+    document.addEventListener('click', function (e) {
+        document.querySelectorAll('.notif-panel').forEach(function (panel) {
+            if (!panel.contains(e.target) && !e.target.closest('[data-notif-toggle]')) {
                 panel.classList.add('hidden');
             }
         });
-    }
-
-    var userBtn = document.getElementById('userMenuBtn');
-    var userDropdown = document.getElementById('userDropdown');
-    if (userBtn && userDropdown) {
-        userBtn.addEventListener('click', function (e) {
-            e.stopPropagation();
-            userDropdown.classList.toggle('hidden');
-        });
-        document.addEventListener('click', function (e) {
-            if (!userDropdown.contains(e.target) && !userBtn.contains(e.target)) {
-                userDropdown.classList.add('hidden');
+        document.querySelectorAll('.user-dropdown').forEach(function (dropdown) {
+            if (!dropdown.contains(e.target) && !e.target.closest('[data-user-toggle]')) {
+                dropdown.classList.add('hidden');
             }
         });
-    }
-
-    var navToggle = document.getElementById('navToggle');
-    var mobileMenu = document.getElementById('mobileMenu');
-    if (navToggle && mobileMenu) {
-        navToggle.addEventListener('click', function () {
-            mobileMenu.classList.toggle('hidden');
-        });
-    }
-})();
-
-
-window.markNotificationRead = function (id) {
-    var bell = document.getElementById('notification-bell');
-    if (!bell || !bell.dataset.csrf) { return; }
-    var form = new FormData();
-    form.append('csrf_token', bell.dataset.csrf);
-    fetch(bell.dataset.base + '/' + id + '/read', {
-        method: 'POST',
-        body: form,
-        credentials: 'same-origin'
     });
-    var badge = document.getElementById('notif-badge');
-    if (badge) {
-        var n = parseInt(badge.textContent, 10);
-        n = Math.max(0, n - 1);
-        if (n === 0) { badge.remove(); } else { badge.textContent = n; }
-    }
-    var item = document.querySelector('[data-notif-item="' + id + '"]');
-    if (item) {
-        item.classList.remove('bg-safari-50');
-        var formEl = item.querySelector('[data-notif-form]');
-        if (formEl) { formEl.remove(); }
-        var label = item.querySelector('[data-notif-unread-label]');
-        if (label) { label.remove(); }
-        var msg = item.querySelector('[data-notif-msg]');
-        if (msg) {
-            msg.classList.remove('text-stone-900', 'font-semibold');
-            msg.classList.add('text-stone-600');
-        }
-    }
-};
+
+    window.markNotificationRead = function (id) {
+        var btn = document.querySelector('[data-notif-toggle]');
+        if (!btn || !btn.dataset.csrf) return;
+        var form = new FormData();
+        form.append('csrf_token', btn.dataset.csrf);
+        fetch(btn.dataset.base + '/' + id + '/read', {
+            method: 'POST',
+            body: form,
+            credentials: 'same-origin'
+        });
+        document.querySelectorAll('.notif-badge').forEach(function(badge) {
+            var n = parseInt(badge.textContent, 10);
+            n = Math.max(0, n - 1);
+            if (n === 0) { badge.remove(); } else { badge.textContent = n; }
+        });
+    };
+})();
 </script>
 
-<?php if ($isFrontOfficeArea && !$isAdminArea): ?>
-    <nav class="bg-stone-800 border-b border-stone-700 shadow-lg relative z-40">
-        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 py-2.5">
-            <div class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-1">
-                <span class="hidden md:flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-accent-gold shrink-0 mr-4">
-                    <span class="material-symbols-outlined text-[17px]">front_desk</span> Front Office
-                </span>
-                <?php foreach ($frontOfficeLinks as $link): ?>
-                    <a href="<?= url($link[1]) ?>"
-                       class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors shrink-0
-                              <?= $staffActive($link[1]) ? 'bg-accent-gold text-stone-900' : 'text-stone-300 hover:text-white hover:bg-stone-700' ?>">
-                        <span class="material-symbols-outlined text-[15px]"><?= $link[2] ?></span>
-                        <?= $link[0] ?>
-                    </a>
-                <?php endforeach; ?>
-            </div>
-        </div>
-    </nav>
-<?php endif; ?>
-
-<?php if ($isSafariArea && !$isAdminArea && !str_starts_with($currentPath, '/staff/front_office')): ?>
-    <nav class="bg-stone-800 border-b border-stone-700 shadow-lg relative z-40">
-        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 py-2.5">
-            <div class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-1">
-                <span class="hidden md:flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-accent-gold shrink-0 mr-4">
-                    <span class="material-symbols-outlined text-[17px]">pets</span> Safari Manager
-                </span>
-                <a href="<?= url('/staff/safari_manager') ?>"
-                   class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors shrink-0
-                          <?= $staffActive('/staff/safari_manager') ? 'bg-accent-gold text-stone-900' : 'text-stone-300 hover:text-white hover:bg-stone-700' ?>">
-                    <span class="material-symbols-outlined text-[15px]">dashboard</span>
-                    Dashboard
-                </a>
-                <a href="<?= url('/staff/front_office/safari-schedule') ?>"
-                   class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors shrink-0
-                          <?= $staffActive('/staff/front_office/safari-schedule') ? 'bg-accent-gold text-stone-900' : 'text-stone-300 hover:text-white hover:bg-stone-700' ?>">
-                    <span class="material-symbols-outlined text-[15px]">event_note</span>
-                    Safari Schedule
-                </a>
-                <a href="<?= url('/staff/safari_manager/guides') ?>"
-                   class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors shrink-0
-                          <?= $staffActive('/staff/safari_manager/guides') ? 'bg-accent-gold text-stone-900' : 'text-stone-300 hover:text-white hover:bg-stone-700' ?>">
-                    <span class="material-symbols-outlined text-[15px]">person_search</span>
-                    Guides
-                </a>
-                <a href="<?= url('/staff/safari_manager/vehicles') ?>"
-                   class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors shrink-0
-                          <?= $staffActive('/staff/safari_manager/vehicles') ? 'bg-accent-gold text-stone-900' : 'text-stone-300 hover:text-white hover:bg-stone-700' ?>">
-                    <span class="material-symbols-outlined text-[15px]">directions_car</span>
-                    Vehicles
-                </a>
-            </div>
-        </div>
-    </nav>
-<?php endif; ?>
-
-<?php if (has_flash('success') || has_flash('error') || has_flash('info')): ?>
-    <div class="relative z-40 max-w-7xl mx-auto px-4 mt-4 space-y-2">
-        <?php foreach (flash('success') as $m): ?>
-            <div class="bg-emerald-50 border border-emerald-300 text-emerald-800 px-4 py-3 rounded-lg text-sm shadow-sm"><?= e($m) ?></div>
-        <?php endforeach; ?>
-        <?php foreach (flash('error') as $m): ?>
-            <div class="bg-red-50 border border-red-300 text-red-800 px-4 py-3 rounded-lg text-sm shadow-sm"><?= e($m) ?></div>
-        <?php endforeach; ?>
-        <?php foreach (flash('info') as $m): ?>
-            <div class="bg-sky-50 border border-sky-300 text-sky-800 px-4 py-3 rounded-lg text-sm shadow-sm"><?= e($m) ?></div>
-        <?php endforeach; ?>
-    </div>
-<?php endif; ?>
-
-<main class="flex-1">
+<main class="flex-1 app-page-transition">

@@ -11,7 +11,7 @@ include __DIR__ . '/../layouts/header.php';
     <div class="max-w-2xl mx-auto px-4 sm:px-6 space-y-6">
         
         <!-- Header Strip -->
-        <div class="bg-white p-6 rounded-3xl shadow-[0_8px_30px_rgba(15,23,42,0.03)] border border-[#E2E8F0] flex items-center gap-3.5">
+        <div data-reveal class="bg-white p-6 rounded-3xl shadow-[0_8px_30px_rgba(15,23,42,0.03)] border border-[#E2E8F0] flex items-center gap-3.5 hover:shadow-md transition-shadow">
             <div class="w-10 h-10 rounded-2xl bg-[#FFF7ED] border border-[#FED7AA]/60 flex items-center justify-center text-[#F68A1E] shadow-sm">
                 <span class="material-symbols-outlined text-[22px]">settings</span>
             </div>
@@ -22,7 +22,7 @@ include __DIR__ . '/../layouts/header.php';
         </div>
 
         <!-- Form Card -->
-        <form method="post" action="<?= url('/admin/settings') ?>" class="bg-white rounded-3xl shadow-[0_12px_40px_rgba(15,23,42,0.03)] border border-[#E2E8F0] p-6 sm:p-8 space-y-5">
+        <form method="post" action="<?= url('/admin/settings') ?>" data-reveal data-reveal-delay="100" class="bg-white rounded-3xl shadow-[0_12px_40px_rgba(15,23,42,0.03)] border border-[#E2E8F0] p-6 sm:p-8 space-y-5 hover:shadow-md transition-shadow">
             <?= csrf_field() ?>
             <div>
                 <label for="deposit_percentage" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Deposit percentage (%)</label>

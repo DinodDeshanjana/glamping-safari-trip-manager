@@ -1,84 +1,132 @@
-<?php include __DIR__ . '/../../layouts/header.php';
+<?php
+/**
+ * Modern Safari Daily Schedule View
+ * Primary Brand Color: #F68A1E (Sunset Orange / Safari Amber)
+ * Complementary Palette: Deep Charcoal Slate (#0F172A), Clean Slate Canvas (#F8FAFC)
+ */
+include __DIR__ . '/../../layouts/header.php';
 
 $statusColors = [
-    'scheduled' => 'bg-stone-100 text-stone-600',
-    'assigned' => 'bg-amber-100 text-amber-800',
-    'ready' => 'bg-sky-100 text-sky-800',
-    'in_progress' => 'bg-emerald-100 text-emerald-800',
-    'completed' => 'bg-emerald-600 text-white',
-    'cancelled' => 'bg-red-100 text-red-800',
+    'scheduled' => 'bg-amber-50 text-amber-800 border-amber-200',
+    'assigned' => 'bg-[#FFF7ED] text-[#C2410C] border-[#FED7AA]',
+    'ready' => 'bg-sky-50 text-sky-700 border-sky-200',
+    'in_progress' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    'completed' => 'bg-slate-100 text-slate-700 border-slate-200',
+    'cancelled' => 'bg-rose-50 text-rose-700 border-rose-200',
 ];
 ?>
 
-<div class="max-w-7xl mx-auto px-4 py-10">
-    <div class="flex items-center justify-between mb-6 flex-wrap gap-4">
-        <div>
-            <h1 class="text-2xl font-bold text-safari-800">Safari Schedule</h1>
-            <p class="text-sm text-stone-500"><?= e(format_date($date)) ?> - <?= count($safaris) ?> safari session(s)</p>
-        </div>
-        <div class="flex items-center gap-2">
-            <a href="<?= url('/staff/front_office/safari-schedule?date=' . $prevDate) ?>"
-               class="bg-white border border-stone-300 hover:bg-stone-50 text-stone-700 font-semibold px-4 py-2 rounded-lg">
-                &larr; Previous
-            </a>
-            <a href="<?= url('/staff/front_office/safari-schedule?date=' . $nextDate) ?>"
-               class="bg-white border border-stone-300 hover:bg-stone-50 text-stone-700 font-semibold px-4 py-2 rounded-lg">
-                Next &rarr;
-            </a>
-        </div>
-    </div>
+<div class="min-h-screen bg-[#F8FAFC] pb-16 pt-8 text-[#0F172A]">
+    <div class="max-w-[1650px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        
+        <!-- Header Strip -->
+        <div data-reveal class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-3xl shadow-[0_8px_30px_rgba(15,23,42,0.03)] border border-[#E2E8F0] hover:shadow-md transition-shadow">
+            <div class="flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-2xl bg-[#FFF7ED] text-[#F68A1E] border border-[#FED7AA]/60 flex items-center justify-center shadow-sm shrink-0">
+                    <span class="material-symbols-outlined text-[26px]">calendar_month</span>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-black text-[#0F172A] font-display">Daily Safari Schedule</h1>
+                    <p class="text-xs text-slate-500 font-medium"><?= e(format_date($date)) ?> &middot; <?= count($safaris) ?> game drive session(s) scheduled</p>
+                </div>
+            </div>
 
-    <form method="get" action="<?= url('/staff/front_office/safari-schedule') ?>" class="flex items-end gap-3 mb-6 bg-white rounded-xl shadow border border-stone-200 p-4">
-        <div class="flex-1 max-w-xs">
-            <label for="date" class="block text-sm font-medium text-stone-600 mb-1">Schedule date</label>
-            <input type="date" id="date" name="date" value="<?= e($date) ?>" class="w-full border border-stone-300 rounded-lg px-3 py-2">
-        </div>
-        <button type="submit" class="bg-safari-600 hover:bg-safari-500 text-white font-semibold px-5 py-2 rounded-lg">Show</button>
-    </form>
+            <!-- Date Navigation & Picker -->
+            <div class="flex flex-wrap items-center gap-2.5">
+                <form method="get" action="<?= url('/staff/front_office/safari-schedule') ?>" class="flex items-center gap-2">
+                    <input type="date" id="date" name="date" value="<?= e($date) ?>"
+                           class="border border-[#E2E8F0] focus:border-[#F68A1E] focus:ring-2 focus:ring-orange-100 rounded-full px-3.5 py-1.5 text-xs font-bold text-[#0F172A] bg-[#F8FAFC] outline-none shadow-xs">
+                    <button type="submit" class="bg-[#0F172A] hover:bg-[#1E293B] text-white px-3.5 py-1.5 rounded-full text-xs font-bold transition-all shadow-xs cursor-pointer">Show</button>
+                </form>
 
-    <div class="bg-white rounded-xl shadow border border-stone-200 overflow-hidden">
-        <?php if ($safaris === []): ?>
-            <p class="p-5 text-sm text-stone-500">No safaris scheduled on <?= e(format_date($date)) ?>.</p>
-        <?php else: ?>
-            <table class="w-full text-sm">
-                <thead class="bg-stone-100 text-stone-600 text-left">
-                <tr>
-                    <th class="px-4 py-2">Time Slot</th>
-                    <th class="px-4 py-2">Package</th>
-                    <th class="px-4 py-2">Guests</th>
-                    <th class="px-4 py-2">Booking</th>
-                    <th class="px-4 py-2">Guest</th>
-                    <th class="px-4 py-2">Guide</th>
-                    <th class="px-4 py-2">Vehicle</th>
-                    <th class="px-4 py-2">Status</th>
-                </tr>
-                </thead>
-                <tbody class="divide-y divide-stone-100">
-                <?php foreach ($safaris as $s): ?>
-                    <tr>
-                        <td class="px-4 py-3">
-                            <p class="font-semibold"><?= e($s['slot_name']) ?></p>
-                            <p class="text-xs text-stone-500"><?= e(date('h:i A', strtotime((string) $s['start_time']))) ?> - <?= e(date('h:i A', strtotime((string) $s['end_time']))) ?></p>
-                        </td>
-                        <td class="px-4 py-3">
-                            <p class="font-semibold"><?= e($s['package_name']) ?></p>
-                            <p class="text-xs text-stone-500"><?= e($s['duration']) ?></p>
-                        </td>
-                        <td class="px-4 py-3"><?= (int) $s['guest_count'] ?></td>
-                        <td class="px-4 py-3 font-mono text-xs"><?= e($s['booking_reference']) ?></td>
-                        <td class="px-4 py-3"><?= e($s['guest_name']) ?></td>
-                        <td class="px-4 py-3"><?= e($s['guide_name'] ?? '-') ?></td>
-                        <td class="px-4 py-3"><?= e($s['vehicle_name'] ?? '-') ?></td>
-                        <td class="px-4 py-3">
-                            <span class="text-xs font-semibold px-2 py-1 rounded-full <?= e($statusColors[$s['status']] ?? 'bg-stone-100 text-stone-600') ?>">
-                                <?= e(str_replace('_', ' ', $s['status'])) ?>
-                            </span>
-                        </td>
-                    </tr>
-                <?php endforeach; ?>
-                </tbody>
-            </table>
-        <?php endif; ?>
+                <div class="flex items-center gap-1">
+                    <a href="<?= url('/staff/front_office/safari-schedule?date=' . $prevDate) ?>"
+                       class="px-3.5 py-1.5 rounded-full bg-white hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] border border-[#E2E8F0] hover:border-[#FED7AA] font-bold text-xs transition-all shadow-xs">
+                        &larr; Previous Day
+                    </a>
+                    <a href="<?= url('/staff/front_office/safari-schedule?date=' . $nextDate) ?>"
+                       class="px-3.5 py-1.5 rounded-full bg-white hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] border border-[#E2E8F0] hover:border-[#FED7AA] font-bold text-xs transition-all shadow-xs">
+                        Next Day &rarr;
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Schedule Table Card -->
+        <div data-reveal data-reveal-delay="100" class="bg-white rounded-3xl shadow-[0_12px_40px_rgba(15,23,42,0.03)] border border-[#E2E8F0] overflow-hidden hover:shadow-md transition-shadow">
+            <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-[#F8FAFC]">
+                <h3 class="font-black text-sm text-[#0F172A]">Game Drives Roster (<?= count($safaris) ?>)</h3>
+            </div>
+
+            <?php if ($safaris === []): ?>
+                <div class="p-16 text-center text-xs text-slate-400">
+                    <span class="material-symbols-outlined text-4xl text-slate-300 mb-2">pets</span>
+                    <p class="font-bold text-[#0F172A]">No Safaris Scheduled</p>
+                    <p>There are no game drives scheduled on <?= e(format_date($date)) ?>.</p>
+                </div>
+            <?php else: ?>
+                <div class="overflow-x-auto no-scrollbar">
+                    <table class="w-full text-xs">
+                        <thead class="bg-[#F8FAFC] text-slate-400 text-[10px] font-bold uppercase tracking-wider border-b border-[#E2E8F0]">
+                            <tr>
+                                <th class="px-5 py-3.5 text-left">Time Slot</th>
+                                <th class="px-4 py-3.5 text-left">Tour Package</th>
+                                <th class="px-4 py-3.5 text-left">Guests</th>
+                                <th class="px-4 py-3.5 text-left">Booking Ref</th>
+                                <th class="px-4 py-3.5 text-left">Lead Guest</th>
+                                <th class="px-4 py-3.5 text-left">Assigned Guide</th>
+                                <th class="px-4 py-3.5 text-left">Assigned Jeep</th>
+                                <th class="px-5 py-3.5 text-right">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 text-slate-700">
+                            <?php foreach ($safaris as $s): ?>
+                                <tr class="hover:bg-[#FFFBF5]/60 transition-colors">
+                                    <td class="px-5 py-4">
+                                        <div class="font-bold text-[#0F172A]"><?= e($s['slot_name']) ?></div>
+                                        <div class="text-[10px] text-slate-400"><?= e(date('h:i A', strtotime((string) $s['start_time']))) ?> &ndash; <?= e(date('h:i A', strtotime((string) $s['end_time']))) ?></div>
+                                    </td>
+                                    <td class="px-4 py-4 font-bold text-[#0F172A]"><?= e($s['package_name']) ?></td>
+                                    <td class="px-4 py-4 font-semibold text-slate-600"><?= (int) $s['guest_count'] ?> Guests</td>
+                                    <td class="px-4 py-4 font-mono font-bold text-[#C2410C]">
+                                        <a href="<?= url('/booking/' . (int) $s['booking_id']) ?>" class="hover:underline">
+                                            <?= e($s['booking_reference']) ?>
+                                        </a>
+                                    </td>
+                                    <td class="px-4 py-4 font-medium text-slate-700"><?= e($s['guest_name']) ?></td>
+                                    <td class="px-4 py-4">
+                                        <?php if (!empty($s['guide_name'])): ?>
+                                            <span class="inline-flex items-center gap-1 font-bold text-[#0F172A]">
+                                                <span class="material-symbols-outlined text-[15px] text-[#F68A1E]">person</span>
+                                                <span><?= e($s['guide_name']) ?></span>
+                                            </span>
+                                        <?php else: ?>
+                                            <span class="text-amber-600 font-semibold italic">Unassigned</span>
+                                        <?php endif; ?>
+                                    </td>
+                                    <td class="px-4 py-4">
+                                        <?php if (!empty($s['vehicle_name'])): ?>
+                                            <span class="inline-flex items-center gap-1 font-bold text-[#0F172A]">
+                                                <span class="material-symbols-outlined text-[15px] text-emerald-600">directions_car</span>
+                                                <span><?= e($s['vehicle_name']) ?></span>
+                                            </span>
+                                        <?php else: ?>
+                                            <span class="text-amber-600 font-semibold italic">Unassigned</span>
+                                        <?php endif; ?>
+                                    </td>
+                                    <td class="px-5 py-4 text-right">
+                                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border <?= $statusColors[$s['status']] ?? 'bg-slate-100 text-slate-600' ?>">
+                                            <?= e(str_replace('_', ' ', (string) $s['status'])) ?>
+                                        </span>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            <?php endif; ?>
+        </div>
+
     </div>
 </div>
 

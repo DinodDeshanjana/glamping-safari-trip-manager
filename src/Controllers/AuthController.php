@@ -124,12 +124,17 @@ class AuthController extends Controller
 
     private function homeForRole(string $roleName): string
     {
-        return match ($roleName) {
-            'System Administrator' => '/admin',
-            'Front Office Officer' => '/staff/front_office',
-            'Safari Manager' => '/staff/safari_manager',
-            'Finance Officer' => '/staff/finance',
-            default => '/dashboard',
-        };
+        switch ($roleName) {
+            case 'System Administrator':
+                return '/admin';
+            case 'Front Office Officer':
+                return '/staff/front_office';
+            case 'Safari Manager':
+                return '/staff/safari_manager';
+            case 'Finance Officer':
+                return '/staff/finance';
+            default:
+                return '/dashboard';
+        }
     }
 }

@@ -54,7 +54,7 @@ class User extends Model
     public static function countByRole(): array
     {
         return static::db()->fetchAll(
-            'SELECT r.id, r.role_name, COUNT(u.id) AS cnt
+            'SELECT r.id AS id, r.id AS role_id, r.role_name AS role_name, r.role_name AS name, COUNT(u.id) AS cnt
              FROM roles r
              LEFT JOIN users u ON u.role_id = r.id
              GROUP BY r.id, r.role_name

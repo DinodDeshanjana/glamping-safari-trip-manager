@@ -1,89 +1,142 @@
-<?php include __DIR__ . '/../../layouts/header.php'; ?>
+<?php
+/**
+ * Modern Front Office Upcoming Departures View
+ * Primary Brand Color: #F68A1E (Sunset Orange / Safari Amber)
+ * Complementary Palette: Deep Charcoal Slate (#0F172A), Clean Slate Canvas (#F8FAFC)
+ */
+include __DIR__ . '/../../layouts/header.php';
+?>
 
-<div class="max-w-7xl mx-auto px-4 py-10">
-    <div class="flex items-center justify-between mb-6 flex-wrap gap-4">
-        <div>
-            <h1 class="text-2xl font-bold text-safari-800">Upcoming Departures</h1>
-            <p class="text-sm text-stone-500">Expected check-outs for the next 14 days - standard check-out time 11:00 AM</p>
+<div class="min-h-screen bg-[#F8FAFC] pb-16 pt-8 text-[#0F172A]">
+    <div class="max-w-[1650px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        
+        <!-- Header Strip -->
+        <div data-reveal class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-3xl shadow-[0_8px_30px_rgba(15,23,42,0.03)] border border-[#E2E8F0] hover:shadow-md transition-shadow">
+            <div class="flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-700 border border-amber-200 flex items-center justify-center shadow-sm shrink-0">
+                    <span class="material-symbols-outlined text-[26px]">flight_takeoff</span>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-black text-[#0F172A] font-display">Upcoming Departures</h1>
+                    <p class="text-xs text-slate-500 font-medium">Expected check-outs for the next 14 days &middot; Standard check-out time is 11:00 AM</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+                <a href="<?= url('/staff/front_office') ?>" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#F8FAFC] hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] border border-[#E2E8F0] hover:border-[#FED7AA] font-bold text-xs transition-all shadow-xs">
+                    <span class="material-symbols-outlined text-[16px]">arrow_back</span>
+                    <span>Back to Dashboard</span>
+                </a>
+                <a href="<?= url('/staff/front_office/walkin') ?>" class="inline-flex items-center gap-1.5 bg-[#F68A1E] hover:bg-[#E57B10] text-white font-bold text-xs px-5 py-2.5 rounded-full shadow-md shadow-orange-500/20 hover:scale-105 active:scale-95 transition-all">
+                    <span class="material-symbols-outlined text-[16px]">person_add</span>
+                    <span>+ Walk-in Booking</span>
+                </a>
+            </div>
         </div>
-        <a href="<?= url('/staff/front_office/walkin') ?>" class="bg-amber-500 hover:bg-amber-400 text-safari-900 font-bold px-5 py-2.5 rounded-lg">
-            + Walk-in Booking
-        </a>
-    </div>
 
-    <form method="get" action="<?= url('/staff/front_office/departures') ?>" class="flex items-end gap-3 mb-6 bg-white rounded-xl shadow border border-stone-200 p-4">
-        <div class="flex-1 max-w-xs">
-            <label for="date" class="block text-sm font-medium text-stone-600 mb-1">Filter by check-out date</label>
-            <input type="date" id="date" name="date" value="<?= e($selectedDate) ?>" class="w-full border border-stone-300 rounded-lg px-3 py-2">
-        </div>
-        <button type="submit" class="bg-safari-600 hover:bg-safari-500 text-white font-semibold px-5 py-2 rounded-lg">Filter</button>
-        <a href="<?= url('/staff/front_office/departures') ?>" class="text-sm text-stone-500 hover:text-stone-700 self-center">Clear</a>
-    </form>
-
-    <div class="bg-white rounded-xl shadow border border-stone-200 overflow-hidden">
-        <div class="bg-amber-600 text-white px-5 py-3 font-bold">
-            Departures (<?= count($bookings) ?>)
+        <!-- Date Filter Toolbar -->
+        <form method="get" action="<?= url('/staff/front_office/departures') ?>" data-reveal data-reveal-delay="50"
+              class="bg-white rounded-3xl shadow-[0_8px_30px_rgba(15,23,42,0.03)] border border-[#E2E8F0] p-4 sm:p-5 flex flex-wrap items-end gap-3 hover:shadow-md transition-shadow">
+            <div class="flex-1 min-w-[240px]">
+                <label for="date" class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Filter by Departure Date</label>
+                <input type="date" id="date" name="date" value="<?= e($selectedDate) ?>"
+                       class="w-full border border-[#E2E8F0] focus:border-[#F68A1E] focus:ring-2 focus:ring-orange-100 rounded-2xl px-4 py-2 text-xs font-semibold text-[#0F172A] bg-[#F8FAFC] outline-none transition-all">
+            </div>
+            <button type="submit" class="bg-[#0F172A] hover:bg-[#1E293B] text-white font-bold text-xs px-6 py-2.5 rounded-2xl shadow-xs transition-all flex items-center gap-1.5 cursor-pointer">
+                <span class="material-symbols-outlined text-[16px]">filter_alt</span>
+                <span>Filter</span>
+            </button>
             <?php if ($selectedDate !== ''): ?>
-                <span class="font-normal text-amber-100 text-sm">- <?= e(format_date($selectedDate)) ?></span>
+                <a href="<?= url('/staff/front_office/departures') ?>" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs px-4 py-2.5 rounded-2xl transition-all">
+                    Clear Filter
+                </a>
+            <?php endif; ?>
+        </form>
+
+        <!-- Departures Table Card -->
+        <div data-reveal data-reveal-delay="100" class="bg-white rounded-3xl shadow-[0_12px_40px_rgba(15,23,42,0.03)] border border-[#E2E8F0] overflow-hidden hover:shadow-md transition-shadow">
+            <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-linear-to-r from-amber-50/40 to-white">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-3 h-3 rounded-full bg-amber-500"></span>
+                    <h3 class="font-black text-sm text-[#0F172A]">
+                        Expected Check-outs (<?= count($bookings) ?>)
+                        <?php if ($selectedDate !== ''): ?>
+                            <span class="font-bold text-slate-400 text-xs">&middot; <?= e(format_date($selectedDate)) ?></span>
+                        <?php endif; ?>
+                    </h3>
+                </div>
+            </div>
+
+            <?php if ($bookings === []): ?>
+                <div class="p-16 text-center text-xs text-slate-400">
+                    <span class="material-symbols-outlined text-4xl text-slate-300 mb-2">flight_takeoff</span>
+                    <p class="font-bold text-[#0F172A]">No Departures Found</p>
+                    <p>There are no scheduled check-outs<?= $selectedDate !== '' ? ' on this date' : ' in this period' ?>.</p>
+                </div>
+            <?php else: ?>
+                <div class="overflow-x-auto no-scrollbar">
+                    <table class="w-full text-xs">
+                        <thead class="bg-[#F8FAFC] text-slate-400 text-[10px] font-bold uppercase tracking-wider border-b border-[#E2E8F0]">
+                            <tr>
+                                <th class="px-5 py-3.5 text-left">Booking Ref</th>
+                                <th class="px-4 py-3.5 text-left">Guest Details</th>
+                                <th class="px-4 py-3.5 text-left">Tent Suite</th>
+                                <th class="px-4 py-3.5 text-left">Check-out Date</th>
+                                <th class="px-4 py-3.5 text-right">Balance Due</th>
+                                <th class="px-4 py-3.5 text-center">Status</th>
+                                <th class="px-5 py-3.5 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 text-slate-700">
+                            <?php foreach ($bookings as $b): ?>
+                                <tr class="hover:bg-[#FFFBF5]/60 transition-colors">
+                                    <td class="px-5 py-4 font-mono font-bold text-[#C2410C]">
+                                        <a href="<?= url('/booking/' . (int) $b['id']) ?>" class="hover:underline">
+                                            <?= e($b['booking_reference']) ?>
+                                        </a>
+                                    </td>
+                                    <td class="px-4 py-4">
+                                        <div class="font-bold text-[#0F172A]"><?= e($b['full_name']) ?></div>
+                                        <div class="text-[11px] text-slate-400 font-medium"><?= e($b['phone'] ?? '-') ?></div>
+                                    </td>
+                                    <td class="px-4 py-4 font-semibold text-[#0F172A]">
+                                        Tent <?= e($b['tent_number']) ?> <span class="text-slate-400 text-[11px] font-normal">&middot; <?= e($b['tent_type_name']) ?></span>
+                                    </td>
+                                    <td class="px-4 py-4 font-bold text-[#0F172A]"><?= e(format_date($b['check_out'])) ?></td>
+                                    <td class="px-4 py-4 text-right font-black text-[#0F172A]">
+                                        <?php if ((float) $b['balance_amount'] > 0): ?>
+                                            <span class="text-rose-600 font-bold"><?= lkr((float) $b['balance_amount']) ?></span>
+                                        <?php else: ?>
+                                            <span class="text-emerald-600 font-bold">Settled</span>
+                                        <?php endif; ?>
+                                    </td>
+                                    <td class="px-4 py-4 text-center">
+                                        <?php if ($b['status'] === 'checked_in'): ?>
+                                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">In-house</span>
+                                        <?php else: ?>
+                                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">Confirmed</span>
+                                        <?php endif; ?>
+                                    </td>
+                                    <td class="px-5 py-4 text-right whitespace-nowrap space-x-1.5">
+                                        <a href="<?= url('/staff/front_office/booking/' . (int) $b['id']) ?>"
+                                           class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] border border-slate-200 hover:border-[#FED7AA] font-bold text-xs transition-colors inline-block">
+                                            View Stay
+                                        </a>
+                                        <?php if ($b['status'] === 'checked_in'): ?>
+                                            <a href="<?= url('/staff/front_office/check_out/' . (int) $b['id']) ?>"
+                                               class="px-3.5 py-1.5 rounded-xl bg-[#F68A1E] hover:bg-[#E57B10] text-white font-bold text-xs shadow-xs transition-all inline-block">
+                                                Check Out &rarr;
+                                            </a>
+                                        <?php endif; ?>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
             <?php endif; ?>
         </div>
-        <?php if ($bookings === []): ?>
-            <p class="p-5 text-sm text-stone-500">No departures scheduled<?= $selectedDate !== '' ? ' for this date' : '' ?>.</p>
-        <?php else: ?>
-            <table class="w-full text-sm">
-                <thead class="bg-stone-100 text-stone-600 text-left">
-                <tr>
-                    <th class="px-4 py-2">Booking</th>
-                    <th class="px-4 py-2">Guest</th>
-                    <th class="px-4 py-2">Tent</th>
-                    <th class="px-4 py-2">Check-out</th>
-                    <th class="px-4 py-2 text-right">Balance Due</th>
-                    <th class="px-4 py-2">Status</th>
-                    <th class="px-4 py-2 text-right">Action</th>
-                </tr>
-                </thead>
-                <tbody class="divide-y divide-stone-100">
-                <?php foreach ($bookings as $b): ?>
-                    <tr>
-                        <td class="px-4 py-3 font-mono text-xs"><?= e($b['booking_reference']) ?></td>
-                        <td class="px-4 py-3">
-                            <p class="font-semibold"><?= e($b['full_name']) ?></p>
-                            <p class="text-xs text-stone-500"><?= e($b['phone']) ?></p>
-                        </td>
-                        <td class="px-4 py-3"><?= e($b['tent_number']) ?> - <?= e($b['tent_type_name']) ?></td>
-                        <td class="px-4 py-3"><?= e(format_date($b['check_out'])) ?></td>
-                        <td class="px-4 py-3 text-right font-semibold">
-                            <?php if ((float) $b['balance_amount'] > 0): ?>
-                                <span class="text-red-600"><?= lkr($b['balance_amount']) ?></span>
-                            <?php else: ?>
-                                <span class="text-stone-400">Paid</span>
-                            <?php endif; ?>
-                        </td>
-                        <td class="px-4 py-3">
-                            <?php if ($b['status'] === 'checked_in'): ?>
-                                <span class="text-xs font-semibold px-2 py-1 rounded-full bg-emerald-100 text-emerald-800">In-house</span>
-                            <?php else: ?>
-                                <span class="text-xs font-semibold px-2 py-1 rounded-full bg-stone-100 text-stone-600">Confirmed</span>
-                            <?php endif; ?>
-                        </td>
-                        <td class="px-4 py-3 text-right">
-                            <a href="<?= url('/staff/front_office/booking/' . (int) $b['id']) ?>"
-                               class="text-safari-600 font-semibold text-xs hover:underline">View</a>
-                            &middot;
-                            <?php if ($b['status'] === 'checked_in'): ?>
-                                <a href="<?= url('/staff/front_office/check_out/' . (int) $b['id']) ?>"
-                                   class="bg-amber-500 hover:bg-amber-400 text-safari-900 text-xs font-semibold px-3 py-1.5 rounded-lg">
-                                    Check Out
-                                </a>
-                            <?php else: ?>
-                                <span class="text-xs text-stone-400">Not checked in</span>
-                            <?php endif; ?>
-                        </td>
-                    </tr>
-                <?php endforeach; ?>
-                </tbody>
-            </table>
-        <?php endif; ?>
+
     </div>
 </div>
 

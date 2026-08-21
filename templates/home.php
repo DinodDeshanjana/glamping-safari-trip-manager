@@ -70,8 +70,8 @@
 
                 <!-- Button -->
                 <div class="p-1 w-full md:w-auto">
-                    <button type="submit" class="w-full md:w-auto bg-[#F6DE95] hover:bg-[#EBD074] text-stone-900 font-bold text-xs sm:text-sm px-7 py-3 rounded-2xl sm:rounded-full transition-all duration-300 shadow-sm hover:shadow-md hover:scale-[1.02] active:scale-95 whitespace-nowrap">
-                        Book Your Stay
+                    <button type="submit" class="w-full md:w-auto bg-[#F68A1E] hover:bg-[#E57B10] text-white font-bold text-xs sm:text-sm px-8 py-3.5 rounded-2xl sm:rounded-full transition-all duration-300 shadow-md shadow-orange-500/25 hover:shadow-lg hover:scale-105 active:scale-95 whitespace-nowrap">
+                        Book Your Stay &rarr;
                     </button>
                 </div>
             </form>
@@ -147,7 +147,7 @@
                         <span class="block text-[10px] uppercase font-bold tracking-wider text-stone-400 mb-0.5">Starting From</span>
                         <span class="font-display text-lg font-bold text-stone-900">$150 <span class="text-xs text-stone-500 font-normal">/ person</span></span>
                     </div>
-                    <a href="<?= url('/search') ?>" class="text-xs font-bold text-stone-900 flex items-center gap-1 hover:text-terracotta-600 transition-colors">
+                    <a href="<?= url('/search') ?>" class="text-xs font-bold text-stone-900 flex items-center gap-1 hover:text-[#F68A1E] transition-colors">
                         View Package <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
                     </a>
                 </div>
@@ -169,7 +169,7 @@
                         <span class="block text-[10px] uppercase font-bold tracking-wider text-stone-400 mb-0.5">Starting From</span>
                         <span class="font-display text-lg font-bold text-stone-900">$280 <span class="text-xs text-stone-500 font-normal">/ person</span></span>
                     </div>
-                    <a href="<?= url('/search') ?>" class="text-xs font-bold text-stone-900 flex items-center gap-1 hover:text-terracotta-600 transition-colors">
+                    <a href="<?= url('/search') ?>" class="text-xs font-bold text-stone-900 flex items-center gap-1 hover:text-[#F68A1E] transition-colors">
                         View Package <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
                     </a>
                 </div>
@@ -191,7 +191,7 @@
                         <span class="block text-[10px] uppercase font-bold tracking-wider text-stone-400 mb-0.5">Starting From</span>
                         <span class="font-display text-lg font-bold text-stone-900">$850 <span class="text-xs text-stone-500 font-normal">/ person</span></span>
                     </div>
-                    <a href="<?= url('/search') ?>" class="text-xs font-bold text-stone-900 flex items-center gap-1 hover:text-terracotta-600 transition-colors">
+                    <a href="<?= url('/search') ?>" class="text-xs font-bold text-stone-900 flex items-center gap-1 hover:text-[#F68A1E] transition-colors">
                         View Package <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
                     </a>
                 </div>
@@ -235,7 +235,7 @@
                                 <span class="block text-[10px] uppercase font-bold tracking-wider text-stone-400 mb-0.5">Per Night</span>
                                 <span class="font-display text-lg font-bold text-stone-900"><?= lkr($type['base_price_per_night']) ?></span>
                             </div>
-                            <a href="<?= url('/search') ?>" class="text-xs font-bold text-stone-900 flex items-center gap-1 hover:text-terracotta-600 transition-colors">
+                            <a href="<?= url('/search') ?>" class="text-xs font-bold text-stone-900 flex items-center gap-1 hover:text-[#F68A1E] transition-colors">
                                 Book Suite <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
                             </a>
                         </div>
@@ -261,7 +261,7 @@
                                 <span class="block text-[10px] uppercase font-bold tracking-wider text-stone-400 mb-0.5">Starting From</span>
                                 <span class="font-display text-lg font-bold text-stone-900"><?= e($price) ?> <span class="text-xs text-stone-500 font-normal">/ night</span></span>
                             </div>
-                            <a href="<?= url('/search') ?>" class="text-xs font-bold text-stone-900 flex items-center gap-1 hover:text-terracotta-600 transition-colors">
+                            <a href="<?= url('/search') ?>" class="text-xs font-bold text-stone-900 flex items-center gap-1 hover:text-[#F68A1E] transition-colors">
                                 Book Suite <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
                             </a>
                         </div>
@@ -316,8 +316,9 @@
             <p class="text-stone-600 text-sm sm:text-base leading-relaxed mb-8">
                 Every aspect of our glamping experience is designed to minimize our environmental footprint while maximizing your connection to the natural world. From solar-powered amenities to supporting local wildlife preservation efforts, your stay with us helps protect Yala for generations to come.
             </p>
-            <a href="<?= url('/search') ?>" class="inline-flex items-center gap-2 bg-[#F6DE95] hover:bg-[#EBD074] text-stone-900 font-bold text-xs sm:text-sm px-7 py-3.5 rounded-full shadow-sm hover:shadow-md transition-all duration-300">
-                Learn More About Us <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+            <a href="<?= url('/search') ?>" class="inline-flex items-center gap-2 bg-[#F68A1E] hover:bg-[#E57B10] text-white font-bold text-xs sm:text-sm px-8 py-3.5 rounded-full shadow-md shadow-orange-500/20 hover:shadow-lg hover:scale-105 active:scale-95 transition-all duration-300">
+                <span>Learn More About Us</span>
+                <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
             </a>
         </div>
 

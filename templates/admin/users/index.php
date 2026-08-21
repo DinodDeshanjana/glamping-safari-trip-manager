@@ -11,7 +11,7 @@ include __DIR__ . '/../../layouts/header.php';
     <div class="max-w-[1650px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         
         <!-- Header Strip -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-3xl shadow-[0_8px_30px_rgba(15,23,42,0.03)] border border-[#E2E8F0]">
+        <div data-reveal class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-3xl shadow-[0_8px_30px_rgba(15,23,42,0.03)] border border-[#E2E8F0] hover:shadow-md transition-shadow">
             <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-2xl bg-[#FFF7ED] border border-[#FED7AA]/60 flex items-center justify-center text-[#F68A1E] shadow-sm">
                     <span class="material-symbols-outlined text-[22px]">manage_accounts</span>
@@ -29,12 +29,12 @@ include __DIR__ . '/../../layouts/header.php';
                     <?php endif; ?>
                     <input type="text" name="q" value="<?= e($currentQ) ?>" placeholder="Search user or email..."
                            class="border border-[#E2E8F0] focus:border-[#F68A1E] focus:ring-2 focus:ring-orange-100 rounded-full px-4 py-2 text-xs font-medium text-[#0F172A] bg-[#F8FAFC] outline-none w-52 shadow-sm">
-                    <button type="submit" class="bg-[#0F172A] hover:bg-[#1E293B] text-white px-4 py-2 rounded-full text-xs font-bold transition-all shadow-sm">Search</button>
+                    <button type="submit" class="bg-[#0F172A] hover:bg-[#1E293B] text-white px-4 py-2 rounded-full text-xs font-bold transition-all shadow-sm cursor-pointer">Search</button>
                     <?php if ($currentQ !== '' || $currentRole !== null): ?>
                         <a href="<?= url('/admin/users') ?>" class="text-xs text-[#C2410C] hover:underline font-bold px-2">Clear</a>
                     <?php endif; ?>
                 </form>
-                <a href="<?= url('/admin/users/create') ?>" class="inline-flex items-center gap-1.5 bg-[#F68A1E] hover:bg-[#E57B10] text-white font-bold text-xs px-5 py-2.5 rounded-full shadow-md shadow-orange-500/20 transition-all">
+                <a href="<?= url('/admin/users/create') ?>" class="inline-flex items-center gap-1.5 bg-[#F68A1E] hover:bg-[#E57B10] text-white font-bold text-xs px-5 py-2.5 rounded-full shadow-md shadow-orange-500/20 hover:scale-105 active:scale-95 transition-all">
                     <span class="material-symbols-outlined text-[16px]">add</span>
                     New User
                 </a>
@@ -42,21 +42,22 @@ include __DIR__ . '/../../layouts/header.php';
         </div>
 
         <!-- Role Filter Pills -->
-        <div class="flex flex-wrap items-center gap-2">
+        <div data-reveal data-reveal-delay="50" class="flex flex-wrap items-center gap-2">
             <a href="<?= url('/admin/users' . ($currentQ !== '' ? '?q=' . urlencode($currentQ) : '')) ?>"
                class="px-4 py-2 rounded-full text-xs font-bold transition-all <?= $currentRole === null ? 'bg-[#F68A1E] text-white shadow-md shadow-orange-500/20' : 'bg-white text-slate-600 border border-[#E2E8F0] hover:bg-[#FFF7ED] hover:text-[#C2410C]' ?>">
                 All Users (<?= array_sum(array_column($roleCounts, 'cnt')) ?>)
             </a>
             <?php foreach ($roleCounts as $rc): ?>
-                <a href="<?= url('/admin/users?role=' . (int) $rc['id'] . ($currentQ !== '' ? '&q=' . urlencode($currentQ) : '')) ?>"
-                   class="px-4 py-2 rounded-full text-xs font-bold transition-all <?= $currentRole === (int) $rc['id'] ? 'bg-[#F68A1E] text-white shadow-md shadow-orange-500/20' : 'bg-white text-slate-600 border border-[#E2E8F0] hover:bg-[#FFF7ED] hover:text-[#C2410C]' ?>">
-                    <?= e($rc['role_name']) ?> (<?= (int) $rc['cnt'] ?>)
+                <?php $rcId = (int) ($rc['role_id'] ?? $rc['id'] ?? 0); $rcName = (string) ($rc['name'] ?? $rc['role_name'] ?? ''); ?>
+                <a href="<?= url('/admin/users?role=' . $rcId . ($currentQ !== '' ? '&q=' . urlencode($currentQ) : '')) ?>"
+                   class="px-4 py-2 rounded-full text-xs font-bold transition-all <?= (int) $currentRole === $rcId ? 'bg-[#F68A1E] text-white shadow-md shadow-orange-500/20' : 'bg-white text-slate-600 border border-[#E2E8F0] hover:bg-[#FFF7ED] hover:text-[#C2410C]' ?>">
+                    <?= e($rcName) ?> (<?= (int) $rc['cnt'] ?>)
                 </a>
             <?php endforeach; ?>
         </div>
 
-        <!-- Table Card -->
-        <div class="bg-white rounded-3xl shadow-[0_12px_40px_rgba(15,23,42,0.03)] border border-[#E2E8F0] overflow-hidden">
+        <!-- Users Table Card -->
+        <div data-reveal data-reveal-delay="100" class="bg-white rounded-3xl shadow-[0_12px_40px_rgba(15,23,42,0.03)] border border-[#E2E8F0] overflow-hidden hover:shadow-md transition-shadow">
             <div class="overflow-x-auto no-scrollbar">
                 <table class="w-full text-sm border-collapse min-w-[700px]">
                     <thead class="bg-[#F8FAFC] text-slate-400 text-[11px] font-bold uppercase tracking-wider border-b border-[#E2E8F0]">

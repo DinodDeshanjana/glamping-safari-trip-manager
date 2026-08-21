@@ -11,7 +11,7 @@ include __DIR__ . '/../layouts/header.php';
     <div class="max-w-[1650px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         
         <!-- Header Strip -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-3xl shadow-[0_8px_30px_rgba(15,23,42,0.03)] border border-[#E2E8F0]">
+        <div data-reveal class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-3xl shadow-[0_8px_30px_rgba(15,23,42,0.03)] border border-[#E2E8F0] hover:shadow-md transition-shadow">
             <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-2xl bg-[#FFF7ED] border border-[#FED7AA]/60 flex items-center justify-center text-[#F68A1E] shadow-sm">
                     <span class="material-symbols-outlined text-[22px]">calendar_month</span>
@@ -26,7 +26,7 @@ include __DIR__ . '/../layouts/header.php';
                 <?php if (!empty($currentStatus)): ?>
                     <a href="<?= url('/admin/bookings') ?>" class="text-xs text-[#C2410C] hover:underline font-bold px-3 py-1.5 rounded-full bg-[#FFF7ED] border border-[#FED7AA]">Clear filter</a>
                 <?php endif; ?>
-                <select name="status" onchange="this.form.submit()" class="border border-[#E2E8F0] focus:border-[#F68A1E] focus:ring-2 focus:ring-orange-100 rounded-xl px-3.5 py-2 text-xs font-bold text-[#0F172A] bg-[#F8FAFC] shadow-sm outline-none">
+                <select name="status" onchange="this.form.submit()" class="border border-[#E2E8F0] focus:border-[#F68A1E] focus:ring-2 focus:ring-orange-100 rounded-xl px-3.5 py-2 text-xs font-bold text-[#0F172A] bg-[#F8FAFC] shadow-sm outline-none cursor-pointer">
                     <option value="">All statuses</option>
                     <?php foreach (['pre_booking', 'payment_pending', 'payment_slip_uploaded', 'payment_verified', 'confirmed', 'checked_in', 'checked_out', 'completed', 'cancelled'] as $s): ?>
                         <option value="<?= e($s) ?>" <?= $currentStatus === $s ? 'selected' : '' ?>><?= e(str_replace('_', ' ', $s)) ?></option>
@@ -36,7 +36,7 @@ include __DIR__ . '/../layouts/header.php';
         </div>
 
         <!-- Bookings Card Table -->
-        <div class="bg-white rounded-3xl shadow-[0_12px_40px_rgba(15,23,42,0.03)] border border-[#E2E8F0] overflow-hidden">
+        <div data-reveal data-reveal-delay="100" class="bg-white rounded-3xl shadow-[0_12px_40px_rgba(15,23,42,0.03)] border border-[#E2E8F0] overflow-hidden hover:shadow-md transition-shadow">
             <div class="overflow-x-auto no-scrollbar">
                 <table class="w-full text-sm border-collapse min-w-[760px]">
                     <thead class="bg-[#F8FAFC] text-slate-400 text-[11px] font-bold uppercase tracking-wider border-b border-[#E2E8F0]">

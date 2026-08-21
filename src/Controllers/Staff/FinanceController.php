@@ -61,14 +61,16 @@ class FinanceController extends Controller
             exit('Payment slip file is missing.');
         }
 
-        $mime = match (strtolower((string) pathinfo($file, PATHINFO_EXTENSION))) {
-            'jpg', 'jpeg' => 'image/jpeg',
+        $ext = strtolower((string) pathinfo($file, PATHINFO_EXTENSION));
+        $mimeTypes = [
+            'jpg' => 'image/jpeg',
+            'jpeg' => 'image/jpeg',
             'png' => 'image/png',
             'gif' => 'image/gif',
             'webp' => 'image/webp',
             'pdf' => 'application/pdf',
-            default => 'application/octet-stream',
-        };
+        ];
+        $mime = $mimeTypes[$ext] ?? 'application/octet-stream';
 
         header('Content-Type: ' . $mime);
         header('Content-Disposition: inline; filename="' . basename($file) . '"');

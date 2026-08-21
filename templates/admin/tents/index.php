@@ -4,7 +4,7 @@
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         
         <!-- Header Strip -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 bg-white p-6 rounded-3xl shadow-[0_8px_30px_rgba(40,55,120,0.04)] border border-[#E2E8F0]">
+        <div data-reveal class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 bg-white p-6 rounded-3xl shadow-[0_8px_30px_rgba(40,55,120,0.04)] border border-[#E2E8F0] hover:shadow-md transition-shadow">
             <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-2xl bg-[#FFF7ED] border border-[#FED7AA] flex items-center justify-center text-[#C2410C] shadow-sm">
                     <span class="material-symbols-outlined text-[22px]">cottage</span>
@@ -14,14 +14,14 @@
                     <p class="text-xs text-slate-500 font-medium">Manage individual tent units and real-time operational statuses</p>
                 </div>
             </div>
-            <a href="<?= url('/admin/tents/create') ?>" class="inline-flex items-center gap-1.5 bg-[#F68A1E] hover:bg-[#E57B10] text-white font-bold text-xs px-5 py-2.5 rounded-full shadow-md shadow-orange-500/20 transition-all">
+            <a href="<?= url('/admin/tents/create') ?>" class="inline-flex items-center gap-1.5 bg-[#F68A1E] hover:bg-[#E57B10] text-white font-bold text-xs px-5 py-2.5 rounded-full shadow-md shadow-orange-500/20 hover:scale-105 active:scale-95 transition-all">
                 <span class="material-symbols-outlined text-[16px]">add</span>
                 New Tent
             </a>
         </div>
 
         <!-- Table Card -->
-        <div class="bg-white rounded-3xl shadow-[0_12px_40px_rgba(40,55,120,0.05)] border border-[#E2E8F0] overflow-hidden">
+        <div data-reveal data-reveal-delay="100" class="bg-white rounded-3xl shadow-[0_12px_40px_rgba(40,55,120,0.05)] border border-[#E2E8F0] overflow-hidden hover:shadow-md transition-shadow">
             <div class="overflow-x-auto no-scrollbar">
                 <table class="w-full text-sm border-collapse min-w-[650px]">
                     <thead class="bg-[#F8FAFC] text-slate-400 text-[11px] font-bold uppercase tracking-wider border-b border-[#E2E8F0]">
