@@ -318,10 +318,26 @@ function tent_type_image(int $tentTypeId): ?string
  */
 function tent_type_images(int $tentTypeId): array
 {
-    return array_map(
-        static fn (array $img): string => url((string) $img['image_path']),
-        \App\Models\TentTypeImage::forType($tentTypeId)
-    );
+    $images = \App\Models\TentTypeImage::forType($tentTypeId);
+    $validUrls = [];
+    $publicDir = dirname(__DIR__, 2) . '/public';
+
+    foreach ($images as $img) {
+        $path = (string) ($img['image_path'] ?? '');
+        if ($path === '') {
+            continue;
+        }
+        $rel = ltrim($path, '/\\');
+        if (strpos($path, 'http') === 0 || file_exists($publicDir . '/' . $rel)) {
+            $validUrls[] = url($path);
+        }
+    }
+
+    if (empty($validUrls)) {
+        $validUrls[] = url('/assets/images/Tent/279124493.jpg');
+    }
+
+    return $validUrls;
 }
 
 /* ---------------------------------------------------------------------
@@ -334,8 +350,16 @@ function tent_type_images(int $tentTypeId): array
 function safari_package_image(int $packageId): ?string
 {
     $url = \App\Models\SafariPackageImage::firstUrl($packageId);
+    if ($url === null || $url === '') {
+        return null;
+    }
+    $publicDir = dirname(__DIR__, 2) . '/public';
+    $rel = ltrim($url, '/\\');
+    if (strpos($url, 'http') !== 0 && !file_exists($publicDir . '/' . $rel)) {
+        return null;
+    }
 
-    return $url === null ? null : url($url);
+    return url($url);
 }
 
 /**
@@ -345,10 +369,22 @@ function safari_package_image(int $packageId): ?string
  */
 function safari_package_images(int $packageId): array
 {
-    return array_map(
-        static fn (array $img): string => url((string) $img['image_path']),
-        \App\Models\SafariPackageImage::forPackage($packageId)
-    );
+    $images = \App\Models\SafariPackageImage::forPackage($packageId);
+    $validUrls = [];
+    $publicDir = dirname(__DIR__, 2) . '/public';
+
+    foreach ($images as $img) {
+        $path = (string) ($img['image_path'] ?? '');
+        if ($path === '') {
+            continue;
+        }
+        $rel = ltrim($path, '/\\');
+        if (strpos($path, 'http') === 0 || file_exists($publicDir . '/' . $rel)) {
+            $validUrls[] = url($path);
+        }
+    }
+
+    return $validUrls;
 }
 
 /* ---------------------------------------------------------------------
