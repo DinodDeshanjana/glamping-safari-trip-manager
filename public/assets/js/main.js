@@ -10,6 +10,7 @@
     var path = window.location.pathname;
     var isAdmin = /\/admin(\/|$)/.test(path);
     var isStaff = /\/staff\/(front_office|safari_manager|finance)(\/|$)/.test(path);
+    var isLanding = document.body.classList.contains('is-landing');
     var isSmoothPanel = isAdmin || isStaff || document.body.classList.contains('admin-panel') || document.body.classList.contains('staff-panel');
     var prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -83,16 +84,76 @@
         var nav = document.getElementById('main-nav') || document.getElementById('siteNav');
         var toTop = document.getElementById('toTop');
 
+        /* ---- Landing Hero Premium Staged Entrance (no design change) ---- */
+        if (isLanding) {
+            if (prefersReducedMotion) {
+                document.querySelectorAll('.hero-shell, .hero-title, .hero-sub, .hero-pill, .hero-bar').forEach(function(el){
+                    el.style.opacity = '1';
+                    el.style.transform = 'none';
+                    el.style.filter = 'none';
+                });
+                var hsR = document.querySelector('.hero-shell');
+                if (hsR) hsR.classList.add('hero-ready');
+            } else {
+                var shell = document.querySelector('.hero-shell');
+                var title = document.querySelector('.hero-title');
+                var sub = document.querySelector('.hero-sub');
+                var pills = document.querySelectorAll('.hero-pill');
+                var bar = document.querySelector('.hero-bar');
+                // trigger shell immediately (header already sliding)
+                requestAnimationFrame(function(){
+                    if (shell) shell.classList.add('hero-ready');
+                    setTimeout(function(){ if (title) title.classList.add('hero-revealed'); }, 220);
+                    setTimeout(function(){ if (sub) sub.classList.add('hero-revealed'); }, 380);
+                    pills.forEach(function(p, i){
+                        setTimeout(function(){ p.classList.add('hero-revealed'); }, 540 + i * 110);
+                    });
+                    setTimeout(function(){ if (bar) bar.classList.add('hero-revealed'); }, 760);
+                });
+                // Parallax disabled per user request - hero image stays fixed after load (no scroll animate)
+            }
+        }
+
+        /* ---- Premium Count-up for stats ---- */
+        if (!prefersReducedMotion) {
+            var countEls = document.querySelectorAll('[data-count]');
+            if (countEls.length && 'IntersectionObserver' in window) {
+                var countIO = new IntersectionObserver(function(entries, obs){
+                    entries.forEach(function(entry){
+                        if (entry.isIntersecting) {
+                            var el = entry.target;
+                            var target = parseInt(el.getAttribute('data-count'), 10);
+                            var suffix = el.textContent.replace(/[0-9]/g,'') || '+';
+                            if (isNaN(target)) { obs.unobserve(el); return; }
+                            var start = 0;
+                            var duration = 900;
+                            var startTime = null;
+                            function step(ts){
+                                if (!startTime) startTime = ts;
+                                var p = Math.min((ts - startTime)/duration, 1);
+                                var eased = 1 - Math.pow(1 - p, 3);
+                                el.textContent = Math.round(eased * target) + suffix;
+                                if (p < 1) requestAnimationFrame(step);
+                            }
+                            requestAnimationFrame(step);
+                            obs.unobserve(el);
+                        }
+                    });
+                }, { threshold: 0.6 });
+                countEls.forEach(function(c){ countIO.observe(c); });
+            }
+        }
+
         /* ---- 2. Dynamic Navbar Blur & Elevation on Scroll - rAF throttled ---- */
         var ticking = false;
         function onScroll() {
             var y = window.scrollY || 0;
             if (nav) {
                 if (y > 24) {
-                    nav.classList.add('shadow-md', 'backdrop-blur-xl', 'bg-white/95');
+                    nav.classList.add('shadow-md', 'backdrop-blur-xl', 'bg-white/95', 'header-scrolled');
                     nav.classList.remove('bg-white/80', 'bg-white/90');
                 } else {
-                    nav.classList.remove('shadow-md');
+                    nav.classList.remove('shadow-md', 'header-scrolled');
                     if (!nav.classList.contains('bg-white/90') && !nav.classList.contains('bg-white/95')) {
                         nav.classList.add('bg-white/90');
                     }
@@ -154,21 +215,28 @@
                 el.classList.add('revealed');
             });
         } else if ('IntersectionObserver' in window) {
-            // Staff/Admin gets earlier trigger + larger margin for buttery scroll
-            var ioOptions = isSmoothPanel
-                ? { threshold: 0.08, rootMargin: '0px 0px -40px 0px' }
-                : { threshold: 0.05, rootMargin: '100px 0px 50px 0px' };
+            // Landing gets premium early trigger with blur-aware timing
+            var ioOptions;
+            if (isLanding) {
+                ioOptions = { threshold: 0.12, rootMargin: '0px 0px -60px 0px' };
+            } else if (isSmoothPanel) {
+                ioOptions = { threshold: 0.08, rootMargin: '0px 0px -40px 0px' };
+            } else {
+                ioOptions = { threshold: 0.05, rootMargin: '100px 0px 50px 0px' };
+            }
 
             var revealIO = new IntersectionObserver(function (entries, observer) {
                 entries.forEach(function (entry) {
                     if (entry.isIntersecting) {
                         var el = entry.target;
                         var delay = parseInt(el.getAttribute('data-reveal-delay') || '0', 10);
+                        // Landing uses longer stagger for premium cascade
+                        var staggerStep = isLanding ? 110 : (isSmoothPanel ? 90 : 70);
                         // If parent stagger group, compute index delay
                         if (!delay && el.parentElement && el.parentElement.hasAttribute('data-reveal-group')) {
                             var siblings = Array.from(el.parentElement.querySelectorAll(':scope > [data-reveal]'));
                             var idx = siblings.indexOf(el);
-                            if (idx > 0) delay = idx * (isSmoothPanel ? 90 : 70);
+                            if (idx > 0) delay = idx * staggerStep;
                         }
                         if (delay > 0) {
                             el.style.transitionDelay = delay + 'ms';
@@ -188,11 +256,12 @@
             // Auto-stagger: if admin grid has no explicit delays, stagger children sequentially
             document.querySelectorAll('[data-reveal-group]').forEach(function (group) {
                 var children = group.querySelectorAll(':scope > [data-reveal]');
+                var step = isLanding ? 110 : (isSmoothPanel ? 90 : 70);
                 children.forEach(function (child, i) {
                     if (!child.hasAttribute('data-reveal-delay')) {
-                        child.style.setProperty('--reveal-delay', (i * (isSmoothPanel ? 90 : 70)) + 'ms');
+                        child.style.setProperty('--reveal-delay', (i * step) + 'ms');
                         // fallback via inline style if transitionDelay not set
-                        if (!child.style.transitionDelay) child.style.transitionDelay = (i * (isSmoothPanel ? 90 : 70)) + 'ms';
+                        if (!child.style.transitionDelay) child.style.transitionDelay = (i * step) + 'ms';
                     }
                 });
             });
@@ -215,11 +284,14 @@
             }, 120);
         }
 
-        /* ---- 6. Hero Background Load Effect ---- */
+        /* ---- 6. Hero Background + Generic Image Loading (fix black border flash on scroll) ---- */
         var heroImg = document.getElementById('heroBgImg');
         if (heroImg) {
             function heroBgReady() {
                 heroImg.classList.add('loaded');
+                // also ensure parent hero-shell no longer shows placeholder shimmer
+                var heroWrap = heroImg.closest('.hero-shell');
+                if (heroWrap) heroWrap.classList.remove('is-loading');
             }
             if (heroImg.complete && heroImg.naturalWidth > 0) {
                 heroBgReady();
@@ -227,6 +299,47 @@
                 heroImg.addEventListener('load', heroBgReady);
                 heroImg.addEventListener('error', heroBgReady);
             }
+            // If cached but opacity still 0 (scroll up/down reflow), force loaded within 1.2s
+            setTimeout(function(){ if (!heroImg.classList.contains('loaded')) heroImg.classList.add('loaded'); }, 1200);
         }
+        // Generic media images - warm placeholder fade, prevents black flash when scrolling up/down
+        var mediaImgs = document.querySelectorAll('.media-img');
+        mediaImgs.forEach(function(img){
+            function markLoaded(){
+                img.classList.add('img-loaded');
+                var wrap = img.closest('.media-wrap');
+                if (wrap) wrap.classList.remove('is-loading');
+            }
+            // If already cached/complete, reveal immediately (next frame to allow transition)
+            if (img.complete && img.naturalWidth > 0) {
+                requestAnimationFrame(markLoaded);
+            } else {
+                img.addEventListener('load', markLoaded, { once: true });
+                img.addEventListener('error', function(){
+                    // on error, remove shimmer and show broken placeholder gracefully
+                    markLoaded();
+                    img.style.opacity = '0.35';
+                }, { once: true });
+            }
+            // Safety timeout - if load event stalls, still fade in to avoid permanent placeholder
+            setTimeout(function(){
+                if (!img.classList.contains('img-loaded')) markLoaded();
+            }, 2500);
+        });
+        // Handle images without media-wrap class (external unsplash) - add fade on load too
+        document.querySelectorAll('img:not(.media-img):not(.hero-bg-img)').forEach(function(img){
+            if (img.closest('.media-wrap')) return;
+            // Add subtle fade for non-media images that are inside aspect containers
+            if (img.parentElement && img.parentElement.classList.contains('aspect-[4/3]')) {
+                img.style.transition = 'opacity 0.6s ease';
+                if (img.complete && img.naturalWidth > 0) {
+                    img.style.opacity = '1';
+                } else {
+                    img.style.opacity = '0';
+                    img.addEventListener('load', function(){ img.style.opacity = '1'; }, { once: true });
+                    img.addEventListener('error', function(){ img.style.opacity = '1'; }, { once: true });
+                }
+            }
+        });
     });
 })();

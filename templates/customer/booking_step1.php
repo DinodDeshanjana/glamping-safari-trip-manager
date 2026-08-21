@@ -1,22 +1,22 @@
 <?php include __DIR__ . '/../layouts/header.php'; ?>
 
-<div class="max-w-4xl mx-auto px-4 py-10">
+<div class="max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
     <div class="mb-6">
-        <h1 class="text-2xl font-bold text-safari-800">Step 1 - Choose Your Tent</h1>
-        <div class="flex items-center gap-1 text-xs mt-3 text-stone-500">
-            <span class="bg-safari-600 text-white px-3 py-1 rounded-full">1 Tent</span>
-            <span class="px-1">&#8594;</span>
-            <span class="bg-stone-200 px-3 py-1 rounded-full">2 Safari</span>
-            <span class="px-1">&#8594;</span>
-            <span class="bg-stone-200 px-3 py-1 rounded-full">3 Meals</span>
-            <span class="px-1">&#8594;</span>
-            <span class="bg-stone-200 px-3 py-1 rounded-full">4 Guests</span>
-            <span class="px-1">&#8594;</span>
-            <span class="bg-stone-200 px-3 py-1 rounded-full">5 Review</span>
-            <span class="px-1">&#8594;</span>
-            <span class="bg-stone-200 px-3 py-1 rounded-full">6 Pay</span>
-            <span class="px-1">&#8594;</span>
-            <span class="bg-stone-200 px-3 py-1 rounded-full">7 Done</span>
+        <h1 class="text-xl sm:text-2xl font-bold text-safari-800">Step 1 - Choose Your Tent</h1>
+        <div class="flex items-center gap-1 text-xs mt-3 text-stone-500 overflow-x-auto no-scrollbar pb-1 -mx-4 px-4 sm:mx-0 sm:px-0">
+            <span class="bg-safari-600 text-white px-3 py-1 rounded-full whitespace-nowrap shrink-0">1 Tent</span>
+            <span class="px-1 shrink-0">&#8594;</span>
+            <span class="bg-stone-200 px-3 py-1 rounded-full whitespace-nowrap shrink-0">2 Safari</span>
+            <span class="px-1 shrink-0">&#8594;</span>
+            <span class="bg-stone-200 px-3 py-1 rounded-full whitespace-nowrap shrink-0">3 Meals</span>
+            <span class="px-1 shrink-0">&#8594;</span>
+            <span class="bg-stone-200 px-3 py-1 rounded-full whitespace-nowrap shrink-0">4 Guests</span>
+            <span class="px-1 shrink-0">&#8594;</span>
+            <span class="bg-stone-200 px-3 py-1 rounded-full whitespace-nowrap shrink-0">5 Review</span>
+            <span class="px-1 shrink-0">&#8594;</span>
+            <span class="bg-stone-200 px-3 py-1 rounded-full whitespace-nowrap shrink-0">6 Pay</span>
+            <span class="px-1 shrink-0">&#8594;</span>
+            <span class="bg-stone-200 px-3 py-1 rounded-full whitespace-nowrap shrink-0">7 Done</span>
         </div>
     </div>
 
@@ -189,12 +189,12 @@
                         </div>
                     </div>
 
-                    <div class="flex items-center justify-between">
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                         <p class="text-sm text-stone-500">
                             Staying from <?= e(format_date($checkIn)) ?> to <?= e(format_date($checkOut)) ?> for
                             <?= nights_between($checkIn, $checkOut) ?> night(s) with <?= $guests ?> guest(s).
                         </p>
-                        <button type="submit" class="bg-amber-500 hover:bg-amber-400 text-safari-900 font-bold px-8 py-3 rounded-lg">
+                        <button type="submit" class="w-full sm:w-auto bg-amber-500 hover:bg-amber-400 text-safari-900 font-bold px-8 py-3 rounded-lg text-center">
                             Continue to Extras &rarr;
                         </button>
                     </div>

@@ -62,7 +62,8 @@ include __DIR__ . '/../layouts/header.php';
                 </a>
             </div>
         <?php else: ?>
-            <div data-reveal data-reveal-delay="100" class="bg-white rounded-3xl shadow-[0_12px_40px_rgba(15,23,42,0.03)] border border-[#E2E8F0] overflow-hidden hover:shadow-md transition-shadow">
+            <!-- Desktop Table (hidden on mobile) -->
+            <div data-reveal data-reveal-delay="100" class="hidden md:block bg-white rounded-3xl shadow-[0_12px_40px_rgba(15,23,42,0.03)] border border-[#E2E8F0] overflow-hidden hover:shadow-md transition-shadow">
                 <div class="overflow-x-auto">
                     <table class="w-full text-sm border-collapse min-w-[860px] lg:min-w-0 lg:w-full">
                         <thead class="bg-[#F8FAFC] text-slate-400 text-xs font-bold uppercase tracking-wider border-b border-[#E2E8F0]">
@@ -145,6 +146,59 @@ include __DIR__ . '/../layouts/header.php';
                                    class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-[#FFF7ED] text-slate-700 font-bold transition-colors">Next</a>
                             <?php endif; ?>
                         </div>
+                    </div>
+                <?php endif; ?>
+            </div>
+            <!-- Mobile Cards (visible only on mobile) -->
+            <div class="md:hidden space-y-3" data-reveal data-reveal-delay="100">
+                <?php foreach ($bookings as $b): ?>
+                    <div class="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-4 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <a href="<?= url('/booking/' . (int) $b['id']) ?>" class="inline-flex items-center gap-1.5 font-mono font-bold text-[#C2410C] text-sm">
+                                <span class="w-2 h-2 rounded-full bg-[#F68A1E] shrink-0"></span>
+                                <?= e($b['booking_reference']) ?>
+                            </a>
+                            <?php $status = $b['status']; ?>
+                            <?php include __DIR__ . '/_status_badge.php'; ?>
+                        </div>
+                        <div class="flex items-center gap-2 text-sm">
+                            <span class="font-mono font-bold px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs">Tent <?= e($b['tent_number']) ?></span>
+                            <span class="font-bold text-[#0F172A] text-sm"><?= e($b['tent_type_name']) ?></span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3 text-xs bg-[#F8FAFC] rounded-xl p-3 border border-slate-100">
+                            <div>
+                                <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Stay Dates</span>
+                                <span class="font-semibold text-slate-700"><?= e(format_date($b['check_in'])) ?> → <?= e(format_date($b['check_out'])) ?></span>
+                            </div>
+                            <div class="text-right">
+                                <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Total</span>
+                                <span class="font-black text-[#0F172A]"><?= lkr((float) $b['total_amount']) ?></span>
+                            </div>
+                            <div>
+                                <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Guests</span>
+                                <span class="font-semibold text-slate-700"><?= (int) $b['number_of_guests'] ?> Guests</span>
+                            </div>
+                            <div class="text-right flex items-end justify-end">
+                                <a href="<?= url('/booking/' . (int) $b['id']) ?>" class="inline-flex items-center gap-1 px-3 py-1.5 bg-[#0F172A] text-white font-bold rounded-xl text-xs">View Stay <span class="material-symbols-outlined text-[14px]">arrow_forward</span></a>
+                            </div>
+                        </div>
+                        <?php if (in_array($b['status'], ['pre_booking', 'payment_pending', 'payment_slip_uploaded'], true)): ?>
+                            <form method="post" action="<?= url('/booking/' . (int) $b['id'] . '/cancel') ?>" onsubmit="return confirm('Cancel booking <?= e($b['booking_reference']) ?>?');">
+                                <?= csrf_field() ?>
+                                <button type="submit" class="w-full inline-flex items-center justify-center gap-1 py-2.5 bg-rose-50 border border-rose-200 text-rose-600 font-bold rounded-xl text-xs">Cancel Booking</button>
+                            </form>
+                        <?php endif; ?>
+                    </div>
+                <?php endforeach; ?>
+                <?php if ($totalPages > 1): ?>
+                    <div class="flex items-center justify-between gap-2 px-1 py-2 text-xs">
+                        <?php if ($page > 1): ?>
+                            <a href="<?= url('/dashboard?page=' . ($page - 1) . ($filter !== 'all' ? '&filter=' . urlencode($filter) : '')) ?>" class="px-4 py-2 rounded-xl bg-white border border-slate-200 font-bold">Previous</a>
+                        <?php else: ?><span></span><?php endif; ?>
+                        <span class="text-slate-500 font-medium">Page <?= $page ?> / <?= $totalPages ?></span>
+                        <?php if ($page < $totalPages): ?>
+                            <a href="<?= url('/dashboard?page=' . ($page + 1) . ($filter !== 'all' ? '&filter=' . urlencode($filter) : '')) ?>" class="px-4 py-2 rounded-xl bg-white border border-slate-200 font-bold">Next</a>
+                        <?php else: ?><span></span><?php endif; ?>
                     </div>
                 <?php endif; ?>
             </div>

@@ -77,11 +77,302 @@ $staffActive = static function (string $prefix) use ($currentPath): bool {
             }
         };
     </script>
+    <!-- Flatpickr Custom Luxury Datepicker -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
     <style>
         html { scroll-behavior: smooth; scroll-padding-top: 72px; }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        input[type="date"]::-webkit-calendar-picker-indicator { cursor: pointer; opacity: 0.6; }
+        select { appearance: none; -webkit-appearance: none; -moz-appearance: none; }
+        select::-ms-expand { display: none; }
+
+        /* ==========================================================================
+           Yala Green Trails - Custom Luxury Flatpickr Datepicker Theme (Compact & Sleek)
+           ========================================================================== */
+        .flatpickr-calendar {
+            background: #ffffff !important;
+            border: 1px solid rgba(226, 232, 240, 0.95) !important;
+            border-radius: 18px !important;
+            box-shadow: 0 16px 40px rgba(15, 23, 42, 0.16), 0 4px 12px rgba(0, 0, 0, 0.04) !important;
+            padding: 10px 10px 8px 10px !important;
+            font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif !important;
+            width: 256px !important;
+            z-index: 99999 !important;
+        }
+        .flatpickr-calendar.arrowTop:before,
+        .flatpickr-calendar.arrowTop:after,
+        .flatpickr-calendar.arrowBottom:before,
+        .flatpickr-calendar.arrowBottom:after {
+            display: none !important;
+        }
+        .flatpickr-months {
+            position: relative !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            height: 30px !important;
+            margin-bottom: 6px !important;
+            padding: 0 !important;
+        }
+        .flatpickr-months .flatpickr-month {
+            position: relative !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            flex: 1 1 auto !important;
+            height: 30px !important;
+            color: #0F172A !important;
+        }
+        .flatpickr-current-month {
+            position: static !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 6px !important;
+            width: auto !important;
+            padding: 0 !important;
+            height: auto !important;
+            line-height: normal !important;
+            font-size: 13.5px !important;
+            font-weight: 800 !important;
+        }
+        .flatpickr-current-month .cur-month {
+            font-weight: 800 !important;
+            color: #0F172A !important;
+            font-size: 13.5px !important;
+            margin-right: 4px !important;
+        }
+        /* Standard dropdown month selector - enables month/year quick jump */
+        .flatpickr-current-month .flatpickr-monthDropdown-months {
+            appearance: none !important;
+            -webkit-appearance: none !important;
+            -moz-appearance: none !important;
+            background-color: #ffffff !important;
+            border: 1px solid #CBD5E1 !important;
+            border-radius: 8px !important;
+            font-size: 13px !important;
+            font-weight: 700 !important;
+            color: #0F172A !important;
+            padding: 3px 22px 3px 8px !important;
+            margin: 0 !important;
+            outline: none !important;
+            cursor: pointer !important;
+            line-height: normal !important;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%23F68A1E' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+            background-repeat: no-repeat !important;
+            background-position: right 6px center !important;
+            transition: all 0.15s ease !important;
+            width: auto !important;
+            text-align: left !important;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05) !important;
+            height: 28px !important;
+        }
+        .flatpickr-current-month .flatpickr-monthDropdown-months:hover,
+        .flatpickr-current-month .flatpickr-monthDropdown-months:focus {
+            border-color: #F68A1E !important;
+            background-color: #FFF7ED !important;
+            color: #C2410C !important;
+        }
+        .flatpickr-current-month .flatpickr-monthDropdown-months option {
+            background-color: #ffffff !important;
+            color: #334155 !important;
+            font-weight: 600 !important;
+            font-size: 13px !important;
+        }
+        .flatpickr-current-month .numInputWrapper {
+            width: 56px !important;
+            height: 28px !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            position: relative !important;
+            background: #ffffff !important;
+            border: 1px solid #CBD5E1 !important;
+            border-radius: 8px !important;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05) !important;
+            transition: all 0.15s ease !important;
+            box-sizing: border-box !important;
+        }
+        .flatpickr-current-month .numInputWrapper:hover,
+        .flatpickr-current-month .numInputWrapper:focus-within {
+            border-color: #F68A1E !important;
+            background: #FFF7ED !important;
+        }
+        .flatpickr-current-month input.cur-year {
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+            font-size: 13px !important;
+            font-weight: 700 !important;
+            color: #0F172A !important;
+            padding: 0 16px 0 6px !important;
+            margin: 0 !important;
+            outline: none !important;
+            width: 100% !important;
+            height: 100% !important;
+            text-align: left !important;
+            cursor: text !important;
+            -moz-appearance: textfield !important;
+            box-sizing: border-box !important;
+        }
+        .flatpickr-current-month .numInputWrapper:hover input.cur-year,
+        .flatpickr-current-month .numInputWrapper:focus-within input.cur-year {
+            color: #C2410C !important;
+        }
+        .flatpickr-current-month input.cur-year::-webkit-outer-spin-button,
+        .flatpickr-current-month input.cur-year::-webkit-inner-spin-button {
+            -webkit-appearance: none !important;
+            margin: 0 !important;
+        }
+        .flatpickr-current-month .numInputWrapper span.arrowUp,
+        .flatpickr-current-month .numInputWrapper span.arrowDown {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            position: absolute !important;
+            right: 0px !important;
+            width: 14px !important;
+            height: 50% !important;
+            padding: 0 !important;
+            cursor: pointer !important;
+            border: none !important;
+            opacity: 0.6 !important;
+            z-index: 2 !important;
+            background: transparent !important;
+            transition: opacity 0.15s ease !important;
+        }
+        .flatpickr-current-month .numInputWrapper span.arrowUp {
+            top: 0 !important;
+        }
+        .flatpickr-current-month .numInputWrapper span.arrowDown {
+            bottom: 0 !important;
+        }
+        .flatpickr-current-month .numInputWrapper:hover span.arrowUp,
+        .flatpickr-current-month .numInputWrapper:hover span.arrowDown {
+            opacity: 1 !important;
+        }
+        .flatpickr-current-month .numInputWrapper span.arrowUp:after {
+            border-left: 3px solid transparent !important;
+            border-right: 3px solid transparent !important;
+            border-bottom: 4px solid #F68A1E !important;
+            content: "" !important;
+            position: absolute !important;
+            top: 50% !important;
+            left: 50% !important;
+            transform: translate(-50%, -50%) !important;
+        }
+        .flatpickr-current-month .numInputWrapper span.arrowDown:after {
+            border-left: 3px solid transparent !important;
+            border-right: 3px solid transparent !important;
+            border-top: 4px solid #F68A1E !important;
+            content: "" !important;
+            position: absolute !important;
+            top: 50% !important;
+            left: 50% !important;
+            transform: translate(-50%, -50%) !important;
+        }
+        .flatpickr-months .flatpickr-prev-month,
+        .flatpickr-months .flatpickr-next-month {
+            position: static !important;
+            width: 26px !important;
+            height: 26px !important;
+            min-width: 26px !important;
+            padding: 0 !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            border-radius: 8px !important;
+            background: #F8FAFC !important;
+            border: 1px solid #E2E8F0 !important;
+            color: #475569 !important;
+            cursor: pointer !important;
+            transition: all 0.2s ease !important;
+            z-index: 10 !important;
+        }
+        .flatpickr-months .flatpickr-prev-month:hover,
+        .flatpickr-months .flatpickr-next-month:hover {
+            color: #F68A1E !important;
+            background: #FFF7ED !important;
+            border-color: #FED7AA !important;
+        }
+        .flatpickr-months .flatpickr-prev-month svg,
+        .flatpickr-months .flatpickr-next-month svg {
+            width: 10px !important;
+            height: 10px !important;
+            fill: currentColor !important;
+            display: block !important;
+        }
+        .flatpickr-weekdays {
+            margin-bottom: 2px !important;
+            height: 20px !important;
+        }
+        span.flatpickr-weekday {
+            color: #94A3B8 !important;
+            font-size: 9.5px !important;
+            font-weight: 800 !important;
+            text-transform: uppercase !important;
+            letter-spacing: 0.05em !important;
+        }
+        .flatpickr-days {
+            width: 234px !important;
+        }
+        .dayContainer {
+            width: 234px !important;
+            min-width: 234px !important;
+            max-width: 234px !important;
+        }
+        .flatpickr-day {
+            border-radius: 9px !important;
+            font-weight: 600 !important;
+            color: #334155 !important;
+            height: 31px !important;
+            line-height: 31px !important;
+            max-width: 31px !important;
+            margin: 1px !important;
+            transition: all 0.15s ease !important;
+            border: none !important;
+            font-size: 12px !important;
+        }
+        .flatpickr-day:hover {
+            background: #FFF7ED !important;
+            color: #C2410C !important;
+        }
+        .flatpickr-day.today {
+            border: 1.5px solid #F68A1E !important;
+            color: #F68A1E !important;
+            background: transparent !important;
+            font-weight: 800 !important;
+        }
+        .flatpickr-day.today:hover {
+            background: #FFF7ED !important;
+            color: #C2410C !important;
+        }
+        .flatpickr-day.selected,
+        .flatpickr-day.startRange,
+        .flatpickr-day.endRange {
+            background: #F68A1E !important;
+            color: #ffffff !important;
+            font-weight: 800 !important;
+            box-shadow: 0 3px 10px rgba(246, 138, 30, 0.35) !important;
+            border-color: #F68A1E !important;
+            border-radius: 9px !important;
+        }
+        .flatpickr-day.inRange {
+            background: #FFF7ED !important;
+            color: #C2410C !important;
+            box-shadow: -4px 0 0 #FFF7ED, 4px 0 0 #FFF7ED !important;
+            border-radius: 0 !important;
+        }
+        .flatpickr-day.disabled,
+        .flatpickr-day.disabled:hover,
+        .flatpickr-day.prevMonthDay,
+        .flatpickr-day.nextMonthDay {
+            color: #CBD5E1 !important;
+            background: transparent !important;
+            cursor: not-allowed !important;
+            opacity: 0.45 !important;
+        }
         body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
 
         /* Page Transition & Loading Bar - Admin Smooth */
@@ -156,13 +447,228 @@ $staffActive = static function (string $prefix) use ($currentPath): bool {
             #appProgressBar { animation: none !important; }
         }
 
-        /* Hero Image Smooth Zoom & Entrance */
+        /* Hero Image Smooth Zoom & Entrance - with anti-black flash */
         .hero-bg-img {
-            transition: transform 1.8s cubic-bezier(0.16, 1, 0.3, 1), filter 1.2s ease-out;
+            transition: transform 1.8s cubic-bezier(0.16, 1, 0.3, 1), filter 1.2s ease-out, opacity 0.7s ease;
             transform: scale(1.06);
+            opacity: 0;
         }
         .hero-bg-img.loaded {
             transform: scale(1);
+            opacity: 1;
+        }
+        /* Hero shell placeholder - warm stone instead of pure black to avoid flash */
+        .hero-shell {
+            background-color: #44403c; /* warm stone-700 - matches safari dusk, not black */
+        }
+        /* Generic image wrap - warm neutral placeholder prevents black border flash on scroll */
+        .media-wrap {
+            background-color: #E7E5E4; /* stone-200 warm */
+            position: relative;
+            overflow: hidden;
+        }
+        .media-wrap::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(110deg, transparent 0%, rgba(255,255,255,0.35) 45%, transparent 90%);
+            transform: translateX(-100%);
+            animation: mediaShimmer 1.6s ease-in-out infinite;
+            opacity: 0;
+            pointer-events: none;
+        }
+        .media-wrap.is-loading::after { opacity: 1; }
+        @keyframes mediaShimmer {
+            100% { transform: translateX(100%); }
+        }
+        .media-img {
+            opacity: 0;
+            transition: opacity 0.65s cubic-bezier(0.22,1,0.36,1), transform 0.65s cubic-bezier(0.22,1,0.36,1);
+            will-change: opacity, transform;
+        }
+        .media-img.img-loaded {
+            opacity: 1;
+        }
+        /* Prevent layout shift - keep aspect ratio containers stable */
+        .media-wrap .media-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .media-wrap::after { animation: none !important; display: none !important; }
+            .media-img { transition: none !important; }
+        }
+
+        /* ===== Modern Landing Page - Smooth Premium Animations (Home only) ===== */
+        @keyframes headerLandingSlide {
+            0% { transform: translateY(-18px); opacity: 0; filter: blur(6px); }
+            100% { transform: translateY(0); opacity: 1; filter: blur(0); }
+        }
+        @keyframes heroShellEnter {
+            0% { opacity: 0; transform: scale(0.97) translateY(14px); filter: blur(8px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0); }
+        }
+        @keyframes heroTitleLine {
+            0% { opacity: 0; transform: translateY(28px); filter: blur(6px); }
+            100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+        }
+        @keyframes heroPillPop {
+            0% { opacity: 0; transform: scale(0.86) translateY(10px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        @keyframes heroBarPop {
+            0% { opacity: 0; transform: translateY(22px) scale(0.97); filter: blur(8px); }
+            100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+        }
+        @keyframes sectionFadeBlur {
+            0% { opacity: 0; transform: translateY(20px); filter: blur(6px); }
+            100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+        }
+        /* Header premium entrance on landing */
+        .is-landing #main-nav {
+            animation: headerLandingSlide 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+            animation-delay: 0.05s;
+        }
+        /* Hero shell initial state - will be unlocked by JS to animate */
+        .is-landing .hero-shell {
+            opacity: 0;
+            transform: scale(0.97) translateY(14px);
+            filter: blur(8px);
+        }
+        .is-landing .hero-shell.hero-ready {
+            animation: heroShellEnter 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        /* Hero text staged - start hidden, JS adds revealed */
+        .is-landing .hero-title {
+            opacity: 0;
+            transform: translateY(28px);
+            filter: blur(6px);
+        }
+        .is-landing .hero-title.hero-revealed {
+            animation: heroTitleLine 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .is-landing .hero-sub {
+            opacity: 0;
+            transform: translateY(18px);
+            filter: blur(4px);
+        }
+        .is-landing .hero-sub.hero-revealed {
+            animation: heroTitleLine 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            animation-delay: 0.12s;
+        }
+        .is-landing .hero-pill {
+            opacity: 0;
+            transform: scale(0.86) translateY(10px);
+        }
+        .is-landing .hero-pill.hero-revealed {
+            animation: heroPillPop 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .is-landing .hero-bar {
+            opacity: 0;
+            transform: translateY(22px) scale(0.97);
+            filter: blur(8px);
+        }
+        .is-landing .hero-bar.hero-revealed {
+            animation: heroBarPop 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        /* Landing sections - softer, blur-aware reveal overrides */
+        .is-landing [data-reveal] {
+            opacity: 0;
+            transform: translate3d(0, 26px, 0);
+            filter: blur(5px);
+            transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), filter 0.85s ease;
+            will-change: opacity, transform, filter;
+        }
+        .is-landing [data-reveal="left"] { transform: translate3d(-28px, 0, 0); filter: blur(5px); }
+        .is-landing [data-reveal="right"] { transform: translate3d(28px, 0, 0); filter: blur(5px); }
+        .is-landing [data-reveal="zoom"] { transform: scale3d(0.94, 0.94, 1); filter: blur(4px); }
+        .is-landing [data-reveal].revealed {
+            opacity: 1 !important;
+            transform: translate3d(0,0,0) scale3d(1,1,1) !important;
+            filter: blur(0) !important;
+        }
+        /* Subtle parallax layer for hero bg */
+        .is-landing .hero-bg-img {
+            will-change: transform;
+        }
+        /* Section divider subtle line grow (used via data-reveal) */
+        .landing-divider {
+            transform-origin: center;
+            transform: scaleX(0.92);
+            opacity: 0;
+            transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.7s ease;
+        }
+        .landing-divider.revealed {
+            transform: scaleX(1);
+            opacity: 1;
+        }
+
+        /* Premium Landing Extras */
+        .text-glow { text-shadow: 0 2px 18px rgba(0,0,0,0.28), 0 1px 6px rgba(0,0,0,0.22); }
+        .premium-card {
+            transition: transform 0.55s cubic-bezier(0.22,1,0.36,1), box-shadow 0.55s cubic-bezier(0.22,1,0.36,1), border-color 0.4s ease;
+            will-change: transform;
+        }
+        .premium-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 18px 50px rgba(15,23,42,0.10), 0 4px 18px rgba(246,138,30,0.10);
+        }
+        .premium-card:hover .premium-card-img { transform: scale(1.06); }
+        .premium-card-img { transition: transform 0.75s cubic-bezier(0.22,1,0.36,1); will-change: transform; }
+        .premium-eyebrow {
+            letter-spacing: 0.22em;
+            font-weight: 800;
+        }
+        .premium-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #E7E5E4 12%, #E7E5E4 88%, transparent);
+        }
+        .is-landing .hero-shell::before {
+            content:"";
+            position:absolute;
+            inset: -20%;
+            background: radial-gradient(600px 400px at 20% 15%, rgba(246,138,30,0.10), transparent 60%),
+                        radial-gradient(700px 500px at 85% 85%, rgba(254,215,170,0.18), transparent 60%);
+            pointer-events:none;
+            z-index: 1;
+            opacity: 0.9;
+        }
+        /* Header premium shrink state */
+        #main-nav.header-scrolled {
+            box-shadow: 0 10px 36px rgba(15,23,42,0.06), 0 1px 0 rgba(226,232,240,0.95);
+        }
+
+        /* Global Mobile Responsive Fixes - clip preserves sticky header while preventing horizontal scroll */
+        html { overflow-x: clip; }
+        body { overflow-x: clip; max-width: 100vw; }
+        /* Ensure sticky header always stays visible on scroll */
+        #main-nav {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+        img { max-width: 100%; height: auto; }
+        /* Ensure tables scroll smoothly on touch devices */
+        .overflow-x-auto { -webkit-overflow-scrolling: touch; }
+
+        /* Mobile Navigation Drawer */
+        [data-mobile-panel] {
+            transition: opacity 0.3s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        [data-mobile-panel].hidden {
+            display: none;
+        }
+        .mobile-drawer {
+            max-height: calc(100vh - 72px);
+            max-height: calc(100dvh - 72px);
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        /* Ensure page doesn't scroll when mobile menu open */
+        body.mobile-menu-open {
+            overflow: hidden;
         }
     </style>
 </head>
@@ -365,6 +871,43 @@ $isSystemActive = $adminActive('/admin/seasonal-pricing') || $adminActive('/admi
 
             <?= $renderNotificationBell() ?>
             <?= $renderUserMenu('System Administrator') ?>
+            <!-- Mobile Hamburger -->
+            <button type="button" data-mobile-toggle="admin" aria-label="Open menu" aria-expanded="false" class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl bg-[#FFF7ED] border border-[#FED7AA] text-[#C2410C] hover:bg-[#F68A1E] hover:text-white hover:border-[#F68A1E] transition-colors shrink-0">
+                <span class="material-symbols-outlined text-[22px] menu-icon">menu</span>
+                <span class="material-symbols-outlined text-[22px] close-icon hidden">close</span>
+            </button>
+        </div>
+    </div>
+    <!-- Mobile Drawer - Admin -->
+    <div data-mobile-panel="admin" class="hidden md:hidden border-t border-[#E2E8F0] bg-white absolute left-0 right-0 top-full shadow-xl z-40">
+        <div class="mobile-drawer px-4 py-4 space-y-4">
+            <form action="<?= url('/staff/front_office/search') ?>" method="get" class="relative">
+                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-[18px]">search</span>
+                <input type="text" name="q" placeholder="Search bookings..." class="w-full pl-10 pr-4 py-3 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] focus:border-[#F68A1E] focus:ring-2 focus:ring-orange-100 text-sm outline-none">
+            </form>
+            <nav class="space-y-1.5">
+                <a href="<?= url('/admin') ?>" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold <?= ($currentPath === '/admin' || $currentPath === '/admin/') ? 'bg-[#F68A1E] text-white' : 'bg-[#F8FAFC] text-slate-700 border border-[#E2E8F0]' ?>"><span class="material-symbols-outlined text-[18px]">dashboard</span> Dashboard</a>
+                <div class="pt-2">
+                    <p class="text-[11px] font-black uppercase tracking-wider text-slate-400 px-1 mb-1.5">Operations</p>
+                    <a href="<?= url('/admin/bookings') ?>" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold <?= $adminActive('/admin/bookings') ? 'bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]' : 'text-slate-700 hover:bg-[#F8FAFC]' ?>"><span class="material-symbols-outlined text-[18px]">event_note</span> All Bookings</a>
+                    <a href="<?= url('/admin/payments') ?>" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold <?= $adminActive('/admin/payments') ? 'bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]' : 'text-slate-700 hover:bg-[#F8FAFC]' ?>"><span class="material-symbols-outlined text-[18px]">payments</span> Payments Overrides</a>
+                </div>
+                <div class="pt-2">
+                    <p class="text-[11px] font-black uppercase tracking-wider text-slate-400 px-1 mb-1.5">Inventory & Tours</p>
+                    <a href="<?= url('/admin/tents') ?>" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold <?= $adminActive('/admin/tents') ? 'bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]' : 'text-slate-700 hover:bg-[#F8FAFC]' ?>"><span class="material-symbols-outlined text-[18px]">cottage</span> Tents Inventory</a>
+                    <a href="<?= url('/admin/tent-types') ?>" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold <?= $adminActive('/admin/tent-types') ? 'bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]' : 'text-slate-700 hover:bg-[#F8FAFC]' ?>"><span class="material-symbols-outlined text-[18px]">tent</span> Tent Types</a>
+                    <a href="<?= url('/admin/safari-packages') ?>" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold <?= $adminActive('/admin/safari-packages') ? 'bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]' : 'text-slate-700 hover:bg-[#F8FAFC]' ?>"><span class="material-symbols-outlined text-[18px]">pets</span> Safari Packages</a>
+                    <a href="<?= url('/admin/meal-plans') ?>" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold <?= $adminActive('/admin/meal-plans') ? 'bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]' : 'text-slate-700 hover:bg-[#F8FAFC]' ?>"><span class="material-symbols-outlined text-[18px]">restaurant</span> Meal Plans</a>
+                </div>
+                <div class="pt-2">
+                    <p class="text-[11px] font-black uppercase tracking-wider text-slate-400 px-1 mb-1.5">Pricing & Settings</p>
+                    <a href="<?= url('/admin/seasonal-pricing') ?>" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold <?= $adminActive('/admin/seasonal-pricing') ? 'bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]' : 'text-slate-700 hover:bg-[#F8FAFC]' ?>"><span class="material-symbols-outlined text-[18px]">event_available</span> Seasonal Pricing</a>
+                    <a href="<?= url('/admin/promotions') ?>" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold <?= $adminActive('/admin/promotions') ? 'bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]' : 'text-slate-700 hover:bg-[#F8FAFC]' ?>"><span class="material-symbols-outlined text-[18px]">percent</span> Promotions</a>
+                    <a href="<?= url('/admin/users') ?>" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold <?= $adminActive('/admin/users') ? 'bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]' : 'text-slate-700 hover:bg-[#F8FAFC]' ?>"><span class="material-symbols-outlined text-[18px]">group</span> Users &amp; Roles</a>
+                    <a href="<?= url('/admin/settings') ?>" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold <?= $adminActive('/admin/settings') ? 'bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]' : 'text-slate-700 hover:bg-[#F8FAFC]' ?>"><span class="material-symbols-outlined text-[18px]">settings</span> System Settings</a>
+                </div>
+            </nav>
+            <a href="<?= url('/') ?>" target="_blank" rel="noopener" class="flex items-center justify-center gap-2 w-full py-3 rounded-2xl bg-[#FFF7ED] border border-[#FED7AA] text-[#C2410C] font-bold text-sm"><span>View Live Site</span><span class="material-symbols-outlined text-[16px]">open_in_new</span></a>
         </div>
     </div>
 </header>
@@ -430,6 +973,28 @@ $isSystemActive = $adminActive('/admin/seasonal-pricing') || $adminActive('/admi
             
             <?= $renderNotificationBell() ?>
             <?= $renderUserMenu('Front Office Officer') ?>
+            <button type="button" data-mobile-toggle="frontoffice" aria-label="Open menu" aria-expanded="false" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-[#F68A1E] hover:text-white hover:border-[#F68A1E] transition-colors shrink-0">
+                <span class="material-symbols-outlined text-[22px] menu-icon">menu</span>
+                <span class="material-symbols-outlined text-[22px] close-icon hidden">close</span>
+            </button>
+        </div>
+    </div>
+    <div data-mobile-panel="frontoffice" class="hidden lg:hidden border-t border-[#E2E8F0] bg-white absolute left-0 right-0 top-full shadow-xl z-40">
+        <div class="mobile-drawer px-4 py-4 space-y-3">
+            <form action="<?= url('/staff/front_office/search') ?>" method="get" class="relative">
+                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-[18px]">search</span>
+                <input type="text" name="q" placeholder="Search bookings..." class="w-full pl-10 pr-4 py-3 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] focus:border-[#F68A1E] text-sm outline-none">
+            </form>
+            <nav class="grid grid-cols-2 gap-2">
+                <a href="<?= url('/staff/front_office') ?>" class="flex items-center gap-2 px-3 py-3 rounded-2xl text-sm font-bold <?= $staffActive('/staff/front_office') && $currentPath === '/staff/front_office' ? 'bg-[#F68A1E] text-white' : 'bg-[#F8FAFC] border border-[#E2E8F0] text-slate-700' ?>"><span class="material-symbols-outlined text-[18px]">desk</span> Dashboard</a>
+                <a href="<?= url('/staff/front_office/arrivals') ?>" class="flex items-center gap-2 px-3 py-3 rounded-2xl text-sm font-bold <?= $staffActive('/staff/front_office/arrivals') ? 'bg-[#F68A1E] text-white' : 'bg-[#F8FAFC] border border-[#E2E8F0] text-slate-700' ?>"><span class="material-symbols-outlined text-[18px]">flight_land</span> Arrivals</a>
+                <a href="<?= url('/staff/front_office/departures') ?>" class="flex items-center gap-2 px-3 py-3 rounded-2xl text-sm font-bold <?= $staffActive('/staff/front_office/departures') ? 'bg-[#F68A1E] text-white' : 'bg-[#F8FAFC] border border-[#E2E8F0] text-slate-700' ?>"><span class="material-symbols-outlined text-[18px]">flight_takeoff</span> Departures</a>
+                <a href="<?= url('/staff/front_office/in-house') ?>" class="flex items-center gap-2 px-3 py-3 rounded-2xl text-sm font-bold <?= $staffActive('/staff/front_office/in-house') ? 'bg-[#F68A1E] text-white' : 'bg-[#F8FAFC] border border-[#E2E8F0] text-slate-700' ?>"><span class="material-symbols-outlined text-[18px]">bed</span> In-House</a>
+                <a href="<?= url('/staff/front_office/tent-status') ?>" class="flex items-center gap-2 px-3 py-3 rounded-2xl text-sm font-bold <?= $staffActive('/staff/front_office/tent-status') ? 'bg-[#F68A1E] text-white' : 'bg-[#F8FAFC] border border-[#E2E8F0] text-slate-700' ?>"><span class="material-symbols-outlined text-[18px]">cottage</span> Tent PMS</a>
+                <a href="<?= url('/staff/front_office/safari-schedule') ?>" class="flex items-center gap-2 px-3 py-3 rounded-2xl text-sm font-bold <?= $staffActive('/staff/front_office/safari-schedule') ? 'bg-[#F68A1E] text-white' : 'bg-[#F8FAFC] border border-[#E2E8F0] text-slate-700' ?>"><span class="material-symbols-outlined text-[18px]">pets</span> Safaris</a>
+                <a href="<?= url('/staff/front_office/reports') ?>" class="flex items-center gap-2 px-3 py-3 rounded-2xl text-sm font-bold <?= $staffActive('/staff/front_office/reports') ? 'bg-[#F68A1E] text-white' : 'bg-[#F8FAFC] border border-[#E2E8F0] text-slate-700' ?>"><span class="material-symbols-outlined text-[18px]">monitoring</span> Reports</a>
+                <a href="<?= url('/staff/front_office/walkin') ?>" class="flex items-center gap-2 px-3 py-3 rounded-2xl text-sm font-bold bg-[#FFF7ED] border border-[#FED7AA] text-[#C2410C]"><span class="material-symbols-outlined text-[18px]">person_add</span> Walk-in</a>
+            </nav>
         </div>
     </div>
 </header>
@@ -458,6 +1023,20 @@ $isSystemActive = $adminActive('/admin/seasonal-pricing') || $adminActive('/admi
         <div class="flex items-center gap-2.5 shrink-0">
             <?= $renderNotificationBell() ?>
             <?= $renderUserMenu('Safari Manager') ?>
+            <button type="button" data-mobile-toggle="safari" aria-label="Open menu" aria-expanded="false" class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 hover:bg-[#F68A1E] hover:text-white hover:border-[#F68A1E] transition-colors shrink-0">
+                <span class="material-symbols-outlined text-[22px] menu-icon">menu</span>
+                <span class="material-symbols-outlined text-[22px] close-icon hidden">close</span>
+            </button>
+        </div>
+    </div>
+    <div data-mobile-panel="safari" class="hidden md:hidden border-t border-[#E2E8F0] bg-white absolute left-0 right-0 top-full shadow-xl z-40">
+        <div class="mobile-drawer px-4 py-4 space-y-2">
+            <nav class="grid grid-cols-1 gap-2">
+                <a href="<?= url('/staff/safari_manager') ?>" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold <?= $staffActive('/staff/safari_manager') && $currentPath === '/staff/safari_manager' ? 'bg-[#F68A1E] text-white' : 'bg-[#F8FAFC] border border-[#E2E8F0] text-slate-700' ?>"><span class="material-symbols-outlined text-[18px]">explore</span> Dispatch Center</a>
+                <a href="<?= url('/staff/safari_manager/guides') ?>" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold <?= $staffActive('/staff/safari_manager/guides') ? 'bg-[#F68A1E] text-white' : 'bg-[#F8FAFC] border border-[#E2E8F0] text-slate-700' ?>"><span class="material-symbols-outlined text-[18px]">person_search</span> Guides Team</a>
+                <a href="<?= url('/staff/safari_manager/vehicles') ?>" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold <?= $staffActive('/staff/safari_manager/vehicles') ? 'bg-[#F68A1E] text-white' : 'bg-[#F8FAFC] border border-[#E2E8F0] text-slate-700' ?>"><span class="material-symbols-outlined text-[18px]">directions_car</span> 4x4 Fleet</a>
+                <a href="<?= url('/staff/front_office/safari-schedule') ?>" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold <?= $staffActive('/staff/front_office/safari-schedule') ? 'bg-[#F68A1E] text-white' : 'bg-[#F8FAFC] border border-[#E2E8F0] text-slate-700' ?>"><span class="material-symbols-outlined text-[18px]">calendar_month</span> Daily Schedule</a>
+            </nav>
         </div>
     </div>
 </header>
@@ -486,6 +1065,20 @@ $isSystemActive = $adminActive('/admin/seasonal-pricing') || $adminActive('/admi
         <div class="flex items-center gap-2.5 shrink-0">
             <?= $renderNotificationBell() ?>
             <?= $renderUserMenu('Finance Officer') ?>
+            <button type="button" data-mobile-toggle="finance" aria-label="Open menu" aria-expanded="false" class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl bg-sky-50 border border-sky-200 text-sky-700 hover:bg-[#F68A1E] hover:text-white hover:border-[#F68A1E] transition-colors shrink-0">
+                <span class="material-symbols-outlined text-[22px] menu-icon">menu</span>
+                <span class="material-symbols-outlined text-[22px] close-icon hidden">close</span>
+            </button>
+        </div>
+    </div>
+    <div data-mobile-panel="finance" class="hidden md:hidden border-t border-[#E2E8F0] bg-white absolute left-0 right-0 top-full shadow-xl z-40">
+        <div class="mobile-drawer px-4 py-4 space-y-2">
+            <nav class="grid grid-cols-1 gap-2">
+                <a href="<?= url('/staff/finance') ?>" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold <?= $staffActive('/staff/finance') && $currentPath === '/staff/finance' ? 'bg-[#F68A1E] text-white' : 'bg-[#F8FAFC] border border-[#E2E8F0] text-slate-700' ?>"><span class="material-symbols-outlined text-[18px]">account_balance_wallet</span> Finance Dashboard</a>
+                <a href="<?= url('/staff/finance/pending') ?>" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold <?= $staffActive('/staff/finance/pending') ? 'bg-[#F68A1E] text-white' : 'bg-[#F8FAFC] border border-[#E2E8F0] text-slate-700' ?>"><span class="material-symbols-outlined text-[18px]">receipt_long</span> Verify Slips</a>
+                <a href="<?= url('/staff/finance/payments') ?>" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold <?= $staffActive('/staff/finance/payments') ? 'bg-[#F68A1E] text-white' : 'bg-[#F8FAFC] border border-[#E2E8F0] text-slate-700' ?>"><span class="material-symbols-outlined text-[18px]">history</span> Payment History</a>
+                <a href="<?= url('/staff/finance/reports') ?>" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold <?= $staffActive('/staff/finance/reports') ? 'bg-[#F68A1E] text-white' : 'bg-[#F8FAFC] border border-[#E2E8F0] text-slate-700' ?>"><span class="material-symbols-outlined text-[18px]">monitoring</span> Revenue Reports</a>
+            </nav>
         </div>
     </div>
 </header>
@@ -520,10 +1113,10 @@ $isSystemActive = $adminActive('/admin/seasonal-pricing') || $adminActive('/admi
         </nav>
 
         <!-- Right: Actions - vertically centered, justify-end -->
-        <div class="flex items-center justify-end gap-3 lg:gap-4 shrink-0">
+        <div class="flex items-center justify-end gap-2.5 lg:gap-4 shrink-0">
             <?php if ($user): ?>
                 <?= $renderNotificationBell() ?>
-                <form method="post" action="<?= url('/auth/logout') ?>" class="inline flex items-center">
+                <form method="post" action="<?= url('/auth/logout') ?>" class="hidden sm:inline-flex items-center">
                     <?= csrf_field() ?>
                     <button type="submit" class="text-[14px] font-bold text-rose-600 hover:text-rose-700 hover:underline leading-none py-2">Logout</button>
                 </form>
@@ -532,9 +1125,43 @@ $isSystemActive = $adminActive('/admin/seasonal-pricing') || $adminActive('/admi
                 <a class="hidden sm:inline-flex items-center text-[14px] lg:text-[15px] font-bold text-slate-700 hover:text-[#C2410C] transition-colors leading-none py-2" href="<?= url('/auth/register') ?>">Register</a>
             <?php endif; ?>
 
-            <a class="bg-[#F68A1E] hover:bg-[#E57B10] text-white font-bold text-[13px] lg:text-[14px] px-5 lg:px-6 py-2.5 lg:py-3 rounded-full shadow-md shadow-orange-500/20 hover:shadow-lg hover:scale-[1.02] active:scale-95 transition-all whitespace-nowrap leading-none inline-flex items-center justify-center" href="<?= url('/search') ?>">
+            <a class="hidden sm:inline-flex bg-[#F68A1E] hover:bg-[#E57B10] text-white font-bold text-[13px] lg:text-[14px] px-5 lg:px-6 py-2.5 lg:py-3 rounded-full shadow-md shadow-orange-500/20 hover:shadow-lg hover:scale-[1.02] active:scale-95 transition-all whitespace-nowrap leading-none items-center justify-center" href="<?= url('/search') ?>">
                 Book Your Adventure &rarr;
             </a>
+            <!-- Mobile Hamburger - Public -->
+            <button type="button" data-mobile-toggle="public" aria-label="Open menu" aria-expanded="false" class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl bg-[#FFF7ED] border border-[#FED7AA] text-[#C2410C] hover:bg-[#F68A1E] hover:text-white hover:border-[#F68A1E] transition-colors shrink-0">
+                <span class="material-symbols-outlined text-[22px] menu-icon">menu</span>
+                <span class="material-symbols-outlined text-[22px] close-icon hidden">close</span>
+            </button>
+        </div>
+    </div>
+    <!-- Mobile Drawer - Public -->
+    <div data-mobile-panel="public" class="hidden md:hidden border-t border-slate-200 bg-white absolute left-0 right-0 top-full shadow-xl z-40">
+        <div class="mobile-drawer px-4 py-4 space-y-4">
+            <nav class="flex flex-col gap-1">
+                <a href="<?= url('/') ?>" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-[15px] font-bold <?= $currentPath === '/' ? 'bg-[#F68A1E] text-white' : 'bg-[#F8FAFC] border border-slate-200 text-slate-700' ?>">Home</a>
+                <a href="<?= url('/#safari') ?>" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-[15px] font-bold bg-[#F8FAFC] border border-slate-200 text-slate-700">Safari Tours</a>
+                <a href="<?= url('/#glamping') ?>" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-[15px] font-bold bg-[#F8FAFC] border border-slate-200 text-slate-700">Glamping Tents</a>
+                <a href="<?= url('/#packages') ?>" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-[15px] font-bold bg-[#F8FAFC] border border-slate-200 text-slate-700">Packages</a>
+                <a href="<?= url('/#about') ?>" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-[15px] font-bold bg-[#F8FAFC] border border-slate-200 text-slate-700">About Us</a>
+                <a href="<?= url('/#contact') ?>" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-[15px] font-bold bg-[#F8FAFC] border border-slate-200 text-slate-700">Contact</a>
+            </nav>
+            <div class="pt-3 border-t border-slate-100 space-y-2.5">
+                <?php if ($user): ?>
+                    <a href="<?= url('/dashboard') ?>" class="flex items-center justify-center gap-2 w-full py-3 rounded-2xl bg-[#F8FAFC] border border-slate-200 text-slate-700 font-bold text-sm">My Bookings</a>
+                    <a href="<?= url('/profile') ?>" class="flex items-center justify-center gap-2 w-full py-3 rounded-2xl bg-[#F8FAFC] border border-slate-200 text-slate-700 font-bold text-sm">My Profile</a>
+                    <form method="post" action="<?= url('/auth/logout') ?>" class="block">
+                        <?= csrf_field() ?>
+                        <button type="submit" class="w-full flex items-center justify-center gap-2 py-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-600 font-bold text-sm">Logout</button>
+                    </form>
+                <?php else: ?>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <a href="<?= url('/auth/login') ?>" class="flex items-center justify-center py-3 rounded-2xl bg-white border-2 border-slate-200 text-slate-700 font-bold text-sm">Login</a>
+                        <a href="<?= url('/auth/register') ?>" class="flex items-center justify-center py-3 rounded-2xl bg-[#0F172A] text-white font-bold text-sm">Register</a>
+                    </div>
+                <?php endif; ?>
+                <a href="<?= url('/search') ?>" class="flex items-center justify-center gap-2 w-full py-3.5 rounded-2xl bg-[#F68A1E] text-white font-bold text-sm shadow-md">Book Your Adventure &rarr;</a>
+            </div>
         </div>
     </div>
 </header>
@@ -574,6 +1201,50 @@ $isSystemActive = $adminActive('/admin/seasonal-pricing') || $adminActive('/admi
         });
     });
 
+    // Mobile Menu Toggle Handler (all headers)
+    document.querySelectorAll('[data-mobile-toggle]').forEach(function (btn) {
+        btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            var key = btn.getAttribute('data-mobile-toggle');
+            var panel = document.querySelector('[data-mobile-panel="' + key + '"]');
+            if (!panel) return;
+            var isHidden = panel.classList.contains('hidden');
+            // Close all other mobile panels first
+            document.querySelectorAll('[data-mobile-panel]').forEach(function(p) {
+                if (p !== panel) {
+                    p.classList.add('hidden');
+                    var otherBtn = document.querySelector('[data-mobile-toggle="' + p.getAttribute('data-mobile-panel') + '"]');
+                    if (otherBtn) {
+                        otherBtn.setAttribute('aria-expanded', 'false');
+                        var mi = otherBtn.querySelector('.menu-icon');
+                        var ci = otherBtn.querySelector('.close-icon');
+                        if (mi) mi.classList.remove('hidden');
+                        if (ci) ci.classList.add('hidden');
+                    }
+                }
+            });
+            // Also close notif/user dropdowns when opening mobile
+            document.querySelectorAll('.notif-panel, .user-dropdown').forEach(function(p){ p.classList.add('hidden'); });
+            if (isHidden) {
+                panel.classList.remove('hidden');
+                btn.setAttribute('aria-expanded', 'true');
+                var mIcon = btn.querySelector('.menu-icon');
+                var cIcon = btn.querySelector('.close-icon');
+                if (mIcon) mIcon.classList.add('hidden');
+                if (cIcon) cIcon.classList.remove('hidden');
+                document.body.classList.add('mobile-menu-open');
+            } else {
+                panel.classList.add('hidden');
+                btn.setAttribute('aria-expanded', 'false');
+                var mI = btn.querySelector('.menu-icon');
+                var cI = btn.querySelector('.close-icon');
+                if (mI) mI.classList.remove('hidden');
+                if (cI) cI.classList.add('hidden');
+                document.body.classList.remove('mobile-menu-open');
+            }
+        });
+    });
+
     // Close on Outside Click
     document.addEventListener('click', function (e) {
         document.querySelectorAll('.notif-panel').forEach(function (panel) {
@@ -585,6 +1256,47 @@ $isSystemActive = $adminActive('/admin/seasonal-pricing') || $adminActive('/admi
             if (!dropdown.contains(e.target) && !e.target.closest('[data-user-toggle]')) {
                 dropdown.classList.add('hidden');
             }
+        });
+        // Close mobile panels when clicking outside header
+        if (!e.target.closest('header') && !e.target.closest('[data-mobile-toggle]')) {
+            document.querySelectorAll('[data-mobile-panel]').forEach(function(panel){
+                panel.classList.add('hidden');
+            });
+            document.querySelectorAll('[data-mobile-toggle]').forEach(function(b){
+                b.setAttribute('aria-expanded','false');
+                var mi = b.querySelector('.menu-icon');
+                var ci = b.querySelector('.close-icon');
+                if (mi) mi.classList.remove('hidden');
+                if (ci) ci.classList.add('hidden');
+            });
+            document.body.classList.remove('mobile-menu-open');
+        }
+    });
+    // Close mobile on resize to desktop
+    window.addEventListener('resize', function(){
+        if (window.innerWidth >= 768) {
+            // keep lg hidden for front office at 1024, but simple close all on large resize
+            if (window.innerWidth >= 1024) {
+                document.querySelectorAll('[data-mobile-panel]').forEach(function(p){ p.classList.add('hidden'); });
+                document.querySelectorAll('[data-mobile-toggle]').forEach(function(b){
+                    b.setAttribute('aria-expanded','false');
+                    var mi = b.querySelector('.menu-icon');
+                    var ci = b.querySelector('.close-icon');
+                    if (mi) mi.classList.remove('hidden');
+                    if (ci) ci.classList.add('hidden');
+                });
+                document.body.classList.remove('mobile-menu-open');
+            }
+        }
+    });
+    // Close mobile when clicking a link inside drawer
+    document.querySelectorAll('[data-mobile-panel] a').forEach(function(link){
+        link.addEventListener('click', function(){
+            // slight delay to allow navigation
+            setTimeout(function(){
+                document.querySelectorAll('[data-mobile-panel]').forEach(function(p){ p.classList.add('hidden'); });
+                document.body.classList.remove('mobile-menu-open');
+            }, 150);
         });
     });
 

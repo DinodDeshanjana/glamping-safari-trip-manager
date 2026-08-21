@@ -53,6 +53,15 @@ class HomeController extends Controller
     {
         $checkIn = (string) ($_GET['check_in'] ?? '');
         $checkOut = (string) ($_GET['check_out'] ?? '');
+
+        // Pre-populate with default stay dates (today and tomorrow + 1 day) if empty
+        if ($checkIn === '') {
+            $checkIn = date('Y-m-d');
+        }
+        if ($checkOut === '') {
+            $checkOut = date('Y-m-d', strtotime($checkIn . ' +2 days'));
+        }
+
         $guests = max(1, (int) ($_GET['guests'] ?? 1));
 
         $types = [];
