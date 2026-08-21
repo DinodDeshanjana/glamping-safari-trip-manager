@@ -491,45 +491,48 @@ $isSystemActive = $adminActive('/admin/seasonal-pricing') || $adminActive('/admi
 </header>
 
 <?php else: ?>
-<!-- 5. Customer & Public Visitor Header -->
+<!-- 5. Customer & Public Visitor Header - Increased font size & correctly aligned -->
 <header class="bg-white/95 backdrop-blur-2xl shadow-[0_2px_20px_rgba(0,0,0,0.03)] border-b border-slate-200/70 top-0 z-50 sticky transition-all duration-300" id="main-nav">
-    <div class="flex justify-between items-center w-full px-4 sm:px-6 md:px-8 py-3.5 max-w-[1600px] mx-auto gap-4">
+    <div class="flex items-center w-full px-4 sm:px-6 md:px-8 max-w-[1600px] mx-auto gap-4 min-h-[72px] py-0">
         
-        <div class="flex items-center gap-2 shrink-0">
-            <a class="text-xl md:text-2xl font-extrabold text-[#0F172A] tracking-tight font-display hover:opacity-90 flex items-center gap-2" href="<?= url('/') ?>">
-                <span class="w-2.5 h-2.5 rounded-full bg-[#F68A1E]"></span>
+        <!-- Left: Brand - vertically centered -->
+        <div class="flex items-center gap-2.5 shrink-0">
+            <a class="text-[22px] md:text-[26px] font-extrabold text-[#0F172A] tracking-tight font-display hover:opacity-90 flex items-center gap-2.5 leading-none" href="<?= url('/') ?>">
+                <span class="w-3 h-3 rounded-full bg-[#F68A1E] shrink-0"></span>
                 <span>Yala Green Trails</span>
             </a>
         </div>
 
-        <nav class="hidden md:flex items-center gap-6 lg:gap-7 text-xs font-bold text-slate-700">
-            <a class="hover:text-[#F68A1E] transition-colors <?= $currentPath === '/' ? 'text-[#F68A1E]' : '' ?>" href="<?= url('/') ?>">Home</a>
-            <a class="hover:text-[#F68A1E] transition-colors" href="<?= url('/#safari') ?>">Safari Tours</a>
-            <a class="hover:text-[#F68A1E] transition-colors" href="<?= url('/#glamping') ?>">Glamping Tents</a>
-            <a class="hover:text-[#F68A1E] transition-colors" href="<?= url('/#packages') ?>">Packages</a>
-            <a class="hover:text-[#F68A1E] transition-colors" href="<?= url('/#about') ?>">About Us</a>
-            <a class="hover:text-[#F68A1E] transition-colors" href="<?= url('/#contact') ?>">Contact</a>
+        <!-- Center: Navigation - flex-1 + justify-center for true center alignment -->
+        <nav class="hidden md:flex flex-1 items-center justify-center gap-5 lg:gap-7 xl:gap-8 text-[14px] lg:text-[15px] font-bold text-slate-700 tracking-wide">
+            <a class="hover:text-[#F68A1E] transition-colors leading-none py-2 <?= $currentPath === '/' ? 'text-[#F68A1E]' : '' ?>" href="<?= url('/') ?>">Home</a>
+            <a class="hover:text-[#F68A1E] transition-colors leading-none py-2" href="<?= url('/#safari') ?>">Safari Tours</a>
+            <a class="hover:text-[#F68A1E] transition-colors leading-none py-2" href="<?= url('/#glamping') ?>">Glamping Tents</a>
+            <a class="hover:text-[#F68A1E] transition-colors leading-none py-2" href="<?= url('/#packages') ?>">Packages</a>
+            <a class="hover:text-[#F68A1E] transition-colors leading-none py-2" href="<?= url('/#about') ?>">About Us</a>
+            <a class="hover:text-[#F68A1E] transition-colors leading-none py-2" href="<?= url('/#contact') ?>">Contact</a>
             
             <?php if ($user): ?>
-                <span class="h-4 w-px bg-slate-200"></span>
-                <a href="<?= url('/dashboard') ?>" class="px-3.5 py-1.5 rounded-full transition-all <?= $currentPath === '/dashboard' ? 'bg-[#F68A1E] text-white shadow-xs' : 'bg-slate-100 text-slate-700 hover:bg-[#FFF7ED] hover:text-[#C2410C]' ?>">My Bookings</a>
-                <a href="<?= url('/profile') ?>" class="px-3.5 py-1.5 rounded-full transition-all <?= $currentPath === '/profile' ? 'bg-[#F68A1E] text-white shadow-xs' : 'bg-slate-100 text-slate-700 hover:bg-[#FFF7ED] hover:text-[#C2410C]' ?>">My Profile</a>
+                <span class="h-5 w-px bg-slate-200 mx-1 shrink-0"></span>
+                <a href="<?= url('/dashboard') ?>" class="px-4 py-2 rounded-full text-[13px] lg:text-[14px] font-bold transition-all leading-none whitespace-nowrap <?= $currentPath === '/dashboard' ? 'bg-[#F68A1E] text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-[#FFF7ED] hover:text-[#C2410C]' ?>">My Bookings</a>
+                <a href="<?= url('/profile') ?>" class="px-4 py-2 rounded-full text-[13px] lg:text-[14px] font-bold transition-all leading-none whitespace-nowrap <?= $currentPath === '/profile' ? 'bg-[#F68A1E] text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-[#FFF7ED] hover:text-[#C2410C]' ?>">My Profile</a>
             <?php endif; ?>
         </nav>
 
-        <div class="flex items-center gap-3 shrink-0">
+        <!-- Right: Actions - vertically centered, justify-end -->
+        <div class="flex items-center justify-end gap-3 lg:gap-4 shrink-0">
             <?php if ($user): ?>
                 <?= $renderNotificationBell() ?>
-                <form method="post" action="<?= url('/auth/logout') ?>" class="inline">
+                <form method="post" action="<?= url('/auth/logout') ?>" class="inline flex items-center">
                     <?= csrf_field() ?>
-                    <button type="submit" class="text-xs text-rose-600 hover:underline font-bold">Logout</button>
+                    <button type="submit" class="text-[14px] font-bold text-rose-600 hover:text-rose-700 hover:underline leading-none py-2">Logout</button>
                 </form>
             <?php else: ?>
-                <a class="hidden sm:block text-xs font-bold text-slate-700 hover:text-[#C2410C]" href="<?= url('/auth/login') ?>">Login</a>
-                <a class="hidden sm:block text-xs font-bold text-slate-700 hover:text-[#C2410C]" href="<?= url('/auth/register') ?>">Register</a>
+                <a class="hidden sm:inline-flex items-center text-[14px] lg:text-[15px] font-bold text-slate-700 hover:text-[#C2410C] transition-colors leading-none py-2" href="<?= url('/auth/login') ?>">Login</a>
+                <a class="hidden sm:inline-flex items-center text-[14px] lg:text-[15px] font-bold text-slate-700 hover:text-[#C2410C] transition-colors leading-none py-2" href="<?= url('/auth/register') ?>">Register</a>
             <?php endif; ?>
 
-            <a class="bg-[#F68A1E] hover:bg-[#E57B10] text-white font-bold text-xs sm:text-xs px-4 sm:px-5 py-2.5 rounded-full shadow-md shadow-orange-500/20 hover:scale-105 active:scale-95 transition-all whitespace-nowrap" href="<?= url('/search') ?>">
+            <a class="bg-[#F68A1E] hover:bg-[#E57B10] text-white font-bold text-[13px] lg:text-[14px] px-5 lg:px-6 py-2.5 lg:py-3 rounded-full shadow-md shadow-orange-500/20 hover:shadow-lg hover:scale-[1.02] active:scale-95 transition-all whitespace-nowrap leading-none inline-flex items-center justify-center" href="<?= url('/search') ?>">
                 Book Your Adventure &rarr;
             </a>
         </div>
