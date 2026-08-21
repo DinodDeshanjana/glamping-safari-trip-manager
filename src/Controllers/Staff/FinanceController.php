@@ -15,6 +15,7 @@ use App\Models\Payment;
 use App\Models\PaymentEvidence;
 use App\Models\Safari;
 use App\Models\Tent;
+use App\Services\EmailService;
 use App\Services\NotificationService;
 
 class FinanceController extends Controller
@@ -133,6 +134,7 @@ class FinanceController extends Controller
                     'Your payment for booking ' . $booking['booking_reference'] . ' has been verified. Booking confirmed.',
                     $bookingId
                 );
+                EmailService::sendBookingConfirmed($bookingId);
             } else {
                 NotificationService::notifyUser(
                     (int) $booking['user_id'],
@@ -197,6 +199,8 @@ class FinanceController extends Controller
             'Your payment for booking ' . $booking['booking_reference'] . ' was rejected. Please upload a new slip.',
             (int) $booking['id']
         );
+
+        EmailService::sendPaymentRejected((int) $booking['id'], $reason !== '' ? $reason : 'Payment slip could not be verified by finance officer.');
 
         set_flash('success', 'Payment rejected. The customer can upload a new slip.');
         $this->redirect('/staff/finance/pending');

@@ -11,6 +11,7 @@ use App\Models\Safari;
 use App\Models\SystemSetting;
 use App\Models\Tent;
 use App\Models\User;
+use App\Services\EmailService;
 use App\Services\NotificationService;
 
 class AdminController extends Controller
@@ -161,6 +162,8 @@ class AdminController extends Controller
             $id
         );
 
+        EmailService::sendBookingCancelled($id, $reason);
+
         set_flash('success', 'Booking ' . $booking['booking_reference'] . ' cancelled.');
         $this->redirect('/admin/bookings');
     }
@@ -220,6 +223,8 @@ class AdminController extends Controller
             (int) $booking['id']
         );
 
+        EmailService::sendBookingConfirmed((int) $booking['id']);
+
         set_flash('success', 'Payment overridden to verified. Booking confirmed.');
         $this->redirect('/admin/payments');
     }
@@ -255,6 +260,8 @@ class AdminController extends Controller
             'Your payment for booking ' . $booking['booking_reference'] . ' was rejected by the administrator. Please upload a new slip.',
             (int) $booking['id']
         );
+
+        EmailService::sendPaymentRejected((int) $booking['id'], 'Payment rejected by administrator override.');
 
         set_flash('success', 'Payment rejected. The customer can upload a new slip.');
         $this->redirect('/admin/payments');

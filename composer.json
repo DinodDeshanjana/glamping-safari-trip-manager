@@ -5,11 +5,12 @@
     "license": "proprietary",
     "keywords": ["glamping", "safari", "trip-management", "php", "mysql"],
     "require": {
-        "php": ">=8.0",
+        "php": ">=7.4",
+        "ext-fileinfo": "*",
+        "ext-mbstring": "*",
         "ext-pdo": "*",
         "ext-pdo_mysql": "*",
-        "ext-mbstring": "*",
-        "ext-fileinfo": "*"
+        "phpmailer/phpmailer": "^7.1"
     },
     "autoload": {
         "psr-4": {

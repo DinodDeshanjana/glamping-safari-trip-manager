@@ -295,6 +295,9 @@ class BookingService
             'Your booking ' . $booking['booking_reference'] . ' has been confirmed. Please upload your deposit payment slip.',
             $bookingId
         );
+
+        EmailService::sendBookingSubmitted($bookingId);
+        EmailService::sendAdminNewBooking($bookingId);
     }
 
     /**
@@ -455,6 +458,8 @@ class BookingService
 
             $db->commit();
 
+            EmailService::sendBookingConfirmed($bookingId);
+
             return ['booking_id' => $bookingId, 'reference' => $booking['booking_reference']];
         } catch (\Throwable $e) {
             $db->rollBack();
@@ -463,7 +468,7 @@ class BookingService
         }
     }
 
-    public function cancelBooking(int $bookingId): void
+    public function cancelBooking(int $bookingId, string $reason = 'Cancelled by customer'): void
     {
         $booking = Booking::find($bookingId);
 
@@ -486,5 +491,7 @@ class BookingService
         if ((int) ($freeing['c'] ?? 0) === 0) {
             Tent::update((int) $booking['tent_id'], ['status' => 'available']);
         }
+
+        EmailService::sendBookingCancelled($bookingId, $reason);
     }
 }
