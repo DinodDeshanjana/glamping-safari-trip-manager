@@ -16,6 +16,30 @@
             </div>
         </div>
 
+        <?php if ($item && $images !== []): ?>
+        <!-- Gallery Card (outside main form to avoid nested <form> bug) -->
+        <div class="bg-white rounded-3xl shadow-[0_12px_40px_rgba(40,55,120,0.05)] border border-[#E2E8F0] p-6 sm:p-8 mb-6">
+            <h2 class="font-black text-sm text-[#0F172A] mb-1">Package Images</h2>
+            <p class="text-xs text-slate-400 mb-4 font-medium">Existing photos for this package. Click × to remove an image.</p>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                <?php foreach ($images as $img): ?>
+                    <div class="relative border border-[#E2E8F0] rounded-2xl overflow-hidden group shadow-sm">
+                        <img src="<?= url($img['image_path']) ?>" alt="<?= e($item['name']) ?>" class="w-full h-28 object-cover">
+                        <?php if ((int) $img['sort_order'] === 0): ?>
+                            <span class="absolute top-2 left-2 bg-[#C2410C] text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow-sm">Main</span>
+                        <?php endif; ?>
+                        <form method="post" action="<?= url('/admin/safari-packages/' . (int) $item['id'] . '/images/' . (int) $img['id'] . '/delete') ?>" class="absolute top-2 right-2">
+                            <?= csrf_field() ?>
+                            <button type="submit" onclick="return confirm('Remove this image?')" class="bg-white/95 hover:bg-rose-600 hover:text-white text-rose-600 rounded-full w-7 h-7 flex items-center justify-center shadow-sm transition-colors" title="Remove image">
+                                <span class="material-symbols-outlined text-[16px]">close</span>
+                            </button>
+                        </form>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        </div>
+        <?php endif; ?>
+
         <!-- Form Card -->
         <form method="post" enctype="multipart/form-data" action="<?= url($item ? '/admin/safari-packages/' . (int) $item['id'] . '/update' : '/admin/safari-packages/store') ?>" class="bg-white rounded-3xl shadow-[0_12px_40px_rgba(40,55,120,0.05)] border border-[#E2E8F0] p-6 sm:p-8 space-y-5">
             <?= csrf_field() ?>
@@ -57,26 +81,6 @@
             <div class="border-t border-slate-100 pt-4">
                 <h2 class="font-black text-sm text-[#0F172A] mb-1">Package Images</h2>
                 <p class="text-xs text-slate-400 mb-4 font-medium">Upload one or more photos for this package. JPG, PNG, WEBP or AVIF, max 4MB each.</p>
-
-                <?php if ($item && $images !== []): ?>
-                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-5">
-                        <?php foreach ($images as $img): ?>
-                            <div class="relative border border-[#E2E8F0] rounded-2xl overflow-hidden group shadow-sm">
-                                <img src="<?= url($img['image_path']) ?>" alt="<?= e($item['name']) ?>" class="w-full h-28 object-cover">
-                                <?php if ((int) $img['sort_order'] === 0): ?>
-                                    <span class="absolute top-2 left-2 bg-[#C2410C] text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow-sm">Main</span>
-                                <?php endif; ?>
-                                <form method="post" action="<?= url('/admin/safari-packages/' . (int) $item['id'] . '/images/' . (int) $img['id'] . '/delete') ?>" class="absolute top-2 right-2">
-                                    <?= csrf_field() ?>
-                                    <button type="submit" class="bg-white/95 hover:bg-rose-600 hover:text-white text-rose-600 rounded-full w-7 h-7 flex items-center justify-center shadow-sm transition-colors" title="Remove image">
-                                        <span class="material-symbols-outlined text-[16px]">close</span>
-                                    </button>
-                                </form>
-                            </div>
-                        <?php endforeach; ?>
-                    </div>
-                <?php endif; ?>
-
                 <label class="block">
                     <span class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5 block">Add Images</span>
                     <input type="file" name="images[]" multiple accept=".jpg,.jpeg,.png,.webp,.avif,image/jpeg,image/png,image/webp,image/avif"
