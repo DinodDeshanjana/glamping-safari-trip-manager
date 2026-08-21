@@ -447,19 +447,40 @@ $staffActive = static function (string $prefix) use ($currentPath): bool {
             #appProgressBar { animation: none !important; }
         }
 
-        /* Hero Image Smooth Zoom & Entrance - with anti-black flash */
+        /* Hero Image Smooth Zoom & Entrance - with anti-black flash & subtle continuous motion */
         .hero-bg-img {
-            transition: transform 1.8s cubic-bezier(0.16, 1, 0.3, 1), filter 1.2s ease-out, opacity 0.7s ease;
-            transform: scale(1.06);
+            transition: transform 1.5s cubic-bezier(0.16, 1, 0.3, 1), filter 1.3s ease-out, opacity 1.2s ease-out;
+            transform: scale(1.07);
             opacity: 0;
+            filter: blur(4px);
+            will-change: transform, opacity, filter;
         }
         .hero-bg-img.loaded {
             transform: scale(1);
             opacity: 1;
+            filter: blur(0);
+        }
+        /* Step 12: Hero Image Continuous Ambient Living Motion */
+        @keyframes heroAmbientMotion {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+        .hero-bg-img.loaded.ambient-ready {
+            animation: heroAmbientMotion 14s ease-in-out infinite;
         }
         /* Hero shell placeholder - warm stone instead of pure black to avoid flash */
         .hero-shell {
             background-color: #44403c; /* warm stone-700 - matches safari dusk, not black */
+        }
+        /* Hero overlay transition */
+        .hero-overlay {
+            opacity: 0;
+            transition: opacity 1.1s cubic-bezier(0.16, 1, 0.3, 1);
+            will-change: opacity;
+        }
+        .hero-overlay.overlay-revealed {
+            opacity: 1;
         }
         /* Generic image wrap - warm neutral placeholder prevents black border flash on scroll */
         .media-wrap {
@@ -503,97 +524,155 @@ $staffActive = static function (string $prefix) use ($currentPath): bool {
 
         /* ===== Modern Landing Page - Smooth Premium Animations (Home only) ===== */
         @keyframes headerLandingSlide {
-            0% { transform: translateY(-18px); opacity: 0; filter: blur(6px); }
-            100% { transform: translateY(0); opacity: 1; filter: blur(0); }
+            0% { transform: translateY(-20px); opacity: 0; }
+            100% { transform: translateY(0); opacity: 1; }
         }
         @keyframes heroShellEnter {
-            0% { opacity: 0; transform: scale(0.97) translateY(14px); filter: blur(8px); }
-            100% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0); }
-        }
-        @keyframes heroTitleLine {
-            0% { opacity: 0; transform: translateY(28px); filter: blur(6px); }
-            100% { opacity: 1; transform: translateY(0); filter: blur(0); }
-        }
-        @keyframes heroPillPop {
-            0% { opacity: 0; transform: scale(0.86) translateY(10px); }
+            0% { opacity: 0; transform: scale(0.98) translateY(12px); }
             100% { opacity: 1; transform: scale(1) translateY(0); }
         }
-        @keyframes heroBarPop {
-            0% { opacity: 0; transform: translateY(22px) scale(0.97); filter: blur(8px); }
-            100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+        @keyframes heroBadgeEnter {
+            0% { opacity: 0; transform: translateY(15px) scale(0.97); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
         }
-        @keyframes sectionFadeBlur {
-            0% { opacity: 0; transform: translateY(20px); filter: blur(6px); }
+        @keyframes heroTitleLineEnter {
+            0% { opacity: 0; transform: translateY(38px); filter: blur(4px); }
             100% { opacity: 1; transform: translateY(0); filter: blur(0); }
         }
-        /* Header premium entrance on landing */
-        .is-landing #main-nav {
-            animation: headerLandingSlide 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
-            animation-delay: 0.05s;
+        @keyframes heroSubEnter {
+            0% { opacity: 0; transform: translateY(20px); }
+            100% { opacity: 1; transform: translateY(0); }
         }
-        /* Hero shell initial state - will be unlocked by JS to animate */
+        @keyframes heroPillPop {
+            0% { opacity: 0; transform: translateY(15px) scale(0.97); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes heroBarFloatUp {
+            0% { opacity: 0; transform: translateY(35px) scale(0.98); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes heroTrustEnter {
+            0% { opacity: 0; transform: translateY(10px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Header entrance on landing */
+        .is-landing #main-nav {
+            animation: headerLandingSlide 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+            animation-delay: 0.1s;
+        }
+        /* Navbar item stagger entrance */
+        .is-landing #main-nav nav > a,
+        .is-landing #main-nav .nav-action-item {
+            opacity: 0;
+            transform: translateY(-8px);
+            transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1), transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), color 0.25s ease;
+            transition-delay: var(--nav-delay, 0ms);
+        }
+        .is-landing #main-nav.nav-items-revealed nav > a,
+        .is-landing #main-nav.nav-items-revealed .nav-action-item {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Hero shell initial state */
         .is-landing .hero-shell {
             opacity: 0;
-            transform: scale(0.97) translateY(14px);
-            filter: blur(8px);
+            transform: scale(0.98) translateY(12px);
         }
         .is-landing .hero-shell.hero-ready {
-            animation: heroShellEnter 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            animation: heroShellEnter 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
-        /* Hero text staged - start hidden, JS adds revealed */
-        .is-landing .hero-title {
+
+        /* Hero Badge */
+        .is-landing .hero-badge {
             opacity: 0;
-            transform: translateY(28px);
-            filter: blur(6px);
+            transform: translateY(15px) scale(0.97);
+            will-change: opacity, transform;
         }
-        .is-landing .hero-title.hero-revealed {
-            animation: heroTitleLine 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        .is-landing .hero-badge.hero-revealed {
+            animation: heroBadgeEnter 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
+
+        /* Hero Heading - Staggered Lines */
+        .is-landing .hero-title-line {
+            opacity: 0;
+            transform: translateY(38px);
+            filter: blur(4px);
+            will-change: opacity, transform, filter;
+        }
+        .is-landing .hero-title-line.hero-revealed {
+            animation: heroTitleLineEnter 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* Hero Subtitle / Description */
         .is-landing .hero-sub {
             opacity: 0;
-            transform: translateY(18px);
-            filter: blur(4px);
+            transform: translateY(20px);
+            will-change: opacity, transform;
         }
         .is-landing .hero-sub.hero-revealed {
-            animation: heroTitleLine 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-            animation-delay: 0.12s;
+            animation: heroSubEnter 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
+
+        /* Hero Feature Pills */
         .is-landing .hero-pill {
             opacity: 0;
-            transform: scale(0.86) translateY(10px);
+            transform: translateY(15px) scale(0.97);
+            will-change: opacity, transform;
         }
         .is-landing .hero-pill.hero-revealed {
             animation: heroPillPop 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
+
+        /* Hero Booking / Search Bar */
         .is-landing .hero-bar {
             opacity: 0;
-            transform: translateY(22px) scale(0.97);
-            filter: blur(8px);
+            transform: translateY(35px) scale(0.98);
+            will-change: opacity, transform;
         }
         .is-landing .hero-bar.hero-revealed {
-            animation: heroBarPop 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            animation: heroBarFloatUp 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
+
+        /* Booking Bar Internal Elements Stagger */
+        .is-landing .hero-bar-item {
+            opacity: 0;
+            transform: translateY(8px);
+            transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+            transition-delay: var(--bar-delay, 0ms);
+        }
+        .is-landing .hero-bar.hero-items-revealed .hero-bar-item {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Trust text below booking bar */
+        .is-landing .hero-trust {
+            opacity: 0;
+            transform: translateY(10px);
+            will-change: opacity, transform;
+        }
+        .is-landing .hero-trust.hero-revealed {
+            animation: heroTrustEnter 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
         /* Landing sections - softer, blur-aware reveal overrides */
         .is-landing [data-reveal] {
             opacity: 0;
-            transform: translate3d(0, 26px, 0);
-            filter: blur(5px);
-            transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), filter 0.85s ease;
-            will-change: opacity, transform, filter;
+            transform: translate3d(0, 28px, 0);
+            transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: opacity, transform;
         }
-        .is-landing [data-reveal="left"] { transform: translate3d(-28px, 0, 0); filter: blur(5px); }
-        .is-landing [data-reveal="right"] { transform: translate3d(28px, 0, 0); filter: blur(5px); }
-        .is-landing [data-reveal="zoom"] { transform: scale3d(0.94, 0.94, 1); filter: blur(4px); }
+        .is-landing [data-reveal="left"] { transform: translate3d(-28px, 0, 0); }
+        .is-landing [data-reveal="right"] { transform: translate3d(28px, 0, 0); }
+        .is-landing [data-reveal="zoom"] { transform: scale3d(0.96, 0.96, 1); }
         .is-landing [data-reveal].revealed {
             opacity: 1 !important;
             transform: translate3d(0,0,0) scale3d(1,1,1) !important;
-            filter: blur(0) !important;
         }
-        /* Subtle parallax layer for hero bg */
-        .is-landing .hero-bg-img {
-            will-change: transform;
-        }
-        /* Section divider subtle line grow (used via data-reveal) */
+
+        /* Section divider subtle line grow */
         .landing-divider {
             transform-origin: center;
             transform: scaleX(0.92);
@@ -603,6 +682,52 @@ $staffActive = static function (string $prefix) use ($currentPath): bool {
         .landing-divider.revealed {
             transform: scaleX(1);
             opacity: 1;
+        }
+
+        /* Premium Micro-Interactions: Navigation Links */
+        #main-nav nav a {
+            position: relative;
+            transition: color 0.25s ease;
+        }
+        #main-nav nav a::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 50%;
+            width: 0;
+            height: 2px;
+            background: #F68A1E;
+            border-radius: 2px;
+            transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1), transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+            transform: translateX(-50%);
+        }
+        #main-nav nav a:hover::after {
+            width: 70%;
+        }
+        #main-nav nav a.text-\[\#F68A1E\]::after {
+            width: 70%;
+        }
+
+        /* Premium Micro-Interactions: CTA Buttons */
+        .btn-premium-cta,
+        #availability button[type="submit"],
+        #main-nav a[href*="/search"],
+        a.bg-\[\#F68A1E\] {
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, filter 0.25s ease, background-color 0.25s ease;
+        }
+        .btn-premium-cta:hover,
+        #availability button[type="submit"]:hover,
+        #main-nav a[href*="/search"]:hover,
+        a.bg-\[\#F68A1E\]:hover {
+            transform: translateY(-1.5px);
+            filter: brightness(1.03);
+            box-shadow: 0 8px 24px rgba(246, 138, 30, 0.32);
+        }
+        .btn-premium-cta:active,
+        #availability button[type="submit"]:active,
+        #main-nav a[href*="/search"]:active,
+        a.bg-\[\#F68A1E\]:active {
+            transform: translateY(0) scale(0.98);
         }
 
         /* Premium Landing Extras */
@@ -638,6 +763,37 @@ $staffActive = static function (string $prefix) use ($currentPath): bool {
         /* Header premium shrink state */
         #main-nav.header-scrolled {
             box-shadow: 0 10px 36px rgba(15,23,42,0.06), 0 1px 0 rgba(226,232,240,0.95);
+        }
+
+        /* Mobile adjustments for entrance distances */
+        @media (max-width: 640px) {
+            .is-landing .hero-title-line { transform: translateY(22px); }
+            .is-landing .hero-bar { transform: translateY(20px) scale(0.99); }
+        }
+
+        /* Respect reduced motion */
+        @media (prefers-reduced-motion: reduce) {
+            .hero-bg-img,
+            .hero-bg-img.ambient-ready,
+            .hero-overlay,
+            .is-landing #main-nav,
+            .is-landing #main-nav nav > a,
+            .is-landing #main-nav .nav-action-item,
+            .is-landing .hero-badge,
+            .is-landing .hero-title-line,
+            .is-landing .hero-sub,
+            .is-landing .hero-pill,
+            .is-landing .hero-bar,
+            .is-landing .hero-bar-item,
+            .is-landing .hero-trust,
+            .btn-premium-cta,
+            #availability button[type="submit"] {
+                animation: none !important;
+                transition: none !important;
+                opacity: 1 !important;
+                transform: none !important;
+                filter: none !important;
+            }
         }
 
         /* Global Mobile Responsive Fixes - clip preserves sticky header while preventing horizontal scroll */
@@ -1086,48 +1242,44 @@ $isSystemActive = $adminActive('/admin/seasonal-pricing') || $adminActive('/admi
 <?php else: ?>
 <!-- 5. Customer & Public Visitor Header - Increased font size & correctly aligned -->
 <header class="bg-white/95 backdrop-blur-2xl shadow-[0_2px_20px_rgba(0,0,0,0.03)] border-b border-slate-200/70 top-0 z-50 sticky transition-all duration-300" id="main-nav">
-    <div class="flex items-center w-full px-4 sm:px-6 md:px-8 max-w-[1600px] mx-auto gap-4 min-h-[72px] py-0">
+    <div class="grid grid-cols-2 md:grid-cols-[1fr_auto_1fr] items-center w-full px-4 sm:px-6 md:px-8 max-w-[1600px] mx-auto min-h-[72px] py-0">
         
-        <!-- Left: Brand - vertically centered -->
-        <div class="flex items-center gap-2.5 shrink-0">
-            <a class="text-[22px] md:text-[26px] font-extrabold text-[#0F172A] tracking-tight font-display hover:opacity-90 flex items-center gap-2.5 leading-none" href="<?= url('/') ?>">
-                <span class="w-3 h-3 rounded-full bg-[#F68A1E] shrink-0"></span>
+        <!-- Left: Brand -->
+        <div class="flex items-center justify-start shrink-0">
+            <a class="text-[20px] md:text-[24px] font-extrabold text-[#0F172A] tracking-tight font-display hover:opacity-90 flex items-center leading-none" href="<?= url('/') ?>">
                 <span>Yala Green Trails</span>
             </a>
         </div>
 
-        <!-- Center: Navigation - flex-1 + justify-center for true center alignment -->
-        <nav class="hidden md:flex flex-1 items-center justify-center gap-5 lg:gap-7 xl:gap-8 text-[14px] lg:text-[15px] font-bold text-slate-700 tracking-wide">
-            <a class="hover:text-[#F68A1E] transition-colors leading-none py-2 <?= $currentPath === '/' ? 'text-[#F68A1E]' : '' ?>" href="<?= url('/') ?>">Home</a>
-            <a class="hover:text-[#F68A1E] transition-colors leading-none py-2" href="<?= url('/#safari') ?>">Safari Tours</a>
-            <a class="hover:text-[#F68A1E] transition-colors leading-none py-2" href="<?= url('/#glamping') ?>">Glamping Tents</a>
-            <a class="hover:text-[#F68A1E] transition-colors leading-none py-2" href="<?= url('/#packages') ?>">Packages</a>
-            <a class="hover:text-[#F68A1E] transition-colors leading-none py-2" href="<?= url('/#about') ?>">About Us</a>
-            <a class="hover:text-[#F68A1E] transition-colors leading-none py-2" href="<?= url('/#contact') ?>">Contact</a>
+        <!-- Center: Navigation - Perfectly Centered in Viewport -->
+        <nav class="hidden md:flex items-center justify-center gap-6 lg:gap-8 xl:gap-9 text-[14px] lg:text-[15px] font-bold text-slate-700 tracking-wide">
+            <a class="hover:text-[#F68A1E] transition-colors leading-none py-2 <?= $currentPath === '/' ? 'text-[#F68A1E]' : '' ?>" style="--nav-delay: 50ms;" href="<?= url('/') ?>">Home</a>
+            <a class="hover:text-[#F68A1E] transition-colors leading-none py-2" style="--nav-delay: 110ms;" href="<?= url('/#safari') ?>">Safari Tours</a>
+            <a class="hover:text-[#F68A1E] transition-colors leading-none py-2" style="--nav-delay: 170ms;" href="<?= url('/#glamping') ?>">Glamping Tents</a>
+            <a class="hover:text-[#F68A1E] transition-colors leading-none py-2" style="--nav-delay: 230ms;" href="<?= url('/#packages') ?>">Packages</a>
+            <a class="hover:text-[#F68A1E] transition-colors leading-none py-2" style="--nav-delay: 290ms;" href="<?= url('/#about') ?>">About Us</a>
+            <a class="hover:text-[#F68A1E] transition-colors leading-none py-2" style="--nav-delay: 350ms;" href="<?= url('/#contact') ?>">Contact</a>
             
             <?php if ($user): ?>
                 <span class="h-5 w-px bg-slate-200 mx-1 shrink-0"></span>
-                <a href="<?= url('/dashboard') ?>" class="px-4 py-2 rounded-full text-[13px] lg:text-[14px] font-bold transition-all leading-none whitespace-nowrap <?= $currentPath === '/dashboard' ? 'bg-[#F68A1E] text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-[#FFF7ED] hover:text-[#C2410C]' ?>">My Bookings</a>
-                <a href="<?= url('/profile') ?>" class="px-4 py-2 rounded-full text-[13px] lg:text-[14px] font-bold transition-all leading-none whitespace-nowrap <?= $currentPath === '/profile' ? 'bg-[#F68A1E] text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-[#FFF7ED] hover:text-[#C2410C]' ?>">My Profile</a>
+                <a href="<?= url('/dashboard') ?>" style="--nav-delay: 410ms;" class="nav-action-item px-4 py-2 rounded-full text-[13px] lg:text-[14px] font-bold transition-all leading-none whitespace-nowrap <?= $currentPath === '/dashboard' ? 'bg-[#F68A1E] text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-[#FFF7ED] hover:text-[#C2410C]' ?>">My Bookings</a>
+                <a href="<?= url('/profile') ?>" style="--nav-delay: 470ms;" class="nav-action-item px-4 py-2 rounded-full text-[13px] lg:text-[14px] font-bold transition-all leading-none whitespace-nowrap <?= $currentPath === '/profile' ? 'bg-[#F68A1E] text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-[#FFF7ED] hover:text-[#C2410C]' ?>">My Profile</a>
             <?php endif; ?>
         </nav>
 
-        <!-- Right: Actions - vertically centered, justify-end -->
-        <div class="flex items-center justify-end gap-2.5 lg:gap-4 shrink-0">
+        <!-- Right: Actions - Balanced Alignment -->
+        <div class="flex items-center justify-end gap-5 lg:gap-6 shrink-0">
             <?php if ($user): ?>
                 <?= $renderNotificationBell() ?>
-                <form method="post" action="<?= url('/auth/logout') ?>" class="hidden sm:inline-flex items-center">
+                <form method="post" action="<?= url('/auth/logout') ?>" class="hidden sm:inline-flex items-center nav-action-item" style="--nav-delay: 500ms;">
                     <?= csrf_field() ?>
                     <button type="submit" class="text-[14px] font-bold text-rose-600 hover:text-rose-700 hover:underline leading-none py-2">Logout</button>
                 </form>
             <?php else: ?>
-                <a class="hidden sm:inline-flex items-center text-[14px] lg:text-[15px] font-bold text-slate-700 hover:text-[#C2410C] transition-colors leading-none py-2" href="<?= url('/auth/login') ?>">Login</a>
-                <a class="hidden sm:inline-flex items-center text-[14px] lg:text-[15px] font-bold text-slate-700 hover:text-[#C2410C] transition-colors leading-none py-2" href="<?= url('/auth/register') ?>">Register</a>
+                <a class="nav-action-item hidden sm:inline-flex items-center text-[14px] lg:text-[15px] font-bold text-slate-700 hover:text-[#C2410C] transition-colors leading-none py-2" style="--nav-delay: 410ms;" href="<?= url('/auth/login') ?>">Login</a>
+                <a class="nav-action-item hidden sm:inline-flex items-center text-[14px] lg:text-[15px] font-bold text-slate-700 hover:text-[#C2410C] transition-colors leading-none py-2" style="--nav-delay: 470ms;" href="<?= url('/auth/register') ?>">Register</a>
             <?php endif; ?>
 
-            <a class="hidden sm:inline-flex bg-[#F68A1E] hover:bg-[#E57B10] text-white font-bold text-[13px] lg:text-[14px] px-5 lg:px-6 py-2.5 lg:py-3 rounded-full shadow-md shadow-orange-500/20 hover:shadow-lg hover:scale-[1.02] active:scale-95 transition-all whitespace-nowrap leading-none items-center justify-center" href="<?= url('/search') ?>">
-                Book Your Adventure &rarr;
-            </a>
             <!-- Mobile Hamburger - Public -->
             <button type="button" data-mobile-toggle="public" aria-label="Open menu" aria-expanded="false" class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl bg-[#FFF7ED] border border-[#FED7AA] text-[#C2410C] hover:bg-[#F68A1E] hover:text-white hover:border-[#F68A1E] transition-colors shrink-0">
                 <span class="material-symbols-outlined text-[22px] menu-icon">menu</span>

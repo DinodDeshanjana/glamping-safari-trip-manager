@@ -84,33 +84,89 @@
         var nav = document.getElementById('main-nav') || document.getElementById('siteNav');
         var toTop = document.getElementById('toTop');
 
-        /* ---- Landing Hero Premium Staged Entrance (no design change) ---- */
+        /* ---- Landing Hero Premium Staged Entrance (subtle, coordinated & cinematic) ---- */
         if (isLanding) {
             if (prefersReducedMotion) {
-                document.querySelectorAll('.hero-shell, .hero-title, .hero-sub, .hero-pill, .hero-bar').forEach(function(el){
+                document.querySelectorAll('.hero-shell, .hero-badge, .hero-title-line, .hero-sub, .hero-pill, .hero-bar, .hero-trust, .hero-overlay').forEach(function(el){
                     el.style.opacity = '1';
                     el.style.transform = 'none';
                     el.style.filter = 'none';
                 });
                 var hsR = document.querySelector('.hero-shell');
                 if (hsR) hsR.classList.add('hero-ready');
+                var navR = document.getElementById('main-nav');
+                if (navR) navR.classList.add('nav-items-revealed');
+                var barR = document.querySelector('.hero-bar');
+                if (barR) barR.classList.add('hero-items-revealed');
             } else {
                 var shell = document.querySelector('.hero-shell');
-                var title = document.querySelector('.hero-title');
+                var overlays = document.querySelectorAll('.hero-overlay');
+                var navEl = document.getElementById('main-nav');
+                var badge = document.querySelector('.hero-badge');
+                var titleLine1 = document.querySelector('.hero-title-line-1');
+                var titleLine2 = document.querySelector('.hero-title-line-2');
                 var sub = document.querySelector('.hero-sub');
                 var pills = document.querySelectorAll('.hero-pill');
                 var bar = document.querySelector('.hero-bar');
-                // trigger shell immediately (header already sliding)
-                requestAnimationFrame(function(){
+                var trust = document.querySelector('.hero-trust');
+
+                // Staged Timeline Execution matching user spec
+                requestAnimationFrame(function () {
+                    // 0ms: Hero shell & background start
                     if (shell) shell.classList.add('hero-ready');
-                    setTimeout(function(){ if (title) title.classList.add('hero-revealed'); }, 220);
-                    setTimeout(function(){ if (sub) sub.classList.add('hero-revealed'); }, 380);
-                    pills.forEach(function(p, i){
-                        setTimeout(function(){ p.classList.add('hero-revealed'); }, 540 + i * 110);
+
+                    // 120ms: Overlay begins subtle fade
+                    setTimeout(function () {
+                        overlays.forEach(function (ov) { ov.classList.add('overlay-revealed'); });
+                    }, 120);
+
+                    // 160ms: Navbar items begin staggered reveal
+                    setTimeout(function () {
+                        if (navEl) navEl.classList.add('nav-items-revealed');
+                    }, 160);
+
+                    // 350ms: Hero badge appears
+                    setTimeout(function () {
+                        if (badge) badge.classList.add('hero-revealed');
+                    }, 350);
+
+                    // 520ms: Heading Line 1 appears ("Experience Yala's")
+                    setTimeout(function () {
+                        if (titleLine1) titleLine1.classList.add('hero-revealed');
+                    }, 520);
+
+                    // 680ms: Heading Line 2 appears ("Wild Luxury Glamping")
+                    setTimeout(function () {
+                        if (titleLine2) titleLine2.classList.add('hero-revealed');
+                    }, 680);
+
+                    // 800ms: Hero description appears
+                    setTimeout(function () {
+                        if (sub) sub.classList.add('hero-revealed');
+                    }, 800);
+
+                    // 950ms: Feature pills appear (staggered ~110ms)
+                    pills.forEach(function (p, i) {
+                        setTimeout(function () {
+                            p.classList.add('hero-revealed');
+                        }, 950 + (i * 110));
                     });
-                    setTimeout(function(){ if (bar) bar.classList.add('hero-revealed'); }, 760);
+
+                    // 1150ms: Booking bar rises into view
+                    setTimeout(function () {
+                        if (bar) bar.classList.add('hero-revealed');
+                    }, 1150);
+
+                    // 1350ms: Booking bar internal items appear
+                    setTimeout(function () {
+                        if (bar) bar.classList.add('hero-items-revealed');
+                    }, 1350);
+
+                    // 1550ms: Trust text appears
+                    setTimeout(function () {
+                        if (trust) trust.classList.add('hero-revealed');
+                    }, 1550);
                 });
-                // Parallax disabled per user request - hero image stays fixed after load (no scroll animate)
             }
         }
 
@@ -292,6 +348,12 @@
                 // also ensure parent hero-shell no longer shows placeholder shimmer
                 var heroWrap = heroImg.closest('.hero-shell');
                 if (heroWrap) heroWrap.classList.remove('is-loading');
+                // Seamlessly activate subtle continuous ambient breathing after initial entrance
+                if (!prefersReducedMotion) {
+                    setTimeout(function () {
+                        heroImg.classList.add('ambient-ready');
+                    }, 1500);
+                }
             }
             if (heroImg.complete && heroImg.naturalWidth > 0) {
                 heroBgReady();
@@ -300,7 +362,7 @@
                 heroImg.addEventListener('error', heroBgReady);
             }
             // If cached but opacity still 0 (scroll up/down reflow), force loaded within 1.2s
-            setTimeout(function(){ if (!heroImg.classList.contains('loaded')) heroImg.classList.add('loaded'); }, 1200);
+            setTimeout(function(){ if (!heroImg.classList.contains('loaded')) heroBgReady(); }, 1200);
         }
         // Generic media images - warm placeholder fade, prevents black flash when scrolling up/down
         var mediaImgs = document.querySelectorAll('.media-img');

@@ -6,13 +6,13 @@
         <!-- Background clip wrapper - keeps rounded image while allowing dropdown to escape -->
         <div class="absolute inset-0 rounded-[24px] sm:rounded-[36px] md:rounded-[42px] overflow-hidden pointer-events-none">
             <img id="heroBgImg" alt="Glamping & Safari Sanctuary" class="hero-bg-img absolute inset-0 w-full h-full object-cover object-center z-0 filter brightness-[1.02] contrast-[1.02]" src="<?= url('/assets/images/Background.jpg') ?>" fetchpriority="high" loading="eager" decoding="async" />
-            <div class="absolute inset-0 bg-black/20 z-[1]"></div>
-            <div class="absolute inset-0 bg-gradient-to-t from-black/45 via-black/10 to-black/20 z-[1]"></div>
+            <div class="hero-overlay absolute inset-0 bg-black/20 z-[1]"></div>
+            <div class="hero-overlay absolute inset-0 bg-gradient-to-t from-black/45 via-black/10 to-black/20 z-[1]"></div>
         </div>
 
-        <!-- Premium top eyebrow -->
+        <!-- Premium top eyebrow / Hero Badge -->
         <div class="relative z-10 w-full flex justify-center pt-1">
-            <span class="hero-pill inline-flex items-center gap-2 bg-white/10 backdrop-blur-xl border border-white/15 text-white/90 px-4 py-1.5 rounded-full text-[10px] sm:text-xs font-extrabold tracking-[0.18em] uppercase" style="animation-delay:0.45s">
+            <span class="hero-badge inline-flex items-center gap-2 bg-white/10 backdrop-blur-xl border border-white/15 text-white/90 px-4 py-1.5 rounded-full text-[10px] sm:text-xs font-extrabold tracking-[0.18em] uppercase">
                 <span class="w-1.5 h-1.5 rounded-full bg-[#F68A1E] animate-pulse"></span>
                 Est. Yala National Park — Since 2018
             </span>
@@ -21,8 +21,8 @@
         <!-- Center Hero Typography & Badges -->
         <div class="relative z-10 text-center px-4 my-auto pt-2 pb-1">
             <h1 class="hero-title font-display text-[30px] sm:text-4xl md:text-5xl lg:text-[54px] font-extrabold text-white text-center leading-[1.06] tracking-tight text-glow mb-3 px-2">
-                Experience Yala's<br/>
-                Wild Luxury <span class="text-[#F6DE95]">Glamping</span>
+                <span class="hero-title-line hero-title-line-1 block">Experience Yala's</span>
+                <span class="hero-title-line hero-title-line-2 block">Wild Luxury <span class="text-[#F6DE95]">Glamping</span></span>
             </h1>
             <p class="hero-sub text-white/90 text-sm sm:text-sm md:text-[15.5px] font-medium max-w-[640px] mx-auto text-center leading-relaxed text-glow mb-4 px-2">
                 Immerse yourself in Sri Lanka's premier wildlife haven. Luxury canvas suites, guided leopard safaris, and starlit wilderness dining.
@@ -30,22 +30,22 @@
             
             <!-- Floating Feature Pills -->
             <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
-                <div class="hero-pill bg-black/35 backdrop-blur-md border border-white/20 text-white px-4 sm:px-5 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-semibold shadow-sm flex items-center gap-2 hover:bg-black/45 transition-colors cursor-default" style="animation-delay:0.58s">
+                <div class="hero-pill bg-black/35 backdrop-blur-md border border-white/20 text-white px-4 sm:px-5 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-semibold shadow-sm flex items-center gap-2 hover:bg-black/45 transition-colors cursor-default">
                     <span class="text-[#F6DE95] text-[10px]">◆</span> Guided 4x4 Leopard Safari
                 </div>
-                <div class="hero-pill bg-black/35 backdrop-blur-md border border-white/25 text-white px-4 sm:px-5 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-semibold shadow-sm flex items-center gap-2 hover:bg-black/45 transition-colors cursor-default" style="animation-delay:0.68s">
+                <div class="hero-pill bg-black/35 backdrop-blur-md border border-white/25 text-white px-4 sm:px-5 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-semibold shadow-sm flex items-center gap-2 hover:bg-black/45 transition-colors cursor-default">
                     <span class="text-[#F6DE95] text-[10px]">◆</span> Luxury Eco-Glamping Suites
                 </div>
             </div>
         </div>
 
         <!-- Bottom Floating Search Bar -->
-        <div id="availability" class="hero-bar relative z-30 w-full max-w-3xl mx-auto mb-1.5 sm:mb-2" style="animation-delay:0.82s">
+        <div id="availability" class="hero-bar relative z-30 w-full max-w-3xl mx-auto mb-1.5 sm:mb-2">
             <form method="post" action="<?= url('/search') ?>" class="relative z-40 bg-white/95 backdrop-blur-2xl rounded-3xl sm:rounded-full p-2 sm:p-2.5 shadow-[0_20px_50px_rgba(0,0,0,0.22)] border border-stone-200/80 flex flex-col md:flex-row items-center gap-2 md:gap-0 md:divide-x divide-stone-200/80">
                 <?= csrf_field() ?>
                 
                 <!-- Check-in -->
-                <div class="flex-1 px-4 py-1.5 flex items-center gap-3 w-full cursor-pointer" id="heroCheckInBox">
+                <div class="hero-bar-item flex-1 px-4 py-1.5 flex items-center gap-3 w-full cursor-pointer" style="--bar-delay: 40ms;" id="heroCheckInBox">
                     <span class="material-symbols-outlined text-stone-500 text-xl flex-shrink-0 pointer-events-none">calendar_today</span>
                     <div class="w-full min-w-0">
                         <label for="check_in" class="block text-[11px] font-bold text-stone-500 mb-0.5 cursor-pointer">Check-in</label>
@@ -54,7 +54,7 @@
                 </div>
 
                 <!-- Check-out -->
-                <div class="flex-1 px-4 py-1.5 flex items-center gap-3 w-full cursor-pointer" id="heroCheckOutBox">
+                <div class="hero-bar-item flex-1 px-4 py-1.5 flex items-center gap-3 w-full cursor-pointer" style="--bar-delay: 100ms;" id="heroCheckOutBox">
                     <span class="material-symbols-outlined text-stone-500 text-xl flex-shrink-0 pointer-events-none">calendar_month</span>
                     <div class="w-full min-w-0">
                         <label for="check_out" class="block text-[11px] font-bold text-stone-500 mb-0.5 cursor-pointer">Check-out</label>
@@ -63,7 +63,7 @@
                 </div>
 
                 <!-- Guests - Custom Premium Dropdown -->
-                <div class="flex-1 px-4 py-1.5 flex items-center gap-3 w-full relative z-50" id="heroGuestDropdown">
+                <div class="hero-bar-item flex-1 px-4 py-1.5 flex items-center gap-3 w-full relative z-50" style="--bar-delay: 160ms;" id="heroGuestDropdown">
                     <span class="material-symbols-outlined text-stone-500 text-xl flex-shrink-0 pointer-events-none">group</span>
                     <div class="w-full min-w-0">
                         <label for="heroGuestBtn" class="block text-[11px] font-bold text-stone-500 mb-0.5 cursor-pointer">Guests</label>
@@ -95,13 +95,13 @@
                 </div>
 
                 <!-- Button -->
-                <div class="p-1 w-full md:w-auto">
-                    <button type="submit" class="w-full md:w-auto bg-[#F68A1E] hover:bg-[#E57B10] text-white font-bold text-xs sm:text-sm px-8 py-3.5 rounded-2xl sm:rounded-full transition-all duration-300 shadow-md shadow-orange-500/25 hover:shadow-lg hover:scale-[1.02] active:scale-95 whitespace-nowrap">
+                <div class="hero-bar-item p-1 w-full md:w-auto" style="--bar-delay: 220ms;">
+                    <button type="submit" class="btn-premium-cta w-full md:w-auto bg-[#F68A1E] hover:bg-[#E57B10] text-white font-bold text-xs sm:text-sm px-8 py-3.5 rounded-2xl sm:rounded-full transition-all duration-300 shadow-md shadow-orange-500/25 hover:shadow-lg hover:scale-[1.02] active:scale-95 whitespace-nowrap">
                         Book Your Stay &rarr;
                     </button>
                 </div>
             </form>
-            <p class="relative z-10 text-center text-white/70 text-[11px] font-medium mt-2.5 hidden sm:block">Free cancellation • Instant confirmation • Best rate guarantee</p>
+            <p class="hero-trust relative z-10 text-center text-white/70 text-[11px] font-medium mt-2.5 hidden sm:block">Free cancellation • Instant confirmation • Best rate guarantee</p>
         </div>
 
     </div>
