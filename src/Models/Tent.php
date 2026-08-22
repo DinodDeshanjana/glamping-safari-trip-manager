@@ -48,11 +48,37 @@ class Tent extends Model
                        AND b.status IN (\'payment_verified\', \'confirmed\', \'checked_in\')
                        AND b.check_in <= CURDATE() AND b.check_out > CURDATE()
                      ORDER BY b.id DESC LIMIT 1) AS active_check_out,
+                    -- Next upcoming reservation (any non-cancelled booking with future check-in)
+                    (SELECT b.id FROM bookings b
+                     WHERE b.tent_id = t.id
+                       AND b.status NOT IN (\'cancelled\', \'completed\', \'checked_out\')
+                       AND b.check_in > CURDATE()
+                     ORDER BY b.check_in ASC LIMIT 1) AS next_booking_id,
+                    (SELECT b.booking_reference FROM bookings b
+                     WHERE b.tent_id = t.id
+                       AND b.status NOT IN (\'cancelled\', \'completed\', \'checked_out\')
+                       AND b.check_in > CURDATE()
+                     ORDER BY b.check_in ASC LIMIT 1) AS next_booking_reference,
+                    (SELECT b.status FROM bookings b
+                     WHERE b.tent_id = t.id
+                       AND b.status NOT IN (\'cancelled\', \'completed\', \'checked_out\')
+                       AND b.check_in > CURDATE()
+                     ORDER BY b.check_in ASC LIMIT 1) AS next_booking_status,
                     (SELECT b.check_in FROM bookings b
                      WHERE b.tent_id = t.id
-                       AND b.status IN (\'payment_verified\', \'confirmed\')
+                       AND b.status NOT IN (\'cancelled\', \'completed\', \'checked_out\')
                        AND b.check_in > CURDATE()
-                     ORDER BY b.check_in ASC LIMIT 1) AS next_booking_check_in
+                     ORDER BY b.check_in ASC LIMIT 1) AS next_booking_check_in,
+                    (SELECT b.check_out FROM bookings b
+                     WHERE b.tent_id = t.id
+                       AND b.status NOT IN (\'cancelled\', \'completed\', \'checked_out\')
+                       AND b.check_in > CURDATE()
+                     ORDER BY b.check_in ASC LIMIT 1) AS next_booking_check_out,
+                    (SELECT u.full_name FROM bookings b JOIN users u ON u.id = b.user_id
+                     WHERE b.tent_id = t.id
+                       AND b.status NOT IN (\'cancelled\', \'completed\', \'checked_out\')
+                       AND b.check_in > CURDATE()
+                     ORDER BY b.check_in ASC LIMIT 1) AS next_guest_name
              FROM tents t
              JOIN tent_types tt ON tt.id = t.tent_type_id
              ORDER BY t.tent_number ASC'

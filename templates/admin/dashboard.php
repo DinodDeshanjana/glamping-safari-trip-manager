@@ -353,12 +353,21 @@ $pendingSlipsCount = is_array($pendingSlips ?? null) ? count($pendingSlips) : 0;
                         <p class="text-sm text-slate-500 font-medium">Real-time status of all 8 physical safari suites, guest capacities &amp; active stays</p>
                     </div>
                 </div>
+                <?php
+                $reservedCount = 0;
+                foreach ($physicalTents as $pt) {
+                    if ($pt['status'] === 'available' && !empty($pt['next_booking_id'])) $reservedCount++;
+                }
+                ?>
                 <div class="flex flex-wrap items-center gap-2 sm:gap-3">
                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80 shadow-sm">
-                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Available (<?= $availableTents ?>)
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Available (<?= max(0, $availableTents - $reservedCount) ?>)
                     </span>
                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA] shadow-sm">
                         <span class="w-2 h-2 rounded-full bg-[#F68A1E]"></span> Occupied (<?= $occupiedTents ?>)
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200 shadow-sm">
+                        <span class="w-2 h-2 rounded-full bg-amber-500"></span> Reserved (<?= $reservedCount ?>)
                     </span>
                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200 shadow-sm">
                         <span class="w-2 h-2 rounded-full bg-slate-400"></span> Maintenance (<?= $maintenanceTents ?>)
@@ -369,15 +378,24 @@ $pendingSlipsCount = is_array($pendingSlips ?? null) ? count($pendingSlips) : 0;
                 </div>
             </div>
 
+            <?php if ($reservedCount > 0): ?>
+            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 flex items-start gap-2.5 text-xs">
+                <span class="material-symbols-outlined text-amber-600 text-[18px]">info</span>
+                <p class="text-amber-800 leading-relaxed"><span class="font-bold">PMS Notice:</span> <?= $reservedCount ?> tent<?= $reservedCount >1?'s':'' ?> appear Available today but are <span class="font-bold">Reserved</span> for upcoming dates (see amber cards below). Customer search & booking Step 1 now block those date ranges.</p>
+            </div>
+            <?php endif; ?>
+
             <!-- Balanced 4-Column Compact Grid -->
             <div data-reveal-group class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <?php $tentIdx = 0; foreach ($physicalTents as $tent): ?>
                     <?php
-                    $isOccupied = $tent['status'] === 'occupied';
-                    $isAvailable = $tent['status'] === 'available';
+                    $isActiveOccupied = !empty($tent['active_booking_id']);
+                    $isOccupied = $tent['status'] === 'occupied' || $isActiveOccupied;
+                    $isReserved = !$isActiveOccupied && !empty($tent['next_booking_id']);
+                    $isAvailable = $tent['status'] === 'available' && !$isReserved;
                     $isMaintenance = $tent['status'] === 'maintenance';
                     ?>
-                    <div data-reveal data-reveal-delay="<?= ($tentIdx++ * 70) ?>" class="bg-white hover:bg-[#FFFBF5]/70 rounded-2xl p-4 border <?= $isOccupied ? 'border-[#FED7AA] bg-[#FFF7ED]/25' : ($isAvailable ? 'border-[#E2E8F0] hover:border-emerald-200' : 'border-slate-200 bg-slate-50/75') ?> shadow-sm hover:shadow-md transition-all duration-200 space-y-3">
+                    <div data-reveal data-reveal-delay="<?= ($tentIdx++ * 70) ?>" class="bg-white hover:bg-[#FFFBF5]/70 rounded-2xl p-4 border <?= $isReserved ? 'border-amber-200 bg-amber-50/20' : ($isOccupied ? 'border-[#FED7AA] bg-[#FFF7ED]/25' : ($isAvailable ? 'border-[#E2E8F0] hover:border-emerald-200' : 'border-slate-200 bg-slate-50/75')) ?> shadow-sm hover:shadow-md transition-all duration-200 space-y-3">
                         
                         <!-- 1. Header: Unit Chip, Category & Status Pill -->
                         <div class="flex items-start justify-between gap-2">
@@ -396,7 +414,11 @@ $pendingSlipsCount = is_array($pendingSlips ?? null) ? count($pendingSlips) : 0;
                             </div>
                             
                             <!-- Status Badge -->
-                            <?php if ($isAvailable): ?>
+                            <?php if ($isReserved): ?>
+                                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200 shrink-0">
+                                    Reserved
+                                </span>
+                            <?php elseif ($isAvailable): ?>
                                 <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
                                     Available
                                 </span>
@@ -434,39 +456,45 @@ $pendingSlipsCount = is_array($pendingSlips ?? null) ? count($pendingSlips) : 0;
                         </div>
 
                         <!-- 3. Clean Operational Status & Action Bar -->
-                        <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs">
-                            <?php if ($isOccupied && !empty($tent['active_booking_reference'])): ?>
-                                <div class="min-w-0 pr-2">
+                        <div class="pt-2.5 border-t <?= $isReserved ? 'border-amber-100' : 'border-slate-100' ?> flex flex-col gap-1.5 text-xs">
+                            <?php if ($isActiveOccupied && !empty($tent['active_booking_reference'])): ?>
+                                <div class="flex items-center justify-between">
                                     <a href="<?= url('/booking/' . (int) $tent['active_booking_id']) ?>" class="font-mono font-bold text-[#C2410C] hover:underline truncate block text-xs" title="Booking #<?= e($tent['active_booking_reference']) ?>">
                                         #<?= e($tent['active_booking_reference']) ?>
                                     </a>
+                                    <a href="<?= url('/booking/' . (int) $tent['active_booking_id']) ?>" class="px-2.5 py-1 bg-[#F68A1E] hover:bg-[#E57B10] text-white font-bold text-xs rounded-lg shadow-sm transition-all whitespace-nowrap">
+                                        View Stay
+                                    </a>
                                 </div>
-                                <a href="<?= url('/booking/' . (int) $tent['active_booking_id']) ?>" class="px-2.5 py-1 bg-[#F68A1E] hover:bg-[#E57B10] text-white font-bold text-xs rounded-lg shadow-sm transition-all whitespace-nowrap">
-                                    View Stay
-                                </a>
-                            <?php elseif ($isOccupied): ?>
-                                <div class="min-w-0 pr-2">
-                                    <span class="text-xs font-bold text-[#C2410C]">In-House Stay</span>
+                            <?php elseif ($isReserved): ?>
+                                <div class="bg-amber-50 border border-amber-200 rounded-xl px-2.5 py-2">
+                                    <div class="font-mono font-bold text-amber-700 text-xs"><?= e($tent['next_booking_reference']) ?> · <?= e($tent['next_booking_status']) ?></div>
+                                    <div class="text-[11px] text-slate-600"><?= e(format_date($tent['next_booking_check_in'])) ?> → <?= e(format_date($tent['next_booking_check_out'])) ?> · Not available for these dates</div>
+                                    <a href="<?= url('/booking/' . (int) $tent['next_booking_id']) ?>" class="mt-1 inline-flex px-2.5 py-1 bg-white border border-amber-200 text-amber-700 font-bold text-xs rounded-lg">View Booking</a>
                                 </div>
-                                <a href="<?= url('/admin/tents/' . (int) $tent['id'] . '/edit') ?>" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-lg transition-all whitespace-nowrap">
-                                    Manage
-                                </a>
                             <?php elseif ($isAvailable): ?>
-                                <div class="min-w-0 pr-2">
+                                <div class="flex items-center justify-between">
                                     <span class="text-xs font-bold text-emerald-700 flex items-center gap-1.5">
                                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Ready for Arrival
                                     </span>
+                                    <a href="<?= url('/admin/tents/' . (int) $tent['id'] . '/edit') ?>" class="px-2.5 py-1 bg-slate-50 hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] border border-slate-200 hover:border-[#FED7AA] font-bold text-xs rounded-lg transition-all whitespace-nowrap">
+                                        Manage
+                                    </a>
                                 </div>
-                                <a href="<?= url('/admin/tents/' . (int) $tent['id'] . '/edit') ?>" class="px-2.5 py-1 bg-slate-50 hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] border border-slate-200 hover:border-[#FED7AA] font-bold text-xs rounded-lg transition-all whitespace-nowrap">
-                                    Manage
-                                </a>
+                            <?php elseif ($isOccupied): ?>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold text-[#C2410C]">In-House Stay</span>
+                                    <a href="<?= url('/admin/tents/' . (int) $tent['id'] . '/edit') ?>" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-lg transition-all whitespace-nowrap">
+                                        Manage
+                                    </a>
+                                </div>
                             <?php else: ?>
-                                <div class="min-w-0 pr-2">
+                                <div class="flex items-center justify-between">
                                     <span class="text-xs font-bold text-slate-500">Out of Service</span>
+                                    <a href="<?= url('/admin/tents/' . (int) $tent['id'] . '/edit') ?>" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-lg transition-all whitespace-nowrap">
+                                        Manage
+                                    </a>
                                 </div>
-                                <a href="<?= url('/admin/tents/' . (int) $tent['id'] . '/edit') ?>" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-lg transition-all whitespace-nowrap">
-                                    Manage
-                                </a>
                             <?php endif; ?>
                         </div>
 

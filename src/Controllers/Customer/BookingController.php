@@ -272,9 +272,34 @@ class BookingController extends Controller
         $tentsOfType = [];
 
         if ($checkIn !== '' && $checkOut !== '' && $checkIn < $checkOut) {
-            $types = $engine->getAvailableTentTypes($checkIn, $checkOut, null, $bookingId);
+            // True availability for the date range – do NOT exclude current booking.
+            // Excluding the draft booking would make a fully-booked tent type (e.g. Deluxe
+            // with 2 physical tents both booked for 2026-08-22→24) falsely appear with
+            // `available_tents = 1` (own tent), which is the bug reported.
+            $types = $engine->getAvailableTentTypes($checkIn, $checkOut, $guests > 0 ? $guests : null, null);
+
             if ($selectedType > 0) {
+                // Keep own tent selectable when editing the same booking.
                 $tentsOfType = $engine->getAvailableTentsOfType($selectedType, $checkIn, $checkOut, $bookingId);
+
+                // If the user's current selection's tent-type is fully booked, it will be
+                // absent from $types (correct for a *new* search), but we must still
+                // show it as "Selected Suite" when editing. Inject it with its real rate.
+                $typeIds = array_column($types, 'id');
+                if (!in_array($selectedType, $typeIds, true)) {
+                    $currentTent = $current ? Tent::find((int) $current['tent_id']) : null;
+                    $currentTypeId = $currentTent ? (int) $currentTent['tent_type_id'] : 0;
+                    if ($currentTypeId === $selectedType && $engine->isTentAvailable((int) $current['tent_id'], $checkIn, $checkOut, $bookingId)) {
+                        $type = TentType::find($selectedType);
+                        if ($type && ($guests === 0 || (int) $type['capacity'] >= $guests)) {
+                            $rates = (new PricingEngine())->nightlyRates($selectedType, $checkIn, $checkOut);
+                            $type['available_tents'] = 1;
+                            $type['min_nightly_rate'] = $rates === [] ? (float) $type['base_price_per_night'] : min($rates);
+                            $types[] = $type;
+                            usort($types, fn (array $a, array $b) => $a['min_nightly_rate'] <=> $b['min_nightly_rate']);
+                        }
+                    }
+                }
             }
         }
 
@@ -307,6 +332,14 @@ class BookingController extends Controller
             }
 
             $existing = $this->sessionBookingId() ? Booking::find($this->sessionBookingId()) : null;
+            $excludeId = $existing ? (int) $existing['id'] : null;
+
+            // Re-validate tent availability for the selected dates (prevents double-booking via
+            // concurrent requests, stale availability lists, or manual POST tampering)
+            $engine = new AvailabilityEngine();
+            if (!$engine->isTentAvailable($tentId, $checkIn, $checkOut, $excludeId)) {
+                throw new \DomainException('Sorry, Tent ' . $tent['tent_number'] . ' is no longer available for ' . format_date($checkIn) . ' → ' . format_date($checkOut) . '. Please choose another tent or dates. Availability is also reflected on the Front Office Tent PMS board.');
+            }
 
             if ($existing && $existing['status'] !== 'cancelled') {
                 Booking::update((int) $existing['id'], [

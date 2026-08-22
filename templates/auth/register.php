@@ -76,10 +76,20 @@ include __DIR__ . '/../layouts/header.php';
 
                 <!-- Flash Errors (if any) -->
                 <?php if (has_flash('error')): ?>
-                    <div class="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-center gap-2.5">
+                    <?php foreach (flash('error') as $msg): ?>
+                    <div class="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-center gap-2.5 mb-2">
                         <span class="material-symbols-outlined text-[18px]">error</span>
-                        <span><?= e(get_flash('error')) ?></span>
+                        <span><?= e($msg) ?></span>
                     </div>
+                    <?php endforeach; ?>
+                <?php endif; ?>
+                <?php if (has_flash('success')): ?>
+                    <?php foreach (flash('success') as $msg): ?>
+                    <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold flex items-center gap-2.5 mb-2">
+                        <span class="material-symbols-outlined text-[18px]">check_circle</span>
+                        <span><?= e($msg) ?></span>
+                    </div>
+                    <?php endforeach; ?>
                 <?php endif; ?>
 
                 <!-- Form -->

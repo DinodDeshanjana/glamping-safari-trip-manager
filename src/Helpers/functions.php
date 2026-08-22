@@ -140,6 +140,29 @@ function has_flash(string $type): bool
     return !empty($_SESSION['flash'][$type]);
 }
 
+/**
+ * Returns the first flash message for a type (and clears the queue).
+ * Provided for legacy templates that call get_flash() – e.g. auth/login.php:76, auth/register.php:81.
+ * Use flash() when you need all messages.
+ */
+function get_flash(string $type): string
+{
+    $messages = flash($type);
+
+    return $messages[0] ?? '';
+}
+
+/**
+ * Returns all flash messages for a type as a single string joined by line breaks.
+ * Useful when multiple validation errors were queued (AuthController::register).
+ */
+function get_all_flash(string $type, string $separator = "\n"): string
+{
+    $messages = flash($type);
+
+    return implode($separator, $messages);
+}
+
 /* ---------------------------------------------------------------------
  | Auth helpers
  | --------------------------------------------------------------------- */

@@ -51,6 +51,10 @@ class BookingService
             throw new \DomainException('Selected tent does not exist.');
         }
 
+        if ((string) $tent['status'] === 'maintenance') {
+            throw new \DomainException('Selected tent is currently under maintenance and cannot be booked.');
+        }
+
         $type = TentType::find((int) $tent['tent_type_id']);
 
         if ($guests < 1 || $guests > (int) $type['capacity']) {
@@ -59,6 +63,10 @@ class BookingService
 
         if ($checkIn >= $checkOut) {
             throw new \DomainException('Check-out date must be after check-in date.');
+        }
+
+        if (!$this->availability->isTentAvailable($tentId, $checkIn, $checkOut)) {
+            throw new \DomainException('Sorry, Tent ' . $tent['tent_number'] . ' is no longer available for ' . format_date($checkIn) . ' → ' . format_date($checkOut) . '. It is already reserved for those dates – please choose another tent or dates.');
         }
 
         $reference = 'BK' . date('Ymd') . strtoupper(substr(bin2hex(random_bytes(3)), 0, 4));
