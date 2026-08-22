@@ -127,7 +127,7 @@ include __DIR__ . '/../../layouts/header.php';
             
             <!-- Today's Check-ins -->
             <div data-reveal data-reveal-delay="100" class="bg-white rounded-3xl shadow-[0_8px_30px_rgba(15,23,42,0.03)] border border-[#E2E8F0] overflow-hidden hover:shadow-md transition-shadow">
-                <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-linear-to-r from-emerald-50/50 to-white">
+                <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-emerald-50/50 to-white">
                     <div class="flex items-center gap-2.5">
                         <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
                         <h3 class="font-black text-sm text-[#0F172A]">Today's Scheduled Check-ins</h3>
@@ -186,7 +186,7 @@ include __DIR__ . '/../../layouts/header.php';
 
             <!-- Today's Check-outs -->
             <div data-reveal data-reveal-delay="150" class="bg-white rounded-3xl shadow-[0_8px_30px_rgba(15,23,42,0.03)] border border-[#E2E8F0] overflow-hidden hover:shadow-md transition-shadow">
-                <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-linear-to-r from-orange-50/50 to-white">
+                <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-orange-50/50 to-white">
                     <div class="flex items-center gap-2.5">
                         <span class="w-3 h-3 rounded-full bg-[#F68A1E]"></span>
                         <h3 class="font-black text-sm text-[#0F172A]">Today's Scheduled Departures</h3>

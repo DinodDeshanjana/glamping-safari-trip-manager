@@ -22,7 +22,22 @@ final class RoleMiddleware
 
         if ($role === null || !in_array($role, $roles, true)) {
             set_flash('error', 'You do not have permission to access that area.');
-            redirect_to('/dashboard');
+            // Redirect staff to their own home instead of generic customer dashboard
+            switch ($role) {
+                case 'Front Office Officer':
+                    $home = '/staff/front_office';
+                    break;
+                case 'Safari Manager':
+                    $home = '/staff/safari_manager';
+                    break;
+                case 'Finance Officer':
+                    $home = '/staff/finance';
+                    break;
+                default:
+                    $home = '/dashboard';
+                    break;
+            }
+            redirect_to($home);
         }
     }
 

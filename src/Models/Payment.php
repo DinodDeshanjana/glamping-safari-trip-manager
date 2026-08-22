@@ -241,7 +241,7 @@ class Payment extends Model
     /**
      * Get verified revenue for the last N months formatted chronologically.
      *
-     * @return array<int, array{month: string, label: string, full_label: string, total: float}>
+     * @return array<int, array{month: string, label: string, full_label: string, total: float, payment_count: int}>
      */
     public static function monthlyVerifiedRevenue(int $months = 6): array
     {
@@ -263,7 +263,10 @@ class Payment extends Model
 
         $revenueMap = [];
         foreach ($rows as $row) {
-            $revenueMap[$row['month']] = (float) $row['total'];
+            $revenueMap[$row['month']] = [
+                'total' => (float) $row['total'],
+                'payment_count' => (int) $row['payment_count'],
+            ];
         }
 
         $series = [];
@@ -274,7 +277,8 @@ class Payment extends Model
                 'month' => $monthKey,
                 'label' => date('M', $monthTime),
                 'full_label' => date('M Y', $monthTime),
-                'total' => $revenueMap[$monthKey] ?? 0.0,
+                'total' => $revenueMap[$monthKey]['total'] ?? 0.0,
+                'payment_count' => $revenueMap[$monthKey]['payment_count'] ?? 0,
             ];
         }
 
