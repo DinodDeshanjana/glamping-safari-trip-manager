@@ -19,7 +19,7 @@ $isStaffArea = $isStaffUser && !$isPublicGuestPage;
     <div class="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2">
         <div class="flex items-center gap-2">
             <span class="w-2 h-2 rounded-full bg-[#F68A1E]"></span>
-            <span class="font-bold text-[#0F172A]">Yala Green Trails</span>
+            <span class="font-bold text-[#0F172A]">Yala Glamping</span>
             <span class="text-slate-300">&bull;</span>
             <span><?= e($role ?? 'Staff') ?> Portal</span>
         </div>
@@ -42,7 +42,7 @@ $isStaffArea = $isStaffUser && !$isPublicGuestPage;
             <div class="flex flex-col gap-5">
                 <div class="text-xl sm:text-2xl font-extrabold text-white tracking-tight font-display flex items-center gap-2">
                     <span class="w-2.5 h-2.5 rounded-full bg-[#F68A1E]"></span>
-                    <span>Yala Green Trails</span>
+                    <span>Yala Glamping</span>
                 </div>
                 <p class="text-xs sm:text-sm text-stone-400 leading-relaxed max-w-sm">
                     Sri Lanka's premier luxury glamping and wildlife safari management service in Yala National Park.
@@ -101,7 +101,7 @@ $isStaffArea = $isStaffUser && !$isPublicGuestPage;
                     </div>
                     <div class="flex items-center gap-2.5 text-stone-300/90 text-xs sm:text-sm">
                         <span class="material-symbols-outlined text-[#F68A1E] text-lg">mail</span>
-                        <a href="mailto:hello@yalagreentrails.com" class="hover:text-white transition-colors">hello@yalagreentrails.com</a>
+                        <a href="mailto:hello@yalaglamping.com" class="hover:text-white transition-colors">hello@yalaglamping.com</a>
                     </div>
                 </div>
             </div>
@@ -109,7 +109,7 @@ $isStaffArea = $isStaffUser && !$isPublicGuestPage;
 
         <!-- Bottom Bar -->
         <div class="pt-8 border-t border-white/10 flex flex-col sm:flex-row justify-between items-center gap-3">
-            <p class="text-xs text-stone-400">&copy; <?= date('Y') ?> Yala Green Trails. All rights reserved.</p>
+            <p class="text-xs text-stone-400">&copy; <?= date('Y') ?> Yala Glamping. All rights reserved.</p>
             <div class="flex items-center gap-2 text-xs text-stone-400">
                 <span class="w-1.5 h-1.5 rounded-full bg-[#F68A1E]"></span>
                 <span>Designed for Adventure</span>

@@ -18,26 +18,26 @@ $slipIsImage = static function (array $p): bool {
         <!-- Header Strip -->
         <div data-reveal class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-3xl shadow-[0_8px_30px_rgba(15,23,42,0.03)] border border-[#E2E8F0] hover:shadow-md transition-shadow">
             <div class="flex items-center gap-3.5">
-                <div class="w-12 h-12 rounded-2xl bg-[#FFF7ED] text-[#F68A1E] border border-[#FED7AA]/60 flex items-center justify-center shadow-sm shrink-0">
-                    <span class="material-symbols-outlined text-[26px]">account_balance_wallet</span>
+                <div class="w-13 h-13 rounded-2xl bg-[#FFF7ED] text-[#F68A1E] border border-[#FED7AA]/60 flex items-center justify-center shadow-sm shrink-0">
+                    <span class="material-symbols-outlined text-[28px]">account_balance_wallet</span>
                 </div>
                 <div>
-                    <h1 class="text-xl sm:text-2xl font-black text-[#0F172A] font-display">Finance &amp; Revenue Operations</h1>
-                    <p class="text-sm text-slate-500 font-medium">Verify bank slips, audit cashflows, and manage guest payments</p>
+                    <h1 class="text-2xl sm:text-3xl font-black text-[#0F172A] font-display tracking-tight leading-tight">Finance &amp; Revenue Operations</h1>
+                    <p class="text-sm sm:text-base text-slate-500 font-medium mt-0.5">Verify bank slips, audit cashflows, and manage guest payments</p>
                 </div>
             </div>
 
             <div class="flex flex-wrap items-center gap-2.5">
-                <a href="<?= url('/staff/finance/pending') ?>" class="inline-flex items-center gap-1.5 bg-[#F68A1E] hover:bg-[#E57B10] text-white font-bold text-xs px-5 py-2.5 rounded-full shadow-md shadow-orange-500/20 hover:scale-105 active:scale-95 transition-all">
-                    <span class="material-symbols-outlined text-[16px]">receipt_long</span>
+                <a href="<?= url('/staff/finance/pending') ?>" class="inline-flex items-center gap-1.5 bg-[#F68A1E] hover:bg-[#E57B10] text-white font-bold text-sm px-5 py-2.5 rounded-full shadow-md shadow-orange-500/20 hover:scale-105 active:scale-95 transition-all">
+                    <span class="material-symbols-outlined text-[18px]">receipt_long</span>
                     <span>Verify Slips (<?= (int) $pendingCount ?>)</span>
                 </a>
-                <a href="<?= url('/staff/finance/payments') ?>" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] border border-[#E2E8F0] hover:border-[#FED7AA] font-bold text-xs transition-all shadow-xs">
-                    <span class="material-symbols-outlined text-[16px]">history</span>
+                <a href="<?= url('/staff/finance/payments') ?>" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-white hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] border border-[#E2E8F0] hover:border-[#FED7AA] font-bold text-sm transition-all shadow-xs">
+                    <span class="material-symbols-outlined text-[18px]">history</span>
                     <span>Payment History</span>
                 </a>
-                <a href="<?= url('/staff/finance/reports') ?>" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#0F172A] hover:bg-[#1E293B] text-white font-bold text-xs transition-all shadow-sm">
-                    <span class="material-symbols-outlined text-[16px]">monitoring</span>
+                <a href="<?= url('/staff/finance/reports') ?>" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#0F172A] hover:bg-[#1E293B] text-white font-bold text-sm transition-all shadow-sm">
+                    <span class="material-symbols-outlined text-[18px]">monitoring</span>
                     <span>Revenue Reports</span>
                 </a>
             </div>

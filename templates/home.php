@@ -501,7 +501,7 @@
             </h2>
             <div class="w-10 h-1 rounded-full bg-[#F68A1E] mb-6"></div>
             <p class="text-stone-600 text-sm sm:text-[15.5px] leading-relaxed mb-5">
-                Born out of a deep love for Sri Lanka's pristine wilderness, Yala Green Trails was founded on the belief that experiencing nature shouldn't mean compromising on comfort. We've created a sanctuary where luxury eco-tourism meets passionate wildlife conservation.
+                Born out of a deep love for Sri Lanka's pristine wilderness, Yala Glamping was founded on the belief that experiencing nature shouldn't mean compromising on comfort. We've created a sanctuary where luxury eco-tourism meets passionate wildlife conservation.
             </p>
             <p class="text-stone-600 text-sm sm:text-[15.5px] leading-relaxed mb-8">
                 Every aspect of our glamping experience is designed to minimize our environmental footprint while maximizing your connection to the natural world. From solar-powered amenities to supporting local wildlife preservation efforts, your stay with us helps protect Yala for generations to come.
@@ -533,7 +533,7 @@
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
         <!-- Form -->
         <div data-reveal="left" class="bg-[#FAFAF8] rounded-3xl p-7 sm:p-10 border border-stone-200/80 shadow-sm">
-            <form class="flex flex-col gap-5" onsubmit="event.preventDefault(); alert('Thank you for contacting Yala Green Trails! We will get in touch shortly.');">
+            <form class="flex flex-col gap-5" onsubmit="event.preventDefault(); alert('Thank you for contacting Yala Glamping! We will get in touch shortly.');">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <div>
                         <label class="block text-xs font-bold text-stone-700 mb-1.5" for="firstName">First Name</label>
