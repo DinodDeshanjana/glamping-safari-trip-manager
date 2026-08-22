@@ -78,7 +78,7 @@ class FrontOfficeController extends Controller
     {
         $booking = $this->findBooking($id);
 
-        if (!in_array($booking['status'], ['checked_in', 'checked_out'], true)) {
+        if (!in_array($booking['status'], ['checked_in', 'checked_out', 'completed'], true)) {
             set_flash('error', 'This booking has not been checked in.');
             $this->redirect('/staff/front_office');
         }
@@ -106,8 +106,10 @@ class FrontOfficeController extends Controller
 
         $taxRate = (float) settings('tax_rate', 0);
         $tax = round((float) $booking['total_amount'] * $taxRate / 100, 2);
+        $invoiceNumber = Invoice::nextNumberForDate(date('Y-m-d'));
 
-        $invoiceNumber = 'INV-' . str_replace('-', '', date('Y-m-d')) . '-' . str_pad((string) (Invoice::count() + 1), 3, '0', STR_PAD_LEFT);
+        $isZeroBalance = (float) $booking['balance_amount'] <= 0;
+        $invoiceStatus = $isZeroBalance ? 'paid' : 'issued';
 
         $existingInvoice = Invoice::forBooking($id);
 
@@ -118,16 +120,31 @@ class FrontOfficeController extends Controller
                 'invoice_date' => date('Y-m-d'),
                 'total_amount' => (float) $booking['total_amount'],
                 'tax_amount' => $tax,
-                'status' => 'issued',
+                'status' => $invoiceStatus,
+            ]);
+        } else {
+            Invoice::update((int) $existingInvoice['id'], [
+                'status' => $invoiceStatus,
             ]);
         }
 
-        Booking::update($id, ['status' => 'checked_out']);
+        $newBookingStatus = $isZeroBalance ? 'completed' : 'checked_out';
+        Booking::update($id, ['status' => $newBookingStatus]);
         Tent::update((int) $booking['tent_id'], ['status' => 'available']);
 
-        NotificationService::notifyUser((int) $booking['user_id'], 'booking_checked_out', 'You have been checked out. Thank you for staying with us.', $id);
+        NotificationService::notifyUser(
+            (int) $booking['user_id'],
+            'booking_checked_out',
+            'You have been checked out from Tent ' . ($booking['tent_number'] ?? '') . '. Thank you for staying with us.',
+            $id
+        );
 
-        set_flash('success', 'Guest checked out. Invoice generated.');
+        if ($isZeroBalance) {
+            set_flash('success', 'Guest checked out. Paid in Full Tax Invoice generated.');
+        } else {
+            set_flash('success', 'Guest checked out. Please record the final balance settlement below.');
+        }
+
         $this->redirect('/staff/front_office/check_out/' . $id);
     }
 
@@ -136,14 +153,16 @@ class FrontOfficeController extends Controller
         $this->requireCsrf();
         $booking = $this->findBooking($id);
 
-        if ($booking['status'] !== 'checked_out') {
-            set_flash('error', 'The booking must be checked out before recording the balance.');
-            $this->redirect('/staff/front_office');
+        if (!in_array($booking['status'], ['checked_out', 'checked_in'], true)) {
+            set_flash('error', 'The booking must be checked out before recording the final balance.');
+            $this->redirect('/staff/front_office/check_out/' . $id);
         }
 
-        if ((float) $booking['balance_amount'] <= 0) {
-            set_flash('success', 'There is no outstanding balance.');
-            $this->redirect('/staff/front_office');
+        $balanceDue = (float) $booking['balance_amount'];
+
+        if ($balanceDue <= 0) {
+            set_flash('success', 'There is no outstanding balance for this booking.');
+            $this->redirect('/staff/front_office/check_out/' . $id);
         }
 
         $method = (string) ($_POST['payment_method'] ?? 'cash');
@@ -152,7 +171,7 @@ class FrontOfficeController extends Controller
         Payment::create([
             'booking_id' => $id,
             'payment_type' => 'balance',
-            'amount' => (float) $booking['balance_amount'],
+            'amount' => $balanceDue,
             'payment_method' => $method,
             'payment_date' => date('Y-m-d'),
             'status' => 'verified',
@@ -163,8 +182,35 @@ class FrontOfficeController extends Controller
             'status' => 'completed',
         ]);
 
-        set_flash('success', 'Balance payment of ' . lkr($booking['balance_amount']) . ' recorded. Booking completed.');
-        $this->redirect('/staff/front_office');
+        $existingInvoice = Invoice::forBooking($id);
+        if ($existingInvoice) {
+            Invoice::update((int) $existingInvoice['id'], [
+                'status' => 'paid',
+            ]);
+        } else {
+            $taxRate = (float) settings('tax_rate', 0);
+            $tax = round((float) $booking['total_amount'] * $taxRate / 100, 2);
+            $invoiceNumber = Invoice::nextNumberForDate(date('Y-m-d'));
+
+            Invoice::create([
+                'booking_id' => $id,
+                'invoice_number' => $invoiceNumber,
+                'invoice_date' => date('Y-m-d'),
+                'total_amount' => (float) $booking['total_amount'],
+                'tax_amount' => $tax,
+                'status' => 'paid',
+            ]);
+        }
+
+        NotificationService::notifyUser(
+            (int) $booking['user_id'],
+            'payment_received',
+            'Final balance payment of ' . lkr($balanceDue) . ' received. Your official Tax Invoice is ready.',
+            $id
+        );
+
+        set_flash('success', 'Final settlement of ' . lkr($balanceDue) . ' received. Official Tax Invoice marked Paid in Full.');
+        $this->redirect('/staff/front_office/check_out/' . $id);
     }
 
     public function invoice(int $id): void
@@ -385,11 +431,17 @@ class FrontOfficeController extends Controller
     public function search(): void
     {
         $query = trim((string) ($_GET['q'] ?? ''));
-        $results = $query === '' ? [] : Booking::search($query);
+        $statusFilter = trim((string) ($_GET['status'] ?? ''));
+        $results = Booking::search($query, 40);
+
+        if ($statusFilter !== '') {
+            $results = array_values(array_filter($results, static fn (array $b): bool => $b['status'] === $statusFilter));
+        }
 
         $this->view('staff/front_office/search', [
             'pageTitle' => 'Search Bookings',
             'query' => $query,
+            'statusFilter' => $statusFilter,
             'results' => $results,
         ]);
     }

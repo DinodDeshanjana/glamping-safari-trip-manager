@@ -282,9 +282,24 @@ class Booking extends Model
         );
     }
 
-    public static function search(string $query): array
+    public static function search(string $query, int $limit = 50): array
     {
-        $like = '%' . $query . '%';
+        $trimmed = trim($query);
+
+        if ($trimmed === '') {
+            return static::db()->fetchAll(
+                'SELECT b.*, u.full_name, u.email, u.phone,
+                        t.tent_number, tt.name AS tent_type_name
+                 FROM bookings b
+                 JOIN users u ON u.id = b.user_id
+                 JOIN tents t ON t.id = b.tent_id
+                 JOIN tent_types tt ON tt.id = t.tent_type_id
+                 ORDER BY b.id DESC
+                 LIMIT ' . (int) $limit
+            );
+        }
+
+        $like = '%' . $trimmed . '%';
 
         return static::db()->fetchAll(
             'SELECT b.*, u.full_name, u.email, u.phone,
@@ -297,9 +312,10 @@ class Booking extends Model
                 OR u.full_name LIKE ?
                 OR u.email LIKE ?
                 OR u.phone LIKE ?
-             ORDER BY b.created_at DESC
-             LIMIT 50',
-            [$like, $like, $like, $like]
+                OR t.tent_number LIKE ?
+             ORDER BY b.id DESC
+             LIMIT ' . (int) $limit,
+            [$like, $like, $like, $like, $like]
         );
     }
 

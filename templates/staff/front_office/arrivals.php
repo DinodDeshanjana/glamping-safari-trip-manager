@@ -55,7 +55,7 @@ include __DIR__ . '/../../layouts/header.php';
 
         <!-- Arrivals Table Card -->
         <div data-reveal data-reveal-delay="100" class="bg-white rounded-3xl shadow-[0_12px_40px_rgba(15,23,42,0.03)] border border-[#E2E8F0] overflow-hidden hover:shadow-md transition-shadow">
-            <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-linear-to-r from-emerald-50/40 to-white">
+            <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-emerald-50/40 to-white">
                 <div class="flex items-center gap-2.5">
                     <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
                     <h3 class="font-black text-sm text-[#0F172A]">
