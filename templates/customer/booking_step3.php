@@ -1,132 +1,272 @@
 <?php include __DIR__ . '/../layouts/header.php'; ?>
 
-<div class="max-w-4xl mx-auto px-4 py-10">
-    <div class="mb-6">
-        <h1 class="text-2xl font-bold text-safari-800">Step 3 - Choose Your Meal Plan</h1>
-        <div class="flex items-center gap-1 text-xs mt-3 text-stone-500">
-            <a href="<?= url('/booking/step1') ?>" class="bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full">1 Tent &#10003;</a>
-            <span class="px-1">&#8594;</span>
-            <a href="<?= url('/booking/step2') ?>" class="bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full">2 Safari &#10003;</a>
-            <span class="px-1">&#8594;</span>
-            <span class="bg-safari-600 text-white px-3 py-1 rounded-full">3 Meals</span>
-            <span class="px-1">&#8594;</span>
-            <span class="bg-stone-200 px-3 py-1 rounded-full">4 Guests</span>
-            <span class="px-1">&#8594;</span>
-            <span class="bg-stone-200 px-3 py-1 rounded-full">5 Review</span>
-            <span class="px-1">&#8594;</span>
-            <span class="bg-stone-200 px-3 py-1 rounded-full">6 Pay</span>
-            <span class="px-1">&#8594;</span>
-            <span class="bg-stone-200 px-3 py-1 rounded-full">7 Done</span>
+<?php
+$plans = $mealPlans ?? $plans ?? [];
+?>
+
+<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+
+    <!-- Stepper Navigation -->
+    <?php
+    $activeStep = 3;
+    include __DIR__ . '/_booking_stepper.php';
+    ?>
+
+    <!-- Header & Trip Context -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 sm:mb-8">
+        <div>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF7ED] border border-[#FED7AA] text-[#C2410C] text-xs font-extrabold uppercase tracking-wider mb-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#F68A1E] animate-pulse"></span> Step 3 of 7 &bull; Bush Dining &amp; Meals
+            </span>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-[#0F172A] font-display tracking-tight leading-tight">
+                Select Your Bush Dining &amp; Meal Plans
+            </h1>
+            <p class="text-xs sm:text-sm text-stone-500 font-medium mt-1">
+                Gourmet organic wilderness cuisine prepared fresh daily by our camp culinary team.
+            </p>
         </div>
-        <p class="text-sm text-stone-500 mt-3">
-            Booking <?= e($booking['booking_reference']) ?> - stay from <?= e(format_date($booking['check_in'])) ?> to
-            <?= e(format_date($booking['check_out'])) ?> (<?= nights_between($booking['check_in'], $booking['check_out']) ?> nights).
-        </p>
+
+        <div class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-stone-100 border border-stone-200/80 text-stone-800 text-xs font-semibold shadow-sm shrink-0">
+            <span class="material-symbols-outlined text-[#F68A1E] text-[18px]">calendar_today</span>
+            <span>Stay: <?= e(format_date($booking['check_in'])) ?> &rarr; <?= e(format_date($booking['check_out'])) ?></span>
+        </div>
     </div>
 
-    <div class="bg-white rounded-xl shadow border border-stone-200 p-6">
-        <h2 class="font-bold text-safari-800 mb-4">🍛 Meal Plans</h2>
+    <!-- Active Meals In This Booking -->
+    <?php if (!empty($meals)): ?>
+        <div class="bg-white rounded-[28px] shadow-sm border border-emerald-200/80 p-6 sm:p-7 mb-8 bg-emerald-50/20">
+            <div class="flex items-center justify-between gap-4 mb-4">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-xl bg-emerald-100 border border-emerald-200 text-emerald-800 flex items-center justify-center font-bold">
+                        <span class="material-symbols-outlined text-[18px]">done_all</span>
+                    </span>
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-[#0F172A] font-display">Selected Meal Plans (<?= count($meals) ?>)</h2>
+                        <p class="text-xs text-stone-500">Dining options reserved for your stay.</p>
+                    </div>
+                </div>
+            </div>
 
-        <?php if ($meals !== []): ?>
-            <ul class="divide-y divide-stone-100 mb-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                 <?php foreach ($meals as $m): ?>
-                    <li class="py-3 flex items-center justify-between">
-                        <div>
-                            <p class="font-semibold text-sm">
-                                <?= e($m['plan_name']) ?>
-                                <?php if (!empty($m['meal_name'])): ?>
-                                    <span class="ml-1 bg-safari-50 text-safari-700 text-[11px] font-bold px-2 py-0.5 rounded-full"><?= e($m['meal_name']) ?></span>
-                                <?php endif; ?>
-                            </p>
-                            <p class="text-xs text-stone-500">
-                                <?= $m['plan_type'] === 'recurring' ? 'Every night of your stay' : ($m['meal_date'] ? e(format_date($m['meal_date'])) : '') ?> - <?= (int) $m['guest_count'] ?> guests
-                            </p>
+                    <div class="bg-white rounded-2xl border border-emerald-200 p-4 shadow-sm flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <span class="w-10 h-10 rounded-xl bg-[#FFF7ED] text-[#F68A1E] flex items-center justify-center text-xl shrink-0">
+                                🍛
+                            </span>
+                            <div>
+                                <h3 class="text-sm font-extrabold text-[#0F172A] flex items-center gap-2">
+                                    <span><?= e($m['plan_name']) ?></span>
+                                    <?php if (!empty($m['meal_name'])): ?>
+                                        <span class="bg-amber-50 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded-full border border-amber-200"><?= e($m['meal_name']) ?></span>
+                                    <?php endif; ?>
+                                </h3>
+                                <p class="text-xs text-stone-500 font-medium mt-0.5">
+                                    <?= ($m['plan_type'] ?? '') === 'recurring' ? 'Every night of stay' : (!empty($m['meal_date']) ? e(format_date($m['meal_date'])) : 'Single evening') ?> &bull; <?= (int) $m['guest_count'] ?> Guests
+                                </p>
+                            </div>
                         </div>
-                        <form method="post" action="<?= url('/booking/step3') ?>">
+
+                        <form method="post" action="<?= url('/booking/step3') ?>" onsubmit="return confirm('Remove this meal plan?');">
                             <?= csrf_field() ?>
                             <input type="hidden" name="action" value="remove_meal">
                             <input type="hidden" name="meal_id" value="<?= (int) $m['id'] ?>">
-                            <button type="submit" class="text-red-600 text-xs font-semibold hover:underline">Remove</button>
+                            <button type="submit" class="w-8 h-8 rounded-full bg-rose-50 border border-rose-200 text-rose-600 hover:bg-rose-600 hover:text-white transition-colors flex items-center justify-center shadow-sm" title="Remove meal plan">
+                                <span class="material-symbols-outlined text-[16px]">close</span>
+                            </button>
                         </form>
-                    </li>
+                    </div>
                 <?php endforeach; ?>
-            </ul>
-        <?php else: ?>
-            <p class="text-sm text-stone-500 mb-4">No meal plans added yet.</p>
-        <?php endif; ?>
+            </div>
+        </div>
+    <?php endif; ?>
 
-        <form method="post" action="<?= url('/booking/step3') ?>" class="border-t border-stone-100 pt-4 space-y-3">
+    <!-- Meal Plan Selection Section -->
+    <div class="bg-white rounded-[32px] shadow-sm border border-stone-200/80 p-6 sm:p-8 mb-8">
+        <div class="flex items-center gap-3 mb-6">
+            <div class="w-10 h-10 rounded-2xl bg-[#FFF7ED] border border-[#FED7AA] flex items-center justify-center text-[#F68A1E] shrink-0">
+                <span class="material-symbols-outlined text-[20px]">restaurant</span>
+            </div>
+            <div>
+                <h2 class="text-lg sm:text-xl font-bold text-[#0F172A] font-display">Add Meal Plan or Bush BBQ</h2>
+                <p class="text-xs text-stone-500 font-medium">Choose between daily recurring packages or single-evening experiences.</p>
+            </div>
+        </div>
+
+        <form method="post" action="<?= url('/booking/step3') ?>" class="space-y-6">
             <?= csrf_field() ?>
             <input type="hidden" name="action" value="add_meal">
-            <div>
-                <label for="meal_plan_id" class="block text-sm font-medium mb-1">Meal plan</label>
-                <select id="meal_plan_id" name="meal_plan_id" required class="w-full border border-stone-300 rounded-lg px-3 py-2">
-                    <?php foreach ($mealPlans as $mp): ?>
-                        <?php if ((float) $mp['base_price_per_person'] <= 0) continue; ?>
-                        <option value="<?= (int) $mp['id'] ?>"
-                                data-type="<?= e($mp['plan_type']) ?>"
-                                data-meal="<?= e($mp['meal_name'] ?? '') ?>"
-                                data-time="<?= e((!empty($mp['meal_name']) && !empty($mp['start_time']) && !empty($mp['end_time'])) ? $mp['meal_name'] . ' (' . substr((string) $mp['start_time'], 0, 5) . ' - ' . substr((string) $mp['end_time'], 0, 5) . ')' : '') ?>">
-                            <?= e($mp['name']) ?> (<?= lkr($mp['base_price_per_person']) ?>/person<?= $mp['plan_type'] === 'recurring' ? '/night' : '' ?>)
-                        </option>
-                    <?php endforeach; ?>
-                </select>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <?php foreach ($plans as $plan): ?>
+                    <?php
+                    $isRecurring = ($plan['plan_type'] ?? 'recurring') === 'recurring';
+                    $mtLabel = $plan['meal_name'] ?? '';
+                    $planPrice = (float) ($plan['base_price_per_person'] ?? $plan['price_per_person'] ?? 0);
+                    ?>
+                    <label class="meal-plan-card group relative flex flex-col justify-between p-6 rounded-[24px] border-2 border-stone-200/80 bg-white hover:border-[#FED7AA] transition-all duration-300 cursor-pointer overflow-hidden shadow-sm hover:shadow-lg">
+                        <input type="radio" name="meal_plan_id" value="<?= (int) $plan['id'] ?>"
+                               class="meal-radio hidden"
+                               data-name="<?= e($plan['name']) ?>"
+                               data-desc="<?= e($plan['description'] ?? '') ?>"
+                               data-price="<?= $planPrice ?>"
+                               data-type="<?= e($plan['plan_type'] ?? 'recurring') ?>"
+                               data-meal-name="<?= e($mtLabel) ?>">
+
+                        <div>
+                            <div class="flex items-start justify-between gap-3 mb-3">
+                                <span class="w-10 h-10 rounded-2xl bg-[#FFF7ED] text-[#F68A1E] flex items-center justify-center text-xl shrink-0">
+                                    <?= $isRecurring ? '🥘' : '🔥' ?>
+                                </span>
+                                <span class="meal-check w-7 h-7 rounded-full bg-stone-100 flex items-center justify-center text-stone-300 transition-colors">
+                                    <span class="material-symbols-outlined text-[18px]">check_circle</span>
+                                </span>
+                            </div>
+
+                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider mb-2 <?= $isRecurring ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-orange-50 text-orange-700 border border-orange-200' ?>">
+                                <?= $isRecurring ? 'Recurring Daily' : 'Single Event' ?>
+                            </span>
+
+                            <h3 class="font-bold text-base text-[#0F172A] leading-tight mb-2"><?= e($plan['name']) ?></h3>
+                            <p class="text-xs text-stone-600 line-clamp-3 leading-relaxed mb-4"><?= e($plan['description'] ?? '') ?></p>
+                        </div>
+
+                        <div class="pt-4 border-t border-stone-100 flex items-end justify-between">
+                            <div>
+                                <span class="text-[10px] uppercase font-bold text-stone-400 block">Rate / Guest</span>
+                                <span class="text-lg font-black text-[#0F172A] font-display"><?= lkr($planPrice) ?></span>
+                            </div>
+                            <span class="text-xs font-bold text-[#F68A1E] group-hover:translate-x-0.5 transition-transform flex items-center gap-0.5">
+                                Select &rarr;
+                            </span>
+                        </div>
+                    </label>
+                <?php endforeach; ?>
             </div>
-            <div class="grid grid-cols-2 gap-3">
-                <div id="mealDateField">
-                    <label for="meal_date" class="block text-sm font-medium mb-1">Date</label>
-                    <input type="date" id="meal_date" name="meal_date"
-                           min="<?= e($booking['check_in']) ?>" max="<?= e(date('Y-m-d', strtotime($booking['check_out'] . ' -1 day'))) ?>"
-                           class="w-full border border-stone-300 rounded-lg px-3 py-2">
+
+            <!-- Configuration Box (Revealed when a meal plan is chosen) -->
+            <div id="mealConfig" class="hidden bg-[#F8FAFC] border border-slate-200 rounded-3xl p-6 sm:p-7 space-y-5 transition-all">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-200">
+                    <div>
+                        <span class="text-[10px] font-extrabold uppercase tracking-widest text-[#F68A1E]">Configuring Meal</span>
+                        <h3 class="text-lg font-black text-[#0F172A] font-display" id="cfgMealName">-</h3>
+                        <p class="text-xs text-slate-500" id="cfgMealDesc">-</p>
+                    </div>
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-slate-200 text-xs font-bold text-slate-700 shadow-sm" id="cfgMealType">
+                        -
+                    </span>
                 </div>
-                <div id="mealRecurringNote" class="hidden">
-                    <label class="block text-sm font-medium mb-1">Applies</label>
-                    <p class="border border-stone-300 bg-stone-50 rounded-lg px-3 py-2 text-sm text-stone-700">
-                        Every night of your stay<span id="mealTimeText"></span>
-                    </p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div id="cfgDateField">
+                        <label for="meal_date" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Expedition / Event Date *</label>
+                        <input type="date" id="meal_date" name="meal_date"
+                               min="<?= e($booking['check_in']) ?>" max="<?= e(date('Y-m-d', strtotime($booking['check_out'] . ' -1 day'))) ?>"
+                               value="<?= e($booking['check_in']) ?>"
+                               class="w-full bg-white border border-slate-200 rounded-2xl px-3.5 py-2.5 text-sm font-semibold outline-none focus:border-[#F68A1E] focus:ring-4 focus:ring-orange-500/10">
+                    </div>
+
+                    <div>
+                        <label for="meal_guests" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Guests Included *</label>
+                        <input type="number" id="meal_guests" name="meal_guests" min="1" max="<?= (int) $booking['number_of_guests'] ?>"
+                               value="<?= (int) $booking['number_of_guests'] ?>"
+                               class="w-full bg-white border border-slate-200 rounded-2xl px-3.5 py-2.5 text-sm font-semibold outline-none focus:border-[#F68A1E] focus:ring-4 focus:ring-orange-500/10">
+                    </div>
                 </div>
-                <div>
-                    <label for="meal_guests" class="block text-sm font-medium mb-1">Guests</label>
-                    <input type="number" id="meal_guests" name="meal_guests" min="1" max="<?= (int) $booking['number_of_guests'] ?>"
-                           value="<?= (int) $booking['number_of_guests'] ?>" class="w-full border border-stone-300 rounded-lg px-3 py-2">
+
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 border-t border-slate-200">
+                    <div>
+                        <span class="text-[10px] uppercase font-bold text-slate-400 block">Meal Plan Total</span>
+                        <span id="cfgMealTotal" class="text-xl font-black text-[#0F172A] font-display">-</span>
+                    </div>
+
+                    <button type="submit" class="bg-[#0F172A] hover:bg-[#F68A1E] text-white font-bold px-7 py-3 rounded-full transition-all shadow-md text-sm flex items-center justify-center gap-2 whitespace-nowrap">
+                        <span class="material-symbols-outlined text-[18px]">add_circle</span>
+                        <span>Add To Dining Plan</span>
+                    </button>
                 </div>
             </div>
-            <button type="submit" class="bg-safari-600 hover:bg-safari-700 text-white text-sm font-semibold px-4 py-2 rounded-lg">
-                + Add Meal Plan
-            </button>
         </form>
     </div>
 
-    <div class="mt-8 flex items-center justify-between">
-        <a href="<?= url('/booking/step2') ?>" class="text-safari-600 font-semibold hover:underline py-3">&larr; Back to Safaris</a>
-        <a href="<?= url('/booking/step4') ?>" class="bg-amber-500 hover:bg-amber-400 text-safari-900 font-bold px-8 py-3 rounded-lg">
-            Continue to Guest Details &rarr;
+    <!-- Navigation Action Bar -->
+    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4">
+        <a href="<?= url('/booking/step2') ?>" class="inline-flex items-center gap-2 text-stone-600 hover:text-stone-900 font-bold text-sm px-6 py-3 rounded-full hover:bg-stone-100 transition-colors">
+            <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+            <span>Back to Safaris</span>
+        </a>
+
+        <a href="<?= url('/booking/step4') ?>" class="w-full sm:w-auto bg-[#F68A1E] hover:bg-[#E57B10] text-white font-bold text-sm sm:text-base px-9 py-4 rounded-full shadow-lg shadow-orange-500/25 hover:scale-[1.02] active:scale-95 transition-all duration-300 flex items-center justify-center gap-2 whitespace-nowrap">
+            <span>Continue to Guest Details</span>
+            <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
         </a>
     </div>
+
 </div>
 
 <script>
-(function () {
-    const select = document.getElementById('meal_plan_id');
-    const dateField = document.getElementById('mealDateField');
+(function(){
+    const cards = document.querySelectorAll('.meal-plan-card');
+    const config = document.getElementById('mealConfig');
+    const nameEl = document.getElementById('cfgMealName');
+    const descEl = document.getElementById('cfgMealDesc');
+    const typeEl = document.getElementById('cfgMealType');
+    const totalEl = document.getElementById('cfgMealTotal');
+    const guestsInput = document.getElementById('meal_guests');
+    const dateField = document.getElementById('cfgDateField');
     const dateInput = document.getElementById('meal_date');
-    const note = document.getElementById('mealRecurringNote');
-    const timeText = document.getElementById('mealTimeText');
+    const nights = <?= max(1, nights_between($booking['check_in'], $booking['check_out'])) ?>;
+
+    function fmt(n) {
+        const v = Math.round(Number(n));
+        return 'LKR ' + v.toLocaleString('en-US') + '.00';
+    }
 
     function refresh() {
-        const opt = select.options[select.selectedIndex];
-        if (!opt) return;
-        const isOneTime = opt.dataset.type === 'one_time';
-        dateInput.required = isOneTime;
-        dateField.classList.toggle('hidden', !isOneTime);
-        note.classList.toggle('hidden', isOneTime);
-        timeText.textContent = opt.dataset.time ? ' - ' + opt.dataset.time : '';
-        if (!isOneTime) {
-            dateInput.value = '';
+        const checked = document.querySelector('.meal-radio:checked');
+        if (!checked) {
+            config.classList.add('hidden');
+            return;
+        }
+        config.classList.remove('hidden');
+        nameEl.textContent = checked.dataset.name;
+        descEl.textContent = checked.dataset.desc;
+        const isRec = checked.dataset.type === 'recurring';
+        typeEl.textContent = isRec ? 'All Nights (' + nights + ' Nights)' : 'Single Event';
+
+        const gCount = parseInt(guestsInput.value, 10) || 1;
+        const pRate = parseFloat(checked.dataset.price) || 0;
+        const multiplier = isRec ? (nights * gCount) : gCount;
+        totalEl.textContent = fmt(pRate * multiplier) + (isRec ? ' (' + fmt(pRate) + ' × ' + gCount + ' guests × ' + nights + ' nights)' : ' (' + fmt(pRate) + ' × ' + gCount + ' guests)');
+
+        if (isRec) {
+            dateField.classList.add('hidden');
+            if (dateInput) dateInput.required = false;
+        } else {
+            dateField.classList.remove('hidden');
+            if (dateInput) dateInput.required = true;
         }
     }
 
-    select.addEventListener('change', refresh);
+    cards.forEach(function(card){
+        const radio = card.querySelector('.meal-radio');
+        card.addEventListener('click', function(){
+            radio.checked = true;
+            cards.forEach(function(c){
+                c.classList.remove('border-[#F68A1E]', 'bg-[#FFF7ED]/30', 'ring-2', 'ring-[#F68A1E]/20');
+                const chk = c.querySelector('.meal-check');
+                chk.classList.remove('text-[#F68A1E]', 'bg-[#FFF7ED]');
+                chk.classList.add('text-stone-300');
+            });
+            card.classList.add('border-[#F68A1E]', 'bg-[#FFF7ED]/30', 'ring-2', 'ring-[#F68A1E]/20');
+            const chk = card.querySelector('.meal-check');
+            chk.classList.remove('text-stone-300');
+            chk.classList.add('text-[#F68A1E]', 'bg-[#FFF7ED]');
+            refresh();
+        });
+    });
+
+    guestsInput.addEventListener('input', refresh);
     refresh();
 })();
 </script>

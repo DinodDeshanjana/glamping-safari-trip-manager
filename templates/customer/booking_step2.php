@@ -1,116 +1,151 @@
 <?php include __DIR__ . '/../layouts/header.php'; ?>
 
-<div class="max-w-4xl mx-auto px-4 py-10">
-    <div class="mb-6">
-        <h1 class="text-2xl font-bold text-safari-800">Step 2 - Choose Your Safari Tours</h1>
-        <div class="flex items-center gap-1 text-xs mt-3 text-stone-500">
-            <a href="<?= url('/booking/step1') ?>" class="bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full">1 Tent &#10003;</a>
-            <span class="px-1">&#8594;</span>
-            <span class="bg-safari-600 text-white px-3 py-1 rounded-full">2 Safari</span>
-            <span class="px-1">&#8594;</span>
-            <span class="bg-stone-200 px-3 py-1 rounded-full">3 Meals</span>
-            <span class="px-1">&#8594;</span>
-            <span class="bg-stone-200 px-3 py-1 rounded-full">4 Guests</span>
-            <span class="px-1">&#8594;</span>
-            <span class="bg-stone-200 px-3 py-1 rounded-full">5 Review</span>
-            <span class="px-1">&#8594;</span>
-            <span class="bg-stone-200 px-3 py-1 rounded-full">6 Pay</span>
-            <span class="px-1">&#8594;</span>
-            <span class="bg-stone-200 px-3 py-1 rounded-full">7 Done</span>
+<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+
+    <!-- Stepper Navigation -->
+    <?php
+    $activeStep = 2;
+    include __DIR__ . '/_booking_stepper.php';
+    ?>
+
+    <!-- Header & Trip Context -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 sm:mb-8">
+        <div>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF7ED] border border-[#FED7AA] text-[#C2410C] text-xs font-extrabold uppercase tracking-wider mb-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#F68A1E] animate-pulse"></span> Step 2 of 7 &bull; Safari Expeditions
+            </span>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-[#0F172A] font-display tracking-tight leading-tight">
+                Enhance With Wildlife Safari Drives
+            </h1>
+            <p class="text-xs sm:text-sm text-stone-500 font-medium mt-1">
+                Experience expert-guided 4x4 leopard safaris in Yala National Park during your stay.
+            </p>
         </div>
-        <p class="text-sm text-stone-500 mt-3">
-            Booking <?= e($booking['booking_reference']) ?> - stay from <?= e(format_date($booking['check_in'])) ?> to
-            <?= e(format_date($booking['check_out'])) ?> (<?= nights_between($booking['check_in'], $booking['check_out']) ?> nights).
-        </p>
+
+        <div class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-stone-100 border border-stone-200/80 text-stone-800 text-xs font-semibold shadow-sm shrink-0">
+            <span class="material-symbols-outlined text-[#F68A1E] text-[18px]">calendar_today</span>
+            <span>Stay: <?= e(format_date($booking['check_in'])) ?> &rarr; <?= e(format_date($booking['check_out'])) ?></span>
+        </div>
     </div>
 
-    <div class="bg-white rounded-xl shadow border border-stone-200 p-6">
-        <h2 class="font-bold text-safari-800 mb-4">🐆 Safari Drives</h2>
+    <!-- Active Safaris In This Booking -->
+    <?php if ($safaris !== []): ?>
+        <div class="bg-white rounded-[28px] shadow-sm border border-emerald-200/80 p-6 sm:p-7 mb-8 bg-emerald-50/20">
+            <div class="flex items-center justify-between gap-4 mb-4">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-xl bg-emerald-100 border border-emerald-200 text-emerald-800 flex items-center justify-center font-bold">
+                        <span class="material-symbols-outlined text-[18px]">done_all</span>
+                    </span>
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-[#0F172A] font-display">Added Safaris (<?= count($safaris) ?>)</h2>
+                        <p class="text-xs text-stone-500">These expeditions are booked for your stay.</p>
+                    </div>
+                </div>
+            </div>
 
-        <?php if ($safaris !== []): ?>
-            <ul class="divide-y divide-stone-100 mb-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                 <?php foreach ($safaris as $s): ?>
-                    <li class="py-3 flex items-center justify-between">
-                        <div>
-                            <p class="font-semibold text-sm"><?= e($s['package_name']) ?></p>
-                            <p class="text-xs text-stone-500"><?= e(format_date($s['safari_date'])) ?> - <?= e($s['slot_name']) ?> slot - <?= (int) $s['guest_count'] ?> guests</p>
+                    <div class="bg-white rounded-2xl border border-emerald-200 p-4 shadow-sm flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <span class="w-10 h-10 rounded-xl bg-[#FFF7ED] text-[#F68A1E] flex items-center justify-center text-xl shrink-0">
+                                🐆
+                            </span>
+                            <div>
+                                <h3 class="text-sm font-extrabold text-[#0F172A]"><?= e($s['package_name']) ?></h3>
+                                <p class="text-xs text-stone-500 font-medium mt-0.5">
+                                    <?= e(format_date($s['safari_date'])) ?> &bull; <?= e($s['slot_name']) ?> &bull; <?= (int) $s['guest_count'] ?> Guests
+                                </p>
+                            </div>
                         </div>
-                        <form method="post" action="<?= url('/booking/step2') ?>">
+
+                        <form method="post" action="<?= url('/booking/step2') ?>" onsubmit="return confirm('Remove this safari expedition?');">
                             <?= csrf_field() ?>
                             <input type="hidden" name="action" value="remove_safari">
                             <input type="hidden" name="safari_id" value="<?= (int) $s['id'] ?>">
-                            <button type="submit" class="text-red-600 text-xs font-semibold hover:underline">Remove</button>
+                            <button type="submit" class="w-8 h-8 rounded-full bg-rose-50 border border-rose-200 text-rose-600 hover:bg-rose-600 hover:text-white transition-colors flex items-center justify-center shadow-sm" title="Remove safari">
+                                <span class="material-symbols-outlined text-[16px]">close</span>
+                            </button>
                         </form>
-                    </li>
+                    </div>
                 <?php endforeach; ?>
-            </ul>
-        <?php else: ?>
-            <p class="text-sm text-stone-500 mb-4">No safaris added yet.</p>
-        <?php endif; ?>
+            </div>
+        </div>
+    <?php endif; ?>
 
-        <form method="post" action="<?= url('/booking/step2') ?>" class="border-t border-stone-100 pt-4 space-y-3">
+    <!-- Safari Package Add Section -->
+    <div class="bg-white rounded-[32px] shadow-sm border border-stone-200/80 p-6 sm:p-8 mb-8">
+        <div class="flex items-center gap-3 mb-6">
+            <div class="w-10 h-10 rounded-2xl bg-[#FFF7ED] border border-[#FED7AA] flex items-center justify-center text-[#F68A1E] shrink-0">
+                <span class="material-symbols-outlined text-[20px]">explore</span>
+            </div>
+            <div>
+                <h2 class="text-lg sm:text-xl font-bold text-[#0F172A] font-display">Select Safari Package</h2>
+                <p class="text-xs text-stone-500 font-medium">Choose an expedition style to customize time slot and date.</p>
+            </div>
+        </div>
+
+        <form method="post" action="<?= url('/booking/step2') ?>" class="space-y-6">
             <?= csrf_field() ?>
             <input type="hidden" name="action" value="add_safari">
 
-            <div class="grid md:grid-cols-2 xl:grid-cols-3 gap-6 mt-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
                 <?php
                 $pkgMeta = [
-                    ['icon' => '🌅', 'grad' => 'from-amber-400 to-orange-600'],
-                    ['icon' => '🌇', 'grad' => 'from-orange-400 to-rose-600'],
-                    ['icon' => '🌄', 'grad' => 'from-sky-400 to-indigo-600'],
-                    ['icon' => '🐆', 'grad' => 'from-amber-500 to-stone-800'],
-                    ['icon' => '🦜', 'grad' => 'from-emerald-400 to-teal-600'],
-                    ['icon' => '🐘', 'grad' => 'from-stone-500 to-stone-800'],
-                    ['icon' => '🐻', 'grad' => 'from-amber-600 to-stone-900'],
-                    ['icon' => '📷', 'grad' => 'from-violet-400 to-purple-700'],
-                    ['icon' => '🌙', 'grad' => 'from-indigo-500 to-slate-900'],
-                    ['icon' => '⛺', 'grad' => 'from-red-400 to-stone-900'],
-                    ['icon' => '🧺', 'grad' => 'from-lime-400 to-emerald-700'],
-                    ['icon' => '👨‍👩‍👧', 'grad' => 'from-pink-400 to-rose-700'],
+                    ['icon' => '🌅', 'grad' => 'from-amber-500 to-orange-600'],
+                    ['icon' => '🌇', 'grad' => 'from-orange-500 to-rose-600'],
+                    ['icon' => '🌄', 'grad' => 'from-sky-500 to-indigo-600'],
                 ];
-                foreach ($packages as $i => $p):
+                foreach ($packages as $i => $pkg):
                     $meta = $pkgMeta[$i % count($pkgMeta)];
+                    $imgs = safari_package_images((int) $pkg['id']);
+                    $heroImg = $imgs[0] ?? null;
+                    $slotId = (int) ($pkg['time_slot_id'] ?? 0);
+                    $slotLabel = $pkg['slot_name'] ?? '';
+                    $durationText = !empty($pkg['duration']) ? (string)$pkg['duration'] : '3-4 Hours';
+                    $pricePerPerson = (float) ($pkg['base_price_per_person'] ?? $pkg['price_per_person'] ?? 0);
                     ?>
-                    <label class="safari-pkg-card group relative border-2 rounded-3xl overflow-hidden cursor-pointer transition-all duration-300 block
-                          <?= $i === 0 ? 'border-safari-600 ring-2 ring-safari-600/30 bg-safari-50' : 'border-stone-200 bg-white hover:border-safari-300 hover:shadow-xl hover:-translate-y-1' ?>">
-                        <input type="radio" name="safari_package_id" value="<?= (int) $p['id'] ?>"
-                               class="hidden pkg-radio" required <?= $i === 0 ? 'checked' : '' ?>
-                               data-name="<?= e($p['name']) ?>"
-                               data-price="<?= (float) $p['base_price_per_person'] ?>"
-                               data-duration="<?= e($p['duration'] ?? '') ?>"
-                               data-desc="<?= e($p['description'] ?? '') ?>"
-                               data-slot-id="<?= (int) ($p['time_slot_id'] ?? 0) ?>"
-                               data-slot-label="<?= e(($p['slot_name'] ?? '') . ((!empty($p['start_time']) && !empty($p['end_time'])) ? ' (' . substr((string) $p['start_time'], 0, 5) . ' - ' . substr((string) $p['end_time'], 0, 5) . ')' : '')) ?>">
+                    <label class="safari-pkg-card group relative flex flex-col rounded-[24px] border-2 border-stone-200/80 bg-white hover:border-[#FED7AA] transition-all duration-300 cursor-pointer overflow-hidden shadow-sm hover:shadow-lg">
+                        <input type="radio" name="safari_package_id" value="<?= (int) $pkg['id'] ?>"
+                               class="pkg-radio hidden"
+                               data-name="<?= e($pkg['name']) ?>"
+                               data-desc="<?= e($pkg['description'] ?? '') ?>"
+                               data-duration="<?= e($durationText) ?>"
+                               data-price="<?= $pricePerPerson ?>"
+                               data-slot-id="<?= $slotId ?>"
+                               data-slot-label="<?= e($slotLabel) ?>">
 
-                        <div class="absolute top-4 right-4 z-10 bg-white/95 backdrop-blur rounded-full p-1 shadow-sm">
-                            <span class="material-symbols-outlined pkg-check text-[20px] <?= $i === 0 ? 'text-safari-600' : 'text-stone-300' ?>">check_circle</span>
-                        </div>
-
-                        <div class="h-24 bg-gradient-to-br <?= $meta['grad'] ?> relative">
-                            <?php $pkgImg = safari_package_image((int) $p['id']); ?>
-                            <?php if ($pkgImg !== null): ?>
-                                <img src="<?= $pkgImg ?>" alt="<?= e($p['name']) ?>" class="absolute inset-0 w-full h-full object-cover">
-                            <?php endif; ?>
-                            <span class="absolute left-5 -bottom-6 w-14 h-14 rounded-2xl bg-white shadow-lg flex items-center justify-center text-3xl"><?= $meta['icon'] ?></span>
-                        </div>
-
-                        <div class="p-5 pt-9">
-                            <div class="flex items-center justify-between gap-2">
-                                <h3 class="font-bold text-safari-800 leading-snug"><?= e($p['name']) ?></h3>
-                            </div>
-                            <?php if (!empty($p['duration'])): ?>
-                                <span class="inline-flex items-center gap-1 bg-safari-50 text-safari-700 text-[11px] font-bold px-2.5 py-1 rounded-full mt-1.5">
-                                    ⏱ <?= e($p['duration']) ?>
-                                </span>
-                            <?php endif; ?>
-                            <p class="text-sm text-stone-600 leading-relaxed mt-2.5"><?= e($p['description'] ?? '') ?></p>
-                            <div class="mt-4 pt-3.5 border-t border-dashed border-stone-200 flex items-center justify-between">
-                                <div>
-                                    <span class="text-[10px] uppercase font-bold tracking-wider text-stone-400 block">Per person</span>
-                                    <span class="font-display text-xl font-bold text-safari-700"><?= lkr($p['base_price_per_person']) ?></span>
+                        <!-- Image / Icon Header -->
+                        <div class="relative aspect-[16/10] overflow-hidden bg-stone-900">
+                            <?php if ($heroImg): ?>
+                                <img src="<?= e($heroImg) ?>" alt="<?= e($pkg['name']) ?>" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                            <?php else: ?>
+                                <div class="w-full h-full bg-gradient-to-br <?= $meta['grad'] ?> flex items-center justify-center text-4xl">
+                                    <?= $meta['icon'] ?>
                                 </div>
-                                <span class="text-xs font-semibold text-stone-400 group-hover:text-safari-600 transition-colors">
-                                    Select package &rarr;
+                            <?php endif; ?>
+                            <div class="absolute inset-0 bg-gradient-to-t from-stone-900/80 via-transparent to-transparent"></div>
+                            
+                            <span class="absolute top-3.5 right-3.5 pkg-check w-7 h-7 rounded-full bg-white/90 backdrop-blur border border-white/60 flex items-center justify-center text-stone-300 shadow-sm transition-colors">
+                                <span class="material-symbols-outlined text-[18px]">check_circle</span>
+                            </span>
+
+                            <div class="absolute bottom-3 left-4 right-4 text-white">
+                                <span class="inline-block text-[10px] font-extrabold uppercase tracking-widest text-[#F6DE95]">⏱ <?= e($durationText) ?></span>
+                                <h3 class="font-bold text-base leading-tight mt-0.5"><?= e($pkg['name']) ?></h3>
+                            </div>
+                        </div>
+
+                        <!-- Content -->
+                        <div class="p-5 flex-1 flex flex-col justify-between">
+                            <p class="text-xs text-stone-600 line-clamp-2 leading-relaxed mb-4"><?= e($pkg['description'] ?? '') ?></p>
+                            
+                            <div class="pt-3 border-t border-stone-100 flex items-end justify-between">
+                                <div>
+                                    <span class="text-[10px] uppercase font-bold text-stone-400 block">Rate Per Guest</span>
+                                    <span class="text-lg font-black text-[#0F172A] font-display"><?= lkr($pricePerPerson) ?></span>
+                                </div>
+                                <span class="text-xs font-bold text-[#F68A1E] group-hover:translate-x-0.5 transition-transform flex items-center gap-0.5">
+                                    Configure &rarr;
                                 </span>
                             </div>
                         </div>
@@ -118,56 +153,78 @@
                 <?php endforeach; ?>
             </div>
 
-            <div id="pkgDetails" class="hidden bg-safari-50 border border-safari-200 rounded-xl p-5 space-y-3">
-                <div class="flex items-start justify-between gap-3">
+            <!-- Configuration Box (Revealed when a package is chosen) -->
+            <div id="pkgDetails" class="hidden bg-[#F8FAFC] border border-slate-200 rounded-3xl p-6 sm:p-7 space-y-5 transition-all">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-200">
                     <div>
-                        <h3 id="pkgName" class="font-bold text-safari-800"></h3>
-                        <p id="pkgDesc" class="text-xs text-stone-600 leading-relaxed"></p>
+                        <span class="text-[10px] font-extrabold uppercase tracking-widest text-[#F68A1E]">Customizing Expedition</span>
+                        <h3 class="text-lg font-black text-[#0F172A] font-display" id="pkgName">-</h3>
+                        <p class="text-xs text-slate-500" id="pkgDesc">-</p>
                     </div>
-                    <span id="pkgDuration" class="bg-white text-safari-700 text-xs font-semibold px-2.5 py-1 rounded-full whitespace-nowrap"></span>
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-slate-200 text-xs font-bold text-slate-700 shadow-sm" id="pkgDuration">
+                        -
+                    </span>
                 </div>
-                <div class="grid grid-cols-3 gap-3">
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
-                        <label for="safari_date" class="block text-sm font-medium mb-1">Date</label>
+                        <label for="safari_date" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Expedition Date *</label>
                         <input type="date" id="safari_date" name="safari_date" required
                                min="<?= e($booking['check_in']) ?>" max="<?= e(date('Y-m-d', strtotime($booking['check_out'] . ' -1 day'))) ?>"
-                               class="w-full border border-stone-300 rounded-lg px-3 py-2">
+                               value="<?= e($booking['check_in']) ?>"
+                               class="w-full bg-white border border-slate-200 rounded-2xl px-3.5 py-2.5 text-sm font-semibold outline-none focus:border-[#F68A1E] focus:ring-4 focus:ring-orange-500/10">
                     </div>
+
                     <div id="slotField">
-                        <label for="time_slot_id" class="block text-sm font-medium mb-1">Time slot</label>
-                        <select id="time_slot_id" name="time_slot_id" required class="w-full border border-stone-300 rounded-lg px-3 py-2">
+                        <label for="time_slot_id" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Time Slot *</label>
+                        <select id="time_slot_id" name="time_slot_id" required class="w-full bg-white border border-slate-200 rounded-2xl px-3.5 py-2.5 text-sm font-semibold outline-none focus:border-[#F68A1E] focus:ring-4 focus:ring-orange-500/10">
                             <?php foreach ($slots as $slot): ?>
-                                <option value="<?= (int) $slot['id'] ?>"><?= e($slot['label']) ?></option>
+                                <option value="<?= (int) $slot['id'] ?>"><?= e($slot['label'] ?? $slot['slot_name'] ?? '') ?></option>
                             <?php endforeach; ?>
                         </select>
                     </div>
+
                     <div id="slotFixed" class="hidden">
-                        <label class="block text-sm font-medium mb-1">Time slot</label>
-                        <p class="border border-stone-300 bg-stone-50 rounded-lg px-3 py-2 text-sm text-stone-700" id="slotFixedText"></p>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Time Slot (Fixed)</label>
+                        <div class="bg-white border border-slate-200 rounded-2xl px-3.5 py-2.5 text-sm font-semibold text-slate-700" id="slotFixedText">-</div>
                     </div>
+
                     <div>
-                        <label for="safari_guests" class="block text-sm font-medium mb-1">Guests</label>
+                        <label for="safari_guests" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Guests Included *</label>
                         <input type="number" id="safari_guests" name="safari_guests" min="1" max="<?= (int) $booking['number_of_guests'] ?>"
-                               value="<?= (int) $booking['number_of_guests'] ?>" class="w-full border border-stone-300 rounded-lg px-3 py-2">
+                               value="<?= (int) $booking['number_of_guests'] ?>"
+                               class="w-full bg-white border border-slate-200 rounded-2xl px-3.5 py-2.5 text-sm font-semibold outline-none focus:border-[#F68A1E] focus:ring-4 focus:ring-orange-500/10">
                     </div>
                 </div>
-                <div class="flex items-center justify-between gap-3">
-                    <p class="text-sm text-stone-600">
-                        Estimated total: <span id="pkgTotal" class="font-bold text-safari-800">-</span>
-                    </p>
-                    <button type="submit" class="bg-safari-600 hover:bg-safari-700 text-white text-sm font-semibold px-5 py-2.5 rounded-lg">
-                        + Add Safari
+
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 border-t border-slate-200">
+                    <div>
+                        <span class="text-[10px] uppercase font-bold text-slate-400 block">Safari Subtotal</span>
+                        <span id="pkgTotal" class="text-xl font-black text-[#0F172A] font-display">-</span>
+                    </div>
+
+                    <button type="submit" class="bg-[#0F172A] hover:bg-[#F68A1E] text-white font-bold px-7 py-3 rounded-full transition-all shadow-md text-sm flex items-center justify-center gap-2 whitespace-nowrap">
+                        <span class="material-symbols-outlined text-[18px]">add_circle</span>
+                        <span>Add To Booking</span>
                     </button>
                 </div>
             </div>
         </form>
     </div>
 
-    <div class="mt-8 flex justify-end">
-        <a href="<?= url('/booking/step3') ?>" class="bg-amber-500 hover:bg-amber-400 text-safari-900 font-bold px-8 py-3 rounded-lg">
-            Continue to Meals &rarr;
+    <!-- Navigation Action Bar -->
+    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4">
+        <a href="<?= url('/booking/step1') ?>" class="inline-flex items-center gap-2 text-stone-600 hover:text-stone-900 font-bold text-sm px-6 py-3 rounded-full hover:bg-stone-100 transition-colors">
+            <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+            <span>Back to Tent</span>
+        </a>
+
+        <a href="<?= url('/booking/step3') ?>" class="w-full sm:w-auto bg-[#F68A1E] hover:bg-[#E57B10] text-white font-bold text-sm sm:text-base px-9 py-4 rounded-full shadow-lg shadow-orange-500/25 hover:scale-[1.02] active:scale-95 transition-all duration-300 flex items-center justify-center gap-2 whitespace-nowrap">
+            <span>Continue to Meal Plans</span>
+            <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
         </a>
     </div>
+
 </div>
 
 <script>
@@ -186,7 +243,7 @@
 
     function fmt(n) {
         const v = Math.round(Number(n));
-        return 'Rs. ' + v.toLocaleString('en-US');
+        return 'LKR ' + v.toLocaleString('en-US') + '.00';
     }
 
     function refresh() {
@@ -199,12 +256,14 @@
         pkgName.textContent = checked.dataset.name;
         pkgDesc.textContent = checked.dataset.desc;
         pkgDuration.textContent = '⏱ ' + checked.dataset.duration;
-        pkgTotal.textContent = fmt(checked.dataset.price * (parseInt(guestsInput.value, 10) || 1)) + ' (' + fmt(checked.dataset.price) + ' × ' + (parseInt(guestsInput.value, 10) || 1) + ')';
+        const gCount = parseInt(guestsInput.value, 10) || 1;
+        const pRate = parseFloat(checked.dataset.price) || 0;
+        pkgTotal.textContent = fmt(pRate * gCount) + ' (' + fmt(pRate) + ' × ' + gCount + ')';
 
         const fixedSlotId = parseInt(checked.dataset.slotId, 10) || 0;
         if (fixedSlotId > 0) {
             slotSelect.value = String(fixedSlotId);
-            slotFixedText.textContent = checked.dataset.slotLabel || 'Fixed slot';
+            slotFixedText.textContent = checked.dataset.slotLabel || 'Fixed Slot';
             slotSelect.required = false;
             slotField.classList.add('hidden');
             slotFixed.classList.remove('hidden');
@@ -217,15 +276,18 @@
 
     cards.forEach(function (card) {
         const radio = card.querySelector('.pkg-radio');
-        radio.addEventListener('change', function () {
+        card.addEventListener('click', function () {
+            radio.checked = true;
             cards.forEach(function (c) {
-                c.classList.remove('border-safari-600', 'bg-safari-50', 'ring-2', 'ring-safari-600/30');
-                c.querySelector('.pkg-check').classList.remove('text-safari-600');
-                c.querySelector('.pkg-check').classList.add('text-stone-300');
+                c.classList.remove('border-[#F68A1E]', 'bg-[#FFF7ED]/30', 'ring-2', 'ring-[#F68A1E]/20');
+                const chk = c.querySelector('.pkg-check');
+                chk.classList.remove('text-[#F68A1E]', 'bg-[#FFF7ED]');
+                chk.classList.add('text-stone-300');
             });
-            card.classList.add('border-safari-600', 'bg-safari-50', 'ring-2', 'ring-safari-600/30');
-            card.querySelector('.pkg-check').classList.remove('text-stone-300');
-            card.querySelector('.pkg-check').classList.add('text-safari-600');
+            card.classList.add('border-[#F68A1E]', 'bg-[#FFF7ED]/30', 'ring-2', 'ring-[#F68A1E]/20');
+            const chk = card.querySelector('.pkg-check');
+            chk.classList.remove('text-stone-300');
+            chk.classList.add('text-[#F68A1E]', 'bg-[#FFF7ED]');
             refresh();
         });
     });

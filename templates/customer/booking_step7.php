@@ -1,40 +1,91 @@
-<?php include __DIR__ . '/../layouts/header.php'; ?>
+﻿<?php include __DIR__ . '/../layouts/header.php'; ?>
 
-<div class="max-w-2xl mx-auto px-4 py-16 text-center">
-    <div class="bg-white rounded-xl shadow border border-stone-200 p-10">
-        <div class="text-6xl mb-4">🎉</div>
-        <h1 class="text-3xl font-bold text-safari-800 mb-2">Booking Submitted!</h1>
-        <p class="text-stone-500 mb-6">
-            Thank you! Your booking is now pending payment verification.
-            Our team will confirm it once the deposit is verified.
-        </p>
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-14">
 
-        <div class="bg-safari-50 border border-safari-200 rounded-lg p-6 mb-8">
-            <p class="text-sm text-stone-500 mb-1">Your booking reference</p>
-            <p class="font-mono text-2xl font-bold text-safari-800"><?= e($booking['booking_reference']) ?></p>
-            <p class="text-sm text-stone-500 mt-2">
-                Stay: <?= e(format_date($booking['check_in'])) ?> to <?= e(format_date($booking['check_out'])) ?>
-                &middot; <?= (int) $booking['number_of_guests'] ?> guest(s)
-            </p>
-            <p class="text-sm mt-1">
-                <span class="text-stone-500">Deposit paid: </span>
-                <span class="font-semibold"><?= lkr($booking['deposit_amount']) ?></span>
-                <span class="text-stone-500"> &middot; Balance: </span>
-                <span class="font-semibold"><?= lkr($booking['balance_amount']) ?></span>
-            </p>
+    <!-- Stepper Navigation -->
+    <?php
+    $activeStep = 7;
+    include __DIR__ . '/_booking_stepper.php';
+    ?>
+
+    <div class="bg-white rounded-[36px] shadow-[0_15px_50px_rgba(15,23,42,0.08)] border border-stone-200/80 p-8 sm:p-12 text-center max-w-2xl mx-auto relative overflow-hidden">
+        <!-- Top celebratory glow -->
+        <div class="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-[#F68A1E] via-emerald-500 to-[#F68A1E]"></div>
+
+        <div class="w-20 h-20 rounded-3xl bg-emerald-50 border-2 border-emerald-200 text-emerald-600 flex items-center justify-center mx-auto mb-6 shadow-md shadow-emerald-500/10">
+            <span class="material-symbols-outlined text-[44px]">verified</span>
         </div>
 
-        <div class="flex justify-center gap-4">
+        <span class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-extrabold tracking-wide uppercase mb-3">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Reservation Received
+        </span>
+
+        <h1 class="text-2xl sm:text-4xl font-black text-[#0F172A] font-display tracking-tight leading-tight mb-3">
+            Your Safari Booking is Submitted!
+        </h1>
+        <p class="text-xs sm:text-sm text-stone-500 max-w-md mx-auto leading-relaxed mb-8">
+            Thank you for choosing Yala Glamping Sanctuary. Your reservation is registered and our team is verifying your payment slip.
+        </p>
+
+        <!-- Booking Reference Box -->
+        <div class="bg-[#F8FAFC] border border-slate-200/80 rounded-3xl p-6 sm:p-7 mb-8 text-left space-y-4">
+            <div class="flex items-center justify-between gap-3 pb-4 border-b border-slate-200">
+                <div>
+                    <span class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 block mb-0.5">Booking Reference Code</span>
+                    <span class="font-mono text-xl sm:text-2xl font-black text-[#0F172A] tracking-wider"><?= e($booking['booking_reference']) ?></span>
+                </div>
+                <button type="button" onclick="copyText('<?= e($booking['booking_reference']) ?>', this)" class="inline-flex items-center gap-1.5 bg-white hover:bg-slate-900 hover:text-white text-slate-800 text-xs font-bold px-4 py-2 rounded-xl border border-slate-200 transition-colors shadow-sm">
+                    <span class="material-symbols-outlined text-[16px]">content_copy</span>
+                    <span>Copy</span>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div>
+                    <span class="text-slate-400 font-bold block">Stay Dates:</span>
+                    <span class="font-bold text-slate-800"><?= e(format_date($booking['check_in'])) ?> &rarr; <?= e(format_date($booking['check_out'])) ?></span>
+                </div>
+                <div>
+                    <span class="text-slate-400 font-bold block">Guests:</span>
+                    <span class="font-bold text-slate-800"><?= (int) $booking['number_of_guests'] ?> Guest(s)</span>
+                </div>
+                <div>
+                    <span class="text-slate-400 font-bold block">Deposit Paid:</span>
+                    <span class="font-bold text-emerald-700"><?= lkr($booking['deposit_amount']) ?></span>
+                </div>
+                <div>
+                    <span class="text-slate-400 font-bold block">Balance at Camp:</span>
+                    <span class="font-bold text-slate-700"><?= lkr($booking['balance_amount']) ?></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action CTAs -->
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3.5">
             <a href="<?= url('/booking/' . (int) $booking['id']) ?>"
-               class="bg-safari-600 hover:bg-safari-700 text-white font-semibold px-6 py-2.5 rounded-lg">
-                View Booking Details
+               class="w-full sm:w-auto bg-[#F68A1E] hover:bg-[#E57B10] text-white font-bold px-8 py-3.5 rounded-full shadow-lg shadow-orange-500/25 hover:scale-[1.02] active:scale-95 transition-all text-xs sm:text-sm flex items-center justify-center gap-2">
+                <span>View Full Details &amp; Slip</span>
+                <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
             </a>
+
             <a href="<?= url('/dashboard') ?>"
-               class="bg-stone-200 hover:bg-stone-300 font-semibold px-6 py-2.5 rounded-lg">
-                Go to Dashboard
+               class="w-full sm:w-auto bg-stone-100 hover:bg-stone-200 text-stone-800 font-bold px-7 py-3.5 rounded-full transition-colors text-xs sm:text-sm flex items-center justify-center gap-2">
+                <span class="material-symbols-outlined text-[18px]">dashboard</span>
+                <span>My Bookings</span>
             </a>
         </div>
     </div>
+
 </div>
+
+<script>
+function copyText(text, btn) {
+    navigator.clipboard.writeText(text).then(function(){
+        var original = btn.innerHTML;
+        btn.innerHTML = '<span class="material-symbols-outlined text-[15px] text-emerald-600">check</span> <span>Copied!</span>';
+        setTimeout(function(){ btn.innerHTML = original; }, 2000);
+    });
+}
+</script>
 
 <?php include __DIR__ . '/../layouts/footer.php'; ?>
