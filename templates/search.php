@@ -129,15 +129,46 @@
             $imgIdx = 0;
             ?>
             <?php foreach ($types as $idx => $type): ?>
-                <div data-reveal data-reveal-delay="<?= ($idx % 3) * 90 ?>" class="group bg-white rounded-[28px] shadow-sm hover:shadow-xl transition-all duration-500 border border-stone-200/70 hover:border-[#FED7AA]/70 overflow-hidden flex flex-col justify-between hover:-translate-y-1">
-                    <div class="media-wrap is-loading relative aspect-[16/10] overflow-hidden">
-                        <img alt="<?= e($type['name']) ?>" class="media-img w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" src="<?= tent_type_image((int) $type['id']) ?? $tentImages[$imgIdx % count($tentImages)] ?>" loading="lazy" decoding="async" />
+                <?php
+                $allImgs = tent_type_images((int) $type['id']);
+                $img = $allImgs[0] ?? (tent_type_image((int) $type['id']) ?? $tentImages[$imgIdx % count($tentImages)]);
+                $gallery = !empty($allImgs) ? $allImgs : [$img];
+                $bookUrl = url('/booking/step1?check_in=' . urlencode($checkIn) . '&check_out=' . urlencode($checkOut) . '&guests=' . (int) $guests . '&tent_type=' . (int) $type['id']);
+                $detailsPayload = [
+                    'id' => (int) $type['id'],
+                    'name' => $type['name'],
+                    'capacity' => (int) $type['capacity'],
+                    'price' => lkr($type['min_nightly_rate']),
+                    'priceRaw' => (float) $type['min_nightly_rate'],
+                    'description' => $type['description'] ?? 'Exclusive luxury glamping tent equipped with modern amenities and scenic wilderness views.',
+                    'has_ac' => (int) ($type['has_ac'] ?? 0),
+                    'has_private_bath' => (int) ($type['has_private_bath'] ?? 1),
+                    'has_private_pool' => (int) ($type['has_private_pool'] ?? 0),
+                    'available_tents' => (int) ($type['available_tents'] ?? 1),
+                    'images' => $gallery,
+                    'bookUrl' => $bookUrl,
+                    'btnText' => 'Book This Suite',
+                ];
+                ?>
+                <div data-reveal data-reveal-delay="<?= ($idx % 3) * 90 ?>" 
+                     data-tent='<?= e(json_encode($detailsPayload, JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP|JSON_UNESCAPED_SLASHES)) ?>'
+                     class="group bg-white rounded-[28px] shadow-sm hover:shadow-xl transition-all duration-500 border border-stone-200/70 hover:border-[#FED7AA]/70 overflow-hidden flex flex-col justify-between hover:-translate-y-1 cursor-pointer tent-card">
+                    <div class="media-wrap is-loading relative aspect-[16/10] overflow-hidden tent-card-media">
+                        <img alt="<?= e($type['name']) ?>" class="media-img w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" src="<?= e($img) ?>" loading="lazy" decoding="async" />
                         <div class="absolute inset-0 bg-gradient-to-t from-stone-900/85 via-stone-900/15 to-transparent"></div>
                         <div class="absolute bottom-0 left-0 right-0 px-5 sm:px-6 py-5 text-white">
                             <h3 class="font-bold text-[17px] sm:text-lg leading-tight"><?= e($type['name']) ?></h3>
                             <p class="text-stone-200 text-xs mt-1 flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span><?= (int) $type['available_tents'] ?> tent<?= (int) $type['available_tents'] > 1 ? 's' : '' ?> available</p>
                         </div>
-                        <span class="absolute top-4 right-4 bg-white/95 backdrop-blur text-stone-900 font-bold px-3 py-1 rounded-full text-xs shadow-md border border-white/60"><?= (int) $type['capacity'] ?> guests</span>
+                        <span class="absolute top-4 right-4 bg-white/95 backdrop-blur text-stone-900 font-bold px-3 py-1 rounded-full text-xs shadow-md border border-white/60">Sleeps <?= (int) $type['capacity'] ?></span>
+                        <?php if (count($gallery) > 1): ?>
+                        <div class="absolute top-4 left-4 bg-black/60 backdrop-blur-md text-white text-[11px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1 border border-white/15">
+                            <span class="material-symbols-outlined text-[14px]">photo_library</span> <?= count($gallery) ?>
+                        </div>
+                        <?php endif; ?>
+                        <div class="absolute bottom-3 left-3 bg-white/95 backdrop-blur text-stone-900 text-[11px] font-extrabold px-3 py-1.5 rounded-full opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all flex items-center gap-1 shadow-sm">
+                            <span class="material-symbols-outlined text-[14px] text-[#F68A1E]">visibility</span> View Details
+                        </div>
                     </div>
                     <?php $imgIdx++; ?>
                     <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between">
@@ -156,16 +187,22 @@
                             </div>
                             <p class="text-sm text-stone-600 mb-5 sm:mb-6 line-clamp-3 leading-relaxed"><?= e($type['description'] ?? '') ?></p>
                         </div>
-                        <div class="flex items-end justify-between pt-4 border-t border-stone-100">
+                        <div class="flex items-end justify-between pt-4 border-t border-stone-100 gap-2">
                             <div>
                                 <p class="text-[10px] font-extrabold uppercase tracking-wider text-stone-400">from</p>
-                                <p class="text-xl font-black text-[#0F172A]"><?= lkr($type['min_nightly_rate']) ?></p>
+                                <p class="text-xl font-black text-[#0F172A] leading-tight"><?= lkr($type['min_nightly_rate']) ?></p>
                                 <p class="text-xs text-stone-500 font-medium">per night</p>
                             </div>
-                            <a href="<?= url('/booking/step1?check_in=' . urlencode($checkIn) . '&check_out=' . urlencode($checkOut) . '&guests=' . $guests . '&tent_type=' . (int) $type['id']) ?>"
-                               class="inline-flex items-center gap-1.5 bg-[#0F172A] hover:bg-[#F68A1E] text-white font-bold px-5 py-2.5 rounded-full shadow-md transition-all duration-300 hover:shadow-lg hover:scale-105 active:scale-95 text-sm">
-                                Book Now <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
-                            </a>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <button type="button" class="tent-details-btn inline-flex items-center gap-1 text-xs font-bold bg-white border border-stone-200 text-stone-900 px-3.5 py-2.5 rounded-full hover:bg-stone-900 hover:text-white hover:border-stone-900 transition-colors shadow-sm whitespace-nowrap">
+                                    Details <span class="material-symbols-outlined text-[15px]">open_in_new</span>
+                                </button>
+                                <a href="<?= $bookUrl ?>"
+                                   onclick="event.stopPropagation()"
+                                   class="inline-flex items-center gap-1.5 bg-[#F68A1E] hover:bg-[#E57B10] text-white font-bold px-4 sm:px-5 py-2.5 rounded-full shadow-sm hover:shadow-md hover:scale-105 active:scale-95 transition-all duration-200 whitespace-nowrap text-xs sm:text-sm">
+                                    Book <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+                                </a>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -297,4 +334,5 @@
 })();
 </script>
 
+<?php include __DIR__ . '/partials/tent_modal.php'; ?>
 <?php include __DIR__ . '/layouts/footer.php'; ?>

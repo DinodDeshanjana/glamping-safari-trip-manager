@@ -86,14 +86,35 @@
                 ?>
                 <div class="grid md:grid-cols-2 gap-5">
                     <?php foreach ($cards as $i => $type): ?>
-                        <label class="cursor-pointer rounded-2xl overflow-hidden transition border-2
+                        <?php
+                        $allImgs = tent_type_images((int) $type['id']);
+                        $img = $allImgs[0] ?? (tent_type_image((int) $type['id']) ?? $tentImages[$i % count($tentImages)]);
+                        $gallery = !empty($allImgs) ? $allImgs : [$img];
+                        $step1Payload = [
+                            'id' => (int) $type['id'],
+                            'name' => $type['name'],
+                            'capacity' => (int) $type['capacity'],
+                            'price' => lkr($type['min_nightly_rate']),
+                            'priceRaw' => (float) $type['min_nightly_rate'],
+                            'description' => $type['description'] ?? 'Exclusive luxury glamping tent equipped with modern amenities and scenic wilderness views.',
+                            'has_ac' => (int) ($type['has_ac'] ?? 0),
+                            'has_private_bath' => (int) ($type['has_private_bath'] ?? 1),
+                            'has_private_pool' => (int) ($type['has_private_pool'] ?? 0),
+                            'available_tents' => (int) ($type['available_tents'] ?? 1),
+                            'images' => $gallery,
+                            'bookUrl' => 'javascript:goType(' . (int) $type['id'] . ')',
+                            'btnText' => 'Select This Suite',
+                        ];
+                        ?>
+                        <label data-tent='<?= e(json_encode($step1Payload, JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP|JSON_UNESCAPED_SLASHES)) ?>'
+                               class="tent-card group cursor-pointer rounded-2xl overflow-hidden transition border-2
                               <?= $selectedType === (int) $type['id'] ? 'border-safari-600 ring-2 ring-safari-600/30 shadow-lg' : 'border-stone-200 bg-white hover:border-safari-300 hover:shadow-md' ?>">
                             <input type="radio" name="tent_type" value="<?= (int) $type['id'] ?>"
                                    class="hidden" <?= $selectedType === (int) $type['id'] ? 'checked' : '' ?>
                                    onchange="goType(this.value)">
                             <div class="relative aspect-[16/9] overflow-hidden bg-stone-900">
-                                <img alt="<?= e($type['name']) ?>" class="w-full h-full object-cover"
-                                     src="<?= tent_type_image((int) $type['id']) ?? $tentImages[$i % count($tentImages)] ?>"/>
+                                <img alt="<?= e($type['name']) ?>" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                                     src="<?= e($img) ?>"/>
                                 <div class="absolute inset-0 bg-gradient-to-t from-stone-900/70 via-transparent to-transparent"></div>
                                 <div class="absolute bottom-3 left-4 right-4 flex items-end justify-between text-white">
                                     <div>
@@ -104,15 +125,25 @@
                                         <?= lkr($type['min_nightly_rate']) ?><span class="text-[10px] font-normal text-stone-500">/night</span>
                                     </span>
                                 </div>
+                                <?php if (count($gallery) > 1): ?>
+                                <div class="absolute top-3 left-3 bg-black/60 backdrop-blur-md text-white text-[11px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1 border border-white/15">
+                                    <span class="material-symbols-outlined text-[14px]">photo_library</span> <?= count($gallery) ?>
+                                </div>
+                                <?php endif; ?>
                             </div>
                             <div class="p-4">
-                                <div class="flex flex-wrap gap-2 text-xs mb-2">
-                                    <span class="bg-stone-100 px-2 py-0.5 rounded">👥 <?= (int) $type['capacity'] ?></span>
-                                    <?php if ((int) $type['has_ac']): ?><span class="bg-stone-100 px-2 py-0.5 rounded">❄️ AC</span><?php endif; ?>
-                                    <?php if ((int) $type['has_private_bath']): ?><span class="bg-stone-100 px-2 py-0.5 rounded">🚿 Private bath</span><?php endif; ?>
-                                    <?php if ((int) $type['has_private_pool']): ?><span class="bg-sky-100 text-sky-800 px-2 py-0.5 rounded">🏊 Pool</span><?php endif; ?>
+                                <div class="flex items-center justify-between gap-2 mb-2">
+                                    <div class="flex flex-wrap gap-2 text-xs">
+                                        <span class="bg-stone-100 px-2 py-0.5 rounded">👥 <?= (int) $type['capacity'] ?></span>
+                                        <?php if ((int) $type['has_ac']): ?><span class="bg-stone-100 px-2 py-0.5 rounded">❄️ AC</span><?php endif; ?>
+                                        <?php if ((int) $type['has_private_bath']): ?><span class="bg-stone-100 px-2 py-0.5 rounded">🚿 Private bath</span><?php endif; ?>
+                                        <?php if ((int) $type['has_private_pool']): ?><span class="bg-sky-100 text-sky-800 px-2 py-0.5 rounded">🏊 Pool</span><?php endif; ?>
+                                    </div>
+                                    <button type="button" class="tent-details-btn inline-flex items-center gap-1 text-[11px] font-bold text-safari-700 hover:text-safari-900 bg-safari-50 hover:bg-safari-100 px-2.5 py-1 rounded-full border border-safari-200 transition-colors">
+                                        Details <span class="material-symbols-outlined text-[14px]">visibility</span>
+                                    </button>
                                 </div>
-                                <p class="text-xs text-stone-500"><?= e($type['description'] ?? '') ?></p>
+                                <p class="text-xs text-stone-500 line-clamp-2"><?= e($type['description'] ?? '') ?></p>
                                 <?php if ($guests > (int) $type['capacity']): ?>
                                     <p class="text-xs text-amber-700 mt-1">(+<?= lkr(settings('extra_guest_fee', 5000)) ?>/guest/night)</p>
                                 <?php endif; ?>
@@ -211,4 +242,5 @@ function goType(id) {
 }
 </script>
 
+<?php include __DIR__ . '/../partials/tent_modal.php'; ?>
 <?php include __DIR__ . '/../layouts/footer.php'; ?>
