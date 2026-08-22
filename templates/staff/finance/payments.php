@@ -28,16 +28,16 @@ $slipIsImage = static function (array $p): bool {
                 </div>
                 <div>
                     <h1 class="text-xl sm:text-2xl font-black text-[#0F172A] font-display">Payment History &amp; Audit</h1>
-                    <p class="text-xs text-slate-500 font-medium">All financial transactions, bank transfers, cash payments &amp; refunds</p>
+                    <p class="text-sm text-slate-500 font-medium">All financial transactions, bank transfers, cash payments &amp; refunds</p>
                 </div>
             </div>
 
             <div class="flex flex-wrap items-center gap-2.5">
-                <a href="<?= url('/staff/finance') ?>" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#F8FAFC] hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] border border-[#E2E8F0] hover:border-[#FED7AA] font-bold text-xs transition-all shadow-xs">
+                <a href="<?= url('/staff/finance') ?>" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#F8FAFC] hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] border border-[#E2E8F0] hover:border-[#FED7AA] font-bold text-sm transition-all shadow-xs">
                     <span class="material-symbols-outlined text-[16px]">arrow_back</span>
                     <span>Back to Dashboard</span>
                 </a>
-                <a href="<?= url('/staff/finance/pending') ?>" class="inline-flex items-center gap-1.5 bg-[#F68A1E] hover:bg-[#E57B10] text-white font-bold text-xs px-5 py-2.5 rounded-full shadow-md shadow-orange-500/20 hover:scale-105 active:scale-95 transition-all">
+                <a href="<?= url('/staff/finance/pending') ?>" class="inline-flex items-center gap-1.5 bg-[#F68A1E] hover:bg-[#E57B10] text-white font-bold text-sm px-5 py-2.5 rounded-full shadow-md shadow-orange-500/20 hover:scale-105 active:scale-95 transition-all">
                     <span class="material-symbols-outlined text-[16px]">receipt_long</span>
                     <span>Verify Slips</span>
                 </a>
@@ -48,23 +48,23 @@ $slipIsImage = static function (array $p): bool {
         <form method="get" action="<?= url('/staff/finance/payments') ?>" data-reveal data-reveal-delay="50"
               class="bg-white rounded-3xl shadow-[0_8px_30px_rgba(15,23,42,0.03)] border border-[#E2E8F0] p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4 items-end hover:shadow-md transition-shadow">
             <div class="lg:col-span-2">
-                <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1" for="fq">Search Reference or Guest</label>
+                <label class="block text-sm font-bold text-slate-400 uppercase tracking-wider mb-1" for="fq">Search Reference or Guest</label>
                 <input type="text" id="fq" name="q" value="<?= e($filters['q'] ?? '') ?>" placeholder="Booking ref or guest name"
-                       class="w-full text-xs font-semibold text-[#0F172A] border border-[#E2E8F0] focus:border-[#F68A1E] focus:ring-2 focus:ring-orange-100 rounded-2xl px-4 py-2.5 bg-[#F8FAFC] outline-none transition-all">
+                       class="w-full text-sm font-semibold text-[#0F172A] border border-[#E2E8F0] focus:border-[#F68A1E] focus:ring-2 focus:ring-orange-100 rounded-2xl px-4 py-2.5 bg-[#F8FAFC] outline-none transition-all">
             </div>
             <div>
-                <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1" for="ffrom">From Date</label>
+                <label class="block text-sm font-bold text-slate-400 uppercase tracking-wider mb-1" for="ffrom">From Date</label>
                 <input type="date" id="ffrom" name="from" value="<?= e($filters['from'] ?? '') ?>"
-                       class="w-full text-xs font-semibold text-[#0F172A] border border-[#E2E8F0] focus:border-[#F68A1E] focus:ring-2 focus:ring-orange-100 rounded-2xl px-4 py-2.5 bg-[#F8FAFC] outline-none transition-all">
+                       class="w-full text-sm font-semibold text-[#0F172A] border border-[#E2E8F0] focus:border-[#F68A1E] focus:ring-2 focus:ring-orange-100 rounded-2xl px-4 py-2.5 bg-[#F8FAFC] outline-none transition-all">
             </div>
             <div>
-                <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1" for="fto">To Date</label>
+                <label class="block text-sm font-bold text-slate-400 uppercase tracking-wider mb-1" for="fto">To Date</label>
                 <input type="date" id="fto" name="to" value="<?= e($filters['to'] ?? '') ?>"
-                       class="w-full text-xs font-semibold text-[#0F172A] border border-[#E2E8F0] focus:border-[#F68A1E] focus:ring-2 focus:ring-orange-100 rounded-2xl px-4 py-2.5 bg-[#F8FAFC] outline-none transition-all">
+                       class="w-full text-sm font-semibold text-[#0F172A] border border-[#E2E8F0] focus:border-[#F68A1E] focus:ring-2 focus:ring-orange-100 rounded-2xl px-4 py-2.5 bg-[#F8FAFC] outline-none transition-all">
             </div>
             <div>
-                <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1" for="fstatus">Status</label>
-                <select id="fstatus" name="status" class="w-full text-xs font-semibold text-[#0F172A] border border-[#E2E8F0] focus:border-[#F68A1E] focus:ring-2 focus:ring-orange-100 rounded-2xl px-4 py-2.5 bg-[#F8FAFC] outline-none transition-all">
+                <label class="block text-sm font-bold text-slate-400 uppercase tracking-wider mb-1" for="fstatus">Status</label>
+                <select id="fstatus" name="status" class="w-full text-sm font-semibold text-[#0F172A] border border-[#E2E8F0] focus:border-[#F68A1E] focus:ring-2 focus:ring-orange-100 rounded-2xl px-4 py-2.5 bg-[#F8FAFC] outline-none transition-all">
                     <option value="">All Statuses</option>
                     <option value="pending" <?= ($filters['status'] ?? '') === 'pending' ? 'selected' : '' ?>>Pending Verification</option>
                     <option value="verified" <?= ($filters['status'] ?? '') === 'verified' ? 'selected' : '' ?>>Verified</option>
@@ -72,8 +72,8 @@ $slipIsImage = static function (array $p): bool {
                 </select>
             </div>
             <div>
-                <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1" for="ftype">Type</label>
-                <select id="ftype" name="type" class="w-full text-xs font-semibold text-[#0F172A] border border-[#E2E8F0] focus:border-[#F68A1E] focus:ring-2 focus:ring-orange-100 rounded-2xl px-4 py-2.5 bg-[#F8FAFC] outline-none transition-all">
+                <label class="block text-sm font-bold text-slate-400 uppercase tracking-wider mb-1" for="ftype">Type</label>
+                <select id="ftype" name="type" class="w-full text-sm font-semibold text-[#0F172A] border border-[#E2E8F0] focus:border-[#F68A1E] focus:ring-2 focus:ring-orange-100 rounded-2xl px-4 py-2.5 bg-[#F8FAFC] outline-none transition-all">
                     <option value="">All Types</option>
                     <option value="deposit" <?= ($filters['type'] ?? '') === 'deposit' ? 'selected' : '' ?>>Deposit</option>
                     <option value="balance" <?= ($filters['type'] ?? '') === 'balance' ? 'selected' : '' ?>>Balance</option>
@@ -81,8 +81,8 @@ $slipIsImage = static function (array $p): bool {
                 </select>
             </div>
             <div class="sm:col-span-2 lg:col-span-6 flex items-center gap-2 pt-1">
-                <button type="submit" class="bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-bold px-6 py-2.5 rounded-full shadow-xs transition-all">Apply Filter</button>
-                <a href="<?= url('/staff/finance/payments') ?>" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-5 py-2.5 rounded-full transition-all">Reset</a>
+                <button type="submit" class="bg-[#0F172A] hover:bg-[#1E293B] text-white text-sm font-bold px-6 py-2.5 rounded-full shadow-xs transition-all">Apply Filter</button>
+                <a href="<?= url('/staff/finance/payments') ?>" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold px-5 py-2.5 rounded-full transition-all">Reset</a>
             </div>
         </form>
 
@@ -93,15 +93,15 @@ $slipIsImage = static function (array $p): bool {
             </div>
 
             <?php if ($payments === []): ?>
-                <div class="p-16 text-center text-xs text-slate-400">
+                <div class="p-16 text-center text-sm text-slate-400">
                     <span class="material-symbols-outlined text-4xl text-slate-300 mb-2">search_off</span>
                     <p class="font-bold text-[#0F172A]">No Transactions Found</p>
                     <p>No payment records matched your search filters.</p>
                 </div>
             <?php else: ?>
                 <div class="overflow-x-auto no-scrollbar">
-                    <table class="w-full text-xs">
-                        <thead class="bg-[#F8FAFC] text-slate-400 text-[10px] font-bold uppercase tracking-wider border-b border-[#E2E8F0]">
+                    <table class="w-full text-sm">
+                        <thead class="bg-[#F8FAFC] text-slate-400 text-sm font-bold uppercase tracking-wider border-b border-[#E2E8F0]">
                             <tr>
                                 <th class="px-5 py-3.5 text-left">Booking Ref</th>
                                 <th class="px-4 py-3.5 text-left">Guest</th>
@@ -128,7 +128,7 @@ $slipIsImage = static function (array $p): bool {
                                         <?= lkr((float) $p['amount']) ?>
                                     </td>
                                     <td class="px-4 py-4 text-center">
-                                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border <?= $statusBadges[$p['status']] ?? 'bg-slate-100 text-slate-600' ?>">
+                                        <span class="px-2.5 py-0.5 rounded-full text-sm font-bold border <?= $statusBadges[$p['status']] ?? 'bg-slate-100 text-slate-600' ?>">
                                             <?= e(ucfirst((string) $p['status'])) ?>
                                         </span>
                                     </td>
@@ -137,7 +137,7 @@ $slipIsImage = static function (array $p): bool {
                                         <?php if ($p['evidence_path']): ?>
                                             <a href="<?= url('/staff/finance/slip/' . (int) $p['id']) ?>" target="_blank" rel="noopener"
                                                data-slip-modal data-slip-type="<?= $slipIsImage($p) ? 'image' : 'pdf' ?>"
-                                               class="px-3 py-1 bg-white hover:bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA] font-bold rounded-xl text-xs transition-colors inline-flex items-center gap-1">
+                                               class="px-3 py-1 bg-white hover:bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA] font-bold rounded-xl text-sm transition-colors inline-flex items-center gap-1">
                                                 <span class="material-symbols-outlined text-[14px]">attachment</span>
                                                 <span>View Slip</span>
                                             </a>

@@ -18,16 +18,16 @@ include __DIR__ . '/../../layouts/header.php';
                 </div>
                 <div>
                     <h1 class="text-xl sm:text-2xl font-black text-[#0F172A] font-display">In-House Guests</h1>
-                    <p class="text-xs text-slate-500 font-medium">Currently checked-in resident guests &middot; Active tent suite occupancy</p>
+                    <p class="text-sm text-slate-500 font-medium">Currently checked-in resident guests &middot; Active tent suite occupancy</p>
                 </div>
             </div>
 
             <div class="flex flex-wrap items-center gap-2.5">
-                <a href="<?= url('/staff/front_office') ?>" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#F8FAFC] hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] border border-[#E2E8F0] hover:border-[#FED7AA] font-bold text-xs transition-all shadow-xs">
+                <a href="<?= url('/staff/front_office') ?>" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#F8FAFC] hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] border border-[#E2E8F0] hover:border-[#FED7AA] font-bold text-sm transition-all shadow-xs">
                     <span class="material-symbols-outlined text-[16px]">arrow_back</span>
                     <span>Back to Dashboard</span>
                 </a>
-                <a href="<?= url('/staff/front_office/walkin') ?>" class="inline-flex items-center gap-1.5 bg-[#F68A1E] hover:bg-[#E57B10] text-white font-bold text-xs px-5 py-2.5 rounded-full shadow-md shadow-orange-500/20 hover:scale-105 active:scale-95 transition-all">
+                <a href="<?= url('/staff/front_office/walkin') ?>" class="inline-flex items-center gap-1.5 bg-[#F68A1E] hover:bg-[#E57B10] text-white font-bold text-sm px-5 py-2.5 rounded-full shadow-md shadow-orange-500/20 hover:scale-105 active:scale-95 transition-all">
                     <span class="material-symbols-outlined text-[16px]">person_add</span>
                     <span>+ Walk-in Booking</span>
                 </a>
@@ -44,15 +44,15 @@ include __DIR__ . '/../../layouts/header.php';
             </div>
 
             <?php if ($bookings === []): ?>
-                <div class="p-16 text-center text-xs text-slate-400">
+                <div class="p-16 text-center text-sm text-slate-400">
                     <span class="material-symbols-outlined text-4xl text-slate-300 mb-2">hotel</span>
                     <p class="font-bold text-[#0F172A]">No In-House Guests</p>
                     <p>There are no guests currently checked in to the resort.</p>
                 </div>
             <?php else: ?>
                 <div class="overflow-x-auto no-scrollbar">
-                    <table class="w-full text-xs">
-                        <thead class="bg-[#F8FAFC] text-slate-400 text-[10px] font-bold uppercase tracking-wider border-b border-[#E2E8F0]">
+                    <table class="w-full text-sm">
+                        <thead class="bg-[#F8FAFC] text-slate-400 text-sm font-bold uppercase tracking-wider border-b border-[#E2E8F0]">
                             <tr>
                                 <th class="px-5 py-3.5 text-left">Guest Details</th>
                                 <th class="px-4 py-3.5 text-left">Booking Ref</th>
@@ -70,7 +70,7 @@ include __DIR__ . '/../../layouts/header.php';
                                 <tr class="hover:bg-[#FFFBF5]/60 transition-colors">
                                     <td class="px-5 py-4">
                                         <div class="font-bold text-[#0F172A]"><?= e($b['full_name']) ?></div>
-                                        <div class="text-[11px] text-slate-400 font-medium"><?= e($b['email']) ?></div>
+                                        <div class="text-sm text-slate-400 font-medium"><?= e($b['email']) ?></div>
                                     </td>
                                     <td class="px-4 py-4 font-mono font-bold text-[#C2410C]">
                                         <a href="<?= url('/booking/' . (int) $b['id']) ?>" class="hover:underline">
@@ -79,28 +79,28 @@ include __DIR__ . '/../../layouts/header.php';
                                     </td>
                                     <td class="px-4 py-4">
                                         <div class="font-bold text-[#0F172A]">Tent <?= e($b['tent_number']) ?></div>
-                                        <div class="text-[11px] text-slate-400 font-medium"><?= e($b['tent_type_name']) ?></div>
+                                        <div class="text-sm text-slate-400 font-medium"><?= e($b['tent_type_name']) ?></div>
                                     </td>
                                     <td class="px-4 py-4 font-semibold text-slate-600"><?= (int) $b['number_of_guests'] ?> Guests</td>
                                     <td class="px-4 py-4 font-bold text-[#0F172A]"><?= e(format_date($b['check_out'])) ?></td>
                                     <td class="px-4 py-4 text-center">
                                         <?php if ($daysLeft <= 1): ?>
-                                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                                            <span class="px-2.5 py-0.5 rounded-full text-sm font-bold bg-rose-50 text-rose-700 border border-rose-200">
                                                 <?= $daysLeft === 0 ? 'Departs Today' : 'Departs Tomorrow' ?>
                                             </span>
                                         <?php else: ?>
-                                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                            <span class="px-2.5 py-0.5 rounded-full text-sm font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                                                 <?= $daysLeft ?> Days Left
                                             </span>
                                         <?php endif; ?>
                                     </td>
                                     <td class="px-5 py-4 text-right whitespace-nowrap space-x-1.5">
                                         <a href="<?= url('/staff/front_office/booking/' . (int) $b['id']) ?>"
-                                           class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] border border-slate-200 hover:border-[#FED7AA] font-bold text-xs transition-colors inline-block">
+                                           class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] border border-slate-200 hover:border-[#FED7AA] font-bold text-sm transition-colors inline-block">
                                             View Stay
                                         </a>
                                         <a href="<?= url('/staff/front_office/check_out/' . (int) $b['id']) ?>"
-                                           class="px-3.5 py-1.5 rounded-xl bg-[#F68A1E] hover:bg-[#E57B10] text-white font-bold text-xs shadow-xs transition-all inline-block">
+                                           class="px-3.5 py-1.5 rounded-xl bg-[#F68A1E] hover:bg-[#E57B10] text-white font-bold text-sm shadow-xs transition-all inline-block">
                                             Check Out &rarr;
                                         </a>
                                     </td>

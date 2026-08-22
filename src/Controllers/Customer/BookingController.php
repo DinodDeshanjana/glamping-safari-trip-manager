@@ -323,20 +323,33 @@ class BookingController extends Controller
         $checkOut = (string) ($_POST['check_out'] ?? '');
         $guests = (int) ($_POST['guests'] ?? 1);
         $tentId = (int) ($_POST['tent_id'] ?? 0);
+        $tentTypeId = (int) ($_POST['tent_type'] ?? 0);
 
         try {
+            $existing = $this->sessionBookingId() ? Booking::find($this->sessionBookingId()) : null;
+            $excludeId = $existing ? (int) $existing['id'] : null;
+            $engine = new AvailabilityEngine();
+
+            // Auto-assign: customer no longer must pick a physical tent_number.
+            // If the form only sent tent_type (selected suite card) the backend
+            // allocates the best available physical tent for that type/dates.
+            if ($tentId < 1 && $tentTypeId > 0) {
+                $available = $engine->getAvailableTentsOfType($tentTypeId, $checkIn, $checkOut, $excludeId);
+                if ($available === []) {
+                    $typeName = TentType::find($tentTypeId)['name'] ?? 'Selected suite';
+                    throw new \DomainException('Sorry, ' . $typeName . ' is fully booked for ' . format_date($checkIn) . ' → ' . format_date($checkOut) . '. Please choose another suite or dates.');
+                }
+                $tentId = (int) $available[0]['id'];
+            }
+
             $tent = Tent::find($tentId);
 
             if (!$tent) {
-                throw new \DomainException('Please select a tent.');
+                throw new \DomainException('Please select a tent suite first.');
             }
-
-            $existing = $this->sessionBookingId() ? Booking::find($this->sessionBookingId()) : null;
-            $excludeId = $existing ? (int) $existing['id'] : null;
 
             // Re-validate tent availability for the selected dates (prevents double-booking via
             // concurrent requests, stale availability lists, or manual POST tampering)
-            $engine = new AvailabilityEngine();
             if (!$engine->isTentAvailable($tentId, $checkIn, $checkOut, $excludeId)) {
                 throw new \DomainException('Sorry, Tent ' . $tent['tent_number'] . ' is no longer available for ' . format_date($checkIn) . ' → ' . format_date($checkOut) . '. Please choose another tent or dates. Availability is also reflected on the Front Office Tent PMS board.');
             }

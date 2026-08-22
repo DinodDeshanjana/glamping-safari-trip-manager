@@ -27,7 +27,7 @@ $statusColors = [
                 </div>
                 <div>
                     <h1 class="text-xl sm:text-2xl font-black text-[#0F172A] font-display">Daily Safari Schedule</h1>
-                    <p class="text-xs text-slate-500 font-medium"><?= e(format_date($date)) ?> &middot; <?= count($safaris) ?> game drive session(s) scheduled</p>
+                    <p class="text-sm text-slate-500 font-medium"><?= e(format_date($date)) ?> &middot; <?= count($safaris) ?> game drive session(s) scheduled</p>
                 </div>
             </div>
 
@@ -35,17 +35,17 @@ $statusColors = [
             <div class="flex flex-wrap items-center gap-2.5">
                 <form method="get" action="<?= url('/staff/front_office/safari-schedule') ?>" class="flex items-center gap-2">
                     <input type="date" id="date" name="date" value="<?= e($date) ?>"
-                           class="border border-[#E2E8F0] focus:border-[#F68A1E] focus:ring-2 focus:ring-orange-100 rounded-full px-3.5 py-1.5 text-xs font-bold text-[#0F172A] bg-[#F8FAFC] outline-none shadow-xs">
-                    <button type="submit" class="bg-[#0F172A] hover:bg-[#1E293B] text-white px-3.5 py-1.5 rounded-full text-xs font-bold transition-all shadow-xs cursor-pointer">Show</button>
+                           class="border border-[#E2E8F0] focus:border-[#F68A1E] focus:ring-2 focus:ring-orange-100 rounded-full px-3.5 py-1.5 text-sm font-bold text-[#0F172A] bg-[#F8FAFC] outline-none shadow-xs">
+                    <button type="submit" class="bg-[#0F172A] hover:bg-[#1E293B] text-white px-3.5 py-1.5 rounded-full text-sm font-bold transition-all shadow-xs cursor-pointer">Show</button>
                 </form>
 
                 <div class="flex items-center gap-1">
                     <a href="<?= url('/staff/front_office/safari-schedule?date=' . $prevDate) ?>"
-                       class="px-3.5 py-1.5 rounded-full bg-white hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] border border-[#E2E8F0] hover:border-[#FED7AA] font-bold text-xs transition-all shadow-xs">
+                       class="px-3.5 py-1.5 rounded-full bg-white hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] border border-[#E2E8F0] hover:border-[#FED7AA] font-bold text-sm transition-all shadow-xs">
                         &larr; Previous Day
                     </a>
                     <a href="<?= url('/staff/front_office/safari-schedule?date=' . $nextDate) ?>"
-                       class="px-3.5 py-1.5 rounded-full bg-white hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] border border-[#E2E8F0] hover:border-[#FED7AA] font-bold text-xs transition-all shadow-xs">
+                       class="px-3.5 py-1.5 rounded-full bg-white hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] border border-[#E2E8F0] hover:border-[#FED7AA] font-bold text-sm transition-all shadow-xs">
                         Next Day &rarr;
                     </a>
                 </div>
@@ -59,15 +59,15 @@ $statusColors = [
             </div>
 
             <?php if ($safaris === []): ?>
-                <div class="p-16 text-center text-xs text-slate-400">
+                <div class="p-16 text-center text-sm text-slate-400">
                     <span class="material-symbols-outlined text-4xl text-slate-300 mb-2">pets</span>
                     <p class="font-bold text-[#0F172A]">No Safaris Scheduled</p>
                     <p>There are no game drives scheduled on <?= e(format_date($date)) ?>.</p>
                 </div>
             <?php else: ?>
                 <div class="overflow-x-auto no-scrollbar">
-                    <table class="w-full text-xs">
-                        <thead class="bg-[#F8FAFC] text-slate-400 text-[10px] font-bold uppercase tracking-wider border-b border-[#E2E8F0]">
+                    <table class="w-full text-sm">
+                        <thead class="bg-[#F8FAFC] text-slate-400 text-sm font-bold uppercase tracking-wider border-b border-[#E2E8F0]">
                             <tr>
                                 <th class="px-5 py-3.5 text-left">Time Slot</th>
                                 <th class="px-4 py-3.5 text-left">Tour Package</th>
@@ -84,7 +84,7 @@ $statusColors = [
                                 <tr class="hover:bg-[#FFFBF5]/60 transition-colors">
                                     <td class="px-5 py-4">
                                         <div class="font-bold text-[#0F172A]"><?= e($s['slot_name']) ?></div>
-                                        <div class="text-[10px] text-slate-400"><?= e(date('h:i A', strtotime((string) $s['start_time']))) ?> &ndash; <?= e(date('h:i A', strtotime((string) $s['end_time']))) ?></div>
+                                        <div class="text-sm text-slate-400"><?= e(date('h:i A', strtotime((string) $s['start_time']))) ?> &ndash; <?= e(date('h:i A', strtotime((string) $s['end_time']))) ?></div>
                                     </td>
                                     <td class="px-4 py-4 font-bold text-[#0F172A]"><?= e($s['package_name']) ?></td>
                                     <td class="px-4 py-4 font-semibold text-slate-600"><?= (int) $s['guest_count'] ?> Guests</td>
@@ -115,7 +115,7 @@ $statusColors = [
                                         <?php endif; ?>
                                     </td>
                                     <td class="px-5 py-4 text-right">
-                                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border <?= $statusColors[$s['status']] ?? 'bg-slate-100 text-slate-600' ?>">
+                                        <span class="px-2.5 py-0.5 rounded-full text-sm font-bold border <?= $statusColors[$s['status']] ?? 'bg-slate-100 text-slate-600' ?>">
                                             <?= e(str_replace('_', ' ', (string) $s['status'])) ?>
                                         </span>
                                     </td>

@@ -76,10 +76,10 @@ $invNum = $invoice['invoice_number'] ?? ('INV-' . str_pad((string) $booking['id'
                             </div>
                             <div>
                                 <h1 class="text-2xl font-black text-[#0F172A] font-display tracking-tight">Yala Glamping</h1>
-                                <p class="text-xs font-bold text-[#F68A1E] uppercase tracking-wider">Luxury Eco-Sanctuary &amp; Safari Resort</p>
+                                <p class="text-sm font-bold text-[#F68A1E] uppercase tracking-wider">Luxury Eco-Sanctuary &amp; Safari Resort</p>
                             </div>
                         </div>
-                        <div class="text-xs text-slate-500 font-medium mt-3 space-y-0.5">
+                        <div class="text-sm text-slate-500 font-medium mt-3 space-y-0.5">
                             <p>Yala National Park Buffer Zone, Palatupana, Yala, Sri Lanka</p>
                             <p>Hotline: +94 77 123 4567 &middot; Email: hello@yalaglamping.com</p>
                             <p>Govt. Tourism Reg: SLTDA/SQA/2024/0984 &middot; VAT No: 409182374-7000</p>
@@ -87,13 +87,13 @@ $invNum = $invoice['invoice_number'] ?? ('INV-' . str_pad((string) $booking['id'
                     </div>
 
                     <div class="text-left sm:text-right flex flex-col sm:items-end">
-                        <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-widest <?= $isPaidInFull ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200' ?>">
+                        <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-sm font-black uppercase tracking-widest <?= $isPaidInFull ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200' ?>">
                             <span class="w-2 h-2 rounded-full <?= $isPaidInFull ? 'bg-emerald-500' : 'bg-amber-500' ?>"></span>
                             <span><?= $isPaidInFull ? 'Paid in Full' : 'Deposit Confirmed' ?></span>
                         </div>
                         <p class="font-mono text-base sm:text-lg font-black text-[#0F172A] mt-2 tracking-tight"><?= e($invNum) ?></p>
-                        <p class="text-xs text-slate-400 font-medium">Issue Date: <span class="font-bold text-slate-700"><?= e(format_date($invoice['invoice_date'] ?? date('Y-m-d'))) ?></span></p>
-                        <p class="text-xs text-slate-400 font-medium">Cashier Desk: <span class="font-bold text-slate-700">Front Office Ops</span></p>
+                        <p class="text-sm text-slate-400 font-medium">Issue Date: <span class="font-bold text-slate-700"><?= e(format_date($invoice['invoice_date'] ?? date('Y-m-d'))) ?></span></p>
+                        <p class="text-sm text-slate-400 font-medium">Cashier Desk: <span class="font-bold text-slate-700">Front Office Ops</span></p>
                     </div>
                 </div>
             </div>
@@ -102,20 +102,20 @@ $invNum = $invoice['invoice_number'] ?? ('INV-' . str_pad((string) $booking['id'
             <div class="p-8 sm:p-10 space-y-6">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 p-6 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0]">
                     <div>
-                        <span class="text-[10px] font-black text-slate-400 uppercase tracking-wider block mb-2">Billed To Guest</span>
+                        <span class="text-sm font-black text-slate-400 uppercase tracking-wider block mb-2">Billed To Guest</span>
                         <h3 class="font-extrabold text-base text-[#0F172A]"><?= e($booking['full_name']) ?></h3>
-                        <p class="text-xs text-slate-600 font-medium mt-1"><?= e($booking['email']) ?></p>
-                        <p class="text-xs text-slate-600 font-medium"><?= e($booking['phone'] ?? 'N/A') ?></p>
-                        <p class="text-xs text-slate-400 mt-1">Country: <?= e($booking['country'] ?? 'International / Sri Lanka') ?></p>
+                        <p class="text-sm text-slate-600 font-medium mt-1"><?= e($booking['email']) ?></p>
+                        <p class="text-sm text-slate-600 font-medium"><?= e($booking['phone'] ?? 'N/A') ?></p>
+                        <p class="text-sm text-slate-400 mt-1">Country: <?= e($booking['country'] ?? 'International / Sri Lanka') ?></p>
                     </div>
                     <div>
-                        <span class="text-[10px] font-black text-slate-400 uppercase tracking-wider block mb-2">Reservation Itinerary</span>
+                        <span class="text-sm font-black text-slate-400 uppercase tracking-wider block mb-2">Reservation Itinerary</span>
                         <div class="flex items-center gap-2">
                             <span class="font-mono font-black text-sm text-[#C2410C]"><?= e($booking['booking_reference']) ?></span>
-                            <span class="text-xs px-2 py-0.5 rounded-md bg-white border border-slate-200 font-bold text-slate-700">Tent <?= e($booking['tent_number'] ?? 'Assigned') ?></span>
+                            <span class="text-sm px-2 py-0.5 rounded-md bg-white border border-slate-200 font-bold text-slate-700">Tent <?= e($booking['tent_number'] ?? 'Assigned') ?></span>
                         </div>
-                        <p class="text-xs font-bold text-[#0F172A] mt-1.5"><?= e($booking['tent_type_name']) ?></p>
-                        <p class="text-xs text-slate-600 font-medium mt-0.5">
+                        <p class="text-sm font-bold text-[#0F172A] mt-1.5"><?= e($booking['tent_type_name']) ?></p>
+                        <p class="text-sm text-slate-600 font-medium mt-0.5">
                             <?= e(format_date($booking['check_in'])) ?> &rarr; <?= e(format_date($booking['check_out'])) ?> 
                             (<?= nights_between($booking['check_in'], $booking['check_out']) ?> Nights &middot; <?= (int) $booking['number_of_guests'] ?> Guests)
                         </p>
@@ -124,9 +124,9 @@ $invNum = $invoice['invoice_number'] ?? ('INV-' . str_pad((string) $booking['id'
 
                 <!-- 3. Financial Breakdown Table -->
                 <div class="overflow-x-auto">
-                    <table class="w-full text-xs">
+                    <table class="w-full text-sm">
                         <thead>
-                            <tr class="border-b-2 border-slate-200 text-slate-500 uppercase tracking-wider font-black text-[11px] bg-slate-50/50">
+                            <tr class="border-b-2 border-slate-200 text-slate-500 uppercase tracking-wider font-black text-sm bg-slate-50/50">
                                 <th class="py-3 px-3 text-left">Description</th>
                                 <th class="py-3 px-3 text-center">Nights / Qty</th>
                                 <th class="py-3 px-3 text-right">Unit Rate</th>
@@ -137,7 +137,7 @@ $invNum = $invoice['invoice_number'] ?? ('INV-' . str_pad((string) $booking['id'
                             <tr>
                                 <td class="py-3.5 px-3">
                                     <span class="font-bold text-sm text-[#0F172A] block">Accommodation: <?= e($booking['tent_type_name']) ?></span>
-                                    <span class="text-[11px] text-slate-400">Luxury Safari Canvas Tent #<?= e($booking['tent_number'] ?? '1') ?> &middot; All-inclusive resort amenities</span>
+                                    <span class="text-sm text-slate-400">Luxury Safari Canvas Tent #<?= e($booking['tent_number'] ?? '1') ?> &middot; All-inclusive resort amenities</span>
                                 </td>
                                 <td class="py-3.5 px-3 text-center font-bold text-slate-600">
                                     <?= nights_between($booking['check_in'], $booking['check_out']) ?> Nights
@@ -191,7 +191,7 @@ $invNum = $invoice['invoice_number'] ?? ('INV-' . str_pad((string) $booking['id'
 
                 <!-- 4. Security Seal, Terms & Signature Block -->
                 <div class="pt-6 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-6 items-end">
-                    <div class="space-y-2 text-[11px] text-slate-500 leading-relaxed">
+                    <div class="space-y-2 text-sm text-slate-500 leading-relaxed">
                         <p class="font-bold text-slate-700 uppercase tracking-wider">Front Office Billing Policy:</p>
                         <p>&bull; Final balance settlement required at departure checkout.</p>
                         <p>&bull; Direct payment accepted via Visa, MasterCard, AMEX or Cash (LKR/USD).</p>
@@ -200,16 +200,16 @@ $invNum = $invoice['invoice_number'] ?? ('INV-' . str_pad((string) $booking['id'
 
                     <div class="flex flex-col items-start sm:items-end justify-center text-center sm:text-right">
                         <div class="border-b border-slate-300 w-48 mb-1.5 pb-8">
-                            <span class="font-mono text-[10px] text-slate-300 font-bold">[Front Office Seal]</span>
+                            <span class="font-mono text-sm text-slate-300 font-bold">[Front Office Seal]</span>
                         </div>
-                        <p class="text-xs font-bold text-slate-800">Front Office Cashier / Officer</p>
-                        <p class="text-[10px] text-slate-400 font-medium">Yala Glamping &amp; Safari Operations</p>
+                        <p class="text-sm font-bold text-slate-800">Front Office Cashier / Officer</p>
+                        <p class="text-sm text-slate-400 font-medium">Yala Glamping &amp; Safari Operations</p>
                     </div>
                 </div>
 
                 <!-- Bottom Footer Note -->
                 <div class="pt-4 border-t border-slate-100 text-center">
-                    <p class="text-[11px] text-slate-400 font-medium">
+                    <p class="text-sm text-slate-400 font-medium">
                         Thank you for choosing Yala Glamping! Have a memorable safari experience in Sri Lanka.
                     </p>
                 </div>

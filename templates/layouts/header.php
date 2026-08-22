@@ -934,7 +934,7 @@ $isSystemActive = $adminActive('/admin/seasonal-pricing') || $adminActive('/admi
         <!-- Center: Grouped Navigation -->
         <nav class="hidden md:flex items-center gap-1.5 lg:gap-2 overflow-visible">
             <a href="<?= url('/admin') ?>"
-               class="flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-all
+               class="flex items-center gap-1.5 px-4 py-2 rounded-full text-[15px] font-bold whitespace-nowrap transition-all
                       <?= ($currentPath === '/admin' || $currentPath === '/admin/') ? 'bg-[#F68A1E] text-white shadow-md shadow-orange-500/25' : 'text-[#64748B] hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
                 <span class="material-symbols-outlined text-[18px]">dashboard</span>
                 Dashboard
@@ -943,7 +943,7 @@ $isSystemActive = $adminActive('/admin/seasonal-pricing') || $adminActive('/admi
             <!-- Operations Dropdown -->
             <div class="relative group">
                 <button type="button"
-                        class="flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-all
+                        class="flex items-center gap-1.5 px-4 py-2 rounded-full text-[15px] font-bold whitespace-nowrap transition-all
                                <?= $isOpsActive ? 'bg-[#F68A1E] text-white shadow-md shadow-orange-500/25' : 'text-[#64748B] hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
                     <span class="material-symbols-outlined text-[18px]">receipt_long</span>
                     Operations
@@ -962,7 +962,7 @@ $isSystemActive = $adminActive('/admin/seasonal-pricing') || $adminActive('/admi
             <!-- Inventory & Safaris Dropdown -->
             <div class="relative group">
                 <button type="button"
-                        class="flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-all
+                        class="flex items-center gap-1.5 px-4 py-2 rounded-full text-[15px] font-bold whitespace-nowrap transition-all
                                <?= $isInventoryActive ? 'bg-[#F68A1E] text-white shadow-md shadow-orange-500/25' : 'text-[#64748B] hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
                     <span class="material-symbols-outlined text-[18px]">cottage</span>
                     Inventory &amp; Tours
@@ -987,7 +987,7 @@ $isSystemActive = $adminActive('/admin/seasonal-pricing') || $adminActive('/admi
             <!-- Settings & Pricing Dropdown -->
             <div class="relative group">
                 <button type="button"
-                        class="flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-all
+                        class="flex items-center gap-1.5 px-4 py-2 rounded-full text-[15px] font-bold whitespace-nowrap transition-all
                                <?= $isSystemActive ? 'bg-[#F68A1E] text-white shadow-md shadow-orange-500/25' : 'text-[#64748B] hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
                     <span class="material-symbols-outlined text-[18px]">tune</span>
                     Pricing &amp; Settings
@@ -1114,10 +1114,6 @@ $isSystemActive = $adminActive('/admin/seasonal-pricing') || $adminActive('/admi
                 <span class="material-symbols-outlined text-[18px]">monitoring</span>
                 <span>Reports</span>
             </a>
-            <a href="<?= url('/staff/front_office/walkin') ?>" class="flex items-center gap-1.5 px-3.5 py-2 rounded-full text-sm font-bold bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA] hover:bg-[#F68A1E] hover:text-white transition-all whitespace-nowrap shrink-0">
-                <span class="material-symbols-outlined text-[18px]">person_add</span>
-                <span>+ Walk-in</span>
-            </a>
         </nav>
 
         <!-- Right Actions -->
@@ -1140,7 +1136,6 @@ $isSystemActive = $adminActive('/admin/seasonal-pricing') || $adminActive('/admi
                 <a href="<?= url('/staff/front_office/tent-status') ?>" class="flex items-center gap-2 px-3 py-3 rounded-2xl text-sm font-bold <?= $staffActive('/staff/front_office/tent-status') ? 'bg-[#F68A1E] text-white' : 'bg-[#F8FAFC] border border-[#E2E8F0] text-slate-700' ?>"><span class="material-symbols-outlined text-[18px]">cottage</span> Tent PMS</a>
                 <a href="<?= url('/staff/front_office/safari-schedule') ?>" class="flex items-center gap-2 px-3 py-3 rounded-2xl text-sm font-bold <?= $staffActive('/staff/front_office/safari-schedule') ? 'bg-[#F68A1E] text-white' : 'bg-[#F8FAFC] border border-[#E2E8F0] text-slate-700' ?>"><span class="material-symbols-outlined text-[18px]">pets</span> Safaris</a>
                 <a href="<?= url('/staff/front_office/reports') ?>" class="flex items-center gap-2 px-3 py-3 rounded-2xl text-sm font-bold <?= $staffActive('/staff/front_office/reports') ? 'bg-[#F68A1E] text-white' : 'bg-[#F8FAFC] border border-[#E2E8F0] text-slate-700' ?>"><span class="material-symbols-outlined text-[18px]">monitoring</span> Reports</a>
-                <a href="<?= url('/staff/front_office/walkin') ?>" class="flex items-center gap-2 px-3 py-3 rounded-2xl text-sm font-bold bg-[#FFF7ED] border border-[#FED7AA] text-[#C2410C]"><span class="material-symbols-outlined text-[18px]">person_add</span> Walk-in</a>
             </nav>
         </div>
     </div>
@@ -1161,10 +1156,10 @@ $isSystemActive = $adminActive('/admin/seasonal-pricing') || $adminActive('/admi
         </div>
 
         <nav class="hidden md:flex items-center gap-2">
-            <a href="<?= url('/staff/safari_manager') ?>" class="flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-bold whitespace-nowrap <?= $staffActive('/staff/safari_manager') && $currentPath === '/staff/safari_manager' ? 'bg-[#F68A1E] text-white shadow-xs' : 'text-slate-600 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>"><span class="material-symbols-outlined text-[18px]">explore</span> Dispatch Center</a>
-            <a href="<?= url('/staff/safari_manager/guides') ?>" class="flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-bold whitespace-nowrap <?= $staffActive('/staff/safari_manager/guides') ? 'bg-[#F68A1E] text-white shadow-xs' : 'text-slate-600 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>"><span class="material-symbols-outlined text-[18px]">person_search</span> Guides Team</a>
-            <a href="<?= url('/staff/safari_manager/vehicles') ?>" class="flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-bold whitespace-nowrap <?= $staffActive('/staff/safari_manager/vehicles') ? 'bg-[#F68A1E] text-white shadow-xs' : 'text-slate-600 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>"><span class="material-symbols-outlined text-[18px]">directions_car</span> 4x4 Fleet</a>
-            <a href="<?= url('/staff/front_office/safari-schedule') ?>" class="flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-bold whitespace-nowrap <?= $staffActive('/staff/front_office/safari-schedule') ? 'bg-[#F68A1E] text-white shadow-xs' : 'text-slate-600 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>"><span class="material-symbols-outlined text-[18px]">calendar_month</span> Daily Schedule</a>
+            <a href="<?= url('/staff/safari_manager') ?>" class="flex items-center gap-1.5 px-4 py-2 rounded-full text-[15px] font-bold whitespace-nowrap <?= $staffActive('/staff/safari_manager') && $currentPath === '/staff/safari_manager' ? 'bg-[#F68A1E] text-white shadow-xs' : 'text-slate-600 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>"><span class="material-symbols-outlined text-[18px]">explore</span> Dispatch Center</a>
+            <a href="<?= url('/staff/safari_manager/guides') ?>" class="flex items-center gap-1.5 px-4 py-2 rounded-full text-[15px] font-bold whitespace-nowrap <?= $staffActive('/staff/safari_manager/guides') ? 'bg-[#F68A1E] text-white shadow-xs' : 'text-slate-600 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>"><span class="material-symbols-outlined text-[18px]">person_search</span> Guides Team</a>
+            <a href="<?= url('/staff/safari_manager/vehicles') ?>" class="flex items-center gap-1.5 px-4 py-2 rounded-full text-[15px] font-bold whitespace-nowrap <?= $staffActive('/staff/safari_manager/vehicles') ? 'bg-[#F68A1E] text-white shadow-xs' : 'text-slate-600 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>"><span class="material-symbols-outlined text-[18px]">directions_car</span> 4x4 Fleet</a>
+            <a href="<?= url('/staff/front_office/safari-schedule') ?>" class="flex items-center gap-1.5 px-4 py-2 rounded-full text-[15px] font-bold whitespace-nowrap <?= $staffActive('/staff/front_office/safari-schedule') ? 'bg-[#F68A1E] text-white shadow-xs' : 'text-slate-600 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>"><span class="material-symbols-outlined text-[18px]">calendar_month</span> Daily Schedule</a>
         </nav>
 
         <div class="flex items-center gap-3 shrink-0">
@@ -1203,10 +1198,10 @@ $isSystemActive = $adminActive('/admin/seasonal-pricing') || $adminActive('/admi
         </div>
 
         <nav class="hidden md:flex items-center gap-2">
-            <a href="<?= url('/staff/finance') ?>" class="flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-bold whitespace-nowrap <?= $staffActive('/staff/finance') && $currentPath === '/staff/finance' ? 'bg-[#F68A1E] text-white shadow-xs' : 'text-slate-600 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>"><span class="material-symbols-outlined text-[18px]">account_balance_wallet</span> Finance Dashboard</a>
-            <a href="<?= url('/staff/finance/pending') ?>" class="flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-bold whitespace-nowrap <?= $staffActive('/staff/finance/pending') ? 'bg-[#F68A1E] text-white shadow-xs' : 'text-slate-600 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>"><span class="material-symbols-outlined text-[18px]">receipt_long</span> Verify Slips</a>
-            <a href="<?= url('/staff/finance/payments') ?>" class="flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-bold whitespace-nowrap <?= $staffActive('/staff/finance/payments') ? 'bg-[#F68A1E] text-white shadow-xs' : 'text-slate-600 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>"><span class="material-symbols-outlined text-[18px]">history</span> Payment History</a>
-            <a href="<?= url('/staff/finance/reports') ?>" class="flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-bold whitespace-nowrap <?= $staffActive('/staff/finance/reports') ? 'bg-[#F68A1E] text-white shadow-xs' : 'text-slate-600 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>"><span class="material-symbols-outlined text-[18px]">monitoring</span> Revenue Reports</a>
+            <a href="<?= url('/staff/finance') ?>" class="flex items-center gap-1.5 px-4 py-2 rounded-full text-[15px] font-bold whitespace-nowrap <?= $staffActive('/staff/finance') && $currentPath === '/staff/finance' ? 'bg-[#F68A1E] text-white shadow-xs' : 'text-slate-600 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>"><span class="material-symbols-outlined text-[18px]">account_balance_wallet</span> Finance Dashboard</a>
+            <a href="<?= url('/staff/finance/pending') ?>" class="flex items-center gap-1.5 px-4 py-2 rounded-full text-[15px] font-bold whitespace-nowrap <?= $staffActive('/staff/finance/pending') ? 'bg-[#F68A1E] text-white shadow-xs' : 'text-slate-600 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>"><span class="material-symbols-outlined text-[18px]">receipt_long</span> Verify Slips</a>
+            <a href="<?= url('/staff/finance/payments') ?>" class="flex items-center gap-1.5 px-4 py-2 rounded-full text-[15px] font-bold whitespace-nowrap <?= $staffActive('/staff/finance/payments') ? 'bg-[#F68A1E] text-white shadow-xs' : 'text-slate-600 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>"><span class="material-symbols-outlined text-[18px]">history</span> Payment History</a>
+            <a href="<?= url('/staff/finance/reports') ?>" class="flex items-center gap-1.5 px-4 py-2 rounded-full text-[15px] font-bold whitespace-nowrap <?= $staffActive('/staff/finance/reports') ? 'bg-[#F68A1E] text-white shadow-xs' : 'text-slate-600 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>"><span class="material-symbols-outlined text-[18px]">monitoring</span> Revenue Reports</a>
         </nav>
 
         <div class="flex items-center gap-3 shrink-0">

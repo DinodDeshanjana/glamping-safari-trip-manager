@@ -23,11 +23,11 @@ $nights = nights_between($booking['check_in'], $booking['check_out']);
                 <span>Back to Departures</span>
             </a>
             <div class="flex items-center gap-2">
-                <a href="<?= url('/staff/front_office/booking/' . (int) $booking['id']) ?>" class="inline-flex items-center gap-1 text-xs font-bold px-3 py-1.5 rounded-full bg-white border border-[#E2E8F0] text-slate-600 hover:text-[#C2410C] hover:border-[#FED7AA] transition-all">
+                <a href="<?= url('/staff/front_office/booking/' . (int) $booking['id']) ?>" class="inline-flex items-center gap-1 text-sm font-bold px-3 py-1.5 rounded-full bg-white border border-[#E2E8F0] text-slate-600 hover:text-[#C2410C] hover:border-[#FED7AA] transition-all">
                     <span class="material-symbols-outlined text-[15px]">visibility</span>
                     <span>View Stay Details</span>
                 </a>
-                <a href="<?= url('/staff/front_office') ?>" class="inline-flex items-center gap-1 text-xs font-bold px-3 py-1.5 rounded-full bg-white border border-[#E2E8F0] text-slate-600 hover:text-[#C2410C] hover:border-[#FED7AA] transition-all">
+                <a href="<?= url('/staff/front_office') ?>" class="inline-flex items-center gap-1 text-sm font-bold px-3 py-1.5 rounded-full bg-white border border-[#E2E8F0] text-slate-600 hover:text-[#C2410C] hover:border-[#FED7AA] transition-all">
                     <span class="material-symbols-outlined text-[15px]">dashboard</span>
                     <span>Dashboard</span>
                 </a>
@@ -46,11 +46,11 @@ $nights = nights_between($booking['check_in'], $booking['check_out']);
                     <div>
                         <div class="flex items-center gap-2.5">
                             <h1 class="text-xl sm:text-2xl font-black font-display tracking-tight">Guest Check-Out</h1>
-                            <span class="font-mono text-xs font-bold px-2.5 py-0.5 rounded-lg bg-black/25 text-white border border-white/20">
+                            <span class="font-mono text-sm font-bold px-2.5 py-0.5 rounded-lg bg-black/25 text-white border border-white/20">
                                 <?= e($booking['booking_reference']) ?>
                             </span>
                         </div>
-                        <p class="text-xs sm:text-sm font-medium text-orange-100 opacity-90 mt-0.5">
+                        <p class="text-sm sm:text-sm font-medium text-orange-100 opacity-90 mt-0.5">
                             <?= $isCheckedIn ? 'Final stay verification, tent release & invoice generation' : 'Stay completed & final financial audit' ?>
                         </p>
                     </div>
@@ -58,12 +58,12 @@ $nights = nights_between($booking['check_in'], $booking['check_out']);
 
                 <div>
                     <?php if ($isCheckedIn): ?>
-                        <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-black uppercase tracking-wider bg-white text-[#C2410C] shadow-sm">
+                        <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-sm font-black uppercase tracking-wider bg-white text-[#C2410C] shadow-sm">
                             <span class="w-2 h-2 rounded-full bg-[#F68A1E] animate-pulse"></span>
                             <span>Currently In-House</span>
                         </span>
                     <?php elseif ($isCheckedOut): ?>
-                        <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-black uppercase tracking-wider bg-emerald-500 text-white shadow-sm">
+                        <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-sm font-black uppercase tracking-wider bg-emerald-500 text-white shadow-sm">
                             <span class="material-symbols-outlined text-[14px]">check_circle</span>
                             <span>Checked Out</span>
                         </span>
@@ -79,7 +79,7 @@ $nights = nights_between($booking['check_in'], $booking['check_out']);
                     
                     <!-- Guest Card -->
                     <div class="p-5 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-3">
-                        <div class="flex items-center gap-2 text-xs font-bold text-slate-400 uppercase tracking-wider">
+                        <div class="flex items-center gap-2 text-sm font-bold text-slate-400 uppercase tracking-wider">
                             <span class="material-symbols-outlined text-[16px]">person</span>
                             <span>Guest Profile</span>
                         </div>
@@ -89,9 +89,9 @@ $nights = nights_between($booking['check_in'], $booking['check_out']);
                             </div>
                             <div>
                                 <h3 class="font-extrabold text-sm sm:text-base text-[#0F172A]"><?= e($booking['full_name']) ?></h3>
-                                <p class="text-xs text-slate-500"><?= e($booking['email']) ?></p>
+                                <p class="text-sm text-slate-500"><?= e($booking['email']) ?></p>
                                 <?php if (!empty($booking['phone'])): ?>
-                                    <p class="text-xs text-slate-400 font-medium"><?= e($booking['phone']) ?></p>
+                                    <p class="text-sm text-slate-400 font-medium"><?= e($booking['phone']) ?></p>
                                 <?php endif; ?>
                             </div>
                         </div>
@@ -99,20 +99,20 @@ $nights = nights_between($booking['check_in'], $booking['check_out']);
 
                     <!-- Suite & Stay Card -->
                     <div class="p-5 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-3">
-                        <div class="flex items-center gap-2 text-xs font-bold text-slate-400 uppercase tracking-wider">
+                        <div class="flex items-center gap-2 text-sm font-bold text-slate-400 uppercase tracking-wider">
                             <span class="material-symbols-outlined text-[16px]">cottage</span>
                             <span>Suite &amp; Itinerary</span>
                         </div>
                         <div>
                             <div class="flex items-center gap-2">
-                                <span class="px-2.5 py-1 rounded-lg bg-[#0F172A] text-white text-xs font-mono font-bold">Tent <?= e($booking['tent_number']) ?></span>
-                                <span class="font-bold text-xs sm:text-sm text-[#0F172A]"><?= e($booking['tent_type_name']) ?></span>
+                                <span class="px-2.5 py-1 rounded-lg bg-[#0F172A] text-white text-sm font-mono font-bold">Tent <?= e($booking['tent_number']) ?></span>
+                                <span class="font-bold text-sm sm:text-sm text-[#0F172A]"><?= e($booking['tent_type_name']) ?></span>
                             </div>
-                            <div class="flex items-center gap-2 mt-2 text-xs text-slate-600 font-medium">
+                            <div class="flex items-center gap-2 mt-2 text-sm text-slate-600 font-medium">
                                 <span class="material-symbols-outlined text-[15px] text-slate-400">calendar_month</span>
                                 <span><?= e(format_date($booking['check_in'])) ?> &rarr; <?= e(format_date($booking['check_out'])) ?> (<?= $nights ?> Nights)</span>
                             </div>
-                            <div class="flex items-center gap-2 mt-1 text-xs text-slate-500 font-medium">
+                            <div class="flex items-center gap-2 mt-1 text-sm text-slate-500 font-medium">
                                 <span class="material-symbols-outlined text-[15px] text-slate-400">group</span>
                                 <span><?= (int) $booking['number_of_guests'] ?> Registered Guests</span>
                             </div>
@@ -124,14 +124,14 @@ $nights = nights_between($booking['check_in'], $booking['check_out']);
                 <!-- Financial Statement Summary -->
                 <div class="rounded-2xl border border-[#E2E8F0] bg-white overflow-hidden shadow-xs">
                     <div class="p-4 bg-slate-50/80 border-b border-slate-100 flex items-center justify-between">
-                        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+                        <span class="text-sm font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
                             <span class="material-symbols-outlined text-[16px] text-[#F68A1E]">receipt_long</span>
                             <span>Financial Ledger &amp; Billing Summary</span>
                         </span>
-                        <span class="text-xs font-bold text-slate-400"><?= $nights ?> Nights Accommodation</span>
+                        <span class="text-sm font-bold text-slate-400"><?= $nights ?> Nights Accommodation</span>
                     </div>
 
-                    <div class="p-5 sm:p-6 space-y-3.5 text-xs sm:text-sm">
+                    <div class="p-5 sm:p-6 space-y-3.5 text-sm sm:text-sm">
                         
                         <div class="flex justify-between items-center py-1">
                             <span class="text-slate-600 font-medium">Accommodation &amp; Packages Total</span>
@@ -156,15 +156,15 @@ $nights = nights_between($booking['check_in'], $booking['check_out']);
                         <div class="pt-3 border-t border-slate-200 flex justify-between items-center">
                             <div>
                                 <span class="text-sm font-extrabold text-[#0F172A] block">Outstanding Balance Due</span>
-                                <span class="text-[11px] text-slate-400">Payable at Front Desk check-out</span>
+                                <span class="text-sm text-slate-400">Payable at Front Desk check-out</span>
                             </div>
                             <div class="text-right">
                                 <?php if ($isPaidInFull): ?>
                                     <span class="text-lg font-black text-emerald-600 block">LKR 0.00</span>
-                                    <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">Paid in Full</span>
+                                    <span class="text-sm font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">Paid in Full</span>
                                 <?php else: ?>
                                     <span class="text-2xl font-black text-rose-600 block"><?= lkr((float) $booking['balance_amount']) ?></span>
-                                    <span class="text-xs font-bold text-rose-700 bg-rose-50 px-2.5 py-0.5 rounded-full border border-rose-200">Payment Due</span>
+                                    <span class="text-sm font-bold text-rose-700 bg-rose-50 px-2.5 py-0.5 rounded-full border border-rose-200">Payment Due</span>
                                 <?php endif; ?>
                             </div>
                         </div>
@@ -178,7 +178,7 @@ $nights = nights_between($booking['check_in'], $booking['check_out']);
                     <div class="p-6 rounded-2xl bg-orange-50/50 border border-orange-200/80 space-y-4">
                         <div class="flex items-start gap-3">
                             <span class="material-symbols-outlined text-[#F68A1E] text-[24px] shrink-0 mt-0.5">info</span>
-                            <div class="text-xs text-slate-600 leading-relaxed">
+                            <div class="text-sm text-slate-600 leading-relaxed">
                                 <p class="font-bold text-[#0F172A] text-sm mb-0.5">Check-Out Processing Notice</p>
                                 <p>Confirming this action will immediately mark Tent Suite <strong><?= e($booking['tent_number']) ?></strong> as <span class="text-emerald-700 font-bold">Available</span> in the PMS inventory and automatically generate the official Tax Invoice for this reservation.</p>
                             </div>
@@ -205,11 +205,11 @@ $nights = nights_between($booking['check_in'], $booking['check_out']);
                                         <span class="w-3 h-3 rounded-full bg-rose-500 animate-pulse"></span>
                                         <h3 class="font-black text-base text-[#0F172A]">Record Final Balance Settlement</h3>
                                     </div>
-                                    <span class="px-3 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                                    <span class="px-3 py-1 rounded-full text-sm font-bold bg-rose-50 text-rose-700 border border-rose-200">
                                         Action Required
                                     </span>
                                 </div>
-                                <p class="text-xs text-slate-500">Collect remaining balance from guest and select payment method to finalize the reservation.</p>
+                                <p class="text-sm text-slate-500">Collect remaining balance from guest and select payment method to finalize the reservation.</p>
 
                                 <form method="post" action="<?= url('/staff/front_office/payment/' . (int) $booking['id']) ?>" class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center pt-1">
                                     <?= csrf_field() ?>
@@ -235,9 +235,9 @@ $nights = nights_between($booking['check_in'], $booking['check_out']);
                                         <span class="material-symbols-outlined text-[22px]">receipt_long</span>
                                     </div>
                                     <div>
-                                        <h4 class="font-bold text-xs sm:text-sm text-[#0F172A]">Tax Invoice Generated</h4>
+                                        <h4 class="font-bold text-sm sm:text-sm text-[#0F172A]">Tax Invoice Generated</h4>
                                         <?php if ($invoice): ?>
-                                            <p class="text-xs text-slate-500 font-medium">
+                                            <p class="text-sm text-slate-500 font-medium">
                                                 Invoice <strong><?= e($invoice['invoice_number']) ?></strong> issued on <?= e(format_date($invoice['invoice_date'])) ?>
                                             </p>
                                         <?php endif; ?>
@@ -245,7 +245,7 @@ $nights = nights_between($booking['check_in'], $booking['check_out']);
                                 </div>
 
                                 <a href="<?= url('/staff/front_office/invoice/' . (int) $booking['id']) ?>" target="_blank" rel="noopener"
-                                   class="inline-flex items-center justify-center gap-1.5 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-bold text-xs px-5 py-2.5 rounded-xl shadow-xs transition-all shrink-0">
+                                   class="inline-flex items-center justify-center gap-1.5 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-bold text-sm px-5 py-2.5 rounded-xl shadow-xs transition-all shrink-0">
                                     <span class="material-symbols-outlined text-[16px]">open_in_new</span>
                                     <span>Preview Invoice (New Tab)</span>
                                 </a>
@@ -259,7 +259,7 @@ $nights = nights_between($booking['check_in'], $booking['check_out']);
                                 </div>
                                 <div>
                                     <h3 class="font-black text-lg text-emerald-950">Stay Successfully Completed &amp; Settled</h3>
-                                    <p class="text-xs sm:text-sm text-emerald-700 mt-1">All payments have been cleared and Tent Suite <?= e($booking['tent_number']) ?> is available in the PMS.</p>
+                                    <p class="text-sm sm:text-sm text-emerald-700 mt-1">All payments have been cleared and Tent Suite <?= e($booking['tent_number']) ?> is available in the PMS.</p>
                                 </div>
 
                                 <div class="pt-2 flex flex-wrap items-center justify-center gap-3">

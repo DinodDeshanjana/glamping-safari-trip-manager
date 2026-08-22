@@ -332,16 +332,81 @@ class FrontOfficeController extends Controller
 
     public function tentStatus(): void
     {
-        $tents = Tent::allWithTypeAndActiveBooking();
+        $checkIn = trim((string) ($_GET['check_in'] ?? ''));
+        $checkOut = trim((string) ($_GET['check_out'] ?? ''));
+        $selectedType = trim((string) ($_GET['tent_type'] ?? ''));
+        $statusFilter = trim((string) ($_GET['status'] ?? ''));
+
+        $hasRange = false;
+        $rangeError = null;
+
+        if ($checkIn !== '' || $checkOut !== '') {
+            if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $checkIn) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $checkOut)) {
+                $rangeError = 'Please select both check-in and check-out dates.';
+            } elseif ($checkIn >= $checkOut) {
+                $rangeError = 'Check-out must be after check-in.';
+            } else {
+                $hasRange = true;
+            }
+        }
+
+        if ($rangeError) {
+            set_flash('error', $rangeError);
+        }
+
+        $tents = $hasRange && !$rangeError
+            ? Tent::allWithOccupancyForRange($checkIn, $checkOut)
+            : Tent::allWithTypeAndActiveBooking();
+
+        // Build type list for the filter dropdown
+        $typeOptions = Tent::db()->fetchAll('SELECT DISTINCT tt.id, tt.name FROM tents t JOIN tent_types tt ON tt.id = t.tent_type_id ORDER BY tt.name ASC');
+
+        // Apply optional filters in PHP so the SQL stays cache-friendly
+        $filtered = $tents;
+        if ($selectedType !== '' && $selectedType !== 'all') {
+            $filtered = array_values(array_filter($filtered, fn (array $t) => (string) $t['tent_type_name'] === $selectedType));
+        }
 
         $groups = [];
-        foreach ($tents as $tent) {
+        foreach ($filtered as $tent) {
+            // Derive display status for the current view (range vs today)
+            if ($hasRange && !$rangeError) {
+                if ($tent['status'] === 'maintenance') {
+                    $tent['_display'] = 'maintenance';
+                } elseif (!empty($tent['range_booking_id'])) {
+                    // Occupied only if the overlapping booking is currently in-house
+                    $isInHouse = !empty($tent['active_booking_id']) && $tent['range_booking_id'] == $tent['active_booking_id'];
+                    $tent['_display'] = $isInHouse ? 'occupied' : 'reserved';
+                } elseif (!empty($tent['active_booking_id'])) {
+                    $tent['_display'] = 'occupied';
+                } else {
+                    $tent['_display'] = 'available';
+                }
+            } else {
+                $isOccupied = $tent['status'] === 'occupied' && !empty($tent['active_booking_id']);
+                $isReserved = !$isOccupied && !empty($tent['next_booking_id']);
+                $tent['_display'] = $tent['status'] === 'maintenance' ? 'maintenance' : ($isOccupied ? 'occupied' : ($isReserved ? 'reserved' : 'available'));
+            }
+
+            if ($statusFilter !== '' && $statusFilter !== 'all' && $tent['_display'] !== $statusFilter) {
+                continue;
+            }
+
             $groups[$tent['tent_type_name']][] = $tent;
         }
+        ksort($groups);
 
         $this->view('staff/front_office/tent_status', [
             'pageTitle' => 'Tent Status',
             'groups' => $groups,
+            'typeOptions' => $typeOptions,
+            'checkIn' => $checkIn,
+            'checkOut' => $checkOut,
+            'selectedType' => $selectedType,
+            'statusFilter' => $statusFilter,
+            'hasRange' => $hasRange && !$rangeError,
+            'rangeError' => $rangeError,
+            'allTents' => $tents,
         ]);
     }
 

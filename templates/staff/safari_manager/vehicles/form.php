@@ -18,10 +18,10 @@ include __DIR__ . '/../../../layouts/header.php';
                 </div>
                 <div>
                     <h1 class="text-xl sm:text-2xl font-black text-[#0F172A] font-display"><?= $item ? 'Edit 4x4 Vehicle' : 'Register New Vehicle' ?></h1>
-                    <p class="text-xs text-slate-500 font-medium">Fleet details, model type, and passenger seat capacity</p>
+                    <p class="text-sm text-slate-500 font-medium">Fleet details, model type, and passenger seat capacity</p>
                 </div>
             </div>
-            <a href="<?= url('/staff/safari_manager/vehicles') ?>" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] border border-[#E2E8F0] hover:border-[#FED7AA] font-bold text-xs transition-all shadow-xs">
+            <a href="<?= url('/staff/safari_manager/vehicles') ?>" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] border border-[#E2E8F0] hover:border-[#FED7AA] font-bold text-sm transition-all shadow-xs">
                 <span class="material-symbols-outlined text-[16px]">arrow_back</span>
                 <span>Back to Fleet</span>
             </a>
@@ -32,12 +32,12 @@ include __DIR__ . '/../../../layouts/header.php';
             <?= csrf_field() ?>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                    <label for="name" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Vehicle Identifier / Name *</label>
+                    <label for="name" class="block text-sm font-bold text-slate-700 uppercase tracking-wider mb-1.5">Vehicle Identifier / Name *</label>
                     <input type="text" id="name" name="name" required value="<?= e($item['name'] ?? '') ?>" placeholder="e.g. Safari Jeep 01 (WP-CAA-1234)"
                            class="w-full border border-[#E2E8F0] focus:border-[#F68A1E] focus:ring-2 focus:ring-orange-100 rounded-2xl px-4 py-2.5 text-sm text-[#0F172A] bg-[#F8FAFC] outline-none transition-all">
                 </div>
                 <div>
-                    <label for="type" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Vehicle Class / Type</label>
+                    <label for="type" class="block text-sm font-bold text-slate-700 uppercase tracking-wider mb-1.5">Vehicle Class / Type</label>
                     <select id="type" name="type" class="w-full border border-[#E2E8F0] focus:border-[#F68A1E] focus:ring-2 focus:ring-orange-100 rounded-2xl px-4 py-2.5 text-sm text-[#0F172A] bg-[#F8FAFC] outline-none transition-all">
                         <?php foreach (['4x4 Safari Jeep', 'Extended Safari Cruiser', 'Van', 'SUV', 'Other'] as $t): ?>
                             <option value="<?= e($t) ?>" <?= ($item['type'] ?? '4x4 Safari Jeep') === $t ? 'selected' : '' ?>><?= e($t) ?></option>
@@ -46,7 +46,7 @@ include __DIR__ . '/../../../layouts/header.php';
                 </div>
             </div>
             <div>
-                <label for="capacity" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Guest Seating Capacity *</label>
+                <label for="capacity" class="block text-sm font-bold text-slate-700 uppercase tracking-wider mb-1.5">Guest Seating Capacity *</label>
                 <input type="number" id="capacity" name="capacity" required min="1" max="20" value="<?= (int) ($item['capacity'] ?? 6) ?>"
                        class="w-full border border-[#E2E8F0] focus:border-[#F68A1E] focus:ring-2 focus:ring-orange-100 rounded-2xl px-4 py-2.5 text-sm text-[#0F172A] bg-[#F8FAFC] outline-none transition-all">
             </div>

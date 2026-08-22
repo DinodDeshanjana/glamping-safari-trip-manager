@@ -67,46 +67,46 @@ switch ($mode) {
             
             <div data-reveal data-reveal-delay="0" class="bg-white rounded-2xl p-5 border border-[#E2E8F0] shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider"><?= $totalLabel ?></span>
+                    <span class="text-sm font-bold text-slate-400 uppercase tracking-wider"><?= $totalLabel ?></span>
                     <span class="w-8 h-8 rounded-xl bg-[#FFF7ED] text-[#F68A1E] flex items-center justify-center">
                         <span class="material-symbols-outlined text-[18px]">explore</span>
                     </span>
                 </div>
                 <div class="text-3xl font-black text-[#0F172A] mt-2"><?= (int) $stats['total'] ?></div>
-                <div class="text-xs font-medium text-slate-400 mt-1">Scheduled game drives</div>
+                <div class="text-sm font-medium text-slate-400 mt-1">Scheduled game drives</div>
             </div>
 
             <div data-reveal data-reveal-delay="50" class="bg-white rounded-2xl p-5 border border-[#FED7AA] bg-[#FFF7ED]/25 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-[#C2410C] uppercase tracking-wider">Pending Assignment</span>
+                    <span class="text-sm font-bold text-[#C2410C] uppercase tracking-wider">Pending Assignment</span>
                     <span class="w-8 h-8 rounded-xl bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA] flex items-center justify-center">
                         <span class="material-symbols-outlined text-[18px]">pending_actions</span>
                     </span>
                 </div>
                 <div class="text-3xl font-black text-[#C2410C] mt-2"><?= (int) $stats['pending'] ?></div>
-                <div class="text-xs font-bold text-[#C2410C] mt-1">Requires guide &amp; jeep pairing</div>
+                <div class="text-sm font-bold text-[#C2410C] mt-1">Requires guide &amp; jeep pairing</div>
             </div>
 
             <div data-reveal data-reveal-delay="100" class="bg-white rounded-2xl p-5 border border-[#E2E8F0] shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-emerald-700 uppercase tracking-wider">Fully Assigned</span>
+                    <span class="text-sm font-bold text-emerald-700 uppercase tracking-wider">Fully Assigned</span>
                     <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
                         <span class="material-symbols-outlined text-[18px]">check_circle</span>
                     </span>
                 </div>
                 <div class="text-3xl font-black text-emerald-600 mt-2"><?= (int) $stats['assigned'] ?></div>
-                <div class="text-xs font-medium text-slate-400 mt-1">Ready for departure</div>
+                <div class="text-sm font-medium text-slate-400 mt-1">Ready for departure</div>
             </div>
 
             <a href="<?= url('/staff/safari_manager?date=upcoming') ?>" data-reveal data-reveal-delay="150" class="group bg-white hover:bg-[#FFFBF5]/70 rounded-2xl p-5 border border-[#E2E8F0] hover:border-[#FED7AA] shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Queue (Today+)</span>
+                    <span class="text-sm font-bold text-slate-400 uppercase tracking-wider">Queue (Today+)</span>
                     <span class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
                         <span class="material-symbols-outlined text-[18px]">queue</span>
                     </span>
                 </div>
                 <div class="text-3xl font-black text-[#0F172A] mt-2"><?= (int) $stats['unassigned'] ?></div>
-                <div class="text-xs font-bold text-slate-400 group-hover:text-[#F68A1E] mt-1 flex items-center gap-1">
+                <div class="text-sm font-bold text-slate-400 group-hover:text-[#F68A1E] mt-1 flex items-center gap-1">
                     <span>View Assignment Queue</span>
                     <span class="material-symbols-outlined text-[14px]">chevron_right</span>
                 </div>
@@ -126,10 +126,10 @@ switch ($mode) {
                         </div>
                         <h3 class="font-black text-sm text-[#0F172A]">Naturalist Guides Team (<?= (int) $stats['guides'] ?>)</h3>
                     </div>
-                    <a href="<?= url('/staff/safari_manager/guides') ?>" class="text-xs font-bold text-[#C2410C] hover:underline">Manage Guides &rarr;</a>
+                    <a href="<?= url('/staff/safari_manager/guides') ?>" class="text-sm font-bold text-[#C2410C] hover:underline">Manage Guides &rarr;</a>
                 </div>
 
-                <div class="divide-y divide-slate-100 text-xs">
+                <div class="divide-y divide-slate-100 text-sm">
                     <?php if ($guides === []): ?>
                         <p class="p-8 text-center text-slate-400">No guides registered yet.</p>
                     <?php else: ?>
@@ -138,9 +138,9 @@ switch ($mode) {
                             <div class="p-4 flex items-center justify-between gap-3 hover:bg-[#FFFBF5]/60 transition-colors">
                                 <div>
                                     <div class="font-bold text-[#0F172A] text-sm"><?= e($guide['name']) ?></div>
-                                    <div class="text-xs text-slate-400"><?= $guide['skill'] !== null && $guide['skill'] !== '' ? e($guide['skill']) : 'Senior Naturalist' ?></div>
+                                    <div class="text-sm text-slate-400"><?= $guide['skill'] !== null && $guide['skill'] !== '' ? e($guide['skill']) : 'Senior Naturalist' ?></div>
                                 </div>
-                                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border <?= $busyToday ? 'bg-[#FFF7ED] text-[#C2410C] border-[#FED7AA]' : 'bg-emerald-50 text-emerald-700 border-emerald-200' ?>">
+                                <span class="px-2.5 py-0.5 rounded-full text-sm font-bold border <?= $busyToday ? 'bg-[#FFF7ED] text-[#C2410C] border-[#FED7AA]' : 'bg-emerald-50 text-emerald-700 border-emerald-200' ?>">
                                     <?= $busyToday ? '● On Drive' : '○ Available' ?>
                                 </span>
                             </div>
@@ -158,10 +158,10 @@ switch ($mode) {
                         </div>
                         <h3 class="font-black text-sm text-[#0F172A]">4x4 Safari Fleet (<?= (int) $stats['vehicles'] ?>)</h3>
                     </div>
-                    <a href="<?= url('/staff/safari_manager/vehicles') ?>" class="text-xs font-bold text-emerald-700 hover:underline">Manage Fleet &rarr;</a>
+                    <a href="<?= url('/staff/safari_manager/vehicles') ?>" class="text-sm font-bold text-emerald-700 hover:underline">Manage Fleet &rarr;</a>
                 </div>
 
-                <div class="divide-y divide-slate-100 text-xs">
+                <div class="divide-y divide-slate-100 text-sm">
                     <?php if ($vehicles === []): ?>
                         <p class="p-8 text-center text-slate-400">No vehicles registered yet.</p>
                     <?php else: ?>
@@ -170,9 +170,9 @@ switch ($mode) {
                             <div class="p-4 flex items-center justify-between gap-3 hover:bg-[#FFFBF5]/60 transition-colors">
                                 <div>
                                     <div class="font-bold text-[#0F172A] text-sm"><?= e($vehicle['name']) ?></div>
-                                    <div class="text-xs text-slate-400"><?= e($vehicle['type']) ?> &middot; <?= (int) $vehicle['capacity'] ?> Seats Max</div>
+                                    <div class="text-sm text-slate-400"><?= e($vehicle['type']) ?> &middot; <?= (int) $vehicle['capacity'] ?> Seats Max</div>
                                 </div>
-                                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border <?= $busyToday ? 'bg-[#FFF7ED] text-[#C2410C] border-[#FED7AA]' : 'bg-emerald-50 text-emerald-700 border-emerald-200' ?>">
+                                <span class="px-2.5 py-0.5 rounded-full text-sm font-bold border <?= $busyToday ? 'bg-[#FFF7ED] text-[#C2410C] border-[#FED7AA]' : 'bg-emerald-50 text-emerald-700 border-emerald-200' ?>">
                                     <?= $busyToday ? '● On Drive' : '○ Available' ?>
                                 </span>
                             </div>
@@ -188,7 +188,7 @@ switch ($mode) {
             <div data-reveal class="bg-white rounded-3xl shadow-[0_8px_30px_rgba(15,23,42,0.03)] border border-[#E2E8F0] p-12 text-center">
                 <span class="material-symbols-outlined text-4xl text-slate-300 mb-2">pets</span>
                 <h3 class="font-bold text-base text-[#0F172A]">No Safaris To Assign</h3>
-                <p class="text-xs text-slate-400 mt-1"><?= $mode === 'all' ? 'All safaris have been assigned or none are scheduled yet.' : 'No scheduled safaris for this view. Try "Upcoming" or "All".' ?></p>
+                <p class="text-sm text-slate-400 mt-1"><?= $mode === 'all' ? 'All safaris have been assigned or none are scheduled yet.' : 'No scheduled safaris for this view. Try "Upcoming" or "All".' ?></p>
             </div>
         <?php else: ?>
             <?php $groupIdx = 0; foreach ($grouped as $date => $safaris): ?>
@@ -198,22 +198,22 @@ switch ($mode) {
                             <span class="material-symbols-outlined text-[20px] text-[#F68A1E]">calendar_month</span>
                             <h3 class="font-black text-sm"><?= e(format_date($date)) ?></h3>
                         </div>
-                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-white/10 text-white border border-white/20">
+                        <span class="px-2.5 py-0.5 rounded-full text-sm font-bold bg-white/10 text-white border border-white/20">
                             <?= count($safaris) ?> Game Drives
                         </span>
                     </div>
 
-                    <div class="divide-y divide-slate-100 text-xs">
+                    <div class="divide-y divide-slate-100 text-sm">
                         <?php foreach ($safaris as $s): ?>
                             <div class="p-5 hover:bg-[#FFFBF5]/40 transition-colors">
                                 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                                     <div class="space-y-1.5">
                                         <div class="flex flex-wrap items-center gap-2">
                                             <span class="font-black text-sm text-[#0F172A]"><?= e($s['package_name']) ?></span>
-                                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border <?= $statusColors[$s['status']] ?? 'bg-slate-100 text-slate-600' ?>">
+                                            <span class="px-2.5 py-0.5 rounded-full text-sm font-bold border <?= $statusColors[$s['status']] ?? 'bg-slate-100 text-slate-600' ?>">
                                                 <?= e(str_replace('_', ' ', $s['status'])) ?>
                                             </span>
-                                            <span class="text-slate-400 font-medium text-xs">
+                                            <span class="text-slate-400 font-medium text-sm">
                                                 (<?= e($s['slot_name']) ?> Slot: <?= e(substr((string) $s['start_time'], 0, 5)) ?> &ndash; <?= e(substr((string) $s['end_time'], 0, 5)) ?>)
                                             </span>
                                         </div>
@@ -223,12 +223,12 @@ switch ($mode) {
                                         </div>
                                         <div class="pt-1">
                                             <?php if ($s['assignment_status'] === 'assigned'): ?>
-                                                <span class="inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-md font-bold text-xs">
+                                                <span class="inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-md font-bold text-sm">
                                                     <span class="material-symbols-outlined text-[14px]">check</span>
                                                     <span><?= e($s['guide_name'] ?? 'No guide') ?> &plus; <?= e($s['vehicle_name'] ?? 'No vehicle') ?></span>
                                                 </span>
                                             <?php else: ?>
-                                                <span class="inline-flex items-center gap-1 bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-0.5 rounded-md font-bold text-xs">
+                                                <span class="inline-flex items-center gap-1 bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-0.5 rounded-md font-bold text-sm">
                                                     <span class="material-symbols-outlined text-[14px]">schedule</span>
                                                     <span>Pending Guide &amp; Vehicle Pairing</span>
                                                 </span>
@@ -241,8 +241,8 @@ switch ($mode) {
                                         <?= csrf_field() ?>
                                         <input type="hidden" name="safari_id" value="<?= (int) $s['id'] ?>">
                                         <div>
-                                            <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Guide</label>
-                                            <select name="guide_id" class="border border-[#E2E8F0] focus:border-[#F68A1E] rounded-xl px-3 py-1.5 text-xs bg-[#F8FAFC] font-semibold text-[#0F172A] outline-none">
+                                            <label class="block text-sm font-bold text-slate-400 uppercase tracking-wider mb-1">Guide</label>
+                                            <select name="guide_id" class="border border-[#E2E8F0] focus:border-[#F68A1E] rounded-xl px-3 py-1.5 text-sm bg-[#F8FAFC] font-semibold text-[#0F172A] outline-none">
                                                 <option value="">-- Select Guide --</option>
                                                 <?php $busyGuidesIds = $busyGuides[(int) $s['id']] ?? []; ?>
                                                 <?php foreach ($guides as $guide): ?>
@@ -254,8 +254,8 @@ switch ($mode) {
                                             </select>
                                         </div>
                                         <div>
-                                            <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Vehicle</label>
-                                            <select name="vehicle_id" class="border border-[#E2E8F0] focus:border-[#F68A1E] rounded-xl px-3 py-1.5 text-xs bg-[#F8FAFC] font-semibold text-[#0F172A] outline-none">
+                                            <label class="block text-sm font-bold text-slate-400 uppercase tracking-wider mb-1">Vehicle</label>
+                                            <select name="vehicle_id" class="border border-[#E2E8F0] focus:border-[#F68A1E] rounded-xl px-3 py-1.5 text-sm bg-[#F8FAFC] font-semibold text-[#0F172A] outline-none">
                                                 <option value="">-- Select Jeep --</option>
                                                 <?php $busyVehiclesIds = $busyVehicles[(int) $s['id']] ?? []; ?>
                                                 <?php foreach ($vehicles as $vehicle): ?>
@@ -267,7 +267,7 @@ switch ($mode) {
                                                 <?php endforeach; ?>
                                             </select>
                                         </div>
-                                        <button type="submit" class="bg-[#F68A1E] hover:bg-[#E57B10] text-white text-xs font-bold px-4 py-2 rounded-xl shadow-xs transition-all">
+                                        <button type="submit" class="bg-[#F68A1E] hover:bg-[#E57B10] text-white text-sm font-bold px-4 py-2 rounded-xl shadow-xs transition-all">
                                             Assign
                                         </button>
                                     </form>
@@ -281,27 +281,27 @@ switch ($mode) {
                                                 <?= csrf_field() ?>
                                                 <input type="hidden" name="safari_id" value="<?= (int) $s['id'] ?>">
                                                 <button type="submit" name="new_status" value="ready"
-                                                        class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow-xs transition-all">Mark Ready</button>
+                                                        class="bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold px-3 py-1.5 rounded-lg shadow-xs transition-all">Mark Ready</button>
                                             </form>
                                             <form method="post" action="<?= url('/staff/safari_manager/update-status') ?>">
                                                 <?= csrf_field() ?>
                                                 <input type="hidden" name="safari_id" value="<?= (int) $s['id'] ?>">
                                                 <button type="submit" name="new_status" value="in_progress"
-                                                        class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow-xs transition-all">Start Drive</button>
+                                                        class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold px-3 py-1.5 rounded-lg shadow-xs transition-all">Start Drive</button>
                                             </form>
                                         <?php elseif ($s['status'] === 'ready'): ?>
                                             <form method="post" action="<?= url('/staff/safari_manager/update-status') ?>">
                                                 <?= csrf_field() ?>
                                                 <input type="hidden" name="safari_id" value="<?= (int) $s['id'] ?>">
                                                 <button type="submit" name="new_status" value="in_progress"
-                                                        class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow-xs transition-all">Start Drive</button>
+                                                        class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold px-3 py-1.5 rounded-lg shadow-xs transition-all">Start Drive</button>
                                             </form>
                                         <?php elseif ($s['status'] === 'in_progress'): ?>
                                             <form method="post" action="<?= url('/staff/safari_manager/update-status') ?>">
                                                 <?= csrf_field() ?>
                                                 <input type="hidden" name="safari_id" value="<?= (int) $s['id'] ?>">
                                                 <button type="submit" name="new_status" value="completed"
-                                                        class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow-xs transition-all">Complete Drive</button>
+                                                        class="bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold px-3 py-1.5 rounded-lg shadow-xs transition-all">Complete Drive</button>
                                             </form>
                                         <?php endif; ?>
                                     </div>

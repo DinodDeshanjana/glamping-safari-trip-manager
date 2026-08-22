@@ -48,13 +48,13 @@ $slipIsImage = static function (array $p): bool {
             
             <a href="<?= url('/staff/finance/pending') ?>" data-reveal data-reveal-delay="0" class="group bg-white hover:bg-[#FFFBF5]/70 rounded-2xl p-5 border border-[#FED7AA] bg-[#FFF7ED]/25 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-[#C2410C] uppercase tracking-wider">Pending Slip Verifications</span>
+                    <span class="text-sm font-bold text-[#C2410C] uppercase tracking-wider">Pending Slip Verifications</span>
                     <span class="w-8 h-8 rounded-xl bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA] flex items-center justify-center">
                         <span class="material-symbols-outlined text-[18px]">pending</span>
                     </span>
                 </div>
                 <div class="text-3xl font-black text-[#C2410C] mt-2"><?= (int) $pendingCount ?></div>
-                <div class="text-xs font-bold text-[#C2410C] group-hover:underline mt-2 flex items-center gap-1">
+                <div class="text-sm font-bold text-[#C2410C] group-hover:underline mt-2 flex items-center gap-1">
                     <span>Review Bank Slips</span>
                     <span class="material-symbols-outlined text-[14px]">chevron_right</span>
                 </div>
@@ -62,35 +62,35 @@ $slipIsImage = static function (array $p): bool {
 
             <div data-reveal data-reveal-delay="50" class="bg-white rounded-2xl p-5 border border-[#E2E8F0] shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-emerald-700 uppercase tracking-wider">Verified Today</span>
+                    <span class="text-sm font-bold text-emerald-700 uppercase tracking-wider">Verified Today</span>
                     <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
                         <span class="material-symbols-outlined text-[18px]">today</span>
                     </span>
                 </div>
                 <div class="text-2xl font-black text-emerald-700 mt-2 truncate"><?= lkr((float) $verifiedToday) ?></div>
-                <div class="text-xs font-medium text-slate-400 mt-1">Deposits &amp; balances collected</div>
+                <div class="text-sm font-medium text-slate-400 mt-1">Deposits &amp; balances collected</div>
             </div>
 
             <div data-reveal data-reveal-delay="100" class="bg-white rounded-2xl p-5 border border-[#E2E8F0] shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Revenue This Month</span>
+                    <span class="text-sm font-bold text-slate-400 uppercase tracking-wider">Revenue This Month</span>
                     <span class="w-8 h-8 rounded-xl bg-[#FFF7ED] text-[#F68A1E] flex items-center justify-center">
                         <span class="material-symbols-outlined text-[18px]">trending_up</span>
                     </span>
                 </div>
                 <div class="text-2xl font-black text-[#0F172A] mt-2 truncate"><?= lkr((float) $revenueThisMonth) ?></div>
-                <div class="text-xs font-medium text-slate-400 mt-1">Verified earnings (MTD)</div>
+                <div class="text-sm font-medium text-slate-400 mt-1">Verified earnings (MTD)</div>
             </div>
 
             <div data-reveal data-reveal-delay="150" class="bg-white rounded-2xl p-5 border border-[#E2E8F0] shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-rose-700 uppercase tracking-wider">Outstanding Balances</span>
+                    <span class="text-sm font-bold text-rose-700 uppercase tracking-wider">Outstanding Balances</span>
                     <span class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
                         <span class="material-symbols-outlined text-[18px]">credit_card_off</span>
                     </span>
                 </div>
                 <div class="text-2xl font-black text-rose-600 mt-2 truncate"><?= lkr((float) $outstandingTotal) ?></div>
-                <div class="text-xs font-medium text-slate-400 mt-1">Pending at check-out</div>
+                <div class="text-sm font-medium text-slate-400 mt-1">Pending at check-out</div>
             </div>
 
         </div>
@@ -105,11 +105,11 @@ $slipIsImage = static function (array $p): bool {
                         <span class="w-3 h-3 rounded-full bg-[#F68A1E]"></span>
                         <h3 class="font-black text-sm text-[#0F172A]">Recent Pending Slips Queue</h3>
                     </div>
-                    <a href="<?= url('/staff/finance/pending') ?>" class="text-xs font-bold text-[#C2410C] hover:underline">View All Queue &rarr;</a>
+                    <a href="<?= url('/staff/finance/pending') ?>" class="text-sm font-bold text-[#C2410C] hover:underline">View All Queue &rarr;</a>
                 </div>
 
                 <?php if ($pendingPayments === []): ?>
-                    <div class="p-12 text-center text-xs text-slate-400">
+                    <div class="p-12 text-center text-sm text-slate-400">
                         <span class="material-symbols-outlined text-4xl text-emerald-400 mb-2">task_alt</span>
                         <p class="font-bold text-[#0F172A]">All Clear!</p>
                         <p>No payments currently awaiting verification.</p>
@@ -117,7 +117,7 @@ $slipIsImage = static function (array $p): bool {
                 <?php else: ?>
                     <div class="overflow-x-auto">
                         <table class="w-full text-sm">
-                            <thead class="bg-[#F8FAFC] text-slate-400 text-xs font-bold uppercase tracking-wider border-b border-slate-100">
+                            <thead class="bg-[#F8FAFC] text-slate-400 text-sm font-bold uppercase tracking-wider border-b border-slate-100">
                                 <tr>
                                     <th class="px-5 py-3 text-left">Booking</th>
                                     <th class="px-4 py-3 text-left">Guest</th>
@@ -137,17 +137,17 @@ $slipIsImage = static function (array $p): bool {
                                             <div class="flex items-center justify-end gap-1.5">
                                                 <a href="<?= url('/staff/finance/slip/' . (int) $p['id']) ?>" target="_blank" rel="noopener"
                                                    data-slip-modal data-slip-type="<?= $slipIsImage($p) ? 'image' : 'pdf' ?>"
-                                                   class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-lg text-xs transition-colors">Slip</a>
+                                                   class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-lg text-sm transition-colors">Slip</a>
                                                 
                                                 <form method="post" action="<?= url('/staff/finance/verify/' . (int) $p['id']) ?>" class="inline">
                                                     <?= csrf_field() ?>
-                                                    <button type="submit" class="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg text-xs shadow-xs transition-all">Verify</button>
+                                                    <button type="submit" class="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg text-sm shadow-xs transition-all">Verify</button>
                                                 </form>
 
                                                 <form method="post" action="<?= url('/staff/finance/reject/' . (int) $p['id']) ?>" class="inline"
                                                       onsubmit="return confirm('Reject this payment? The customer can upload a new slip.');">
                                                     <?= csrf_field() ?>
-                                                    <button type="submit" class="px-2.5 py-1 bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold rounded-lg text-xs transition-colors">Reject</button>
+                                                    <button type="submit" class="px-2.5 py-1 bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold rounded-lg text-sm transition-colors">Reject</button>
                                                 </form>
                                             </div>
                                         </td>
@@ -166,15 +166,15 @@ $slipIsImage = static function (array $p): bool {
                         <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
                         <h3 class="font-black text-sm text-[#0F172A]">Recent Verified Payments Log</h3>
                     </div>
-                    <a href="<?= url('/staff/finance/payments') ?>" class="text-xs font-bold text-emerald-700 hover:underline">View History &rarr;</a>
+                    <a href="<?= url('/staff/finance/payments') ?>" class="text-sm font-bold text-emerald-700 hover:underline">View History &rarr;</a>
                 </div>
 
                 <?php if ($recentVerified === []): ?>
-                    <p class="p-12 text-center text-xs text-slate-400">No verified payment transactions recorded yet.</p>
+                    <p class="p-12 text-center text-sm text-slate-400">No verified payment transactions recorded yet.</p>
                 <?php else: ?>
                     <div class="overflow-x-auto">
                         <table class="w-full text-sm">
-                            <thead class="bg-[#F8FAFC] text-slate-400 text-xs font-bold uppercase tracking-wider border-b border-slate-100">
+                            <thead class="bg-[#F8FAFC] text-slate-400 text-sm font-bold uppercase tracking-wider border-b border-slate-100">
                                 <tr>
                                     <th class="px-5 py-3 text-left">Booking</th>
                                     <th class="px-4 py-3 text-left">Type</th>
@@ -198,7 +198,7 @@ $slipIsImage = static function (array $p): bool {
                                         <td class="px-4 py-3.5 text-slate-500"><?= e(format_date($p['payment_date'])) ?></td>
                                         <td class="px-5 py-3.5 text-right whitespace-nowrap">
                                             <a href="<?= url('/booking/' . (int) $p['booking_id']) ?>"
-                                               class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-lg text-xs transition-colors">Details</a>
+                                               class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-lg text-sm transition-colors">Details</a>
                                         </td>
                                     </tr>
                                 <?php endforeach; ?>

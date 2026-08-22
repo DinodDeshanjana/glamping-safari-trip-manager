@@ -38,13 +38,13 @@ include __DIR__ . '/../../layouts/header.php';
             
             <a href="<?= url('/staff/front_office/arrivals') ?>" data-reveal data-reveal-delay="0" class="group bg-white hover:bg-[#FFFBF5]/70 rounded-2xl p-5 border border-[#E2E8F0] hover:border-emerald-200 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Arrivals Today</span>
+                    <span class="text-sm font-bold text-slate-400 uppercase tracking-wider">Arrivals Today</span>
                     <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
                         <span class="material-symbols-outlined text-[18px]">flight_land</span>
                     </span>
                 </div>
                 <div class="text-3xl font-black text-emerald-600 mt-2"><?= (int) $arrivalsCount ?></div>
-                <div class="text-xs font-bold text-slate-400 group-hover:text-emerald-700 mt-2 flex items-center gap-1">
+                <div class="text-sm font-bold text-slate-400 group-hover:text-emerald-700 mt-2 flex items-center gap-1">
                     <span>View Check-in Roster</span>
                     <span class="material-symbols-outlined text-[14px]">chevron_right</span>
                 </div>
@@ -52,13 +52,13 @@ include __DIR__ . '/../../layouts/header.php';
 
             <a href="<?= url('/staff/front_office/departures') ?>" data-reveal data-reveal-delay="50" class="group bg-white hover:bg-[#FFFBF5]/70 rounded-2xl p-5 border border-[#E2E8F0] hover:border-[#FED7AA] shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Departures Today</span>
+                    <span class="text-sm font-bold text-slate-400 uppercase tracking-wider">Departures Today</span>
                     <span class="w-8 h-8 rounded-xl bg-[#FFF7ED] text-[#C2410C] flex items-center justify-center">
                         <span class="material-symbols-outlined text-[18px]">flight_takeoff</span>
                     </span>
                 </div>
                 <div class="text-3xl font-black text-[#C2410C] mt-2"><?= (int) $departuresCount ?></div>
-                <div class="text-xs font-bold text-slate-400 group-hover:text-[#C2410C] mt-2 flex items-center gap-1">
+                <div class="text-sm font-bold text-slate-400 group-hover:text-[#C2410C] mt-2 flex items-center gap-1">
                     <span>View Check-outs</span>
                     <span class="material-symbols-outlined text-[14px]">chevron_right</span>
                 </div>
@@ -66,13 +66,13 @@ include __DIR__ . '/../../layouts/header.php';
 
             <a href="<?= url('/staff/front_office/in-house') ?>" data-reveal data-reveal-delay="100" class="group bg-white hover:bg-[#FFFBF5]/70 rounded-2xl p-5 border border-[#E2E8F0] hover:border-sky-200 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">In-House Guests</span>
+                    <span class="text-sm font-bold text-slate-400 uppercase tracking-wider">In-House Guests</span>
                     <span class="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
                         <span class="material-symbols-outlined text-[18px]">bed</span>
                     </span>
                 </div>
                 <div class="text-3xl font-black text-[#0F172A] mt-2"><?= (int) $inHouseCount ?></div>
-                <div class="text-xs font-bold text-slate-400 group-hover:text-sky-700 mt-2 flex items-center gap-1">
+                <div class="text-sm font-bold text-slate-400 group-hover:text-sky-700 mt-2 flex items-center gap-1">
                     <span>Active Stays</span>
                     <span class="material-symbols-outlined text-[14px]">chevron_right</span>
                 </div>
@@ -80,13 +80,13 @@ include __DIR__ . '/../../layouts/header.php';
 
             <a href="<?= url('/staff/front_office/tent-status') ?>" data-reveal data-reveal-delay="150" class="group bg-white hover:bg-[#FFFBF5]/70 rounded-2xl p-5 border border-[#E2E8F0] hover:border-[#FED7AA] shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Occupancy</span>
+                    <span class="text-sm font-bold text-slate-400 uppercase tracking-wider">Occupancy</span>
                     <span class="w-8 h-8 rounded-xl bg-[#FFF7ED] text-[#F68A1E] flex items-center justify-center">
                         <span class="material-symbols-outlined text-[18px]">cottage</span>
                     </span>
                 </div>
                 <div class="text-3xl font-black text-[#0F172A] mt-2"><?= (int) $occupiedTents ?> <span class="text-base text-slate-400 font-semibold">/ <?= (int) $totalTents ?></span></div>
-                <div class="text-xs font-bold text-slate-400 group-hover:text-[#F68A1E] mt-2 flex items-center gap-1">
+                <div class="text-sm font-bold text-slate-400 group-hover:text-[#F68A1E] mt-2 flex items-center gap-1">
                     <span>Live PMS Grid</span>
                     <span class="material-symbols-outlined text-[14px]">chevron_right</span>
                 </div>
@@ -94,13 +94,13 @@ include __DIR__ . '/../../layouts/header.php';
 
             <a href="<?= url('/staff/front_office/safari-schedule') ?>" data-reveal data-reveal-delay="200" class="group bg-white hover:bg-[#FFFBF5]/70 rounded-2xl p-5 border border-[#E2E8F0] hover:border-emerald-200 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Safaris Today</span>
+                    <span class="text-sm font-bold text-slate-400 uppercase tracking-wider">Safaris Today</span>
                     <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
                         <span class="material-symbols-outlined text-[18px]">pets</span>
                     </span>
                 </div>
                 <div class="text-lg font-black text-[#0F172A] mt-3 truncate"><?= e(format_date($today)) ?></div>
-                <div class="text-xs font-bold text-slate-400 group-hover:text-emerald-700 mt-2 flex items-center gap-1">
+                <div class="text-sm font-bold text-slate-400 group-hover:text-emerald-700 mt-2 flex items-center gap-1">
                     <span>Daily Schedule</span>
                     <span class="material-symbols-outlined text-[14px]">chevron_right</span>
                 </div>
@@ -108,13 +108,13 @@ include __DIR__ . '/../../layouts/header.php';
 
             <a href="<?= url('/staff/front_office/reports') ?>" data-reveal data-reveal-delay="250" class="group bg-white hover:bg-[#FFFBF5]/70 rounded-2xl p-5 border border-[#E2E8F0] hover:border-indigo-200 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Reports</span>
+                    <span class="text-sm font-bold text-slate-400 uppercase tracking-wider">Reports</span>
                     <span class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
                         <span class="material-symbols-outlined text-[18px]">monitoring</span>
                     </span>
                 </div>
                 <div class="text-lg font-black text-[#0F172A] mt-3">Daily Audit</div>
-                <div class="text-xs font-bold text-slate-400 group-hover:text-indigo-700 mt-2 flex items-center gap-1">
+                <div class="text-sm font-bold text-slate-400 group-hover:text-indigo-700 mt-2 flex items-center gap-1">
                     <span>Front Office Stats</span>
                     <span class="material-symbols-outlined text-[14px]">chevron_right</span>
                 </div>
@@ -132,17 +132,17 @@ include __DIR__ . '/../../layouts/header.php';
                         <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
                         <h3 class="font-black text-sm text-[#0F172A]">Today's Scheduled Check-ins</h3>
                     </div>
-                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <span class="px-2.5 py-0.5 rounded-full text-sm font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                         <?= count($checkInsToday) ?> Guests
                     </span>
                 </div>
 
                 <?php if ($checkInsToday === []): ?>
-                    <p class="p-8 text-center text-xs text-slate-400">No arrivals scheduled for today.</p>
+                    <p class="p-8 text-center text-sm text-slate-400">No arrivals scheduled for today.</p>
                 <?php else: ?>
                     <div class="overflow-x-auto">
                         <table class="w-full text-sm">
-                            <thead class="bg-[#F8FAFC] text-slate-400 text-xs font-bold uppercase tracking-wider border-b border-slate-100">
+                            <thead class="bg-[#F8FAFC] text-slate-400 text-sm font-bold uppercase tracking-wider border-b border-slate-100">
                                 <tr>
                                     <th class="px-5 py-3 text-left">Guest Name</th>
                                     <th class="px-4 py-3 text-left">Suite</th>
@@ -155,25 +155,25 @@ include __DIR__ . '/../../layouts/header.php';
                                     <tr class="hover:bg-[#FFFBF5]/60 transition-colors">
                                         <td class="px-5 py-3.5">
                                             <div class="font-bold text-[#0F172A]"><?= e($b['full_name']) ?></div>
-                                            <div class="font-mono text-xs text-[#C2410C]"><?= e($b['booking_reference']) ?></div>
+                                            <div class="font-mono text-sm text-[#C2410C]"><?= e($b['booking_reference']) ?></div>
                                         </td>
                                         <td class="px-4 py-3.5">
-                                            <span class="font-mono font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-xs">
+                                            <span class="font-mono font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-sm">
                                                 <?= e($b['tent_number']) ?>
                                             </span>
                                             <span class="text-slate-500 ml-1"><?= e($b['tent_type_name']) ?></span>
                                         </td>
                                         <td class="px-4 py-3.5 text-center">
-                                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border <?= $b['status'] === 'checked_in' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200' ?>">
+                                            <span class="px-2.5 py-0.5 rounded-full text-sm font-bold border <?= $b['status'] === 'checked_in' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200' ?>">
                                                 <?= e(str_replace('_', ' ', $b['status'])) ?>
                                             </span>
                                         </td>
                                         <td class="px-5 py-3.5 text-right whitespace-nowrap">
-                                            <a href="<?= url('/staff/front_office/booking/' . (int) $b['id']) ?>" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-lg text-xs transition-colors mr-1">View</a>
+                                            <a href="<?= url('/staff/front_office/booking/' . (int) $b['id']) ?>" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-lg text-sm transition-colors mr-1">View</a>
                                             <?php if ($b['status'] === 'checked_in'): ?>
-                                                <span class="text-xs text-emerald-600 font-bold">Checked In</span>
+                                                <span class="text-sm text-emerald-600 font-bold">Checked In</span>
                                             <?php else: ?>
-                                                <a href="<?= url('/staff/front_office/check_in/' . (int) $b['id']) ?>" class="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg text-xs shadow-xs transition-all">Check In</a>
+                                                <a href="<?= url('/staff/front_office/check_in/' . (int) $b['id']) ?>" class="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg text-sm shadow-xs transition-all">Check In</a>
                                             <?php endif; ?>
                                         </td>
                                     </tr>
@@ -191,17 +191,17 @@ include __DIR__ . '/../../layouts/header.php';
                         <span class="w-3 h-3 rounded-full bg-[#F68A1E]"></span>
                         <h3 class="font-black text-sm text-[#0F172A]">Today's Scheduled Departures</h3>
                     </div>
-                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]">
+                    <span class="px-2.5 py-0.5 rounded-full text-sm font-bold bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]">
                         <?= count($checkOutsToday) ?> Guests
                     </span>
                 </div>
 
                 <?php if ($checkOutsToday === []): ?>
-                    <p class="p-8 text-center text-xs text-slate-400">No departures scheduled for today.</p>
+                    <p class="p-8 text-center text-sm text-slate-400">No departures scheduled for today.</p>
                 <?php else: ?>
                     <div class="overflow-x-auto">
                         <table class="w-full text-sm">
-                            <thead class="bg-[#F8FAFC] text-slate-400 text-xs font-bold uppercase tracking-wider border-b border-slate-100">
+                            <thead class="bg-[#F8FAFC] text-slate-400 text-sm font-bold uppercase tracking-wider border-b border-slate-100">
                                 <tr>
                                     <th class="px-5 py-3 text-left">Guest Name</th>
                                     <th class="px-4 py-3 text-left">Suite</th>
@@ -214,10 +214,10 @@ include __DIR__ . '/../../layouts/header.php';
                                     <tr class="hover:bg-[#FFFBF5]/60 transition-colors">
                                         <td class="px-5 py-3.5">
                                             <div class="font-bold text-[#0F172A]"><?= e($b['full_name']) ?></div>
-                                            <div class="font-mono text-xs text-[#C2410C]"><?= e($b['booking_reference']) ?></div>
+                                            <div class="font-mono text-sm text-[#C2410C]"><?= e($b['booking_reference']) ?></div>
                                         </td>
                                         <td class="px-4 py-3.5">
-                                            <span class="font-mono font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-xs">
+                                            <span class="font-mono font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-sm">
                                                 <?= e($b['tent_number']) ?>
                                             </span>
                                             <span class="text-slate-500 ml-1"><?= e($b['tent_type_name']) ?></span>
@@ -226,11 +226,11 @@ include __DIR__ . '/../../layouts/header.php';
                                             <?= lkr((float) $b['balance_amount']) ?>
                                         </td>
                                         <td class="px-5 py-3.5 text-right whitespace-nowrap">
-                                            <a href="<?= url('/staff/front_office/booking/' . (int) $b['id']) ?>" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-lg text-xs transition-colors mr-1">View</a>
+                                            <a href="<?= url('/staff/front_office/booking/' . (int) $b['id']) ?>" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-lg text-sm transition-colors mr-1">View</a>
                                             <?php if ($b['status'] === 'checked_out'): ?>
-                                                <span class="text-xs text-slate-400 font-bold">Completed</span>
+                                                <span class="text-sm text-slate-400 font-bold">Completed</span>
                                             <?php else: ?>
-                                                <a href="<?= url('/staff/front_office/check_out/' . (int) $b['id']) ?>" class="px-3 py-1 bg-[#F68A1E] hover:bg-[#E57B10] text-white font-bold rounded-lg text-xs shadow-xs transition-all">Check Out</a>
+                                                <a href="<?= url('/staff/front_office/check_out/' . (int) $b['id']) ?>" class="px-3 py-1 bg-[#F68A1E] hover:bg-[#E57B10] text-white font-bold rounded-lg text-sm shadow-xs transition-all">Check Out</a>
                                             <?php endif; ?>
                                         </td>
                                     </tr>

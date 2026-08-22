@@ -18,11 +18,11 @@ include __DIR__ . '/../../layouts/header.php';
                 </div>
                 <div>
                     <h1 class="text-xl sm:text-2xl font-black text-[#0F172A] font-display">Walk-in Direct Booking</h1>
-                    <p class="text-xs text-slate-500 font-medium">Instant guest registration, tent assignment &amp; safari package check-in</p>
+                    <p class="text-sm text-slate-500 font-medium">Instant guest registration, tent assignment &amp; safari package check-in</p>
                 </div>
             </div>
 
-            <a href="<?= url('/staff/front_office') ?>" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#F8FAFC] hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] border border-[#E2E8F0] hover:border-[#FED7AA] font-bold text-xs transition-all shadow-xs">
+            <a href="<?= url('/staff/front_office') ?>" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#F8FAFC] hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] border border-[#E2E8F0] hover:border-[#FED7AA] font-bold text-sm transition-all shadow-xs">
                 <span class="material-symbols-outlined text-[16px]">arrow_back</span>
                 <span>Back to Dashboard</span>
             </a>
@@ -40,24 +40,24 @@ include __DIR__ . '/../../layouts/header.php';
 
                 <div class="grid md:grid-cols-2 gap-4">
                     <div>
-                        <label for="customer_name" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Full Name *</label>
+                        <label for="customer_name" class="block text-sm font-bold text-slate-700 uppercase tracking-wider mb-1.5">Full Name *</label>
                         <input type="text" id="customer_name" name="customer_name" required placeholder="e.g. John Doe"
-                               class="w-full border border-[#E2E8F0] focus:border-[#F68A1E] focus:ring-2 focus:ring-orange-100 rounded-2xl px-4 py-2.5 text-xs font-semibold text-[#0F172A] bg-[#F8FAFC] outline-none transition-all">
+                               class="w-full border border-[#E2E8F0] focus:border-[#F68A1E] focus:ring-2 focus:ring-orange-100 rounded-2xl px-4 py-2.5 text-sm font-semibold text-[#0F172A] bg-[#F8FAFC] outline-none transition-all">
                     </div>
                     <div>
-                        <label for="customer_email" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Email Address *</label>
+                        <label for="customer_email" class="block text-sm font-bold text-slate-700 uppercase tracking-wider mb-1.5">Email Address *</label>
                         <input type="email" id="customer_email" name="customer_email" required placeholder="e.g. guest@example.com"
-                               class="w-full border border-[#E2E8F0] focus:border-[#F68A1E] focus:ring-2 focus:ring-orange-100 rounded-2xl px-4 py-2.5 text-xs font-semibold text-[#0F172A] bg-[#F8FAFC] outline-none transition-all">
+                               class="w-full border border-[#E2E8F0] focus:border-[#F68A1E] focus:ring-2 focus:ring-orange-100 rounded-2xl px-4 py-2.5 text-sm font-semibold text-[#0F172A] bg-[#F8FAFC] outline-none transition-all">
                     </div>
                     <div>
-                        <label for="customer_phone" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Phone Number</label>
+                        <label for="customer_phone" class="block text-sm font-bold text-slate-700 uppercase tracking-wider mb-1.5">Phone Number</label>
                         <input type="text" id="customer_phone" name="customer_phone" placeholder="e.g. +94 77 123 4567"
-                               class="w-full border border-[#E2E8F0] focus:border-[#F68A1E] focus:ring-2 focus:ring-orange-100 rounded-2xl px-4 py-2.5 text-xs font-semibold text-[#0F172A] bg-[#F8FAFC] outline-none transition-all">
+                               class="w-full border border-[#E2E8F0] focus:border-[#F68A1E] focus:ring-2 focus:ring-orange-100 rounded-2xl px-4 py-2.5 text-sm font-semibold text-[#0F172A] bg-[#F8FAFC] outline-none transition-all">
                     </div>
                     <div>
-                        <label for="customer_nationality" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Nationality</label>
+                        <label for="customer_nationality" class="block text-sm font-bold text-slate-700 uppercase tracking-wider mb-1.5">Nationality</label>
                         <input type="text" id="customer_nationality" name="customer_nationality" placeholder="e.g. Sri Lankan / British"
-                               class="w-full border border-[#E2E8F0] focus:border-[#F68A1E] focus:ring-2 focus:ring-orange-100 rounded-2xl px-4 py-2.5 text-xs font-semibold text-[#0F172A] bg-[#F8FAFC] outline-none transition-all">
+                               class="w-full border border-[#E2E8F0] focus:border-[#F68A1E] focus:ring-2 focus:ring-orange-100 rounded-2xl px-4 py-2.5 text-sm font-semibold text-[#0F172A] bg-[#F8FAFC] outline-none transition-all">
                     </div>
                 </div>
             </div>
@@ -71,22 +71,22 @@ include __DIR__ . '/../../layouts/header.php';
 
                 <div class="grid md:grid-cols-3 gap-4 items-end">
                     <div>
-                        <label for="check_in" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Check-in *</label>
+                        <label for="check_in" class="block text-sm font-bold text-slate-700 uppercase tracking-wider mb-1.5">Check-in *</label>
                         <input type="date" id="check_in" name="check_in" required min="<?= e(date('Y-m-d')) ?>" value="<?= e($checkIn) ?>"
-                               class="w-full border border-[#E2E8F0] focus:border-[#F68A1E] focus:ring-2 focus:ring-orange-100 rounded-2xl px-4 py-2.5 text-xs font-semibold text-[#0F172A] bg-[#F8FAFC] outline-none transition-all">
+                               class="w-full border border-[#E2E8F0] focus:border-[#F68A1E] focus:ring-2 focus:ring-orange-100 rounded-2xl px-4 py-2.5 text-sm font-semibold text-[#0F172A] bg-[#F8FAFC] outline-none transition-all">
                     </div>
                     <div>
-                        <label for="check_out" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Check-out *</label>
+                        <label for="check_out" class="block text-sm font-bold text-slate-700 uppercase tracking-wider mb-1.5">Check-out *</label>
                         <input type="date" id="check_out" name="check_out" required min="<?= e(date('Y-m-d')) ?>" value="<?= e($checkOut) ?>"
-                               class="w-full border border-[#E2E8F0] focus:border-[#F68A1E] focus:ring-2 focus:ring-orange-100 rounded-2xl px-4 py-2.5 text-xs font-semibold text-[#0F172A] bg-[#F8FAFC] outline-none transition-all">
+                               class="w-full border border-[#E2E8F0] focus:border-[#F68A1E] focus:ring-2 focus:ring-orange-100 rounded-2xl px-4 py-2.5 text-sm font-semibold text-[#0F172A] bg-[#F8FAFC] outline-none transition-all">
                     </div>
                     <div>
-                        <label for="number_of_guests" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Party Size *</label>
+                        <label for="number_of_guests" class="block text-sm font-bold text-slate-700 uppercase tracking-wider mb-1.5">Party Size *</label>
                         <input type="number" id="number_of_guests" name="number_of_guests" min="1" max="10" value="<?= $guests ?>"
-                               class="w-full border border-[#E2E8F0] focus:border-[#F68A1E] focus:ring-2 focus:ring-orange-100 rounded-2xl px-4 py-2.5 text-xs font-semibold text-[#0F172A] bg-[#F8FAFC] outline-none transition-all">
+                               class="w-full border border-[#E2E8F0] focus:border-[#F68A1E] focus:ring-2 focus:ring-orange-100 rounded-2xl px-4 py-2.5 text-sm font-semibold text-[#0F172A] bg-[#F8FAFC] outline-none transition-all">
                     </div>
                     <div class="md:col-span-3">
-                        <button type="button" id="showTentsBtn" class="bg-[#0F172A] hover:bg-[#1E293B] text-white font-bold text-xs px-6 py-3 rounded-2xl shadow-xs transition-all flex items-center gap-1.5">
+                        <button type="button" id="showTentsBtn" class="bg-[#0F172A] hover:bg-[#1E293B] text-white font-bold text-sm px-6 py-3 rounded-2xl shadow-xs transition-all flex items-center gap-1.5">
                             <span class="material-symbols-outlined text-[16px]">search</span>
                             <span>Check Available Tents</span>
                         </button>
@@ -100,12 +100,12 @@ include __DIR__ . '/../../layouts/header.php';
                         <input type="hidden" id="hiddenGuests" name="number_of_guests" value="<?= $guests ?>">
 
                         <?php if ($types === []): ?>
-                            <div class="bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 rounded-2xl text-xs font-semibold">
+                            <div class="bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 rounded-2xl text-sm font-semibold">
                                 No tents are available for <?= e(format_date($checkIn)) ?> to <?= e(format_date($checkOut)) ?>.
                                 <a href="<?= url('/staff/front_office/walkin') ?>" class="underline font-bold ml-1">Try different dates</a>.
                             </div>
                         <?php else: ?>
-                            <p class="text-xs text-slate-500 font-medium">
+                            <p class="text-sm text-slate-500 font-medium">
                                 Selected stay from <span class="font-bold text-[#0F172A]"><?= e(format_date($checkIn)) ?></span> to <span class="font-bold text-[#0F172A]"><?= e(format_date($checkOut)) ?></span> (<?= nights_between($checkIn, $checkOut) ?> night<?= nights_between($checkIn, $checkOut) > 1 ? 's' : '' ?>) for <?= $guests ?> guest<?= $guests > 1 ? 's' : '' ?>.
                             </p>
 
@@ -119,14 +119,14 @@ include __DIR__ . '/../../layouts/header.php';
                                         <div class="flex items-start justify-between gap-2">
                                             <div>
                                                 <h3 class="font-black text-sm text-[#0F172A]"><?= e($type['name']) ?></h3>
-                                                <p class="text-[11px] text-slate-400 mt-0.5 font-medium">👥 <?= (int) $type['capacity'] ?> Guests &middot; <?= (int) $type['available_tents'] ?> Suite<?= (int) $type['available_tents'] > 1 ? 's' : '' ?> Free</p>
+                                                <p class="text-sm text-slate-400 mt-0.5 font-medium">👥 <?= (int) $type['capacity'] ?> Guests &middot; <?= (int) $type['available_tents'] ?> Suite<?= (int) $type['available_tents'] > 1 ? 's' : '' ?> Free</p>
                                             </div>
                                             <span class="material-symbols-outlined tent-check text-[20px] <?= $selectedType === (int) $type['id'] ? 'text-[#F68A1E]' : 'text-slate-300' ?>">check_circle</span>
                                         </div>
-                                        <p class="text-xs text-slate-500 mt-2 line-clamp-2"><?= e($type['description'] ?? '') ?></p>
+                                        <p class="text-sm text-slate-500 mt-2 line-clamp-2"><?= e($type['description'] ?? '') ?></p>
                                         <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
-                                            <span class="font-black text-sm text-[#C2410C]"><?= lkr((float) $type['min_nightly_rate']) ?><span class="text-[10px] text-slate-400 font-normal">/night</span></span>
-                                            <span class="text-[11px] font-bold text-[#F68A1E]">Select &rarr;</span>
+                                            <span class="font-black text-sm text-[#C2410C]"><?= lkr((float) $type['min_nightly_rate']) ?><span class="text-sm text-slate-400 font-normal">/night</span></span>
+                                            <span class="text-sm font-bold text-[#F68A1E]">Select &rarr;</span>
                                         </div>
                                     </label>
                                 <?php endforeach; ?>
@@ -134,7 +134,7 @@ include __DIR__ . '/../../layouts/header.php';
 
                             <?php if ($tentsOfType !== []): ?>
                                 <div class="mt-5 space-y-2">
-                                    <h3 class="font-black text-xs text-[#0F172A] uppercase tracking-wider">Select Physical Tent Suite</h3>
+                                    <h3 class="font-black text-sm text-[#0F172A] uppercase tracking-wider">Select Physical Tent Suite</h3>
                                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                                         <?php foreach ($tentsOfType as $tent): ?>
                                             <label class="border-2 rounded-2xl p-3.5 cursor-pointer block transition-all
@@ -142,7 +142,7 @@ include __DIR__ . '/../../layouts/header.php';
                                                 <input type="radio" name="tent_id" value="<?= (int) $tent['id'] ?>"
                                                        required <?= (int) $tentsOfType[0]['id'] === (int) $tent['id'] ? 'checked' : '' ?> class="mr-1.5">
                                                 <span class="font-black text-sm text-[#0F172A]">Tent <?= e($tent['tent_number']) ?></span>
-                                                <span class="block text-[10px] text-emerald-600 font-bold mt-0.5">Ready to Occupy</span>
+                                                <span class="block text-sm text-emerald-600 font-bold mt-0.5">Ready to Occupy</span>
                                             </label>
                                         <?php endforeach; ?>
                                     </div>
@@ -193,16 +193,16 @@ include __DIR__ . '/../../layouts/header.php';
                             </div>
 
                             <div class="p-4 pt-6 space-y-1">
-                                <h3 class="font-black text-xs text-[#0F172A]"><?= e($p['name']) ?></h3>
+                                <h3 class="font-black text-sm text-[#0F172A]"><?= e($p['name']) ?></h3>
                                 <?php if (!empty($p['duration'])): ?>
-                                    <span class="inline-flex items-center gap-1 bg-[#FFF7ED] text-[#C2410C] text-[10px] font-bold px-2 py-0.5 rounded-full">
+                                    <span class="inline-flex items-center gap-1 bg-[#FFF7ED] text-[#C2410C] text-sm font-bold px-2 py-0.5 rounded-full">
                                         ⏱ <?= e($p['duration']) ?>
                                     </span>
                                 <?php endif; ?>
-                                <p class="text-[11px] text-slate-500 line-clamp-2"><?= e($p['description'] ?? '') ?></p>
+                                <p class="text-sm text-slate-500 line-clamp-2"><?= e($p['description'] ?? '') ?></p>
                                 <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
-                                    <span class="font-black text-xs text-[#C2410C]"><?= lkr((float) $p['base_price_per_person']) ?></span>
-                                    <span class="text-[10px] font-bold text-[#F68A1E]">Add Safari &rarr;</span>
+                                    <span class="font-black text-sm text-[#C2410C]"><?= lkr((float) $p['base_price_per_person']) ?></span>
+                                    <span class="text-sm font-bold text-[#F68A1E]">Add Safari &rarr;</span>
                                 </div>
                             </div>
                         </label>
@@ -213,35 +213,35 @@ include __DIR__ . '/../../layouts/header.php';
                     <div class="flex items-start justify-between gap-3">
                         <div>
                             <h3 id="pkgName" class="font-black text-sm text-[#0F172A]"></h3>
-                            <p id="pkgDesc" class="text-xs text-slate-500"></p>
+                            <p id="pkgDesc" class="text-sm text-slate-500"></p>
                         </div>
-                        <span id="pkgDuration" class="bg-white text-[#C2410C] text-xs font-bold px-2.5 py-1 rounded-full whitespace-nowrap shadow-xs border border-[#FED7AA]/50"></span>
+                        <span id="pkgDuration" class="bg-white text-[#C2410C] text-sm font-bold px-2.5 py-1 rounded-full whitespace-nowrap shadow-xs border border-[#FED7AA]/50"></span>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div>
-                            <label for="safari_date" class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Safari Drive Date</label>
+                            <label for="safari_date" class="block text-sm font-bold text-slate-400 uppercase tracking-wider mb-1">Safari Drive Date</label>
                             <input type="date" id="safari_date" name="safari_date"
-                                   class="w-full border border-[#E2E8F0] focus:border-[#F68A1E] rounded-xl px-3 py-2 text-xs font-semibold text-[#0F172A] bg-white outline-none">
+                                   class="w-full border border-[#E2E8F0] focus:border-[#F68A1E] rounded-xl px-3 py-2 text-sm font-semibold text-[#0F172A] bg-white outline-none">
                         </div>
                         <div id="slotField">
-                            <label for="time_slot_id" class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Time Slot</label>
-                            <select id="time_slot_id" name="time_slot_id" class="w-full border border-[#E2E8F0] focus:border-[#F68A1E] rounded-xl px-3 py-2 text-xs font-semibold text-[#0F172A] bg-white outline-none">
+                            <label for="time_slot_id" class="block text-sm font-bold text-slate-400 uppercase tracking-wider mb-1">Time Slot</label>
+                            <select id="time_slot_id" name="time_slot_id" class="w-full border border-[#E2E8F0] focus:border-[#F68A1E] rounded-xl px-3 py-2 text-sm font-semibold text-[#0F172A] bg-white outline-none">
                                 <?php foreach ($slots as $slot): ?>
                                     <option value="<?= (int) $slot['id'] ?>"><?= e($slot['label']) ?></option>
                                 <?php endforeach; ?>
                             </select>
                         </div>
                         <div id="slotFixed" class="hidden">
-                            <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Time Slot</label>
-                            <p class="border border-[#E2E8F0] bg-slate-50 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700" id="slotFixedText"></p>
+                            <label class="block text-sm font-bold text-slate-400 uppercase tracking-wider mb-1">Time Slot</label>
+                            <p class="border border-[#E2E8F0] bg-slate-50 rounded-xl px-3 py-2 text-sm font-semibold text-slate-700" id="slotFixedText"></p>
                         </div>
                         <div>
-                            <label for="safari_guests" class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Guests for Safari</label>
+                            <label for="safari_guests" class="block text-sm font-bold text-slate-400 uppercase tracking-wider mb-1">Guests for Safari</label>
                             <input type="number" id="safari_guests" name="safari_guests" min="1" value="1"
-                                   class="w-full border border-[#E2E8F0] focus:border-[#F68A1E] rounded-xl px-3 py-2 text-xs font-semibold text-[#0F172A] bg-white outline-none">
+                                   class="w-full border border-[#E2E8F0] focus:border-[#F68A1E] rounded-xl px-3 py-2 text-sm font-semibold text-[#0F172A] bg-white outline-none">
                         </div>
                     </div>
-                    <p class="text-xs text-slate-600 font-medium">
+                    <p class="text-sm text-slate-600 font-medium">
                         Safari Total: <span id="pkgTotal" class="font-black text-[#C2410C]">-</span>
                     </p>
                 </div>
@@ -256,8 +256,8 @@ include __DIR__ . '/../../layouts/header.php';
 
                 <div class="grid md:grid-cols-3 gap-4">
                     <div>
-                        <label for="meal_plan_id" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Select Meal Plan</label>
-                        <select id="meal_plan_id" name="meal_plan_id" class="w-full border border-[#E2E8F0] focus:border-[#F68A1E] rounded-2xl px-4 py-2.5 text-xs font-semibold text-[#0F172A] bg-[#F8FAFC] outline-none">
+                        <label for="meal_plan_id" class="block text-sm font-bold text-slate-700 uppercase tracking-wider mb-1.5">Select Meal Plan</label>
+                        <select id="meal_plan_id" name="meal_plan_id" class="w-full border border-[#E2E8F0] focus:border-[#F68A1E] rounded-2xl px-4 py-2.5 text-sm font-semibold text-[#0F172A] bg-[#F8FAFC] outline-none">
                             <option value="">-- No Meal Plan (Room Only) --</option>
                             <?php foreach (\App\Models\MealPlan::allWithMealTime('name ASC') as $mp): ?>
                                 <?php if ((float) $mp['base_price_per_person'] <= 0) continue; ?>
@@ -272,22 +272,22 @@ include __DIR__ . '/../../layouts/header.php';
                     </div>
                     <div>
                         <div id="mealDateField">
-                            <label for="meal_date" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Meal Date</label>
+                            <label for="meal_date" class="block text-sm font-bold text-slate-700 uppercase tracking-wider mb-1.5">Meal Date</label>
                             <input type="date" id="meal_date" name="meal_date"
                                    <?php if ($checkIn !== '' && $checkOut !== ''): ?>min="<?= e($checkIn) ?>" max="<?= e(date('Y-m-d', strtotime($checkOut . ' -1 day'))) ?>"<?php else: ?>min="<?= e(date('Y-m-d')) ?>"<?php endif; ?>
-                                   class="w-full border border-[#E2E8F0] focus:border-[#F68A1E] rounded-2xl px-4 py-2.5 text-xs font-semibold text-[#0F172A] bg-[#F8FAFC] outline-none">
+                                   class="w-full border border-[#E2E8F0] focus:border-[#F68A1E] rounded-2xl px-4 py-2.5 text-sm font-semibold text-[#0F172A] bg-[#F8FAFC] outline-none">
                         </div>
                         <div id="mealRecurringNote" class="hidden">
-                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Coverage</label>
-                            <p class="border border-[#E2E8F0] bg-slate-50 rounded-2xl px-4 py-2.5 text-xs font-semibold text-slate-700">
+                            <label class="block text-sm font-bold text-slate-700 uppercase tracking-wider mb-1.5">Coverage</label>
+                            <p class="border border-[#E2E8F0] bg-slate-50 rounded-2xl px-4 py-2.5 text-sm font-semibold text-slate-700">
                                 Applied every night of stay<span id="mealTimeText"></span>
                             </p>
                         </div>
                     </div>
                     <div>
-                        <label for="meal_guests" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Guests for Dining</label>
+                        <label for="meal_guests" class="block text-sm font-bold text-slate-700 uppercase tracking-wider mb-1.5">Guests for Dining</label>
                         <input type="number" id="meal_guests" name="meal_guests" min="1" max="<?= $guests ?>" value="<?= $guests ?>"
-                               class="w-full border border-[#E2E8F0] focus:border-[#F68A1E] rounded-2xl px-4 py-2.5 text-xs font-semibold text-[#0F172A] bg-[#F8FAFC] outline-none">
+                               class="w-full border border-[#E2E8F0] focus:border-[#F68A1E] rounded-2xl px-4 py-2.5 text-sm font-semibold text-[#0F172A] bg-[#F8FAFC] outline-none">
                     </div>
                 </div>
             </div>
@@ -301,15 +301,15 @@ include __DIR__ . '/../../layouts/header.php';
 
                 <div class="grid md:grid-cols-2 gap-4 items-center">
                     <div>
-                        <label for="payment_method" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Deposit Payment Method *</label>
-                        <select id="payment_method" name="payment_method" class="w-full border border-[#E2E8F0] focus:border-[#F68A1E] rounded-2xl px-4 py-2.5 text-xs font-semibold text-[#0F172A] bg-[#F8FAFC] outline-none">
+                        <label for="payment_method" class="block text-sm font-bold text-slate-700 uppercase tracking-wider mb-1.5">Deposit Payment Method *</label>
+                        <select id="payment_method" name="payment_method" class="w-full border border-[#E2E8F0] focus:border-[#F68A1E] rounded-2xl px-4 py-2.5 text-sm font-semibold text-[#0F172A] bg-[#F8FAFC] outline-none">
                             <option value="cash">💵 Cash Settlement at Desk</option>
                             <option value="card">💳 Credit/Debit Card POS</option>
                         </select>
                     </div>
-                    <div class="p-4 rounded-2xl bg-[#FFFBF5] border border-[#FED7AA]/60 text-xs text-[#C2410C]">
+                    <div class="p-4 rounded-2xl bg-[#FFFBF5] border border-[#FED7AA]/60 text-sm text-[#C2410C]">
                         <p class="font-bold">Standard Deposit Policy</p>
-                        <p class="text-[11px] text-slate-600 mt-0.5">A minimum <?= (float) settings('deposit_percentage', 30) ?>% deposit is required at check-in. The remaining balance will settle at check-out.</p>
+                        <p class="text-sm text-slate-600 mt-0.5">A minimum <?= (float) settings('deposit_percentage', 30) ?>% deposit is required at check-in. The remaining balance will settle at check-out.</p>
                     </div>
                 </div>
             </div>

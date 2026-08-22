@@ -18,16 +18,16 @@ include __DIR__ . '/../../../layouts/header.php';
                 </div>
                 <div>
                     <h1 class="text-xl sm:text-2xl font-black text-[#0F172A] font-display">Naturalist Guides Team</h1>
-                    <p class="text-xs text-slate-500 font-medium">Manage safari guides and wildlife specialists for game drive assignments</p>
+                    <p class="text-sm text-slate-500 font-medium">Manage safari guides and wildlife specialists for game drive assignments</p>
                 </div>
             </div>
 
             <div class="flex items-center gap-2.5">
-                <a href="<?= url('/staff/safari_manager') ?>" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#F8FAFC] hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] border border-[#E2E8F0] hover:border-[#FED7AA] font-bold text-xs transition-all shadow-xs">
+                <a href="<?= url('/staff/safari_manager') ?>" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#F8FAFC] hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] border border-[#E2E8F0] hover:border-[#FED7AA] font-bold text-sm transition-all shadow-xs">
                     <span class="material-symbols-outlined text-[16px]">arrow_back</span>
                     <span>Back to Dispatch</span>
                 </a>
-                <a href="<?= url('/staff/safari_manager/guides/create') ?>" class="inline-flex items-center gap-1.5 bg-[#F68A1E] hover:bg-[#E57B10] text-white font-bold text-xs px-5 py-2.5 rounded-full shadow-md shadow-orange-500/20 hover:scale-105 active:scale-95 transition-all">
+                <a href="<?= url('/staff/safari_manager/guides/create') ?>" class="inline-flex items-center gap-1.5 bg-[#F68A1E] hover:bg-[#E57B10] text-white font-bold text-sm px-5 py-2.5 rounded-full shadow-md shadow-orange-500/20 hover:scale-105 active:scale-95 transition-all">
                     <span class="material-symbols-outlined text-[16px]">person_add</span>
                     <span>+ New Guide</span>
                 </a>
@@ -41,15 +41,15 @@ include __DIR__ . '/../../../layouts/header.php';
             </div>
 
             <?php if ($items === []): ?>
-                <div class="p-16 text-center text-xs text-slate-400">
+                <div class="p-16 text-center text-sm text-slate-400">
                     <span class="material-symbols-outlined text-4xl text-slate-300 mb-2">person_off</span>
                     <p class="font-bold text-[#0F172A]">No Guides Registered Yet</p>
                     <p>Add your first naturalist guide to start assigning game drives.</p>
                 </div>
             <?php else: ?>
                 <div class="overflow-x-auto no-scrollbar">
-                    <table class="w-full text-xs">
-                        <thead class="bg-[#F8FAFC] text-slate-400 text-[10px] font-bold uppercase tracking-wider border-b border-[#E2E8F0]">
+                    <table class="w-full text-sm">
+                        <thead class="bg-[#F8FAFC] text-slate-400 text-sm font-bold uppercase tracking-wider border-b border-[#E2E8F0]">
                             <tr>
                                 <th class="px-5 py-3.5 text-left">Guide Name</th>
                                 <th class="px-4 py-3.5 text-left">Skill / Speciality</th>
@@ -61,14 +61,14 @@ include __DIR__ . '/../../../layouts/header.php';
                             <?php foreach ($items as $item): ?>
                                 <tr class="hover:bg-[#FFFBF5]/60 transition-colors">
                                     <td class="px-5 py-4 font-bold text-[#0F172A] flex items-center gap-2.5">
-                                        <div class="w-8 h-8 rounded-xl bg-[#FFF7ED] text-[#F68A1E] font-bold flex items-center justify-center text-xs border border-[#FED7AA]/50">
+                                        <div class="w-8 h-8 rounded-xl bg-[#FFF7ED] text-[#F68A1E] font-bold flex items-center justify-center text-sm border border-[#FED7AA]/50">
                                             <?= strtoupper(substr((string) $item['name'], 0, 1)) ?>
                                         </div>
                                         <span><?= e($item['name']) ?></span>
                                     </td>
                                     <td class="px-4 py-4">
                                         <?php if ($item['skill']): ?>
-                                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]">
+                                            <span class="px-2.5 py-0.5 rounded-full text-sm font-bold bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]">
                                                 <?= e($item['skill']) ?>
                                             </span>
                                         <?php else: ?>
@@ -77,11 +77,11 @@ include __DIR__ . '/../../../layouts/header.php';
                                     </td>
                                     <td class="px-4 py-4 font-semibold text-slate-600"><?= e($item['phone'] ?? '-') ?></td>
                                     <td class="px-5 py-4 text-right whitespace-nowrap">
-                                        <a href="<?= url('/staff/safari_manager/guides/' . (int) $item['id'] . '/edit') ?>" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] border border-slate-200 hover:border-[#FED7AA] font-bold text-xs transition-colors inline-block">Edit</a>
+                                        <a href="<?= url('/staff/safari_manager/guides/' . (int) $item['id'] . '/edit') ?>" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] border border-slate-200 hover:border-[#FED7AA] font-bold text-sm transition-colors inline-block">Edit</a>
                                         <form method="post" action="<?= url('/staff/safari_manager/guides/' . (int) $item['id'] . '/delete') ?>" class="inline"
                                               onsubmit="return confirm('Delete guide <?= e($item['name']) ?>?');">
                                             <?= csrf_field() ?>
-                                            <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs transition-colors ml-1.5">Delete</button>
+                                            <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-sm transition-colors ml-1.5">Delete</button>
                                         </form>
                                     </td>
                                 </tr>

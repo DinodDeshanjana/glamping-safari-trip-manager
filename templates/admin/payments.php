@@ -67,8 +67,8 @@ include __DIR__ . '/../layouts/header.php';
                                     </div>
                                 </div>
                                 <div class="flex flex-wrap items-center gap-2">
-                                    <?php if ($p['slip_url']): ?>
-                                        <a href="<?= url($p['slip_url']) ?>" target="_blank"
+                                    <?php if (!empty($p['evidence_path']) || !empty($p['slip_url'] ?? null)): ?>
+                                        <a href="<?= url('/staff/finance/slip/' . (int)$p['id']) ?>" target="_blank"
                                            class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors">View slip</a>
                                     <?php endif; ?>
                                     <?php if ($p['stale']): ?>

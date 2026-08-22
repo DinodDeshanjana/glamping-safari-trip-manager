@@ -68,12 +68,12 @@ include __DIR__ . '/../../layouts/header.php';
         <form method="get" action="<?= url('/staff/finance/reports') ?>" data-reveal data-reveal-delay="50"
               class="bg-white rounded-3xl shadow-[0_8px_30px_rgba(15,23,42,0.03)] border border-[#E2E8F0] p-6 grid grid-cols-1 sm:grid-cols-3 gap-4 items-end hover:shadow-md transition-shadow no-print">
             <div>
-                <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1" for="rfrom">From Date</label>
+                <label class="block text-sm font-bold text-slate-400 uppercase tracking-wider mb-1" for="rfrom">From Date</label>
                 <input type="date" id="rfrom" name="from" value="<?= e($from) ?>"
                        class="w-full text-sm font-semibold text-[#0F172A] border border-[#E2E8F0] focus:border-[#F68A1E] focus:ring-2 focus:ring-orange-100 rounded-2xl px-4 py-2.5 bg-[#F8FAFC] outline-none transition-all">
             </div>
             <div>
-                <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1" for="rto">To Date</label>
+                <label class="block text-sm font-bold text-slate-400 uppercase tracking-wider mb-1" for="rto">To Date</label>
                 <input type="date" id="rto" name="to" value="<?= e($to) ?>"
                        class="w-full text-sm font-semibold text-[#0F172A] border border-[#E2E8F0] focus:border-[#F68A1E] focus:ring-2 focus:ring-orange-100 rounded-2xl px-4 py-2.5 bg-[#F8FAFC] outline-none transition-all">
             </div>
@@ -97,12 +97,12 @@ include __DIR__ . '/../../layouts/header.php';
                         </div>
                         <div>
                             <h2 class="text-xl sm:text-2xl font-black text-[#0F172A] font-display">Yala Glamping &middot; Financial Audit Statement</h2>
-                            <p class="text-xs text-slate-500 font-medium">Accounting &amp; Revenue Analytics &middot; Generated <?= e(format_date(date('Y-m-d'))) ?></p>
+                            <p class="text-sm text-slate-500 font-medium">Accounting &amp; Revenue Analytics &middot; Generated <?= e(format_date(date('Y-m-d'))) ?></p>
                         </div>
                     </div>
                     <div class="text-left sm:text-right">
-                        <span class="px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">Official PMS Report</span>
-                        <p class="text-xs font-bold text-slate-700 mt-1.5">Period: <?= e(format_date($from)) ?> &rarr; <?= e(format_date($to)) ?></p>
+                        <span class="px-3.5 py-1 rounded-full text-sm font-black uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">Official PMS Report</span>
+                        <p class="text-sm font-bold text-slate-700 mt-1.5">Period: <?= e(format_date($from)) ?> &rarr; <?= e(format_date($to)) ?></p>
                     </div>
                 </div>
 
@@ -110,46 +110,46 @@ include __DIR__ . '/../../layouts/header.php';
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
                     <div class="bg-[#F8FAFC] rounded-2xl p-5 border border-[#E2E8F0]">
                         <div class="flex items-center justify-between">
-                            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Total Verified Revenue</span>
+                            <span class="text-sm font-bold text-slate-500 uppercase tracking-wider">Total Verified Revenue</span>
                             <span class="w-8 h-8 rounded-xl bg-[#FFF7ED] text-[#F68A1E] flex items-center justify-center">
                                 <span class="material-symbols-outlined text-[18px]">account_balance</span>
                             </span>
                         </div>
                         <div class="text-2xl font-black text-[#0F172A] mt-2"><?= lkr((float) $summary['total']) ?></div>
-                        <div class="text-xs text-slate-400 mt-1"><?= (int) $summary['payment_count'] ?> verified payment transactions</div>
+                        <div class="text-sm text-slate-400 mt-1"><?= (int) $summary['payment_count'] ?> verified payment transactions</div>
                     </div>
 
                     <div class="bg-[#F8FAFC] rounded-2xl p-5 border border-[#E2E8F0]">
                         <div class="flex items-center justify-between">
-                            <span class="text-xs font-bold text-emerald-700 uppercase tracking-wider">Deposits Collected</span>
+                            <span class="text-sm font-bold text-emerald-700 uppercase tracking-wider">Deposits Collected</span>
                             <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
                                 <span class="material-symbols-outlined text-[18px]">payments</span>
                             </span>
                         </div>
                         <div class="text-2xl font-black text-emerald-700 mt-2"><?= lkr((float) $summary['deposits']) ?></div>
-                        <div class="text-xs text-slate-400 mt-1">Confirmed booking deposits</div>
+                        <div class="text-sm text-slate-400 mt-1">Confirmed booking deposits</div>
                     </div>
 
                     <div class="bg-[#F8FAFC] rounded-2xl p-5 border border-[#E2E8F0]">
                         <div class="flex items-center justify-between">
-                            <span class="text-xs font-bold text-sky-700 uppercase tracking-wider">Balances Collected</span>
+                            <span class="text-sm font-bold text-sky-700 uppercase tracking-wider">Balances Collected</span>
                             <span class="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
                                 <span class="material-symbols-outlined text-[18px]">price_check</span>
                             </span>
                         </div>
                         <div class="text-2xl font-black text-sky-700 mt-2"><?= lkr((float) $summary['balances']) ?></div>
-                        <div class="text-xs text-slate-400 mt-1">Check-out settle balances</div>
+                        <div class="text-sm text-slate-400 mt-1">Check-out settle balances</div>
                     </div>
 
                     <div class="bg-rose-50/30 rounded-2xl p-5 border border-rose-100">
                         <div class="flex items-center justify-between">
-                            <span class="text-xs font-bold text-rose-700 uppercase tracking-wider">Refunds Issued</span>
+                            <span class="text-sm font-bold text-rose-700 uppercase tracking-wider">Refunds Issued</span>
                             <span class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
                                 <span class="material-symbols-outlined text-[18px]">assignment_return</span>
                             </span>
                         </div>
                         <div class="text-2xl font-black text-rose-600 mt-2">-<?= lkr((float) $summary['refunds']) ?></div>
-                        <div class="text-xs font-bold text-emerald-700 mt-1">Net Earnings: <?= lkr(max(0, (float) $summary['total'] - (float) $summary['refunds'])) ?></div>
+                        <div class="text-sm font-bold text-emerald-700 mt-1">Net Earnings: <?= lkr(max(0, (float) $summary['total'] - (float) $summary['refunds'])) ?></div>
                     </div>
                 </div>
             </div>
@@ -167,10 +167,10 @@ include __DIR__ . '/../../layouts/header.php';
                     </div>
 
                     <?php if ($monthly === []): ?>
-                        <p class="p-12 text-center text-xs sm:text-sm text-slate-400">No verified revenue records found in this date range.</p>
+                        <p class="p-12 text-center text-sm sm:text-sm text-slate-400">No verified revenue records found in this date range.</p>
                     <?php else: ?>
-                        <table class="w-full text-xs sm:text-sm">
-                            <thead class="bg-[#F8FAFC] text-slate-500 text-xs font-bold uppercase tracking-wider border-b border-[#E2E8F0]">
+                        <table class="w-full text-sm sm:text-sm">
+                            <thead class="bg-[#F8FAFC] text-slate-500 text-sm font-bold uppercase tracking-wider border-b border-[#E2E8F0]">
                                 <tr>
                                     <th class="px-5 py-3.5 text-left">Month</th>
                                     <th class="px-4 py-3.5 text-left">Total Transactions</th>
@@ -200,14 +200,14 @@ include __DIR__ . '/../../layouts/header.php';
                     </div>
 
                     <?php if ($outstanding === []): ?>
-                        <div class="p-12 text-center text-xs sm:text-sm text-slate-400 space-y-1">
+                        <div class="p-12 text-center text-sm sm:text-sm text-slate-400 space-y-1">
                             <span class="material-symbols-outlined text-4xl text-emerald-400 mb-1">task_alt</span>
                             <p class="font-bold text-[#0F172A]">Zero Outstanding Balances</p>
                             <p>All active bookings are fully settled.</p>
                         </div>
                     <?php else: ?>
-                        <table class="w-full text-xs sm:text-sm">
-                            <thead class="bg-[#F8FAFC] text-slate-500 text-xs font-bold uppercase tracking-wider border-b border-[#E2E8F0]">
+                        <table class="w-full text-sm sm:text-sm">
+                            <thead class="bg-[#F8FAFC] text-slate-500 text-sm font-bold uppercase tracking-wider border-b border-[#E2E8F0]">
                                 <tr>
                                     <th class="px-5 py-3.5 text-left">Booking Ref</th>
                                     <th class="px-4 py-3.5 text-left">Guest Name</th>
@@ -235,15 +235,15 @@ include __DIR__ . '/../../layouts/header.php';
 
             <!-- Signatures / Audit Footer -->
             <div class="bg-white rounded-3xl p-6 sm:p-8 border border-[#E2E8F0] shadow-xs grid grid-cols-1 sm:grid-cols-2 gap-6 items-end">
-                <div class="text-xs text-slate-500 space-y-1">
+                <div class="text-sm text-slate-500 space-y-1">
                     <p class="font-bold text-slate-800 uppercase tracking-wider">Report Authorization:</p>
                     <p>Generated by Yala Glamping Property Management &amp; Financial Accounting System.</p>
                     <p>&copy; <?= date('Y') ?> Yala Glamping &middot; Confidential Internal Document</p>
                 </div>
                 <div class="flex flex-col sm:items-end text-left sm:text-right">
                     <div class="border-b border-slate-300 w-48 mb-1.5 pb-6"></div>
-                    <p class="text-xs font-bold text-slate-800">Finance &amp; Operations Controller</p>
-                    <p class="text-[10px] text-slate-400 font-medium">Yala Glamping &amp; Safari Resort</p>
+                    <p class="text-sm font-bold text-slate-800">Finance &amp; Operations Controller</p>
+                    <p class="text-sm text-slate-400 font-medium">Yala Glamping &amp; Safari Resort</p>
                 </div>
             </div>
 

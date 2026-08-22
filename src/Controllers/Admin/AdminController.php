@@ -33,13 +33,39 @@ class AdminController extends Controller
              FROM bookings b'
         );
 
-        $tentStatusCounts = Tent::statusCounts();
-        $totalTents = array_sum($tentStatusCounts);
+        $physicalTents = Tent::allWithTypeAndActiveBooking();
+        $totalTents = count($physicalTents);
         if ($totalTents === 0) {
             $totalTents = Tent::count();
         }
-        $occupiedTents = $tentStatusCounts['occupied'] ?? 0;
-        $occupancyRate = $totalTents > 0 ? round(($occupiedTents / $totalTents) * 100, 1) : 0.0;
+
+        $liveOccupiedCount = 0;
+        $upcomingReservedCount = 0;
+        $maintenanceCount = 0;
+        $vacantAvailableCount = 0;
+
+        foreach ($physicalTents as $t) {
+            $isOccupied = !empty($t['active_booking_id']) || ($t['status'] ?? '') === 'occupied';
+            $isReserved = !$isOccupied && !empty($t['next_booking_id']);
+            $isMaintenance = ($t['status'] ?? '') === 'maintenance';
+            if ($isOccupied) {
+                $liveOccupiedCount++;
+            } elseif ($isMaintenance) {
+                $maintenanceCount++;
+            } elseif ($isReserved) {
+                $upcomingReservedCount++;
+            } else {
+                $vacantAvailableCount++;
+            }
+        }
+
+        $occupancyRate = $totalTents > 0 ? round(($liveOccupiedCount / $totalTents) * 100, 1) : 0.0;
+        $tentStatusCounts = [
+            'available' => $vacantAvailableCount,
+            'occupied' => $liveOccupiedCount,
+            'reserved' => $upcomingReservedCount,
+            'maintenance' => $maintenanceCount,
+        ];
 
         $monthlyRevenue = Payment::monthlyVerifiedRevenue(6);
 
@@ -68,7 +94,6 @@ class AdminController extends Controller
         $unassignedSafarisList = Safari::unassigned();
         $unassignedSafaris = count($unassignedSafarisList);
 
-        $physicalTents = Tent::allWithTypeAndActiveBooking();
         $pendingSlips = Payment::pendingWithEvidence(4);
         $recentBookings = Booking::recent(8);
 

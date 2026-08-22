@@ -143,7 +143,7 @@
                             <div class="relative aspect-[16/10] lg:aspect-auto min-h-[260px] overflow-hidden bg-stone-900">
                                 <img alt="<?= e($selected['name']) ?>" class="w-full h-full object-cover" src="<?= e($img) ?>"/>
                                 <div class="absolute inset-0 bg-gradient-to-t from-stone-900/80 via-stone-900/20 to-transparent"></div>
-                                <div class="absolute top-4 left-4 inline-flex items-center gap-1.5 bg-[#F68A1E] text-white text-[11px] font-extrabold tracking-widest uppercase px-3.5 py-1 rounded-full shadow-md">
+                                <div class="absolute top-4 left-4 inline-flex items-center gap-1.5 bg-[#F68A1E] text-white text-xs font-extrabold tracking-widest uppercase px-3.5 py-1 rounded-full shadow-md">
                                     <span class="material-symbols-outlined text-[15px]">check_circle</span> Selected Suite
                                 </div>
                                 <?php if (count($gallery) > 1): ?>
@@ -158,11 +158,11 @@
                                 <div>
                                     <div class="flex items-start justify-between gap-3 mb-2">
                                         <div>
-                                            <span class="text-[10px] font-extrabold uppercase tracking-widest text-[#F68A1E]">Sanctuary Suite</span>
+                                            <span class="text-xs font-extrabold uppercase tracking-widest text-[#F68A1E]">Sanctuary Suite</span>
                                             <h2 class="text-xl sm:text-2xl font-black text-[#0F172A] font-display mt-0.5"><?= e($selected['name']) ?></h2>
                                         </div>
                                         <div class="text-right">
-                                            <span class="text-[10px] uppercase font-bold tracking-wider text-stone-400 block">Nightly Rate</span>
+                                            <span class="text-xs uppercase font-bold tracking-wider text-stone-400 block">Nightly Rate</span>
                                             <span class="text-xl sm:text-2xl font-black text-[#0F172A] font-display leading-none"><?= lkr($selected['min_nightly_rate']) ?></span>
                                         </div>
                                     </div>
@@ -172,25 +172,25 @@
                                     <!-- Specs Grid -->
                                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 mb-4">
                                         <div class="bg-[#F8FAFC] rounded-2xl p-3 border border-slate-200/70">
-                                            <span class="block text-[10px] uppercase font-bold text-slate-400">Sleeps</span>
+                                            <span class="block text-xs uppercase font-bold text-slate-400">Sleeps</span>
                                             <span class="text-xs sm:text-sm font-bold text-slate-800 flex items-center gap-1 mt-0.5">
                                                 <span class="material-symbols-outlined text-[16px] text-slate-500">group</span> <?= (int) $selected['capacity'] ?> Guests
                                             </span>
                                         </div>
                                         <div class="bg-[#F8FAFC] rounded-2xl p-3 border border-slate-200/70">
-                                            <span class="block text-[10px] uppercase font-bold text-slate-400">Inventory</span>
+                                            <span class="block text-xs uppercase font-bold text-slate-400">Inventory</span>
                                             <span class="text-xs sm:text-sm font-bold text-emerald-700 flex items-center gap-1 mt-0.5">
                                                 <span class="w-2 h-2 rounded-full bg-emerald-500"></span> <?= (int) $selected['available_tents'] ?> Live
                                             </span>
                                         </div>
                                         <div class="bg-[#F8FAFC] rounded-2xl p-3 border border-slate-200/70">
-                                            <span class="block text-[10px] uppercase font-bold text-slate-400">Duration</span>
+                                            <span class="block text-xs uppercase font-bold text-slate-400">Duration</span>
                                             <span class="text-xs sm:text-sm font-bold text-slate-800 flex items-center gap-1 mt-0.5">
                                                 <span class="material-symbols-outlined text-[16px] text-slate-500">bedtime</span> <?= nights_between($checkIn, $checkOut) ?> Nights
                                             </span>
                                         </div>
                                         <div class="bg-[#F8FAFC] rounded-2xl p-3 border border-slate-200/70">
-                                            <span class="block text-[10px] uppercase font-bold text-slate-400">Stay Total</span>
+                                            <span class="block text-xs uppercase font-bold text-slate-400">Stay Total</span>
                                             <span class="text-xs sm:text-sm font-bold text-[#F68A1E] mt-0.5 block">
                                                 <?= lkr($selected['min_nightly_rate'] * nights_between($checkIn, $checkOut)) ?>
                                             </span>
@@ -200,16 +200,16 @@
                                     <!-- Amenity Pills -->
                                     <div class="flex flex-wrap gap-1.5 text-xs font-semibold">
                                         <?php if ((int) $selected['has_ac']): ?>
-                                            <span class="inline-flex items-center gap-1 bg-white border border-slate-200 text-slate-700 px-2.5 py-1 rounded-full text-[11px]">❄️ AC</span>
+                                            <span class="inline-flex items-center gap-1 bg-white border border-slate-200 text-slate-700 px-2.5 py-1 rounded-full text-xs">❄️ AC</span>
                                         <?php endif; ?>
                                         <?php if ((int) $selected['has_private_bath']): ?>
-                                            <span class="inline-flex items-center gap-1 bg-white border border-slate-200 text-slate-700 px-2.5 py-1 rounded-full text-[11px]">🚿 Private bath</span>
+                                            <span class="inline-flex items-center gap-1 bg-white border border-slate-200 text-slate-700 px-2.5 py-1 rounded-full text-xs">🚿 Private bath</span>
                                         <?php endif; ?>
                                         <?php if ((int) $selected['has_private_pool']): ?>
-                                            <span class="inline-flex items-center gap-1 bg-sky-50 border border-sky-200 text-sky-700 px-2.5 py-1 rounded-full text-[11px]">🏊 Pool</span>
+                                            <span class="inline-flex items-center gap-1 bg-sky-50 border border-sky-200 text-sky-700 px-2.5 py-1 rounded-full text-xs">🏊 Pool</span>
                                         <?php endif; ?>
                                         <?php if ($guests > (int) $selected['capacity']): ?>
-                                            <span class="inline-flex items-center gap-1 bg-amber-50 border border-amber-200 text-amber-700 px-2.5 py-1 rounded-full text-[11px]">
+                                            <span class="inline-flex items-center gap-1 bg-amber-50 border border-amber-200 text-amber-700 px-2.5 py-1 rounded-full text-xs">
                                                 +<?= lkr(settings('extra_guest_fee', 5000)) ?>/extra guest
                                             </span>
                                         <?php endif; ?>
@@ -269,25 +269,25 @@
                                             </p>
                                         </div>
                                         <span class="bg-white/95 backdrop-blur text-[#0F172A] font-extrabold px-3 py-1 rounded-full text-xs shadow-md">
-                                            <?= lkr($type['min_nightly_rate']) ?><span class="text-[10px] font-normal text-stone-500">/nt</span>
+                                            <?= lkr($type['min_nightly_rate']) ?><span class="text-xs font-normal text-stone-500">/nt</span>
                                         </span>
                                     </div>
                                     <span class="absolute top-4 right-4 bg-white/95 backdrop-blur text-stone-900 font-bold px-3 py-1 rounded-full text-xs shadow-md border border-white/60">
                                         Sleeps <?= (int) $type['capacity'] ?>
                                     </span>
                                     <?php if (count($gallery) > 1): ?>
-                                    <div class="absolute top-4 left-4 bg-black/60 backdrop-blur-md text-white text-[11px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1 border border-white/15">
+                                    <div class="absolute top-4 left-4 bg-black/60 backdrop-blur-md text-white text-xs font-bold px-2.5 py-1 rounded-full flex items-center gap-1 border border-white/15">
                                         <span class="material-symbols-outlined text-[14px]">photo_library</span> <?= count($gallery) ?>
                                     </div>
                                     <?php endif; ?>
-                                    <div class="absolute bottom-3 left-3 bg-white/95 backdrop-blur text-stone-900 text-[11px] font-extrabold px-3 py-1.5 rounded-full opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all flex items-center gap-1 shadow-sm">
+                                    <div class="absolute bottom-3 left-3 bg-white/95 backdrop-blur text-stone-900 text-xs font-extrabold px-3 py-1.5 rounded-full opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all flex items-center gap-1 shadow-sm">
                                         <span class="material-symbols-outlined text-[14px] text-[#F68A1E]">visibility</span> View Details
                                     </div>
                                 </div>
 
                                 <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between">
                                     <div>
-                                        <div class="flex flex-wrap gap-1.5 mb-3 text-[11px] font-semibold">
+                                        <div class="flex flex-wrap gap-1.5 mb-3 text-xs font-semibold">
                                             <?php if ((int) $type['has_ac']): ?><span class="inline-flex items-center gap-1 bg-[#F8FAFC] border border-slate-200 text-slate-700 px-2.5 py-1 rounded-full">❄️ AC</span><?php endif; ?>
                                             <?php if ((int) $type['has_private_bath']): ?><span class="inline-flex items-center gap-1 bg-[#F8FAFC] border border-slate-200 text-slate-700 px-2.5 py-1 rounded-full">🚿 Bath</span><?php endif; ?>
                                             <?php if ((int) $type['has_private_pool']): ?><span class="inline-flex items-center gap-1 bg-sky-50 border border-sky-200 text-sky-700 px-2.5 py-1 rounded-full">🏊 Pool</span><?php endif; ?>
@@ -312,36 +312,48 @@
                 <?php endif; ?>
 
                 <?php if ($tentsOfType !== []): ?>
-                    <!-- Physical Tent Selection -->
+                    <?php $autoTent = $tentsOfType[0]; ?>
+                    <!-- Auto-Assign Notice (customer no longer must choose) -->
                     <div class="bg-white rounded-[28px] shadow-sm border border-stone-200/80 p-6 sm:p-8">
-                        <div class="flex items-center gap-3 mb-4">
-                            <div class="w-10 h-10 rounded-2xl bg-[#FFF7ED] border border-[#FED7AA] flex items-center justify-center text-[#F68A1E] shrink-0">
-                                <span class="material-symbols-outlined text-[20px]">cabin</span>
+                        <div class="flex items-center gap-3 mb-3">
+                            <div class="w-10 h-10 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600 shrink-0">
+                                <span class="material-symbols-outlined text-[20px]">verified</span>
                             </div>
                             <div>
-                                <h3 class="text-lg font-bold text-[#0F172A] font-display">Select Your Physical Tent Unit</h3>
-                                <p class="text-xs text-stone-500 font-medium">Select your designated tent suite number at the camp.</p>
+                                <h3 class="text-lg font-bold text-[#0F172A] font-display">Tent Auto-Assigned</h3>
+                                <p class="text-xs text-stone-500 font-medium">We will automatically allocate the best available unit for your dates — no need to pick a number.</p>
                             </div>
                         </div>
-
-                        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 pt-2">
-                            <?php foreach ($tentsOfType as $idx => $tent): ?>
-                                <?php
-                                $isChecked = ((int) ($_POST['tent_id'] ?? 0) === (int) $tent['id']) || ($idx === 0);
-                                ?>
-                                <label class="relative flex flex-col p-4 rounded-2xl border-2 transition-all cursor-pointer select-none
-                                       <?= $isChecked ? 'border-[#F68A1E] bg-[#FFF7ED]/40 shadow-sm ring-2 ring-[#F68A1E]/20' : 'border-stone-200 hover:border-stone-300 bg-white' ?>">
-                                    <div class="flex items-center justify-between mb-2">
-                                        <span class="font-mono font-black text-sm sm:text-base text-[#0F172A]"><?= e($tent['tent_number']) ?></span>
-                                        <input type="radio" name="tent_id" value="<?= (int) $tent['id'] ?>" class="accent-[#F68A1E] w-4 h-4" <?= $isChecked ? 'checked' : '' ?>>
-                                    </div>
-                                    <div class="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700">
-                                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                                        <span>Ready for Check-in</span>
-                                    </div>
-                                </label>
-                            <?php endforeach; ?>
+                        <div class="flex flex-wrap items-center gap-2 p-3 rounded-2xl bg-[#F8FAFC] border border-slate-200/70 text-xs">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">
+                                <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Auto: Tent <?= e($autoTent['tent_number']) ?> will be reserved
+                            </span>
+                            <span class="text-slate-500">• <?= count($tentsOfType) ?> unit<?= count($tentsOfType)>1?'s':'' ?> free for this suite • Change not required</span>
                         </div>
+                        <p class="text-xs text-slate-400 mt-2 leading-relaxed">Your suite type is guaranteed. The exact canvas number is assigned by our PMS to balance cleaning &amp; occupancy. Front-office can still re-assign from the Tent PMS board.</p>
+
+                        <!-- Advanced: manual override (optional) -->
+                        <details class="mt-4 group">
+                            <summary class="inline-flex items-center gap-1.5 text-xs font-bold text-[#C2410C] hover:text-[#E57B10] cursor-pointer select-none list-none">
+                                <span class="material-symbols-outlined text-[16px] group-open:rotate-90 transition-transform">chevron_right</span>
+                                Advanced: choose a specific unit
+                            </summary>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 pt-3">
+                                <?php foreach ($tentsOfType as $idx => $tent): ?>
+                                    <?php $isChecked = ((int) ($_POST['tent_id'] ?? 0) === (int) $tent['id']) || ($idx === 0); ?>
+                                    <label class="relative flex flex-col p-4 rounded-2xl border-2 transition-all cursor-pointer select-none <?= $isChecked ? 'border-[#F68A1E] bg-[#FFF7ED]/40 shadow-sm ring-2 ring-[#F68A1E]/20' : 'border-stone-200 hover:border-stone-300 bg-white' ?>">
+                                        <div class="flex items-center justify-between mb-2">
+                                            <span class="font-mono font-black text-sm sm:text-base text-[#0F172A]"><?= e($tent['tent_number']) ?></span>
+                                            <input type="radio" name="tent_id" value="<?= (int) $tent['id'] ?>" class="accent-[#F68A1E] w-4 h-4" <?= $isChecked ? 'checked' : '' ?>>
+                                        </div>
+                                        <div class="flex items-center gap-1.5 text-xs font-semibold text-emerald-700">
+                                            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                                            <span>Ready for Check-in</span>
+                                        </div>
+                                    </label>
+                                <?php endforeach; ?>
+                            </div>
+                        </details>
                     </div>
 
                     <!-- Bottom Summary Action Card -->

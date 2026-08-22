@@ -640,6 +640,7 @@
 </script>
 
 
+<script>
 // Expand / Collapse Extra Tent Suites
 (function(){
     var btn = document.getElementById('toggleAllTentsBtn');

@@ -12,15 +12,15 @@
 
     <div class="grid sm:grid-cols-3 gap-5 mt-6 mb-6">
         <div class="bg-white rounded-xl shadow border border-stone-200 p-5">
-            <p class="text-xs font-semibold text-stone-500 uppercase tracking-wide">Booking status</p>
+            <p class="text-sm font-semibold text-stone-500 uppercase tracking-wide">Booking status</p>
             <p class="text-lg font-bold text-safari-800 mt-1 capitalize"><?= e(str_replace('_', ' ', $booking['status'])) ?></p>
         </div>
         <div class="bg-white rounded-xl shadow border border-stone-200 p-5">
-            <p class="text-xs font-semibold text-stone-500 uppercase tracking-wide">Total / Paid</p>
+            <p class="text-sm font-semibold text-stone-500 uppercase tracking-wide">Total / Paid</p>
             <p class="text-lg font-bold text-safari-800 mt-1"><?= lkr($booking['total_amount']) ?> / <?= lkr($paid) ?></p>
         </div>
         <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-5">
-            <p class="text-xs font-semibold text-emerald-700 uppercase tracking-wide">Refundable amount</p>
+            <p class="text-sm font-semibold text-emerald-700 uppercase tracking-wide">Refundable amount</p>
             <p class="text-lg font-bold text-emerald-700 mt-1"><?= lkr($refundable) ?></p>
         </div>
     </div>
@@ -36,7 +36,7 @@
                 <input type="number" id="amount" name="amount" min="0.01" max="<?= e((string) $refundable) ?>" step="0.01"
                        value="<?= e((string) $refundable) ?>" required
                        class="w-full text-sm border border-stone-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-safari-300 focus:border-safari-500 outline-none">
-                <p class="text-xs text-stone-400 mt-1">Maximum refundable is <?= lkr($refundable) ?>.</p>
+                <p class="text-sm text-stone-400 mt-1">Maximum refundable is <?= lkr($refundable) ?>.</p>
             </div>
             <div>
                 <label for="method" class="block text-sm font-semibold text-stone-700 mb-1">Refund method</label>
@@ -86,7 +86,7 @@
                         <td class="px-5 py-3 capitalize"><?= e(str_replace('_', ' ', $pm['payment_method'])) ?></td>
                         <td class="px-5 py-3 text-right font-semibold <?= $pm['payment_type'] === 'refund' ? 'text-red-600' : '' ?>"><?= lkr($pm['amount']) ?></td>
                         <td class="px-5 py-3">
-                            <span class="text-xs font-bold px-2 py-1 rounded-full <?= $pm['status'] === 'verified' ? 'bg-emerald-100 text-emerald-800' : ($pm['status'] === 'rejected' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-800') ?>">
+                            <span class="text-sm font-bold px-2 py-1 rounded-full <?= $pm['status'] === 'verified' ? 'bg-emerald-100 text-emerald-800' : ($pm['status'] === 'rejected' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-800') ?>">
                                 <?= e($pm['status']) ?>
                             </span>
                         </td>

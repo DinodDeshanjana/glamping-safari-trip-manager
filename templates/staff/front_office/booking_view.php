@@ -21,7 +21,7 @@ $isPaidInFull = (float) $booking['balance_amount'] <= 0;
         <div data-reveal class="bg-white rounded-3xl shadow-[0_8px_30px_rgba(15,23,42,0.03)] border border-[#E2E8F0] p-6 sm:p-7">
             
             <!-- Breadcrumbs Navigation -->
-            <div class="flex items-center gap-2 text-xs font-bold text-slate-400 mb-3">
+            <div class="flex items-center gap-2 text-sm font-bold text-slate-400 mb-3">
                 <a href="<?= url('/staff/front_office') ?>" class="hover:text-[#C2410C] transition-colors">Dashboard</a>
                 <span>/</span>
                 <a href="<?= url('/staff/front_office/arrivals') ?>" class="hover:text-[#C2410C] transition-colors">Arrivals</a>
@@ -36,22 +36,22 @@ $isPaidInFull = (float) $booking['balance_amount'] <= 0;
                     </h1>
 
                     <?php if (in_array($status, ['confirmed', 'payment_verified'], true)): ?>
-                        <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-sm font-black uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">
                             <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
                             <span>Confirmed</span>
                         </span>
                     <?php elseif ($status === 'checked_in'): ?>
-                        <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-sky-50 text-sky-700 border border-sky-200">
+                        <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-sm font-black uppercase tracking-wider bg-sky-50 text-sky-700 border border-sky-200">
                             <span class="w-2 h-2 rounded-full bg-sky-500 animate-pulse"></span>
                             <span>In-House</span>
                         </span>
                     <?php elseif ($status === 'checked_out'): ?>
-                        <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-slate-100 text-slate-700 border border-slate-200">
+                        <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-sm font-black uppercase tracking-wider bg-slate-100 text-slate-700 border border-slate-200">
                             <span class="w-2 h-2 rounded-full bg-slate-500"></span>
                             <span>Checked Out</span>
                         </span>
                     <?php else: ?>
-                        <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-amber-50 text-amber-800 border border-amber-200">
+                        <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-sm font-black uppercase tracking-wider bg-amber-50 text-amber-800 border border-amber-200">
                             <span><?= e(ucwords(str_replace('_', ' ', $status))) ?></span>
                         </span>
                     <?php endif; ?>
@@ -81,7 +81,7 @@ $isPaidInFull = (float) $booking['balance_amount'] <= 0;
                 </div>
             </div>
 
-            <p class="text-xs text-slate-400 mt-3 font-medium">
+            <p class="text-sm text-slate-400 mt-3 font-medium">
                 Booking ID #<?= (int) $booking['id'] ?> &middot; Booked on <?= e(format_date($booking['created_at'])) ?> &middot; <?= (int) $booking['number_of_guests'] ?> Guests &middot; <?= $nights ?> Nights
             </p>
         </div>
@@ -98,7 +98,7 @@ $isPaidInFull = (float) $booking['balance_amount'] <= 0;
                     <h2 class="font-black text-base text-[#0F172A]">Primary Guest Profile</h2>
                 </div>
 
-                <div class="space-y-3 text-xs sm:text-sm">
+                <div class="space-y-3 text-sm sm:text-sm">
                     <div class="flex justify-between items-center py-2 border-b border-slate-100">
                         <span class="text-slate-500 font-medium">Full Name</span>
                         <span class="font-bold text-[#0F172A]"><?= e($booking['full_name']) ?></span>
@@ -130,7 +130,7 @@ $isPaidInFull = (float) $booking['balance_amount'] <= 0;
                     }
                 }
                 if ($dietaryList !== []): ?>
-                    <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200/80 flex items-center gap-2 text-xs font-bold text-amber-800">
+                    <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200/80 flex items-center gap-2 text-sm font-bold text-amber-800">
                         <span class="material-symbols-outlined text-[18px]">restaurant</span>
                         <span>Dietary Requirements: <?= implode(', ', array_unique($dietaryList)) ?></span>
                     </div>
@@ -146,11 +146,11 @@ $isPaidInFull = (float) $booking['balance_amount'] <= 0;
                     <h2 class="font-black text-base text-[#0F172A]">Suite &amp; Stay Itinerary</h2>
                 </div>
 
-                <div class="space-y-3 text-xs sm:text-sm">
+                <div class="space-y-3 text-sm sm:text-sm">
                     <div class="flex justify-between items-center py-2 border-b border-slate-100">
                         <span class="text-slate-500 font-medium">Assigned Tent Suite</span>
                         <span class="font-bold text-[#0F172A]">
-                            <span class="font-mono bg-[#0F172A] text-white px-2 py-0.5 rounded-lg text-xs mr-1">Tent <?= e($booking['tent_number']) ?></span>
+                            <span class="font-mono bg-[#0F172A] text-white px-2 py-0.5 rounded-lg text-sm mr-1">Tent <?= e($booking['tent_number']) ?></span>
                             <?= e($booking['tent_type_name']) ?>
                         </span>
                     </div>
@@ -186,8 +186,8 @@ $isPaidInFull = (float) $booking['balance_amount'] <= 0;
                             <span>Booked Safari Excursions</span>
                         </h2>
                         <div class="overflow-x-auto">
-                            <table class="w-full text-xs sm:text-sm">
-                                <thead class="bg-[#F8FAFC] text-slate-400 text-xs font-bold uppercase tracking-wider border-b border-slate-100">
+                            <table class="w-full text-sm sm:text-sm">
+                                <thead class="bg-[#F8FAFC] text-slate-400 text-sm font-bold uppercase tracking-wider border-b border-slate-100">
                                     <tr>
                                         <th class="px-4 py-2.5 text-left">Package</th>
                                         <th class="px-4 py-2.5 text-left">Date</th>
@@ -217,8 +217,8 @@ $isPaidInFull = (float) $booking['balance_amount'] <= 0;
                             <span>Selected Meal Plans</span>
                         </h2>
                         <div class="overflow-x-auto">
-                            <table class="w-full text-xs sm:text-sm">
-                                <thead class="bg-[#F8FAFC] text-slate-400 text-xs font-bold uppercase tracking-wider border-b border-slate-100">
+                            <table class="w-full text-sm sm:text-sm">
+                                <thead class="bg-[#F8FAFC] text-slate-400 text-sm font-bold uppercase tracking-wider border-b border-slate-100">
                                     <tr>
                                         <th class="px-4 py-2.5 text-left">Plan</th>
                                         <th class="px-4 py-2.5 text-left">Date</th>
@@ -251,11 +251,11 @@ $isPaidInFull = (float) $booking['balance_amount'] <= 0;
 
             <div class="p-6">
                 <?php if ($payments === []): ?>
-                    <p class="text-xs text-slate-400 mb-4">No verified payment transactions recorded yet.</p>
+                    <p class="text-sm text-slate-400 mb-4">No verified payment transactions recorded yet.</p>
                 <?php else: ?>
                     <div class="overflow-x-auto mb-5 rounded-2xl border border-slate-100">
-                        <table class="w-full text-xs sm:text-sm">
-                            <thead class="bg-[#F8FAFC] text-slate-500 text-xs font-bold uppercase tracking-wider border-b border-slate-100">
+                        <table class="w-full text-sm sm:text-sm">
+                            <thead class="bg-[#F8FAFC] text-slate-500 text-sm font-bold uppercase tracking-wider border-b border-slate-100">
                                 <tr>
                                     <th class="px-4 py-3 text-left">Date</th>
                                     <th class="px-4 py-3 text-left">Type</th>
@@ -272,7 +272,7 @@ $isPaidInFull = (float) $booking['balance_amount'] <= 0;
                                         <td class="px-4 py-3 capitalize text-slate-600"><?= e(str_replace('_', ' ', (string) $pm['payment_method'])) ?></td>
                                         <td class="px-4 py-3 text-right font-black text-[#0F172A]"><?= lkr((float) $pm['amount']) ?></td>
                                         <td class="px-4 py-3 text-center">
-                                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border <?= $pm['status'] === 'verified' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : ($pm['status'] === 'rejected' ? 'bg-rose-50 text-rose-600 border-rose-200' : 'bg-amber-50 text-amber-800 border-amber-200') ?>">
+                                            <span class="px-2.5 py-0.5 rounded-full text-sm font-bold border <?= $pm['status'] === 'verified' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : ($pm['status'] === 'rejected' ? 'bg-rose-50 text-rose-600 border-rose-200' : 'bg-amber-50 text-amber-800 border-amber-200') ?>">
                                                 <?= e(ucwords((string) $pm['status'])) ?>
                                             </span>
                                         </td>
@@ -283,7 +283,7 @@ $isPaidInFull = (float) $booking['balance_amount'] <= 0;
                     </div>
                 <?php endif; ?>
 
-                <div class="border-t border-slate-100 pt-4 space-y-2 text-xs sm:text-sm max-w-sm ml-auto bg-[#F8FAFC] p-5 rounded-2xl border border-slate-100">
+                <div class="border-t border-slate-100 pt-4 space-y-2 text-sm sm:text-sm max-w-sm ml-auto bg-[#F8FAFC] p-5 rounded-2xl border border-slate-100">
                     <?php if ((float) $booking['discount_amount'] > 0): ?>
                         <div class="flex justify-between">
                             <span class="text-slate-500">Promo Discount (<?= e($booking['promo_code']) ?>)</span>

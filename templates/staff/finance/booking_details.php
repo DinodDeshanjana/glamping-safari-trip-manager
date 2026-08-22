@@ -1,257 +1,217 @@
+<?php include __DIR__ . '/../../layouts/header.php'; ?>
 <?php
 $bookingStatusBadges = [
-    'pre_booking' => 'bg-stone-100 text-stone-600',
-    'payment_pending' => 'bg-amber-100 text-amber-800',
-    'payment_slip_uploaded' => 'bg-sky-100 text-sky-800',
-    'payment_verified' => 'bg-teal-100 text-teal-800',
-    'confirmed' => 'bg-emerald-100 text-emerald-800',
-    'checked_in' => 'bg-indigo-100 text-indigo-800',
-    'checked_out' => 'bg-purple-100 text-purple-800',
-    'completed' => 'bg-emerald-100 text-emerald-800',
-    'cancelled' => 'bg-red-100 text-red-700',
+    'pre_booking' => 'bg-stone-100 text-stone-600 border-stone-200',
+    'payment_pending' => 'bg-amber-50 text-amber-700 border-amber-200',
+    'payment_slip_uploaded' => 'bg-sky-50 text-sky-700 border-sky-200',
+    'payment_verified' => 'bg-teal-50 text-teal-700 border-teal-200',
+    'confirmed' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    'checked_in' => 'bg-indigo-50 text-indigo-700 border-indigo-200',
+    'checked_out' => 'bg-purple-50 text-purple-700 border-purple-200',
+    'completed' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    'cancelled' => 'bg-rose-50 text-rose-700 border-rose-200',
 ];
-
 $paymentStatusBadges = [
-    'pending' => 'bg-amber-100 text-amber-800',
-    'verified' => 'bg-emerald-100 text-emerald-800',
-    'rejected' => 'bg-red-100 text-red-700',
+    'pending' => 'bg-amber-50 text-amber-700 border-amber-200',
+    'verified' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    'rejected' => 'bg-rose-50 text-rose-700 border-rose-200',
 ];
 $slipIsImage = function (array $p): bool {
     return trim((string) ($p['evidence_path'] ?? '')) !== ''
-        && in_array(strtolower((string) pathinfo((string) $p['evidence_path'], PATHINFO_EXTENSION)), ['jpg', 'jpeg', 'png', 'gif', 'webp'], true);
+        && in_array(strtolower((string) pathinfo((string) $p['evidence_path'], PATHINFO_EXTENSION)), ['jpg','jpeg','png','gif','webp'], true);
 };
 ?>
 
-<div class="max-w-7xl mx-auto px-4 py-10">
-    <div class="flex flex-wrap items-start justify-between gap-4 mb-8">
-        <div>
-            <a href="<?= url('/staff/finance') ?>" class="text-safari-600 text-sm hover:underline">&larr; Back to Finance Dashboard</a>
-            <div class="flex flex-wrap items-center gap-3 mt-2">
-                <h1 class="text-2xl font-bold text-safari-800">Booking <?= e($booking['booking_reference']) ?></h1>
-                <span class="px-3 py-1 rounded-lg text-xs font-semibold <?= $bookingStatusBadges[$booking['status']] ?? 'bg-stone-100 text-stone-600' ?>">
-                    <?= e(str_replace('_', ' ', $booking['status'])) ?>
-                </span>
+<div class="min-h-screen bg-[#F8FAFC] pb-16 pt-8 text-[#0F172A]">
+    <div class="max-w-[1650px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+
+        <!-- Header Strip -->
+        <div data-reveal class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-3xl shadow-[0_8px_30px_rgba(15,23,42,0.03)] border border-[#E2E8F0]">
+            <div>
+                <a href="<?= url('/staff/finance') ?>" class="inline-flex items-center gap-1.5 text-sm font-bold text-slate-500 hover:text-[#C2410C] mb-2">
+                    <span class="material-symbols-outlined text-[18px]">arrow_back</span> Back to Finance Dashboard
+                </a>
+                <div class="flex flex-wrap items-center gap-3">
+                    <div class="w-12 h-12 rounded-2xl bg-[#FFF7ED] text-[#F68A1E] border border-[#FED7AA]/60 flex items-center justify-center shadow-sm">
+                        <span class="material-symbols-outlined text-[24px]">receipt_long</span>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <h1 class="text-2xl font-black text-[#0F172A] font-display">Booking <?= e($booking['booking_reference']) ?></h1>
+                            <span class="px-3 py-1 rounded-full text-sm font-bold border <?= $bookingStatusBadges[$booking['status']] ?? 'bg-stone-100 text-stone-600 border-stone-200' ?>">
+                                <?= e(str_replace('_',' ',$booking['status'])) ?>
+                            </span>
+                        </div>
+                        <p class="text-sm text-slate-500 font-medium mt-1">Created <?= e(format_date($booking['created_at'] ?? $booking['check_in'])) ?> &middot; by <?= e($booking['full_name']) ?> &middot; <?= e($booking['email']) ?></p>
+                    </div>
+                </div>
             </div>
-            <p class="text-sm text-stone-500 mt-1">
-                Created <?= e(format_date($booking['created_at'])) ?> &middot; by <?= e($booking['full_name']) ?>
-            </p>
-        </div>
-        <div class="flex gap-2 flex-wrap">
-            <a href="<?= url('/staff/finance/payments') ?>" class="bg-white border border-stone-300 hover:border-safari-500 text-stone-700 font-semibold px-4 py-2 rounded-lg text-sm">
-                Payment History
-            </a>
-            <a href="<?= url('/staff/finance/refund/' . (int) $booking['id']) ?>" class="bg-amber-500 hover:bg-amber-400 text-safari-900 font-semibold px-4 py-2 rounded-lg text-sm">
-                Issue Refund
-            </a>
-        </div>
-    </div>
-
-    <div class="grid lg:grid-cols-3 gap-6">
-        <!-- Customer -->
-        <div class="bg-white rounded-xl shadow border border-stone-200 p-6">
-            <h2 class="font-bold text-safari-800 mb-4">Customer Profile</h2>
-            <dl class="text-sm space-y-2">
-                <div class="flex justify-between gap-2"><dt class="text-stone-500">Name</dt><dd class="font-semibold text-right"><?= e($booking['full_name']) ?></dd></div>
-                <div class="flex justify-between gap-2"><dt class="text-stone-500">Email</dt><dd class="text-right break-all"><?= e($booking['email']) ?></dd></div>
-                <div class="flex justify-between gap-2"><dt class="text-stone-500">Phone</dt><dd class="text-right"><?= $booking['phone'] ? e($booking['phone']) : '-' ?></dd></div>
-                <div class="flex justify-between gap-2"><dt class="text-stone-500">Nationality</dt><dd class="text-right"><?= $customer && $customer['nationality'] ? e($customer['nationality']) : '-' ?></dd></div>
-                <div class="flex justify-between gap-2"><dt class="text-stone-500">Passport No.</dt><dd class="text-right"><?= $customer && $customer['passport_number'] ? e($customer['passport_number']) : '-' ?></dd></div>
-                <div class="flex justify-between gap-2"><dt class="text-stone-500">Address</dt><dd class="text-right"><?= $customer && $customer['address'] ? e($customer['address']) : '-' ?></dd></div>
-            </dl>
+            <div class="flex flex-wrap items-center gap-2.5">
+                <a href="<?= url('/staff/finance/payments') ?>" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#F8FAFC] hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] border border-[#E2E8F0] hover:border-[#FED7AA] font-bold text-sm">
+                    <span class="material-symbols-outlined text-[18px]">history</span> Payment History
+                </a>
+                <a href="<?= url('/staff/finance/refund/' . (int)$booking['id']) ?>" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-amber-500 hover:bg-amber-400 text-white font-bold text-sm shadow-sm">
+                    <span class="material-symbols-outlined text-[18px]">currency_exchange</span> Issue Refund
+                </a>
+            </div>
         </div>
 
-        <!-- Accommodation -->
-        <div class="bg-white rounded-xl shadow border border-stone-200 p-6">
-            <h2 class="font-bold text-safari-800 mb-4">Accommodation</h2>
-            <dl class="text-sm space-y-2">
-                <div class="flex justify-between gap-2"><dt class="text-stone-500">Tent</dt><dd class="font-semibold text-right"><?= e($booking['tent_number']) ?> - <?= e($booking['tent_type_name']) ?></dd></div>
-                <div class="flex justify-between gap-2"><dt class="text-stone-500">Capacity</dt><dd class="text-right"><?= (int) $booking['capacity'] ?> guests</dd></div>
-                <div class="flex justify-between gap-2"><dt class="text-stone-500">Check-in</dt><dd class="text-right"><?= e(format_date($booking['check_in'])) ?></dd></div>
-                <div class="flex justify-between gap-2"><dt class="text-stone-500">Check-out</dt><dd class="text-right"><?= e(format_date($booking['check_out'])) ?></dd></div>
-                <div class="flex justify-between gap-2"><dt class="text-stone-500">Guests</dt><dd class="text-right"><?= (int) $booking['number_of_guests'] ?></dd></div>
-            </dl>
+        <!-- 3 Cards -->
+        <div data-reveal-group class="grid lg:grid-cols-3 gap-6">
+            <div data-reveal class="bg-white rounded-3xl p-6 shadow-[0_8px_30px_rgba(15,23,42,0.03)] border border-[#E2E8F0]">
+                <div class="flex items-center gap-2.5 mb-4">
+                    <div class="w-10 h-10 rounded-2xl bg-[#FFF7ED] text-[#F68A1E] flex items-center justify-center"><span class="material-symbols-outlined text-[20px]">person</span></div>
+                    <h2 class="font-black text-base text-[#0F172A]">Customer Profile</h2>
+                </div>
+                <dl class="text-sm space-y-2.5">
+                    <div class="flex justify-between gap-2"><dt class="text-slate-500">Name</dt><dd class="font-bold text-right"><?= e($booking['full_name']) ?></dd></div>
+                    <div class="flex justify-between gap-2"><dt class="text-slate-500">Email</dt><dd class="text-right break-all"><?= e($booking['email']) ?></dd></div>
+                    <div class="flex justify-between gap-2"><dt class="text-slate-500">Phone</dt><dd class="text-right"><?= $booking['phone']?e($booking['phone']):'-' ?></dd></div>
+                    <div class="flex justify-between gap-2"><dt class="text-slate-500">Nationality</dt><dd class="text-right"><?= $customer && $customer['nationality']?e($customer['nationality']):'-' ?></dd></div>
+                    <div class="flex justify-between gap-2"><dt class="text-slate-500">Passport No.</dt><dd class="text-right"><?= $customer && $customer['passport_number']?e($customer['passport_number']):'-' ?></dd></div>
+                    <div class="flex justify-between gap-2"><dt class="text-slate-500">Address</dt><dd class="text-right max-w-[60%] truncate"><?= $customer && $customer['address']?e($customer['address']):'-' ?></dd></div>
+                </dl>
+            </div>
+            <div data-reveal data-reveal-delay="80" class="bg-white rounded-3xl p-6 shadow-[0_8px_30px_rgba(15,23,42,0.03)] border border-[#E2E8F0]">
+                <div class="flex items-center gap-2.5 mb-4">
+                    <div class="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><span class="material-symbols-outlined text-[20px]">cottage</span></div>
+                    <h2 class="font-black text-base text-[#0F172A]">Accommodation</h2>
+                </div>
+                <dl class="text-sm space-y-2.5">
+                    <div class="flex justify-between gap-2"><dt class="text-slate-500">Tent</dt><dd class="font-bold text-right"><?= e($booking['tent_number']) ?> - <?= e($booking['tent_type_name']) ?></dd></div>
+                    <div class="flex justify-between gap-2"><dt class="text-slate-500">Capacity</dt><dd class="text-right"><?= (int)$booking['capacity'] ?> guests</dd></div>
+                    <div class="flex justify-between gap-2"><dt class="text-slate-500">Check-in</dt><dd class="text-right font-semibold"><?= e(format_date($booking['check_in'])) ?></dd></div>
+                    <div class="flex justify-between gap-2"><dt class="text-slate-500">Check-out</dt><dd class="text-right font-semibold"><?= e(format_date($booking['check_out'])) ?></dd></div>
+                    <div class="flex justify-between gap-2"><dt class="text-slate-500">Guests</dt><dd class="text-right font-bold"><?= (int)$booking['number_of_guests'] ?></dd></div>
+                </dl>
+            </div>
+            <div data-reveal data-reveal-delay="160" class="bg-white rounded-3xl p-6 shadow-[0_8px_30px_rgba(15,23,42,0.03)] border border-[#E2E8F0]">
+                <div class="flex items-center gap-2.5 mb-4">
+                    <div class="w-10 h-10 rounded-2xl bg-[#0F172A] text-[#F68A1E] flex items-center justify-center"><span class="material-symbols-outlined text-[20px]">payments</span></div>
+                    <h2 class="font-black text-base text-[#0F172A]">Pricing Summary</h2>
+                </div>
+                <dl class="text-sm space-y-2.5">
+                    <div class="flex justify-between gap-2"><dt class="text-slate-500">Total</dt><dd class="font-black text-right text-[#0F172A]"><?= lkr($booking['total_amount']) ?></dd></div>
+                    <div class="flex justify-between gap-2"><dt class="text-slate-500">Deposit (30%)</dt><dd class="text-right"><?= lkr($booking['deposit_amount']) ?></dd></div>
+                    <div class="flex justify-between gap-2"><dt class="text-slate-500">Balance</dt><dd class="font-bold text-right <?= (float)$booking['balance_amount']>0?'text-rose-600':'' ?>"><?= lkr($booking['balance_amount']) ?></dd></div>
+                    <?php if((float)$booking['discount_amount']>0): ?>
+                        <div class="flex justify-between gap-2 text-emerald-700"><dt>Discount (<?= e($booking['promo_code']) ?>)</dt><dd class="text-right font-bold">-<?= lkr($booking['discount_amount']) ?></dd></div>
+                    <?php else: ?>
+                        <div class="flex justify-between gap-2"><dt class="text-slate-500">Promo code</dt><dd class="text-right"><?= $booking['promo_code']?e($booking['promo_code']):'-' ?></dd></div>
+                    <?php endif; ?>
+                </dl>
+            </div>
         </div>
 
-        <!-- Pricing summary -->
-        <div class="bg-white rounded-xl shadow border border-stone-200 p-6">
-            <h2 class="font-bold text-safari-800 mb-4">Pricing Summary</h2>
-            <dl class="text-sm space-y-2">
-                <div class="flex justify-between gap-2"><dt class="text-stone-500">Total</dt><dd class="font-semibold text-right"><?= lkr($booking['total_amount']) ?></dd></div>
-                <div class="flex justify-between gap-2"><dt class="text-stone-500">Deposit (30%)</dt><dd class="text-right"><?= lkr($booking['deposit_amount']) ?></dd></div>
-                <div class="flex justify-between gap-2"><dt class="text-stone-500">Balance</dt><dd class="font-semibold text-right <?= (float) $booking['balance_amount'] > 0 ? 'text-red-600' : '' ?>"><?= lkr($booking['balance_amount']) ?></dd></div>
-                <?php if ((float) $booking['discount_amount'] > 0): ?>
-                    <div class="flex justify-between gap-2 text-emerald-700"><dt>Discount (<?= e($booking['promo_code']) ?>)</dt><dd class="text-right">-<?= lkr($booking['discount_amount']) ?></dd></div>
-                <?php else: ?>
-                    <div class="flex justify-between gap-2"><dt class="text-stone-500">Promo code</dt><dd class="text-right"><?= $booking['promo_code'] ? e($booking['promo_code']) : '-' ?></dd></div>
-                <?php endif; ?>
-            </dl>
-        </div>
-    </div>
-
-    <?php if ($safaris !== []): ?>
-        <div class="bg-white rounded-xl shadow border border-stone-200 overflow-hidden mt-6">
-            <div class="bg-safari-700 text-white px-5 py-3 font-bold">Safari Bookings (<?= count($safaris) ?>)</div>
+        <?php if($safaris!==[]): ?>
+        <div data-reveal class="bg-white rounded-3xl shadow-[0_8px_30px_rgba(15,23,42,0.03)] border border-[#E2E8F0] overflow-hidden">
+            <div class="p-5 border-b border-slate-100 flex items-center gap-2.5 bg-gradient-to-r from-emerald-50/50 to-white">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                <h3 class="font-black text-sm text-[#0F172A]">Safari Bookings (<?= count($safaris) ?>)</h3>
+            </div>
             <div class="overflow-x-auto">
                 <table class="w-full text-sm">
-                    <thead class="bg-stone-100 text-stone-600 text-left">
-                    <tr>
-                        <th class="px-4 py-3">Date</th>
-                        <th class="px-4 py-3">Time Slot</th>
-                        <th class="px-4 py-3">Package</th>
-                        <th class="px-4 py-3 text-right">Guests</th>
-                        <th class="px-4 py-3">Status</th>
-                        <th class="px-4 py-3">Guide</th>
-                        <th class="px-4 py-3">Vehicle</th>
-                    </tr>
+                    <thead class="bg-[#F8FAFC] text-slate-400 text-xs font-bold uppercase tracking-wider border-b border-slate-100">
+                        <tr><th class="px-4 py-3 text-left">Date</th><th class="px-4 py-3 text-left">Time Slot</th><th class="px-4 py-3 text-left">Package</th><th class="px-4 py-3 text-right">Guests</th><th class="px-4 py-3 text-left">Status</th><th class="px-4 py-3 text-left">Guide</th><th class="px-4 py-3 text-left">Vehicle</th></tr>
                     </thead>
-                    <tbody class="divide-y divide-stone-100">
-                    <?php foreach ($safaris as $s): ?>
-                        <tr>
+                    <tbody class="divide-y divide-slate-100 text-slate-700">
+                        <?php foreach($safaris as $s): ?>
+                        <tr class="hover:bg-[#FFFBF5]/60">
                             <td class="px-4 py-3"><?= e(format_date($s['safari_date'])) ?></td>
-                            <td class="px-4 py-3">
-                                <?= e($s['slot_name']) ?>
-                                <span class="text-xs text-stone-400">(<?= e(substr((string) $s['start_time'], 0, 5)) ?> - <?= e(substr((string) $s['end_time'], 0, 5)) ?>)</span>
-                            </td>
-                            <td class="px-4 py-3 font-semibold"><?= e($s['package_name']) ?></td>
-                            <td class="px-4 py-3 text-right"><?= (int) $s['guest_count'] ?></td>
-                            <td class="px-4 py-3 capitalize"><?= e($s['status']) ?></td>
-                            <td class="px-4 py-3"><?= $s['guide_name'] ? e($s['guide_name']) : '<span class="text-stone-400">Not assigned</span>' ?></td>
-                            <td class="px-4 py-3"><?= $s['vehicle_name'] ? e($s['vehicle_name']) : '<span class="text-stone-400">Not assigned</span>' ?></td>
+                            <td class="px-4 py-3"><?= e($s['slot_name']) ?> <span class="text-slate-400 text-xs">(<?= e(substr((string)$s['start_time'],0,5)) ?>-<?= e(substr((string)$s['end_time'],0,5)) ?>)</span></td>
+                            <td class="px-4 py-3 font-bold"><?= e($s['package_name']) ?></td>
+                            <td class="px-4 py-3 text-right"><?= (int)$s['guest_count'] ?></td>
+                            <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-bold border bg-slate-100"><?= e($s['status']) ?></span></td>
+                            <td class="px-4 py-3"><?= $s['guide_name']?e($s['guide_name']):'<span class="text-slate-400">Not assigned</span>' ?></td>
+                            <td class="px-4 py-3"><?= $s['vehicle_name']?e($s['vehicle_name']):'<span class="text-slate-400">Not assigned</span>' ?></td>
                         </tr>
-                    <?php endforeach; ?>
+                        <?php endforeach; ?>
                     </tbody>
                 </table>
             </div>
         </div>
-    <?php endif; ?>
+        <?php endif; ?>
 
-    <?php if ($meals !== []): ?>
-        <div class="bg-white rounded-xl shadow border border-stone-200 overflow-hidden mt-6">
-            <div class="bg-safari-700 text-white px-5 py-3 font-bold">Meal Bookings (<?= count($meals) ?>)</div>
+        <?php if($meals!==[]): ?>
+        <div data-reveal class="bg-white rounded-3xl shadow-[0_8px_30px_rgba(15,23,42,0.03)] border border-[#E2E8F0] overflow-hidden">
+            <div class="p-5 border-b border-slate-100 flex items-center gap-2.5 bg-gradient-to-r from-orange-50/40 to-white">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#F68A1E]"></span>
+                <h3 class="font-black text-sm text-[#0F172A]">Meal Bookings (<?= count($meals) ?>)</h3>
+            </div>
             <div class="overflow-x-auto">
                 <table class="w-full text-sm">
-                    <thead class="bg-stone-100 text-stone-600 text-left">
-                    <tr>
-                        <th class="px-4 py-3">Date</th>
-                        <th class="px-4 py-3">Plan</th>
-                        <th class="px-4 py-3">Type</th>
-                        <th class="px-4 py-3 text-right">Guests</th>
-                    </tr>
+                    <thead class="bg-[#F8FAFC] text-slate-400 text-xs font-bold uppercase tracking-wider border-b border-slate-100">
+                        <tr><th class="px-4 py-3 text-left">Date</th><th class="px-4 py-3 text-left">Plan</th><th class="px-4 py-3 text-left">Type</th><th class="px-4 py-3 text-right">Guests</th></tr>
                     </thead>
-                    <tbody class="divide-y divide-stone-100">
-                    <?php foreach ($meals as $m): ?>
-                        <tr>
-                            <td class="px-4 py-3"><?= $m['meal_date'] ? e(format_date($m['meal_date'])) : 'Daily (recurring)' ?></td>
-                            <td class="px-4 py-3 font-semibold"><?= e($m['plan_name']) ?></td>
-                            <td class="px-4 py-3 capitalize"><?= e(str_replace('_', ' ', $m['plan_type'])) ?></td>
-                            <td class="px-4 py-3 text-right"><?= (int) $m['guest_count'] ?></td>
-                        </tr>
-                    <?php endforeach; ?>
+                    <tbody class="divide-y divide-slate-100 text-slate-700">
+                        <?php foreach($meals as $m): ?>
+                        <tr><td class="px-4 py-3"><?= $m['meal_date']?e(format_date($m['meal_date'])):'Daily (recurring)' ?></td><td class="px-4 py-3 font-bold"><?= e($m['plan_name']) ?></td><td class="px-4 py-3"><?= e(str_replace('_',' ',$m['plan_type'])) ?></td><td class="px-4 py-3 text-right"><?= (int)$m['guest_count'] ?></td></tr>
+                        <?php endforeach; ?>
                     </tbody>
                 </table>
             </div>
-            <?php
-            $dietaryNotes = array_values(array_filter(array_map(
-                static fn (array $g): string => trim((string) ($g['dietary_notes'] ?? '')),
-                $guests
-            )));
-            ?>
-            <?php if ($dietaryNotes !== []): ?>
-                <div class="px-5 py-3 border-t border-stone-100 text-sm">
-                    <p class="font-semibold text-stone-700 mb-1">Guest dietary notes</p>
-                    <?php foreach ($dietaryNotes as $note): ?>
-                        <p class="text-amber-700">- <?= e($note) ?></p>
-                    <?php endforeach; ?>
+        </div>
+        <?php endif; ?>
+
+        <?php if($guests!==[]): ?>
+        <div data-reveal class="bg-white rounded-3xl shadow-[0_8px_30px_rgba(15,23,42,0.03)] border border-[#E2E8F0] overflow-hidden">
+            <div class="p-5 border-b border-slate-100 flex items-center gap-2.5 bg-gradient-to-r from-sky-50/50 to-white">
+                <span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>
+                <h3 class="font-black text-sm text-[#0F172A]">Guest List (<?= count($guests) ?>)</h3>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead class="bg-[#F8FAFC] text-slate-400 text-xs font-bold uppercase tracking-wider border-b border-slate-100">
+                        <tr><th class="px-4 py-3 text-left">Full Name</th><th class="px-4 py-3 text-left">Document</th><th class="px-4 py-3 text-left">Nationality</th><th class="px-4 py-3 text-left">DOB</th><th class="px-4 py-3 text-left">Dietary</th></tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 text-slate-700">
+                        <?php foreach($guests as $g): ?>
+                        <tr><td class="px-4 py-3 font-bold"><?= e($g['full_name']) ?></td><td class="px-4 py-3"><?= e($g['document_type']) ?><?= $g['document_number']?': '.e($g['document_number']):'' ?></td><td class="px-4 py-3"><?= $g['nationality']?e($g['nationality']):'-' ?></td><td class="px-4 py-3"><?= $g['date_of_birth']?e(format_date($g['date_of_birth'])):'-' ?></td><td class="px-4 py-3 text-amber-700"><?= $g['dietary_notes']?e($g['dietary_notes']):'-' ?></td></tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <?php endif; ?>
+
+        <div data-reveal class="bg-white rounded-3xl shadow-[0_8px_30px_rgba(15,23,42,0.03)] border border-[#E2E8F0] overflow-hidden">
+            <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-[#FFF7ED]/60 to-white">
+                <div class="flex items-center gap-2.5"><span class="w-2.5 h-2.5 rounded-full bg-[#F68A1E]"></span><h3 class="font-black text-sm text-[#0F172A]">Payment History (<?= count($payments) ?>)</h3></div>
+                <a href="<?= url('/staff/finance/payments?status=verified') ?>" class="text-xs font-bold text-[#C2410C] hover:underline">View History &rarr;</a>
+            </div>
+            <?php if($payments===[]): ?>
+                <p class="p-12 text-center text-sm text-slate-400">No payments recorded.</p>
+            <?php else: ?>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead class="bg-[#F8FAFC] text-slate-400 text-xs font-bold uppercase tracking-wider border-b border-slate-100">
+                            <tr><th class="px-4 py-3 text-left">Type</th><th class="px-4 py-3 text-left">Method</th><th class="px-4 py-3 text-right">Amount</th><th class="px-4 py-3 text-left">Status</th><th class="px-4 py-3 text-left">Date</th><th class="px-4 py-3 text-left">Evidence</th></tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 text-slate-700">
+                            <?php foreach($payments as $p): ?>
+                            <tr class="hover:bg-[#FFFBF5]/60">
+                                <td class="px-4 py-3 capitalize"><?= e($p['payment_type']) ?></td>
+                                <td class="px-4 py-3"><?= e(str_replace('_',' ',$p['payment_method'])) ?></td>
+                                <td class="px-4 py-3 text-right font-black <?= $p['payment_type']==='refund'?'text-rose-600':'' ?>"><?= lkr($p['amount']) ?></td>
+                                <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-bold border <?= $paymentStatusBadges[$p['status']]??'bg-stone-100' ?>"><?= e($p['status']) ?></span></td>
+                                <td class="px-4 py-3"><?= $p['payment_date']?e(format_date($p['payment_date'])):'-' ?></td>
+                                <td class="px-4 py-3"><?php if($p['evidence_path']): ?><a href="<?= url('/staff/finance/slip/'.(int)$p['id']) ?>" target="_blank" data-slip-modal data-slip-type="<?= $slipIsImage($p)?'image':'pdf' ?>" class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#0F172A] text-white text-xs font-bold hover:bg-black"><span class="material-symbols-outlined text-[14px]">visibility</span> View</a><?php else: ?><span class="text-slate-400 text-xs">-</span><?php endif; ?></td>
+                            </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
                 </div>
             <?php endif; ?>
         </div>
-    <?php endif; ?>
 
-    <?php if ($guests !== []): ?>
-        <div class="bg-white rounded-xl shadow border border-stone-200 overflow-hidden mt-6">
-            <div class="bg-safari-700 text-white px-5 py-3 font-bold">Guest List (<?= count($guests) ?>)</div>
-            <div class="overflow-x-auto">
-                <table class="w-full text-sm">
-                    <thead class="bg-stone-100 text-stone-600 text-left">
-                    <tr>
-                        <th class="px-4 py-3">Full Name</th>
-                        <th class="px-4 py-3">Document</th>
-                        <th class="px-4 py-3">Nationality</th>
-                        <th class="px-4 py-3">Date of Birth</th>
-                        <th class="px-4 py-3">Dietary Notes</th>
-                    </tr>
-                    </thead>
-                    <tbody class="divide-y divide-stone-100">
-                    <?php foreach ($guests as $g): ?>
-                        <tr>
-                            <td class="px-4 py-3 font-semibold"><?= e($g['full_name']) ?></td>
-                            <td class="px-4 py-3"><?= e($g['document_type']) ?><?= $g['document_number'] ? ': ' . e($g['document_number']) : '' ?></td>
-                            <td class="px-4 py-3"><?= $g['nationality'] ? e($g['nationality']) : '-' ?></td>
-                            <td class="px-4 py-3"><?= $g['date_of_birth'] ? e(format_date($g['date_of_birth'])) : '-' ?></td>
-                            <td class="px-4 py-3 text-amber-700"><?= $g['dietary_notes'] ? e($g['dietary_notes']) : '-' ?></td>
-                        </tr>
-                    <?php endforeach; ?>
-                    </tbody>
-                </table>
+        <?php if($invoice): ?>
+        <div data-reveal class="bg-white rounded-3xl p-6 shadow-[0_8px_30px_rgba(15,23,42,0.03)] border border-[#E2E8F0] flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-[#FFF7ED] text-[#F68A1E] flex items-center justify-center"><span class="material-symbols-outlined text-[20px]">receipt</span></div>
+                <div><h2 class="font-black text-[#0F172A]">Invoice <?= e($invoice['invoice_number']) ?></h2><p class="text-sm text-slate-500"><?= e(format_date($invoice['invoice_date'])) ?> &middot; <?= lkr($invoice['total_amount']) ?> + Tax <?= lkr($invoice['tax_amount']) ?> &middot; <span class="capitalize font-bold"><?= e($invoice['status']) ?></span></p></div>
             </div>
+            <a href="<?= url('/staff/finance/invoice/'.(int)$invoice['id']) ?>" class="px-5 py-2.5 rounded-full bg-[#0F172A] text-white font-bold text-sm">View Invoice</a>
         </div>
-    <?php endif; ?>
-
-    <div class="bg-white rounded-xl shadow border border-stone-200 overflow-hidden mt-6">
-        <div class="bg-safari-700 text-white px-5 py-3 font-bold">Payment History (<?= count($payments) ?>)</div>
-        <?php if ($payments === []): ?>
-            <p class="p-8 text-center text-stone-500">No payments recorded for this booking.</p>
-        <?php else: ?>
-            <div class="overflow-x-auto">
-                <table class="w-full text-sm">
-                    <thead class="bg-stone-100 text-stone-600 text-left">
-                    <tr>
-                        <th class="px-4 py-3">Type</th>
-                        <th class="px-4 py-3">Method</th>
-                        <th class="px-4 py-3 text-right">Amount</th>
-                        <th class="px-4 py-3">Status</th>
-                        <th class="px-4 py-3">Date</th>
-                        <th class="px-4 py-3">Evidence</th>
-                    </tr>
-                    </thead>
-                    <tbody class="divide-y divide-stone-100">
-                    <?php foreach ($payments as $p): ?>
-                        <tr>
-                            <td class="px-4 py-3 capitalize"><?= e($p['payment_type']) ?></td>
-                            <td class="px-4 py-3 capitalize"><?= e(str_replace('_', ' ', $p['payment_method'])) ?></td>
-                            <td class="px-4 py-3 text-right font-semibold <?= $p['payment_type'] === 'refund' ? 'text-red-600' : '' ?>"><?= lkr($p['amount']) ?></td>
-                            <td class="px-4 py-3">
-                                <span class="text-xs font-bold px-2 py-1 rounded-full <?= $paymentStatusBadges[$p['status']] ?? 'bg-stone-100 text-stone-600' ?>">
-                                    <?= e($p['status']) ?>
-                                </span>
-                            </td>
-                            <td class="px-4 py-3"><?= $p['payment_date'] ? e(format_date($p['payment_date'])) : '-' ?></td>
-                            <td class="px-4 py-3">
-                                <?php if ($p['evidence_path']): ?>
-                                    <a href="<?= url('/staff/finance/slip/' . (int) $p['id']) ?>" target="_blank" rel="noopener"
-                                       data-slip-modal data-slip-type="<?= $slipIsImage($p) ? 'image' : 'pdf' ?>"
-                                       class="text-xs bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold px-2 py-1 rounded">📎 View</a>
-                                <?php else: ?>
-                                    <span class="text-xs text-stone-400">-</span>
-                                <?php endif; ?>
-                            </td>
-                        </tr>
-                    <?php endforeach; ?>
-                    </tbody>
-                </table>
-            </div>
-        <?php endif; ?>
-    </div>
-
-    <?php if ($invoice): ?>
-        <div class="bg-white rounded-xl shadow border border-stone-200 p-6 mt-6 flex flex-wrap items-center justify-between gap-4">
-            <div>
-                <h2 class="font-bold text-safari-800">Invoice <?= e($invoice['invoice_number']) ?></h2>
-                <p class="text-sm text-stone-500 mt-1">
-                    Issued <?= e(format_date($invoice['invoice_date'])) ?> &middot; Total <?= lkr($invoice['total_amount']) ?> + Tax <?= lkr($invoice['tax_amount']) ?> &middot;
-                    <span class="capitalize"><?= e($invoice['status']) ?></span>
-                </p>
-            </div>
         <?php endif; ?>
 
     </div>

@@ -18,10 +18,10 @@ include __DIR__ . '/../../../layouts/header.php';
                 </div>
                 <div>
                     <h1 class="text-xl sm:text-2xl font-black text-[#0F172A] font-display"><?= $item ? 'Edit Naturalist Guide' : 'Register New Guide' ?></h1>
-                    <p class="text-xs text-slate-500 font-medium">Guide profile and wildlife tracking specialisation</p>
+                    <p class="text-sm text-slate-500 font-medium">Guide profile and wildlife tracking specialisation</p>
                 </div>
             </div>
-            <a href="<?= url('/staff/safari_manager/guides') ?>" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] border border-[#E2E8F0] hover:border-[#FED7AA] font-bold text-xs transition-all shadow-xs">
+            <a href="<?= url('/staff/safari_manager/guides') ?>" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] border border-[#E2E8F0] hover:border-[#FED7AA] font-bold text-sm transition-all shadow-xs">
                 <span class="material-symbols-outlined text-[16px]">arrow_back</span>
                 <span>Back to Guides</span>
             </a>
@@ -31,17 +31,17 @@ include __DIR__ . '/../../../layouts/header.php';
         <form method="post" action="<?= url($item ? '/staff/safari_manager/guides/' . (int) $item['id'] . '/update' : '/staff/safari_manager/guides/store') ?>" class="bg-white rounded-3xl shadow-[0_12px_40px_rgba(15,23,42,0.03)] border border-[#E2E8F0] p-6 sm:p-8 space-y-5">
             <?= csrf_field() ?>
             <div>
-                <label for="name" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Guide Full Name *</label>
+                <label for="name" class="block text-sm font-bold text-slate-700 uppercase tracking-wider mb-1.5">Guide Full Name *</label>
                 <input type="text" id="name" name="name" required value="<?= e($item['name'] ?? '') ?>"
                        class="w-full border border-[#E2E8F0] focus:border-[#F68A1E] focus:ring-2 focus:ring-orange-100 rounded-2xl px-4 py-2.5 text-sm text-[#0F172A] bg-[#F8FAFC] outline-none transition-all" placeholder="e.g. Kasun Fernando">
             </div>
             <div>
-                <label for="skill" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Skill / Speciality</label>
+                <label for="skill" class="block text-sm font-bold text-slate-700 uppercase tracking-wider mb-1.5">Skill / Speciality</label>
                 <input type="text" id="skill" name="skill" value="<?= e($item['skill'] ?? '') ?>"
                        class="w-full border border-[#E2E8F0] focus:border-[#F68A1E] focus:ring-2 focus:ring-orange-100 rounded-2xl px-4 py-2.5 text-sm text-[#0F172A] bg-[#F8FAFC] outline-none transition-all" placeholder="e.g. Leopard Tracking & Birding Specialist">
             </div>
             <div>
-                <label for="phone" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Contact Phone</label>
+                <label for="phone" class="block text-sm font-bold text-slate-700 uppercase tracking-wider mb-1.5">Contact Phone</label>
                 <input type="text" id="phone" name="phone" value="<?= e($item['phone'] ?? '') ?>"
                        class="w-full border border-[#E2E8F0] focus:border-[#F68A1E] focus:ring-2 focus:ring-orange-100 rounded-2xl px-4 py-2.5 text-sm text-[#0F172A] bg-[#F8FAFC] outline-none transition-all" placeholder="+94 77 123 4567">
             </div>
