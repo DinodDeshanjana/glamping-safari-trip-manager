@@ -23,7 +23,7 @@ include __DIR__ . '/../layouts/header.php';
             <div class="relative z-10 space-y-2">
                 <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-[#F68A1E] text-xs font-extrabold uppercase tracking-wider">
                     <span class="w-2 h-2 rounded-full bg-[#F68A1E] animate-pulse"></span>
-                    <span>Yala Green Trails</span>
+                    <span>Yala Glamping</span>
                 </div>
                 <h2 class="text-2xl sm:text-3xl font-black font-display tracking-tight text-white mt-3">
                     Untamed Wild.<br>
@@ -49,7 +49,7 @@ include __DIR__ . '/../layouts/header.php';
                 </div>
 
                 <div class="pt-4 border-t border-white/15 text-[11px] text-slate-400">
-                    &copy; <?= date('Y') ?> Yala Green Trails. All rights reserved.
+                    &copy; <?= date('Y') ?> Yala Glamping. All rights reserved.
                 </div>
             </div>
         </div>

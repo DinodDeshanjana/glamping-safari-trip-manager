@@ -51,30 +51,30 @@ $pendingSlipsCount = is_array($pendingSlips ?? null) ? count($pendingSlips) : 0;
         <!-- 1. Top Header & Operations Greeting Strip -->
         <div data-reveal class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white rounded-3xl p-5 sm:p-6 shadow-[0_8px_30px_rgba(15,23,42,0.03)] border border-[#E2E8F0] hover:shadow-md transition-shadow">
             <div class="flex items-center gap-3.5">
-                <div class="w-12 h-12 rounded-2xl bg-[#FFF7ED] border border-[#FED7AA] flex items-center justify-center text-[#F68A1E] shadow-sm">
-                    <span class="material-symbols-outlined text-[26px]">cabin</span>
+                <div class="w-13 h-13 rounded-2xl bg-[#FFF7ED] border border-[#FED7AA] flex items-center justify-center text-[#F68A1E] shadow-sm shrink-0">
+                    <span class="material-symbols-outlined text-[28px]">cabin</span>
                 </div>
                 <div>
                     <div class="flex items-center gap-2.5">
-                        <h1 class="text-xl sm:text-2xl font-black text-[#0F172A] font-display">Resort Operations Dashboard</h1>
-                        <span class="px-2.5 py-0.5 rounded-full text-xs font-black uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        <h1 class="text-2xl sm:text-3xl font-black text-[#0F172A] font-display tracking-tight">Resort Operations Dashboard</h1>
+                        <span class="px-2.5 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">
                             Live System
                         </span>
                     </div>
-                    <p class="text-sm text-slate-500 font-medium mt-0.5">
-                        <?= e(format_date(date('Y-m-d'))) ?> &middot; Yala Green Trails Luxury Glamping &amp; Safari Management
+                    <p class="text-sm sm:text-base text-slate-500 font-medium mt-0.5">
+                        <?= e(format_date(date('Y-m-d'))) ?> &middot; Yala Glamping Luxury Glamping &amp; Safari Management
                     </p>
                 </div>
             </div>
 
             <!-- Quick Action Toolbar -->
             <div class="flex flex-wrap items-center gap-2.5">
-                <a href="<?= url('/admin/seasonal-pricing/create') ?>" class="inline-flex items-center gap-1.5 bg-white hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] font-bold text-xs px-4 py-2.5 rounded-full border border-[#E2E8F0] transition-all">
-                    <span class="material-symbols-outlined text-[16px] text-[#F68A1E]">event_repeat</span>
+                <a href="<?= url('/admin/seasonal-pricing/create') ?>" class="inline-flex items-center gap-1.5 bg-white hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] font-bold text-sm px-4 py-2.5 rounded-full border border-[#E2E8F0] hover:border-[#FED7AA] transition-all shadow-xs">
+                    <span class="material-symbols-outlined text-[18px] text-[#F68A1E]">event_repeat</span>
                     Seasonal Surge
                 </a>
-                <a href="<?= url('/admin/payments') ?>" class="inline-flex items-center gap-1.5 bg-white hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] font-bold text-xs px-4 py-2.5 rounded-full border border-[#E2E8F0] transition-all">
-                    <span class="material-symbols-outlined text-[16px] text-[#F68A1E]">receipt_long</span>
+                <a href="<?= url('/admin/payments') ?>" class="inline-flex items-center gap-1.5 bg-white hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] font-bold text-sm px-4 py-2.5 rounded-full border border-[#E2E8F0] hover:border-[#FED7AA] transition-all shadow-xs">
+                    <span class="material-symbols-outlined text-[18px] text-[#F68A1E]">receipt_long</span>
                     Overrides (<?= $staleCount ?>)
                 </a>
             </div>
@@ -476,10 +476,10 @@ $pendingSlipsCount = is_array($pendingSlips ?? null) ? count($pendingSlips) : 0;
         </div>
 
         <!-- 5. Recent Live Bookings Feed & Performance Analytics Split -->
-        <div data-reveal-group class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div data-reveal-group class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
             
-            <!-- Left: Recent Guest Bookings Stream (8 cols) -->
-            <div data-reveal data-reveal-delay="0" class="lg:col-span-8 bg-white rounded-[32px] p-6 sm:p-7 shadow-[0_12px_40px_rgba(15,23,42,0.03)] border border-[#E2E8F0] space-y-4">
+            <!-- Left: Recent Guest Bookings Stream (8 cols on xl) -->
+            <div data-reveal data-reveal-delay="0" class="xl:col-span-8 bg-white rounded-[32px] p-5 sm:p-7 shadow-[0_12px_40px_rgba(15,23,42,0.03)] border border-[#E2E8F0] space-y-4">
                 <div class="flex items-center justify-between mb-2">
                     <div>
                         <h3 class="text-lg font-black text-[#0F172A]">Recent Guest Bookings Stream</h3>
@@ -490,17 +490,17 @@ $pendingSlipsCount = is_array($pendingSlips ?? null) ? count($pendingSlips) : 0;
                     </a>
                 </div>
 
-                <div class="overflow-x-auto no-scrollbar">
-                    <table class="w-full text-sm border-collapse min-w-[700px]">
+                <div class="overflow-x-auto rounded-2xl border border-slate-100">
+                    <table class="w-full text-sm border-collapse">
                         <thead class="bg-[#F8FAFC] text-slate-400 text-xs font-bold uppercase tracking-wider border-b border-[#E2E8F0]">
                             <tr>
-                                <th class="px-4 py-3.5 text-left">Booking Ref</th>
-                                <th class="px-4 py-3.5 text-left">Guest Name</th>
-                                <th class="px-4 py-3.5 text-left">Tent Allocated</th>
-                                <th class="px-4 py-3.5 text-left">Stay Dates</th>
-                                <th class="px-4 py-3.5 text-right">Total Amount</th>
-                                <th class="px-4 py-3.5 text-center">Status</th>
-                                <th class="px-4 py-3.5 text-right">Actions</th>
+                                <th class="px-3.5 py-3 text-left">Booking Ref</th>
+                                <th class="px-3.5 py-3 text-left">Guest Name</th>
+                                <th class="px-3.5 py-3 text-left">Tent Allocated</th>
+                                <th class="px-3.5 py-3 text-left">Stay Dates</th>
+                                <th class="px-3.5 py-3 text-right">Total Amount</th>
+                                <th class="px-3.5 py-3 text-center">Status</th>
+                                <th class="px-3.5 py-3 text-right">Action</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100 text-slate-700">
@@ -511,36 +511,44 @@ $pendingSlipsCount = is_array($pendingSlips ?? null) ? count($pendingSlips) : 0;
                             <?php else: ?>
                                 <?php foreach ($recentBookings as $b): ?>
                                     <tr class="hover:bg-[#FFFBF5] transition-colors">
-                                        <td class="px-4 py-4">
+                                        <td class="px-3.5 py-3 whitespace-nowrap">
                                             <a href="<?= url('/booking/' . (int) $b['id']) ?>" class="font-mono font-bold text-[#C2410C] hover:underline bg-[#FFF7ED] px-2.5 py-1 rounded-lg border border-[#FED7AA]/60 text-xs inline-block">
                                                 <?= e($b['booking_reference']) ?>
                                             </a>
                                         </td>
-                                        <td class="px-4 py-4">
-                                            <div class="font-bold text-[#0F172A]"><?= e($b['full_name']) ?></div>
-                                            <div class="text-xs text-slate-400"><?= e($b['email']) ?></div>
+                                        <td class="px-3.5 py-3">
+                                            <div class="font-bold text-xs sm:text-sm text-[#0F172A] truncate max-w-[130px] sm:max-w-[170px]" title="<?= e($b['full_name']) ?>">
+                                                <?= e($b['full_name']) ?>
+                                            </div>
+                                            <div class="text-xs text-slate-400 truncate max-w-[130px] sm:max-w-[170px]" title="<?= e($b['email']) ?>">
+                                                <?= e($b['email']) ?>
+                                            </div>
                                         </td>
-                                        <td class="px-4 py-4">
-                                            <div class="font-bold text-[#0F172A] whitespace-nowrap">Tent <?= e($b['tent_number']) ?></div>
-                                            <div class="text-xs text-slate-400 truncate max-w-[140px]"><?= e($b['tent_type_name']) ?></div>
+                                        <td class="px-3.5 py-3">
+                                            <div class="font-bold text-xs sm:text-sm text-[#0F172A] whitespace-nowrap">
+                                                Tent <?= e($b['tent_number']) ?>
+                                            </div>
+                                            <div class="text-xs text-slate-400 truncate max-w-[110px] sm:max-w-[140px]" title="<?= e($b['tent_type_name']) ?>">
+                                                <?= e($b['tent_type_name']) ?>
+                                            </div>
                                         </td>
-                                        <td class="px-4 py-4 text-xs font-semibold text-slate-600 whitespace-nowrap">
-                                            <?= e(format_date($b['check_in'])) ?> &rarr; <?= e(format_date($b['check_out'])) ?>
+                                        <td class="px-3.5 py-3 text-xs font-semibold text-slate-600 whitespace-nowrap">
+                                            <?= date('d M', strtotime($b['check_in'])) ?> &ndash; <?= date('d M Y', strtotime($b['check_out'])) ?>
                                         </td>
-                                        <td class="px-4 py-4 text-right font-black text-[#0F172A] whitespace-nowrap">
+                                        <td class="px-3.5 py-3 text-right whitespace-nowrap">
                                             <?php if ((float) $b['total_amount'] > 0): ?>
-                                                <?= lkr((float) $b['total_amount']) ?>
+                                                <span class="font-black text-xs sm:text-sm text-[#0F172A]"><?= lkr((float) $b['total_amount']) ?></span>
                                             <?php else: ?>
                                                 <span class="text-slate-400 text-xs font-medium">Pending Quote</span>
                                             <?php endif; ?>
                                         </td>
-                                        <td class="px-4 py-4 text-center whitespace-nowrap">
-                                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs border whitespace-nowrap <?= $statusBadgeClasses((string) $b['status']) ?>">
+                                        <td class="px-3.5 py-3 text-center whitespace-nowrap">
+                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs border whitespace-nowrap <?= $statusBadgeClasses((string) $b['status']) ?>">
                                                 <?= e(ucwords(str_replace('_', ' ', (string) $b['status']))) ?>
                                             </span>
                                         </td>
-                                        <td class="px-4 py-4 text-right whitespace-nowrap">
-                                            <a href="<?= url('/booking/' . (int) $b['id']) ?>" class="px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] border border-[#E2E8F0] font-bold text-xs transition-colors inline-block">
+                                        <td class="px-3.5 py-3 text-right whitespace-nowrap">
+                                            <a href="<?= url('/booking/' . (int) $b['id']) ?>" class="px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] border border-[#E2E8F0] hover:border-[#FED7AA] font-bold text-xs transition-colors inline-block">
                                                 Details
                                             </a>
                                         </td>
@@ -552,8 +560,8 @@ $pendingSlipsCount = is_array($pendingSlips ?? null) ? count($pendingSlips) : 0;
                 </div>
             </div>
 
-            <!-- Right: Financial Trends & Fast Shortcuts (4 cols) -->
-            <div data-reveal data-reveal-delay="180" class="lg:col-span-4 space-y-6">
+            <!-- Right: Financial Trends & Fast Shortcuts (4 cols on xl) -->
+            <div data-reveal data-reveal-delay="180" class="xl:col-span-4 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-1 gap-6">
                 
                 <!-- Chart Container Card -->
                 <div class="bg-white rounded-[32px] p-6 shadow-[0_12px_40px_rgba(15,23,42,0.03)] border border-[#E2E8F0] space-y-4">

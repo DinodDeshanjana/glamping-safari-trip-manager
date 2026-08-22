@@ -254,26 +254,61 @@
         ];
         if (!empty($tentTypes)) {
             foreach ($tentTypes as $i => $type) {
-                $img = tent_type_image((int) $type['id']) ?? $tentCards[$i % 3][3];
+                $allImgs = tent_type_images((int) $type['id']);
+                $img = $allImgs[0] ?? $tentCards[$i % 3][3];
+                $gallery = $allImgs !== [] ? $allImgs : [$img];
+                $detailsPayload = [
+                    'id' => (int)$type['id'],
+                    'name' => $type['name'],
+                    'capacity' => (int)$type['capacity'],
+                    'price' => lkr($type['base_price_per_night']),
+                    'priceRaw' => (float)$type['base_price_per_night'],
+                    'description' => $type['description'] ?? 'Exclusive luxury glamping tent equipped with modern amenities and scenic wilderness views.',
+                    'has_ac' => (int)($type['has_ac'] ?? 0),
+                    'has_private_bath' => (int)($type['has_private_bath'] ?? 1),
+                    'has_private_pool' => (int)($type['has_private_pool'] ?? 0),
+                    'images' => $gallery,
+                ];
+                $isExtra = $i >= 3;
                 ?>
-                <div data-reveal data-reveal-delay="<?= $i * 100 ?>" class="premium-card bg-[#F7F7F6] rounded-[28px] overflow-hidden border border-stone-200/70 shadow-sm flex flex-col justify-between group">
-                    <div class="media-wrap is-loading aspect-[4/3] overflow-hidden relative">
-                        <img alt="<?= e($type['name']) ?>" class="premium-card-img media-img w-full h-full object-cover" src="<?= $img ?>" loading="lazy" decoding="async" />
+                <div data-reveal data-reveal-delay="<?= ($i % 3) * 100 ?>" data-tent='<?= e(json_encode($detailsPayload, JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP|JSON_UNESCAPED_SLASHES)) ?>' class="premium-card bg-[#F7F7F6] rounded-[28px] overflow-hidden border border-stone-200/70 shadow-sm flex flex-col justify-between group hover:shadow-[0_18px_45px_rgba(15,23,42,0.08)] transition-all duration-300 cursor-pointer tent-card <?= $isExtra ? 'tent-extra-card hidden opacity-0 translate-y-4' : '' ?>">
+                    <div class="media-wrap is-loading aspect-[4/3] overflow-hidden relative tent-card-media">
+                        <img alt="<?= e($type['name']) ?>" class="premium-card-img media-img w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-700" src="<?= e($img) ?>" loading="lazy" decoding="async" />
                         <div class="absolute top-4 right-4 bg-white/90 backdrop-blur-md text-stone-900 font-semibold px-3.5 py-1 rounded-full text-xs shadow-sm border border-white/60">
                             Sleeps <?= (int)$type['capacity'] ?>
+                        </div>
+                        <?php if (count($gallery) > 1): ?>
+                        <div class="absolute bottom-3 right-3 bg-black/55 backdrop-blur-md text-white text-[11px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1">
+                            <span class="material-symbols-outlined text-[14px]">photo_library</span> <?= count($gallery) ?>
+                        </div>
+                        <?php endif; ?>
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                        <div class="absolute bottom-3 left-3 bg-white/95 backdrop-blur text-stone-900 text-[11px] font-extrabold px-3 py-1.5 rounded-full opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all flex items-center gap-1 shadow-sm">
+                            <span class="material-symbols-outlined text-[14px] text-[#F68A1E]">visibility</span> View Details
                         </div>
                     </div>
                     <div class="p-6 sm:p-7 flex flex-col flex-grow">
                         <h3 class="font-display text-xl font-bold text-stone-900 mb-2"><?= e($type['name']) ?></h3>
-                        <p class="text-stone-600 text-xs sm:text-sm line-clamp-2 mb-4 leading-relaxed"><?= e($type['description'] ?? 'Exclusive luxury glamping tent equipped with modern amenities and scenic wilderness views.') ?></p>
-                        <div class="flex items-center justify-between pt-4 border-t border-stone-200/80 mt-auto">
+                        <p class="text-stone-600 text-xs sm:text-sm line-clamp-2 mb-3 leading-relaxed"><?= e($type['description'] ?? 'Exclusive luxury glamping tent equipped with modern amenities and scenic wilderness views.') ?></p>
+                        <div class="flex items-center gap-1.5 flex-wrap mb-4">
+                            <?php if ((int)($type['has_ac'] ?? 0)): ?><span class="inline-flex items-center gap-1 bg-white border border-stone-200 text-stone-700 text-[10px] font-bold px-2.5 py-1 rounded-full"><span class="material-symbols-outlined text-[13px] text-[#0EA5E9]">ac_unit</span> AC</span><?php endif; ?>
+                            <?php if ((int)($type['has_private_bath'] ?? 1)): ?><span class="inline-flex items-center gap-1 bg-white border border-stone-200 text-stone-700 text-[10px] font-bold px-2.5 py-1 rounded-full"><span class="material-symbols-outlined text-[13px] text-[#F68A1E]">bathtub</span> En-suite</span><?php endif; ?>
+                            <?php if ((int)($type['has_private_pool'] ?? 0)): ?><span class="inline-flex items-center gap-1 bg-white border border-stone-200 text-stone-700 text-[10px] font-bold px-2.5 py-1 rounded-full"><span class="material-symbols-outlined text-[13px] text-[#06B6D4]">pool</span> Plunge Pool</span><?php endif; ?>
+                            <span class="inline-flex items-center gap-1 bg-white border border-stone-200 text-stone-700 text-[10px] font-bold px-2.5 py-1 rounded-full"><span class="material-symbols-outlined text-[13px]">bed</span> <?= (int)$type['capacity'] ?> Guests</span>
+                        </div>
+                        <div class="flex items-center justify-between pt-4 border-t border-stone-200/80 mt-auto gap-2">
                             <div>
                                 <span class="block text-[10px] uppercase font-bold tracking-wider text-stone-400 mb-0.5">Per Night</span>
                                 <span class="font-display text-lg font-bold text-stone-900"><?= lkr($type['base_price_per_night']) ?></span>
                             </div>
-                            <a href="<?= url('/search') ?>" class="inline-flex items-center gap-1 text-xs font-bold bg-white border border-stone-200 text-stone-900 px-4 py-2 rounded-full hover:bg-[#F68A1E] hover:text-white hover:border-[#F68A1E] transition-colors">
-                                Book Suite <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
-                            </a>
+                            <div class="flex items-center gap-2">
+                                <button type="button" class="tent-details-btn inline-flex items-center gap-1 text-xs font-bold bg-white border border-stone-200 text-stone-900 px-4 py-2 rounded-full hover:bg-stone-900 hover:text-white hover:border-stone-900 transition-colors">
+                                    Details <span class="material-symbols-outlined text-[16px]">open_in_new</span>
+                                </button>
+                                <a href="<?= url('/search') ?>" onclick="event.stopPropagation()" class="inline-flex items-center gap-1 text-xs font-bold bg-[#F68A1E] text-white px-4 py-2 rounded-full hover:bg-[#E57B10] transition-colors shadow-sm">
+                                    Book <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+                                </a>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -281,25 +316,51 @@
             }
         } else {
             foreach ($tentCards as $i => [$name, $cap, $price, $img, $amenities]) {
+                $fallbackPayload = [
+                    'id' => 0,
+                    'name' => $name,
+                    'capacity' => (int) filter_var($cap, FILTER_SANITIZE_NUMBER_INT),
+                    'price' => $price,
+                    'priceRaw' => 0,
+                    'description' => 'Spacious canvas pavilion featuring luxury bedding, private en-suite bathroom, and panoramic savanna views. Hardwood deck, AC and private veranda included.',
+                    'has_ac' => 1,
+                    'has_private_bath' => 1,
+                    'has_private_pool' => in_array('Plunge Pool', $amenities) ? 1 : 0,
+                    'images' => [$img, url('/assets/images/Tent/320214986.jpg'), url('/assets/images/Tent/358510152.jpg')],
+                ];
                 ?>
-                <div data-reveal data-reveal-delay="<?= $i * 100 ?>" class="premium-card bg-[#F7F7F6] rounded-[28px] overflow-hidden border border-stone-200/70 shadow-sm flex flex-col justify-between group">
-                    <div class="media-wrap is-loading aspect-[4/3] overflow-hidden relative">
-                        <img alt="<?= e($name) ?>" class="premium-card-img media-img w-full h-full object-cover" src="<?= $img ?>" loading="lazy" decoding="async" />
+                <div data-reveal data-reveal-delay="<?= $i * 100 ?>" data-tent='<?= e(json_encode($fallbackPayload, JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP|JSON_UNESCAPED_SLASHES)) ?>' class="premium-card bg-[#F7F7F6] rounded-[28px] overflow-hidden border border-stone-200/70 shadow-sm flex flex-col justify-between group hover:shadow-[0_18px_45px_rgba(15,23,42,0.08)] transition-all cursor-pointer tent-card">
+                    <div class="media-wrap is-loading aspect-[4/3] overflow-hidden relative tent-card-media">
+                        <img alt="<?= e($name) ?>" class="premium-card-img media-img w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-700" src="<?= e($img) ?>" loading="lazy" decoding="async" />
                         <div class="absolute top-4 right-4 bg-white/90 backdrop-blur-md text-stone-900 font-semibold px-3.5 py-1 rounded-full text-xs shadow-sm border border-white/60">
                             <?= e($cap) ?>
+                        </div>
+                        <div class="absolute bottom-3 right-3 bg-black/55 backdrop-blur-md text-white text-[11px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1">
+                            <span class="material-symbols-outlined text-[14px]">photo_library</span> 3
+                        </div>
+                        <div class="absolute bottom-3 left-3 bg-white/95 backdrop-blur text-stone-900 text-[11px] font-extrabold px-3 py-1.5 rounded-full opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all flex items-center gap-1 shadow-sm">
+                            <span class="material-symbols-outlined text-[14px] text-[#F68A1E]">visibility</span> View Details
                         </div>
                     </div>
                     <div class="p-6 sm:p-7 flex flex-col flex-grow">
                         <h3 class="font-display text-xl font-bold text-stone-900 mb-2"><?= e($name) ?></h3>
-                        <p class="text-stone-600 text-xs sm:text-sm line-clamp-2 mb-4 leading-relaxed">Spacious canvas pavilion featuring luxury bedding, private en-suite bathroom, and panoramic savanna views.</p>
-                        <div class="flex items-center justify-between pt-4 border-t border-stone-200/80 mt-auto">
+                        <p class="text-stone-600 text-xs sm:text-sm line-clamp-2 mb-3 leading-relaxed">Spacious canvas pavilion featuring luxury bedding, private en-suite bathroom, and panoramic savanna views.</p>
+                        <div class="flex items-center gap-1.5 flex-wrap mb-4">
+                            <?php foreach ($amenities as $am): ?><span class="inline-flex items-center gap-1 bg-white border border-stone-200 text-stone-700 text-[10px] font-bold px-2.5 py-1 rounded-full"><?= e($am) ?></span><?php endforeach; ?>
+                        </div>
+                        <div class="flex items-center justify-between pt-4 border-t border-stone-200/80 mt-auto gap-2">
                             <div>
                                 <span class="block text-[10px] uppercase font-bold tracking-wider text-stone-400 mb-0.5">Starting From</span>
                                 <span class="font-display text-lg font-bold text-stone-900"><?= e($price) ?> <span class="text-xs text-stone-500 font-normal">/ night</span></span>
                             </div>
-                            <a href="<?= url('/search') ?>" class="inline-flex items-center gap-1 text-xs font-bold bg-white border border-stone-200 text-stone-900 px-4 py-2 rounded-full hover:bg-[#F68A1E] hover:text-white hover:border-[#F68A1E] transition-colors">
-                                Book Suite <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
-                            </a>
+                            <div class="flex items-center gap-2">
+                                <button type="button" class="tent-details-btn inline-flex items-center gap-1 text-xs font-bold bg-white border border-stone-200 text-stone-900 px-4 py-2 rounded-full hover:bg-stone-900 hover:text-white hover:border-stone-900 transition-colors">
+                                    Details <span class="material-symbols-outlined text-[16px]">open_in_new</span>
+                                </button>
+                                <a href="<?= url('/search') ?>" onclick="event.stopPropagation()" class="inline-flex items-center gap-1 text-xs font-bold bg-[#F68A1E] text-white px-4 py-2 rounded-full hover:bg-[#E57B10] transition-colors shadow-sm">
+                                    Book <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+                                </a>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -308,7 +369,96 @@
         }
         ?>
     </div>
+
+    <?php 
+    $totalTentCount = !empty($tentTypes) ? count($tentTypes) : count($tentCards);
+    if ($totalTentCount > 3): 
+    ?>
+    <div class="mt-10 sm:mt-14 text-center" data-reveal>
+        <button id="toggleAllTentsBtn" type="button" class="inline-flex items-center gap-2.5 px-8 py-4 rounded-full bg-stone-900 hover:bg-[#F68A1E] text-white font-bold text-sm sm:text-base shadow-md hover:shadow-xl hover:shadow-orange-500/20 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 group cursor-pointer">
+            <span id="toggleTentsText">View All Suites (<?= $totalTentCount ?>)</span>
+            <span id="toggleTentsIcon" class="material-symbols-outlined text-[20px] transition-transform duration-300 group-hover:translate-y-0.5">expand_more</span>
+        </button>
+    </div>
+    <?php endif; ?>
 </section>
+
+<!-- Tent Details Modal - Modern Professional -->
+<div id="tentModal" class="fixed inset-0 z-[99999] hidden items-center justify-center p-3 sm:p-5 md:p-6" style="display: none;" aria-hidden="true">
+    <!-- Dark Backdrop -->
+    <div id="tentModalBackdrop" class="fixed inset-0 bg-[#0F172A]/75 backdrop-blur-[6px] opacity-0 transition-opacity duration-300"></div>
+    
+    <!-- Modal Card - Centered in Viewport, Max 88vh -->
+    <div id="tentModalPanel" class="relative z-10 w-full max-w-5xl bg-white rounded-[24px] sm:rounded-[32px] shadow-[0_25px_80px_rgba(0,0,0,0.40)] overflow-hidden opacity-0 scale-[0.96] translate-y-2 transition-all duration-300 max-h-[88vh] flex flex-col">
+        <button id="tentModalClose" type="button" aria-label="Close" class="absolute top-4 right-4 z-20 w-9 h-9 rounded-full bg-white/95 backdrop-blur border border-stone-200 shadow-sm flex items-center justify-center hover:bg-stone-900 hover:text-white hover:border-stone-900 transition-colors">
+            <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+        <div class="grid grid-cols-1 lg:grid-cols-[1.2fr_0.8fr] flex-1 min-h-0 overflow-hidden">
+            <!-- Left: Gallery -->
+            <div class="relative bg-stone-900 flex flex-col min-h-[260px] sm:min-h-[320px] lg:min-h-0 overflow-hidden">
+                <div class="relative flex-1 overflow-hidden bg-stone-900 flex items-center justify-center min-h-[220px]">
+                    <img id="tentModalImage" src="" alt="" class="w-full h-full object-cover transition-opacity duration-300">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent pointer-events-none"></div>
+                    <!-- Nav arrows -->
+                    <button id="tentModalPrev" type="button" aria-label="Previous image" class="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/90 backdrop-blur border border-white/60 shadow-lg flex items-center justify-center hover:bg-white hover:scale-105 transition-all">
+                        <span class="material-symbols-outlined text-stone-900 text-[20px]">chevron_left</span>
+                    </button>
+                    <button id="tentModalNext" type="button" aria-label="Next image" class="absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/90 backdrop-blur border border-white/60 shadow-lg flex items-center justify-center hover:bg-white hover:scale-105 transition-all">
+                        <span class="material-symbols-outlined text-stone-900 text-[20px]">chevron_right</span>
+                    </button>
+                    <!-- Counter -->
+                    <div class="absolute top-4 left-4 bg-black/60 backdrop-blur-md text-white text-xs font-bold px-3 py-1.5 rounded-full border border-white/15 flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-[14px]">image</span>
+                        <span id="tentModalCounter">1 / 3</span>
+                    </div>
+                </div>
+                <!-- Thumbnails -->
+                <div class="bg-[#0F172A] p-2.5 sm:p-3 border-t border-white/10 shrink-0">
+                    <div id="tentModalThumbs" class="flex gap-2 overflow-x-auto no-scrollbar snap-x snap-mandatory scroll-smooth"></div>
+                    <div id="tentModalDots" class="flex justify-center gap-1.5 mt-2"></div>
+                </div>
+            </div>
+            
+            <!-- Right: Details (Scrollable) -->
+            <div class="p-5 sm:p-7 flex flex-col overflow-y-auto max-h-[88vh] bg-[#FFFBF5]">
+                <div class="flex items-start justify-between gap-3 pr-8">
+                    <div>
+                        <span class="inline-flex items-center gap-1.5 bg-[#FFF7ED] border border-[#FED7AA] text-[#C2410C] text-[10px] sm:text-[11px] font-extrabold tracking-widest uppercase px-3 py-0.5 rounded-full">Sanctuary Suite</span>
+                        <h3 id="tentModalTitle" class="font-display text-xl sm:text-2xl font-extrabold text-stone-900 leading-tight mt-2 sm:mt-3"></h3>
+                        <p id="tentModalCapacity" class="text-xs font-bold text-stone-500 mt-1 flex items-center gap-1.5"></p>
+                    </div>
+                </div>
+                <div class="mt-3 sm:mt-4 bg-white rounded-2xl border border-stone-200 p-3.5 sm:p-4 flex items-center justify-between">
+                    <div>
+                        <span class="block text-[10px] uppercase font-bold tracking-widest text-stone-400">Per Night From</span>
+                        <span id="tentModalPrice" class="font-display text-xl sm:text-2xl font-black text-stone-900"></span>
+                        <span class="text-xs text-stone-400">incl. taxes</span>
+                    </div>
+                    <div class="text-right">
+                        <span class="inline-flex items-center gap-1 bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] sm:text-[11px] font-bold px-2.5 py-1 rounded-full"><span class="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse"></span> Available</span>
+                        <p class="text-[10px] text-stone-400 mt-0.5">Free cancellation</p>
+                    </div>
+                </div>
+                <p id="tentModalDesc" class="text-xs sm:text-sm text-stone-600 leading-relaxed mt-3 sm:mt-4"></p>
+                <div class="mt-3 sm:mt-4">
+                    <h4 class="text-[11px] font-extrabold tracking-widest uppercase text-stone-900 mb-2">Amenities &amp; Features</h4>
+                    <div id="tentModalAmenities" class="flex flex-wrap gap-1.5"></div>
+                    <ul class="mt-3 space-y-1.5 text-xs text-stone-600">
+                        <li class="flex gap-2"><span class="material-symbols-outlined text-[#F68A1E] text-[16px] mt-0.5">check_circle</span> Hardwood deck &amp; private veranda with savanna view</li>
+                        <li class="flex gap-2"><span class="material-symbols-outlined text-[#F68A1E] text-[16px] mt-0.5">check_circle</span> King / twin luxury bedding, daily housekeeping</li>
+                        <li class="flex gap-2"><span class="material-symbols-outlined text-[#F68A1E] text-[16px] mt-0.5">check_circle</span> Starlit wilderness dining &amp; guided safari access</li>
+                    </ul>
+                </div>
+                <div class="flex gap-2.5 mt-4 sm:mt-6 pt-4 border-t border-stone-200 mt-auto">
+                    <a id="tentModalBook" href="<?= url('/search') ?>" class="flex-1 inline-flex items-center justify-center gap-2 bg-[#F68A1E] hover:bg-[#E57B10] text-white font-bold text-xs sm:text-sm px-5 py-3 rounded-full shadow-md shadow-orange-500/20 hover:shadow-lg transition-all">
+                        Book This Suite <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+                    </a>
+                    <button id="tentModalClose2" type="button" class="px-5 py-3 rounded-full bg-white border border-stone-200 text-stone-700 font-bold text-xs sm:text-sm hover:bg-stone-900 hover:text-white hover:border-stone-900 transition-colors">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 
 <!-- Safari Expeditions Section - Premium -->
 <section id="safari" class="py-16 sm:py-20 md:py-28 px-4 sm:px-6 md:px-8 max-w-7xl mx-auto border-t border-stone-200/60">
@@ -351,7 +501,7 @@
             </h2>
             <div class="w-10 h-1 rounded-full bg-[#F68A1E] mb-6"></div>
             <p class="text-stone-600 text-sm sm:text-[15.5px] leading-relaxed mb-5">
-                Born out of a deep love for Sri Lanka's pristine wilderness, Yala Green Trails was founded on the belief that experiencing nature shouldn't mean compromising on comfort. We've created a sanctuary where luxury eco-tourism meets passionate wildlife conservation.
+                Born out of a deep love for Sri Lanka's pristine wilderness, Yala Glamping was founded on the belief that experiencing nature shouldn't mean compromising on comfort. We've created a sanctuary where luxury eco-tourism meets passionate wildlife conservation.
             </p>
             <p class="text-stone-600 text-sm sm:text-[15.5px] leading-relaxed mb-8">
                 Every aspect of our glamping experience is designed to minimize our environmental footprint while maximizing your connection to the natural world. From solar-powered amenities to supporting local wildlife preservation efforts, your stay with us helps protect Yala for generations to come.
@@ -383,7 +533,7 @@
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
         <!-- Form -->
         <div data-reveal="left" class="bg-[#FAFAF8] rounded-3xl p-7 sm:p-10 border border-stone-200/80 shadow-sm">
-            <form class="flex flex-col gap-5" onsubmit="event.preventDefault(); alert('Thank you for contacting Yala Green Trails! We will get in touch shortly.');">
+            <form class="flex flex-col gap-5" onsubmit="event.preventDefault(); alert('Thank you for contacting Yala Glamping! We will get in touch shortly.');">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <div>
                         <label class="block text-xs font-bold text-stone-700 mb-1.5" for="firstName">First Name</label>
@@ -561,6 +711,240 @@
         if (inBox && fpCheckIn) inBox.addEventListener('click', function(){ fpCheckIn.open(); });
         if (outBox && fpCheckOut) outBox.addEventListener('click', function(){ fpCheckOut.open(); });
     }
+})();
+</script>
+
+<script>
+// Tent Details Modal - standalone robust handler
+(function(){
+    var modal = document.getElementById('tentModal');
+    var backdrop = document.getElementById('tentModalBackdrop');
+    var panel = document.getElementById('tentModalPanel');
+    var imgEl = document.getElementById('tentModalImage');
+    var counterEl = document.getElementById('tentModalCounter');
+    var thumbsEl = document.getElementById('tentModalThumbs');
+    var dotsEl = document.getElementById('tentModalDots');
+    var titleEl = document.getElementById('tentModalTitle');
+    var capEl = document.getElementById('tentModalCapacity');
+    var priceEl = document.getElementById('tentModalPrice');
+    var descEl = document.getElementById('tentModalDesc');
+    var amenEl = document.getElementById('tentModalAmenities');
+    var prevBtn = document.getElementById('tentModalPrev');
+    var nextBtn = document.getElementById('tentModalNext');
+    var closeBtn = document.getElementById('tentModalClose');
+    var closeBtn2 = document.getElementById('tentModalClose2');
+
+    if (!modal || !panel) { console.warn('tentModal not found'); return; }
+
+    var currentImages = [];
+    var currentIndex = 0;
+    var startX = 0;
+
+    function renderThumbs(){
+        if (!thumbsEl || !dotsEl) return;
+        thumbsEl.innerHTML = '';
+        dotsEl.innerHTML = '';
+        currentImages.forEach(function(src, idx){
+            var b = document.createElement('button');
+            b.type='button';
+            b.className = 'relative flex-shrink-0 w-16 h-12 rounded-xl overflow-hidden border-2 snap-start transition-all ' + (idx===currentIndex ? 'border-[#F68A1E] ring-2 ring-[#F68A1E]/30' : 'border-white/20 hover:border-white/50');
+            var imgThumb = document.createElement('img');
+            imgThumb.src = src;
+            imgThumb.alt = '';
+            imgThumb.className = 'w-full h-full object-cover';
+            imgThumb.onerror = function(){ this.src = '<?= url('/assets/images/Tent/279124493.jpg') ?>'; };
+            b.appendChild(imgThumb);
+            b.addEventListener('click', function(e){ e.stopPropagation(); goTo(idx); });
+            thumbsEl.appendChild(b);
+            var dot = document.createElement('button');
+            dot.type='button';
+            dot.className = 'w-1.5 h-1.5 rounded-full transition-all ' + (idx===currentIndex ? 'bg-[#F68A1E] w-6' : 'bg-white/40 hover:bg-white/70');
+            dot.addEventListener('click', function(e){ e.stopPropagation(); goTo(idx); });
+            dotsEl.appendChild(dot);
+        });
+        var single = currentImages.length <= 1;
+        if (prevBtn) prevBtn.style.display = single ? 'none' : '';
+        if (nextBtn) nextBtn.style.display = single ? 'none' : '';
+        if (thumbsEl.parentElement) thumbsEl.parentElement.style.display = single ? 'none' : '';
+        if (dotsEl) dotsEl.style.display = single ? 'none' : 'flex';
+    }
+
+    function updateImage(){
+        if (!currentImages.length || !imgEl) return;
+        imgEl.onerror = function(){
+            this.src = '<?= url('/assets/images/Tent/279124493.jpg') ?>';
+        };
+        imgEl.style.opacity = '0';
+        setTimeout(function(){
+            imgEl.src = currentImages[currentIndex];
+            if (titleEl) imgEl.alt = titleEl.textContent;
+            imgEl.style.opacity = '1';
+        }, 80);
+        if (counterEl) counterEl.textContent = (currentIndex+1) + ' / ' + currentImages.length;
+        if (thumbsEl) Array.from(thumbsEl.children).forEach(function(el, i){
+            el.className = 'relative flex-shrink-0 w-16 h-12 rounded-xl overflow-hidden border-2 snap-start transition-all ' + (i===currentIndex ? 'border-[#F68A1E] ring-2 ring-[#F68A1E]/30' : 'border-white/20 hover:border-white/50');
+        });
+        if (dotsEl) Array.from(dotsEl.children).forEach(function(el,i){
+            el.className = 'w-1.5 h-1.5 rounded-full transition-all ' + (i===currentIndex ? 'bg-[#F68A1E] w-6' : 'bg-white/40 hover:bg-white/70');
+        });
+        var activeThumb = thumbsEl ? thumbsEl.children[currentIndex] : null;
+        if (activeThumb) activeThumb.scrollIntoView({behavior:'smooth', block:'nearest', inline:'center'});
+    }
+
+    function goTo(idx){
+        var n = currentImages.length;
+        if (n===0) return;
+        currentIndex = (idx % n + n) % n;
+        renderThumbs();
+        updateImage();
+    }
+    // Ensure modal is directly attached to body to prevent containing block / transform clipping
+    if (modal && modal.parentElement !== document.body) {
+        document.body.appendChild(modal);
+    }
+
+    function next(){ goTo(currentIndex+1); }
+    function prev(){ goTo(currentIndex-1); }
+
+    function openModal(data){
+        if (!data || !modal || !panel) return;
+
+        currentImages = data.images && data.images.length ? data.images : [];
+        currentIndex = 0;
+        if (titleEl) titleEl.textContent = data.name || '';
+        if (capEl) capEl.innerHTML = '<span class="material-symbols-outlined text-[15px] text-stone-400">group</span> Sleeps ' + (data.capacity||2) + ' Guests &middot; ' + (data.has_ac ? 'AC' : 'Natural Ventilation') + (data.has_private_pool ? ' &middot; Private Plunge Pool' : '');
+        if (priceEl) priceEl.textContent = data.price || '';
+        if (descEl) descEl.textContent = data.description || '';
+        var bookBtn = document.getElementById('tentModalBook');
+        if (bookBtn) {
+            bookBtn.href = "<?= url('/search') ?>?guests=" + encodeURIComponent(data.capacity || 2);
+        }
+        if (amenEl){
+            var am = [];
+            if (data.has_ac) am.push('<span class="inline-flex items-center gap-1.5 bg-sky-50 border border-sky-200 text-sky-700 text-xs font-bold px-3 py-1 rounded-full"><span class="material-symbols-outlined text-[15px]">ac_unit</span> Air Conditioning</span>');
+            else am.push('<span class="inline-flex items-center gap-1.5 bg-stone-50 border border-stone-200 text-stone-600 text-xs font-bold px-3 py-1 rounded-full"><span class="material-symbols-outlined text-[15px]">air</span> Natural Ventilation</span>');
+            if (data.has_private_bath) am.push('<span class="inline-flex items-center gap-1.5 bg-orange-50 border border-orange-200 text-orange-700 text-xs font-bold px-3 py-1 rounded-full"><span class="material-symbols-outlined text-[15px]">bathtub</span> Private En-suite Bath</span>');
+            if (data.has_private_pool) am.push('<span class="inline-flex items-center gap-1.5 bg-cyan-50 border border-cyan-200 text-cyan-700 text-xs font-bold px-3 py-1 rounded-full"><span class="material-symbols-outlined text-[15px]">pool</span> Private Plunge Pool</span>');
+            am.push('<span class="inline-flex items-center gap-1.5 bg-stone-900 text-white text-xs font-bold px-3 py-1 rounded-full"><span class="material-symbols-outlined text-[15px]">king_bed</span> ' + (data.capacity||2) + ' Guests</span>');
+            am.push('<span class="inline-flex items-center gap-1.5 bg-white border border-stone-200 text-stone-700 text-xs font-bold px-3 py-1 rounded-full"><span class="material-symbols-outlined text-[15px]">deck</span> Hardwood Deck</span>');
+            am.push('<span class="inline-flex items-center gap-1.5 bg-white border border-stone-200 text-stone-700 text-xs font-bold px-3 py-1 rounded-full"><span class="material-symbols-outlined text-[15px]">balcony</span> Private Veranda</span>');
+            amenEl.innerHTML = am.join('');
+        }
+        renderThumbs();
+        updateImage();
+        
+        modal.classList.remove('hidden');
+        modal.style.display = 'flex';
+        document.documentElement.style.overflow = 'hidden';
+        document.body.style.overflow = 'hidden';
+        
+        requestAnimationFrame(function(){
+            if (backdrop) backdrop.classList.remove('opacity-0');
+            if (panel) panel.classList.remove('opacity-0','scale-[0.96]','translate-y-2');
+        });
+        modal.setAttribute('aria-hidden','false');
+    }
+    window.openTentModal = openModal;
+
+    function closeModal(){
+        if (backdrop) backdrop.classList.add('opacity-0');
+        if (panel) panel.classList.add('opacity-0','scale-[0.96]','translate-y-2');
+        setTimeout(function(){
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.style.display = 'none';
+                modal.setAttribute('aria-hidden','true');
+            }
+            document.documentElement.style.overflow = '';
+            document.body.style.overflow = '';
+        }, 250);
+    }
+    window.closeTentModal = closeModal;
+
+    // Delegated click - works even if cards added later
+    document.addEventListener('click', function(e){
+        var card = e.target.closest('.tent-card');
+        if (!card) return;
+        if (e.target.closest('a')) return; // Book link
+        var raw = card.getAttribute('data-tent');
+        if (!raw) return;
+        e.preventDefault();
+        try {
+            var data = JSON.parse(raw);
+            openModal(data);
+        } catch(err){ console.error('tent parse error', err); }
+    });
+    // Explicit Details button fallback
+    document.addEventListener('click', function(e){
+        var btn = e.target.closest('.tent-details-btn');
+        if (!btn) return;
+        var card = btn.closest('.tent-card');
+        if (!card) return;
+        if (e.target.closest('a')) return;
+        e.preventDefault(); e.stopPropagation();
+        try { openModal(JSON.parse(card.getAttribute('data-tent')||'{}')); } catch(err){}
+    });
+
+    if (prevBtn) prevBtn.addEventListener('click', function(e){ e.stopPropagation(); prev(); });
+    if (nextBtn) nextBtn.addEventListener('click', function(e){ e.stopPropagation(); next(); });
+    if (closeBtn) closeBtn.addEventListener('click', closeModal);
+    if (closeBtn2) closeBtn2.addEventListener('click', closeModal);
+    if (backdrop) backdrop.addEventListener('click', closeModal);
+    modal.addEventListener('click', function(e){ if (e.target === modal) closeModal(); });
+    document.addEventListener('keydown', function(e){
+        if (modal.classList.contains('hidden')) return;
+        if (e.key === 'Escape') closeModal();
+        if (e.key === 'ArrowRight') next();
+        if (e.key === 'ArrowLeft') prev();
+    });
+    if (imgEl){
+        imgEl.addEventListener('click', function(e){ e.stopPropagation(); next(); });
+        imgEl.addEventListener('touchstart', function(e){ startX = e.touches[0].clientX; }, {passive:true});
+        imgEl.addEventListener('touchend', function(e){
+            var dx = e.changedTouches[0].clientX - startX;
+            if (Math.abs(dx) > 40) { if (dx < 0) next(); else prev(); }
+        }, {passive:true});
+    }
+})();
+
+// Expand / Collapse Extra Tent Suites
+(function(){
+    var btn = document.getElementById('toggleAllTentsBtn');
+    if (!btn) return;
+    var textEl = document.getElementById('toggleTentsText');
+    var iconEl = document.getElementById('toggleTentsIcon');
+    var extraCards = Array.from(document.querySelectorAll('.tent-extra-card'));
+    if (!extraCards.length) return;
+    var isExpanded = false;
+    var totalCount = extraCards.length + 3;
+
+    btn.addEventListener('click', function(){
+        isExpanded = !isExpanded;
+        if (isExpanded) {
+            extraCards.forEach(function(card, idx){
+                card.classList.remove('hidden');
+                setTimeout(function(){
+                    card.classList.remove('opacity-0', 'translate-y-4');
+                }, idx * 60 + 20);
+            });
+            if (textEl) textEl.textContent = 'Show Less';
+            if (iconEl) iconEl.style.transform = 'rotate(180deg)';
+        } else {
+            extraCards.forEach(function(card){
+                card.classList.add('opacity-0', 'translate-y-4');
+                setTimeout(function(){
+                    card.classList.add('hidden');
+                }, 300);
+            });
+            if (textEl) textEl.textContent = 'View All Suites (' + totalCount + ')';
+            if (iconEl) iconEl.style.transform = 'rotate(0deg)';
+            
+            var glampingSec = document.getElementById('glamping');
+            if (glampingSec) {
+                glampingSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+    });
 })();
 </script>
 

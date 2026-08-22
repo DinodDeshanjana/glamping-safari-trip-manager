@@ -34,12 +34,12 @@ switch ($mode) {
         <!-- Header Strip -->
         <div data-reveal class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-3xl shadow-[0_8px_30px_rgba(15,23,42,0.03)] border border-[#E2E8F0] hover:shadow-md transition-shadow">
             <div class="flex items-center gap-3.5">
-                <div class="w-12 h-12 rounded-2xl bg-[#FFF7ED] text-[#F68A1E] border border-[#FED7AA]/60 flex items-center justify-center shadow-sm shrink-0">
-                    <span class="material-symbols-outlined text-[26px]">pets</span>
+                <div class="w-13 h-13 rounded-2xl bg-[#FFF7ED] text-[#F68A1E] border border-[#FED7AA]/60 flex items-center justify-center shadow-sm shrink-0">
+                    <span class="material-symbols-outlined text-[28px]">pets</span>
                 </div>
                 <div>
-                    <h1 class="text-xl sm:text-2xl font-black text-[#0F172A] font-display">Safari Dispatch &amp; Operations</h1>
-                    <p class="text-sm text-slate-500 font-medium">Assign naturalist guides, manage 4x4 safari fleet, and monitor live game drives</p>
+                    <h1 class="text-2xl sm:text-3xl font-black text-[#0F172A] font-display tracking-tight leading-tight">Safari Dispatch &amp; Operations</h1>
+                    <p class="text-sm sm:text-base text-slate-500 font-medium mt-0.5">Assign naturalist guides, manage 4x4 safari fleet, and monitor live game drives</p>
                 </div>
             </div>
 
@@ -47,17 +47,17 @@ switch ($mode) {
             <div class="flex flex-wrap items-center gap-2.5">
                 <form method="get" action="<?= url('/staff/safari_manager') ?>" class="flex items-center gap-2">
                     <input type="date" name="date" value="<?= e($viewDate ?? '') ?>"
-                           class="border border-[#E2E8F0] focus:border-[#F68A1E] focus:ring-2 focus:ring-orange-100 rounded-full px-3.5 py-1.5 text-xs font-bold text-[#0F172A] bg-[#F8FAFC] outline-none shadow-xs">
-                    <button type="submit" class="bg-[#0F172A] hover:bg-[#1E293B] text-white px-3.5 py-1.5 rounded-full text-xs font-bold transition-all shadow-xs">Filter</button>
+                           class="border border-[#E2E8F0] focus:border-[#F68A1E] focus:ring-2 focus:ring-orange-100 rounded-full px-4 py-2 text-sm font-bold text-[#0F172A] bg-[#F8FAFC] outline-none shadow-xs">
+                    <button type="submit" class="bg-[#0F172A] hover:bg-[#1E293B] text-white px-4 py-2 rounded-full text-sm font-bold transition-all shadow-xs">Filter</button>
                 </form>
                 
-                <div class="flex items-center gap-1 bg-[#F8FAFC] p-1 rounded-full border border-[#E2E8F0]">
+                <div class="flex items-center gap-1 bg-[#F8FAFC] p-1.5 rounded-full border border-[#E2E8F0]">
                     <a href="<?= url('/staff/safari_manager?date=today') ?>"
-                       class="px-3.5 py-1 rounded-full text-xs font-bold transition-all <?= $mode === 'today' ? 'bg-[#F68A1E] text-white shadow-xs' : 'text-slate-600 hover:text-[#C2410C]' ?>">Today</a>
+                       class="px-4 py-1.5 rounded-full text-sm font-bold transition-all <?= $mode === 'today' ? 'bg-[#F68A1E] text-white shadow-xs' : 'text-slate-600 hover:text-[#C2410C]' ?>">Today</a>
                     <a href="<?= url('/staff/safari_manager?date=upcoming') ?>"
-                       class="px-3.5 py-1 rounded-full text-xs font-bold transition-all <?= $mode === 'upcoming' ? 'bg-[#F68A1E] text-white shadow-xs' : 'text-slate-600 hover:text-[#C2410C]' ?>">Upcoming</a>
+                       class="px-4 py-1.5 rounded-full text-sm font-bold transition-all <?= $mode === 'upcoming' ? 'bg-[#F68A1E] text-white shadow-xs' : 'text-slate-600 hover:text-[#C2410C]' ?>">Upcoming</a>
                     <a href="<?= url('/staff/safari_manager?date=all') ?>"
-                       class="px-3.5 py-1 rounded-full text-xs font-bold transition-all <?= $mode === 'all' ? 'bg-[#F68A1E] text-white shadow-xs' : 'text-slate-600 hover:text-[#C2410C]' ?>">All</a>
+                       class="px-4 py-1.5 rounded-full text-sm font-bold transition-all <?= $mode === 'all' ? 'bg-[#F68A1E] text-white shadow-xs' : 'text-slate-600 hover:text-[#C2410C]' ?>">All</a>
                 </div>
             </div>
         </div>
