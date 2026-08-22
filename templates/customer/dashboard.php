@@ -34,23 +34,43 @@ include __DIR__ . '/../layouts/header.php';
             </div>
         </div>
 
-        <!-- Filter Status Bar -->
-        <div data-reveal data-reveal-delay="50" class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white py-3.5 px-4 sm:px-6 rounded-2xl border border-[#E2E8F0] shadow-xs">
-            <span class="text-xs sm:text-sm font-bold text-slate-500 uppercase tracking-wider shrink-0">Filter Reservations:</span>
-            <form method="get" action="<?= url('/dashboard') ?>" class="w-full sm:w-auto">
-                <select name="filter" onchange="this.form.submit()"
-                        class="w-full sm:w-auto min-w-[200px] border border-[#E2E8F0] focus:border-[#F68A1E] focus:ring-2 focus:ring-orange-100 rounded-xl px-4 py-2 text-sm font-bold text-[#0F172A] bg-[#F8FAFC] outline-none shadow-xs cursor-pointer">
-                    <option value="all" <?= $filter === 'all' ? 'selected' : '' ?>>All bookings (<?= $total ?>)</option>
-                    <option value="upcoming" <?= $filter === 'upcoming' ? 'selected' : '' ?>>Upcoming Stays</option>
-                    <option value="past" <?= $filter === 'past' ? 'selected' : '' ?>>Past Stays</option>
-                    <option value="cancelled" <?= $filter === 'cancelled' ? 'selected' : '' ?>>Cancelled</option>
-                </select>
-            </form>
+        <!-- Filter Status Bar - Wide Luxury Segmented Control -->
+        <div data-reveal data-reveal-delay="50" class="bg-white p-3.5 sm:p-4 rounded-3xl border border-[#E2E8F0] shadow-xs">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 px-2 text-slate-500 shrink-0">
+                    <span class="material-symbols-outlined text-[22px] text-[#F68A1E]">tune</span>
+                    <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-slate-600">Filter Reservations</span>
+                </div>
+
+                <!-- Wide Filter Tabs (Fills available width nicely) -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 w-full lg:w-auto p-1.5 bg-[#F8FAFC] rounded-2xl border border-slate-200/80">
+                    <a href="<?= url('/dashboard?filter=all') ?>"
+                       class="flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap <?= $filter === 'all' ? 'bg-[#F68A1E] text-white shadow-md shadow-orange-500/25' : 'text-slate-600 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
+                        <span class="material-symbols-outlined text-[18px]">list_alt</span>
+                        <span>All Bookings (<?= $total ?>)</span>
+                    </a>
+                    <a href="<?= url('/dashboard?filter=upcoming') ?>"
+                       class="flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap <?= $filter === 'upcoming' ? 'bg-[#F68A1E] text-white shadow-md shadow-orange-500/25' : 'text-slate-600 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
+                        <span class="material-symbols-outlined text-[18px]">event_upcoming</span>
+                        <span>Upcoming Stays</span>
+                    </a>
+                    <a href="<?= url('/dashboard?filter=past') ?>"
+                       class="flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap <?= $filter === 'past' ? 'bg-[#F68A1E] text-white shadow-md shadow-orange-500/25' : 'text-slate-600 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
+                        <span class="material-symbols-outlined text-[18px]">history</span>
+                        <span>Past Stays</span>
+                    </a>
+                    <a href="<?= url('/dashboard?filter=cancelled') ?>"
+                       class="flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap <?= $filter === 'cancelled' ? 'bg-[#F68A1E] text-white shadow-md shadow-orange-500/25' : 'text-slate-600 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
+                        <span class="material-symbols-outlined text-[18px]">cancel</span>
+                        <span>Cancelled</span>
+                    </a>
+                </div>
+            </div>
         </div>
 
         <!-- Bookings Content Card -->
         <?php if ($bookings === []): ?>
-            <div data-reveal data-reveal-delay="100" class="bg-white border border-[#E2E8F0] rounded-3xl p-10 sm:p-12 text-center shadow-[0_8px_30px_rgba(15,23,42,0.03)]">
+            <div data-reveal data-reveal-delay="100" class="relative z-10 bg-white border border-[#E2E8F0] rounded-3xl p-10 sm:p-12 text-center shadow-[0_8px_30px_rgba(15,23,42,0.03)]">
                 <span class="material-symbols-outlined text-5xl text-slate-300 mb-3">cottage</span>
                 <h3 class="text-lg font-bold text-[#0F172A] mb-1">
                     <?= $filter === 'all' ? 'No bookings found yet' : 'No ' . e($filter) . ' bookings found' ?>
@@ -63,7 +83,7 @@ include __DIR__ . '/../layouts/header.php';
             </div>
         <?php else: ?>
             <!-- Desktop Table (hidden on mobile) -->
-            <div data-reveal data-reveal-delay="100" class="hidden md:block bg-white rounded-3xl shadow-[0_12px_40px_rgba(15,23,42,0.03)] border border-[#E2E8F0] overflow-hidden hover:shadow-md transition-shadow">
+            <div data-reveal data-reveal-delay="100" class="relative z-10 hidden md:block bg-white rounded-3xl shadow-[0_12px_40px_rgba(15,23,42,0.03)] border border-[#E2E8F0] overflow-hidden hover:shadow-md transition-shadow">
                 <div class="overflow-x-auto">
                     <table class="w-full text-sm border-collapse min-w-[860px] lg:min-w-0 lg:w-full">
                         <thead class="bg-[#F8FAFC] text-slate-400 text-xs font-bold uppercase tracking-wider border-b border-[#E2E8F0]">
@@ -206,5 +226,32 @@ include __DIR__ . '/../layouts/header.php';
 
     </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var btn = document.getElementById('filterDropdownBtn');
+    var menu = document.getElementById('filterDropdownMenu');
+    if (btn && menu) {
+        btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            var isHidden = menu.classList.contains('hidden');
+            menu.classList.toggle('hidden');
+            var arrow = btn.querySelector('.dropdown-arrow');
+            if (arrow) {
+                arrow.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
+            }
+        });
+        document.addEventListener('click', function (e) {
+            if (!btn.contains(e.target) && !menu.contains(e.target)) {
+                menu.classList.add('hidden');
+                var arrow = btn.querySelector('.dropdown-arrow');
+                if (arrow) {
+                    arrow.style.transform = 'rotate(0deg)';
+                }
+            }
+        });
+    }
+});
+</script>
 
 <?php include __DIR__ . '/../layouts/footer.php'; ?>

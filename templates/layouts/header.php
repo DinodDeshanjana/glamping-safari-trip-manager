@@ -85,8 +85,22 @@ $staffActive = static function (string $prefix) use ($currentPath): bool {
         html { scroll-behavior: smooth; scroll-padding-top: 72px; }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        select { appearance: none; -webkit-appearance: none; -moz-appearance: none; }
+        select {
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23F68A1E' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            padding-right: 36px;
+        }
         select::-ms-expand { display: none; }
+        option {
+            background-color: #ffffff;
+            color: #0F172A;
+            padding: 8px 12px;
+            font-weight: 600;
+        }
 
         /* ==========================================================================
            Yala Green Trails - Custom Luxury Flatpickr Datepicker Theme (Compact & Sleek)
@@ -822,6 +836,24 @@ $staffActive = static function (string $prefix) use ($currentPath): bool {
             overflow-y: auto;
             -webkit-overflow-scrolling: touch;
         }
+        /* Custom slim luxury scrollbar for notifications */
+        .notif-panel ul {
+            scrollbar-width: thin;
+            scrollbar-color: #CBD5E1 transparent;
+        }
+        .notif-panel ul::-webkit-scrollbar {
+            width: 4px;
+        }
+        .notif-panel ul::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .notif-panel ul::-webkit-scrollbar-thumb {
+            background-color: #CBD5E1;
+            border-radius: 9999px;
+        }
+        .notif-panel ul::-webkit-scrollbar-thumb:hover {
+            background-color: #F68A1E;
+        }
         /* Ensure page doesn't scroll when mobile menu open */
         body.mobile-menu-open {
             overflow: hidden;
@@ -842,42 +874,61 @@ $renderNotificationBell = function () use ($unreadCount, $latestNotifications) {
                 data-notif-toggle
                 data-csrf="<?= e(csrf_token()) ?>"
                 data-base="<?= e(url('/notifications')) ?>"
-                class="relative flex items-center justify-center w-8 h-8 rounded-full text-slate-600 hover:text-[#0F172A] hover:bg-slate-100 transition-colors">
+                class="relative flex items-center justify-center w-9 h-9 rounded-full text-slate-600 hover:text-[#F68A1E] hover:bg-[#FFF7ED] transition-colors border border-slate-200/80 shadow-2xs cursor-pointer">
             <span class="material-symbols-outlined text-[20px]">notifications</span>
             <?php if ($unreadCount > 0): ?>
-                <span class="notif-badge absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 rounded-full bg-[#F68A1E] text-white text-[9px] font-extrabold flex items-center justify-center shadow-xs">
+                <span class="notif-badge absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#F68A1E] text-white text-[10px] font-black flex items-center justify-center shadow-xs ring-2 ring-white">
                     <?= min($unreadCount, 99) ?>
                 </span>
             <?php endif; ?>
         </button>
-        <div class="notif-panel hidden absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-xl border border-[#E2E8F0] z-50 overflow-hidden text-[#0F172A]">
+        <div class="notif-panel hidden absolute -right-12 sm:-right-16 md:right-0 mt-2 w-88 sm:w-[420px] max-w-[calc(100vw-1.5rem)] bg-white rounded-2xl shadow-2xl border border-[#E2E8F0] z-50 overflow-hidden text-[#0F172A]">
             <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between bg-[#F8FAFC]">
-                <span class="font-bold text-xs uppercase tracking-wider text-[#0F172A]">Notifications</span>
+                <div class="flex items-center gap-2">
+                    <span class="font-black text-xs uppercase tracking-wider text-[#0F172A]">Notifications</span>
+                    <?php if ($unreadCount > 0): ?>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]">
+                            <?= $unreadCount ?> new
+                        </span>
+                    <?php endif; ?>
+                </div>
                 <?php if ($unreadCount > 0): ?>
                     <form method="post" action="<?= url('/notifications/read-all') ?>">
                         <?= csrf_field() ?>
-                        <button type="submit" class="text-[11px] text-[#C2410C] hover:underline font-bold">Mark all as read</button>
+                        <button type="submit" class="text-xs text-[#C2410C] hover:text-[#EA580C] hover:underline font-bold cursor-pointer">Mark all as read</button>
                     </form>
                 <?php endif; ?>
             </div>
-            <ul class="max-h-80 overflow-y-auto divide-y divide-slate-100 text-xs">
+            <ul class="max-h-84 overflow-y-auto divide-y divide-slate-100 text-sm">
                 <?php if ($latestNotifications === []): ?>
-                    <li class="px-4 py-6 text-slate-400 text-center">No notifications yet.</li>
+                    <li class="px-4 py-8 text-slate-400 text-center text-xs">
+                        <span class="material-symbols-outlined text-3xl text-slate-300 block mb-1">notifications_off</span>
+                        No notifications yet.
+                    </li>
                 <?php else: ?>
                     <?php foreach ($latestNotifications as $n): ?>
-                        <li class="<?= (int) $n['is_read'] ? '' : 'bg-[#FFF7ED]/50' ?>" data-notif-item="<?= (int) $n['id'] ?>">
+                        <?php $isUnread = !(int) $n['is_read']; ?>
+                        <li class="<?= $isUnread ? 'bg-[#FFFBF5]/90 hover:bg-[#FFF7ED]' : 'hover:bg-slate-50' ?> transition-colors" data-notif-item="<?= (int) $n['id'] ?>">
                             <a href="<?= e(notification_url($n)) ?>"
-                               <?= (int) $n['is_read'] ? '' : 'onclick="markNotificationRead(' . (int) $n['id'] . '); return true;"' ?>
-                               class="block px-4 py-3 hover:bg-[#FFF7ED] transition-colors">
-                                <p class="<?= (int) $n['is_read'] ? 'text-slate-600' : 'text-[#0F172A] font-bold' ?>"><?= e($n['message']) ?></p>
-                                <p class="text-[10px] text-slate-400 mt-0.5"><?= e(format_datetime($n['created_at'])) ?></p>
+                               <?= $isUnread ? 'onclick="markNotificationRead(' . (int) $n['id'] . '); return true;"' : '' ?>
+                               class="flex items-start gap-3 px-4 py-3.5">
+                                <div class="w-2 h-2 rounded-full mt-1.5 shrink-0 <?= $isUnread ? 'bg-[#F68A1E] ring-2 ring-orange-200' : 'bg-transparent' ?>"></div>
+                                <div class="min-w-0 flex-1">
+                                    <p class="text-[13px] leading-snug <?= $isUnread ? 'text-[#0F172A] font-bold' : 'text-slate-600 font-medium' ?>">
+                                        <?= e($n['message']) ?>
+                                    </p>
+                                    <p class="text-[11px] text-slate-400 font-medium mt-1 flex items-center gap-1">
+                                        <span class="material-symbols-outlined text-[12px]">schedule</span>
+                                        <span><?= e(format_datetime($n['created_at'])) ?></span>
+                                    </p>
+                                </div>
                             </a>
                         </li>
                     <?php endforeach; ?>
                 <?php endif; ?>
             </ul>
-            <div class="px-4 py-2 border-t border-slate-100 text-center bg-[#F8FAFC]">
-                <a href="<?= url('/notifications') ?>" class="text-xs text-[#C2410C] hover:underline font-bold">View all notifications &rarr;</a>
+            <div class="px-4 py-2.5 border-t border-slate-100 text-center bg-[#F8FAFC]">
+                <a href="<?= url('/notifications') ?>" class="text-xs sm:text-sm text-[#C2410C] hover:text-[#EA580C] hover:underline font-bold">View all notifications &rarr;</a>
             </div>
         </div>
     </div>
@@ -885,24 +936,38 @@ $renderNotificationBell = function () use ($unreadCount, $latestNotifications) {
 };
 
 // User Avatar Menu Helper
-$renderUserMenu = function ($roleLabel) use ($user) {
+$renderUserMenu = function ($roleLabel = null) use ($user, $role) {
+    if ($roleLabel === null) {
+        $roleLabel = $role ?: 'Member';
+    }
     ob_start(); ?>
     <div class="relative user-menu-container shrink-0">
-        <button type="button" data-user-toggle class="flex items-center gap-1.5 p-0.5 rounded-full hover:bg-slate-100 transition-colors" title="<?= e($user['full_name'] ?? 'User') ?>">
-            <div class="w-9 h-9 rounded-full bg-[#F68A1E] text-white font-black text-xs flex items-center justify-center shadow-xs ring-2 ring-[#FED7AA]">
+        <button type="button" data-user-toggle class="flex items-center gap-2 p-1 pl-1.5 pr-2.5 rounded-full hover:bg-slate-100 transition-colors border border-slate-200/80 shadow-xs cursor-pointer" title="<?= e($user['full_name'] ?? 'User') ?>">
+            <div class="w-8 h-8 rounded-full bg-[#F68A1E] text-white font-black text-xs flex items-center justify-center shadow-xs ring-2 ring-[#FED7AA]">
                 <?= strtoupper(substr($user['full_name'] ?? 'U', 0, 2)) ?>
             </div>
+            <span class="text-[13px] font-bold text-slate-700 max-w-[130px] truncate hidden xl:inline"><?= e($user['full_name'] ?? 'Account') ?></span>
+            <span class="material-symbols-outlined text-[16px] text-slate-400">expand_more</span>
         </button>
-        <div class="user-dropdown hidden absolute right-0 mt-2 w-52 bg-white rounded-2xl shadow-xl border border-[#E2E8F0] py-2 z-50 text-sm">
+        <div class="user-dropdown hidden absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-xl border border-[#E2E8F0] py-2 z-50 text-sm">
             <div class="px-4 py-2.5 border-b border-slate-100">
-                <div class="font-bold text-sm text-[#0F172A]"><?= e($user['full_name'] ?? 'User') ?></div>
+                <div class="font-bold text-sm text-[#0F172A] truncate"><?= e($user['full_name'] ?? 'User') ?></div>
                 <div class="text-xs text-slate-500 font-medium"><?= e($roleLabel) ?></div>
             </div>
-            <a href="<?= url('/profile') ?>" class="flex items-center gap-2.5 px-4 py-2.5 hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] font-semibold text-sm transition-colors"><span class="material-symbols-outlined text-[18px]">account_circle</span> My Profile</a>
+            <?php if ($role === 'Customer'): ?>
+                <a href="<?= url('/dashboard') ?>" class="flex items-center gap-2.5 px-4 py-2.5 hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] font-semibold text-sm transition-colors">
+                    <span class="material-symbols-outlined text-[18px]">camping</span> My Bookings
+                </a>
+            <?php endif; ?>
+            <a href="<?= url('/profile') ?>" class="flex items-center gap-2.5 px-4 py-2.5 hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] font-semibold text-sm transition-colors">
+                <span class="material-symbols-outlined text-[18px]">account_circle</span> My Profile
+            </a>
             <hr class="border-slate-100 my-1">
             <form method="post" action="<?= url('/auth/logout') ?>">
                 <?= csrf_field() ?>
-                <button type="submit" class="w-full text-left flex items-center gap-2.5 px-4 py-2.5 hover:bg-rose-50 text-rose-600 font-bold text-sm transition-colors"><span class="material-symbols-outlined text-[18px]">logout</span> Logout</button>
+                <button type="submit" class="w-full text-left flex items-center gap-2.5 px-4 py-2.5 hover:bg-rose-50 text-rose-600 font-bold text-sm transition-colors cursor-pointer">
+                    <span class="material-symbols-outlined text-[18px]">logout</span> Logout
+                </button>
             </form>
         </div>
     </div>
@@ -1019,12 +1084,6 @@ $isSystemActive = $adminActive('/admin/seasonal-pricing') || $adminActive('/admi
                        class="w-full pl-9 pr-3.5 py-2 rounded-full bg-[#F8FAFC] hover:bg-[#FFF7ED]/60 focus:bg-white border border-[#E2E8F0] focus:border-[#F68A1E] text-sm text-[#0F172A] placeholder-slate-400 transition-all outline-none">
             </form>
 
-            <a href="<?= url('/') ?>" target="_blank" rel="noopener"
-               class="hidden sm:inline-flex items-center gap-1.5 text-sm text-[#C2410C] hover:text-white hover:bg-[#F68A1E] font-bold px-3.5 py-2 rounded-full bg-[#FFF7ED] border border-[#FED7AA] transition-all" title="View live public site">
-                <span>Live Site</span>
-                <span class="material-symbols-outlined text-[14px]">open_in_new</span>
-            </a>
-
             <?= $renderNotificationBell() ?>
             <?= $renderUserMenu('System Administrator') ?>
             <!-- Mobile Hamburger -->
@@ -1063,7 +1122,6 @@ $isSystemActive = $adminActive('/admin/seasonal-pricing') || $adminActive('/admi
                     <a href="<?= url('/admin/settings') ?>" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold <?= $adminActive('/admin/settings') ? 'bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]' : 'text-slate-700 hover:bg-[#F8FAFC]' ?>"><span class="material-symbols-outlined text-[18px]">settings</span> System Settings</a>
                 </div>
             </nav>
-            <a href="<?= url('/') ?>" target="_blank" rel="noopener" class="flex items-center justify-center gap-2 w-full py-3 rounded-2xl bg-[#FFF7ED] border border-[#FED7AA] text-[#C2410C] font-bold text-sm"><span>View Live Site</span><span class="material-symbols-outlined text-[16px]">open_in_new</span></a>
         </div>
     </div>
 </header>
@@ -1226,55 +1284,55 @@ $isSystemActive = $adminActive('/admin/seasonal-pricing') || $adminActive('/admi
 </header>
 
 <?php else: ?>
-<!-- 5. Customer & Public Visitor Header - Increased font size & correctly aligned -->
+<!-- 5. Customer & Public Visitor Header -->
 <header class="bg-white/95 backdrop-blur-2xl shadow-[0_2px_20px_rgba(0,0,0,0.03)] border-b border-slate-200/70 top-0 z-50 sticky transition-all duration-300" id="main-nav">
-    <div class="grid grid-cols-2 md:grid-cols-[1fr_auto_1fr] items-center w-full px-4 sm:px-6 md:px-8 max-w-[1600px] mx-auto min-h-[72px] py-0">
+    <div class="flex items-center justify-between w-full px-4 sm:px-6 lg:px-8 max-w-[1680px] mx-auto min-h-[72px] py-2 gap-4">
         
         <!-- Left: Brand -->
-        <div class="flex items-center justify-start shrink-0">
-            <a class="text-[20px] md:text-[24px] font-extrabold text-[#0F172A] tracking-tight font-display hover:opacity-90 flex items-center leading-none" href="<?= url('/') ?>">
+        <div class="flex items-center gap-2.5 shrink-0">
+            <a class="text-xl sm:text-2xl font-black text-[#0F172A] tracking-tight font-display hover:opacity-90 flex items-center gap-2" href="<?= url('/') ?>">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#F68A1E] shadow-[0_0_8px_rgba(246,138,30,0.6)]"></span>
                 <span>Yala Glamping</span>
             </a>
         </div>
 
-        <!-- Center: Navigation - Perfectly Centered in Viewport -->
-        <nav class="hidden md:flex items-center justify-center gap-6 lg:gap-8 xl:gap-9 text-[14px] lg:text-[15px] font-bold text-slate-700 tracking-wide">
+        <!-- Center: Navigation -->
+        <nav class="hidden lg:flex items-center gap-6 xl:gap-8 text-[14px] xl:text-[15px] font-bold text-slate-700 tracking-wide">
             <a class="hover:text-[#F68A1E] transition-colors leading-none py-2 <?= $currentPath === '/' ? 'text-[#F68A1E]' : '' ?>" style="--nav-delay: 50ms;" href="<?= url('/') ?>">Home</a>
             <a class="hover:text-[#F68A1E] transition-colors leading-none py-2" style="--nav-delay: 110ms;" href="<?= url('/#safari') ?>">Safari Tours</a>
             <a class="hover:text-[#F68A1E] transition-colors leading-none py-2" style="--nav-delay: 170ms;" href="<?= url('/#glamping') ?>">Glamping Tents</a>
             <a class="hover:text-[#F68A1E] transition-colors leading-none py-2" style="--nav-delay: 230ms;" href="<?= url('/#packages') ?>">Packages</a>
             <a class="hover:text-[#F68A1E] transition-colors leading-none py-2" style="--nav-delay: 290ms;" href="<?= url('/#about') ?>">About Us</a>
             <a class="hover:text-[#F68A1E] transition-colors leading-none py-2" style="--nav-delay: 350ms;" href="<?= url('/#contact') ?>">Contact</a>
-            
-            <?php if ($user): ?>
-                <span class="h-5 w-px bg-slate-200 mx-1 shrink-0"></span>
-                <a href="<?= url('/dashboard') ?>" style="--nav-delay: 410ms;" class="nav-action-item px-4 py-2 rounded-full text-[13px] lg:text-[14px] font-bold transition-all leading-none whitespace-nowrap <?= $currentPath === '/dashboard' ? 'bg-[#F68A1E] text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-[#FFF7ED] hover:text-[#C2410C]' ?>">My Bookings</a>
-                <a href="<?= url('/profile') ?>" style="--nav-delay: 470ms;" class="nav-action-item px-4 py-2 rounded-full text-[13px] lg:text-[14px] font-bold transition-all leading-none whitespace-nowrap <?= $currentPath === '/profile' ? 'bg-[#F68A1E] text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-[#FFF7ED] hover:text-[#C2410C]' ?>">My Profile</a>
-            <?php endif; ?>
         </nav>
 
-        <!-- Right: Actions - Balanced Alignment -->
-        <div class="flex items-center justify-end gap-5 lg:gap-6 shrink-0">
+        <!-- Right: Actions -->
+        <div class="flex items-center gap-3 sm:gap-4 shrink-0">
             <?php if ($user): ?>
+                <a href="<?= url('/dashboard') ?>" style="--nav-delay: 410ms;" class="nav-action-item hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-all whitespace-nowrap <?= $currentPath === '/dashboard' ? 'bg-[#F68A1E] text-white shadow-md shadow-orange-500/20' : 'bg-[#FFF7ED] text-[#C2410C] hover:bg-[#F68A1E] hover:text-white border border-[#FED7AA]' ?>">
+                    <span class="material-symbols-outlined text-[18px]">camping</span>
+                    <span>My Bookings</span>
+                </a>
                 <?= $renderNotificationBell() ?>
-                <form method="post" action="<?= url('/auth/logout') ?>" class="hidden sm:inline-flex items-center nav-action-item" style="--nav-delay: 500ms;">
-                    <?= csrf_field() ?>
-                    <button type="submit" class="text-[14px] font-bold text-rose-600 hover:text-rose-700 hover:underline leading-none py-2">Logout</button>
-                </form>
+                <?= $renderUserMenu($role === 'Customer' ? 'Customer' : ($role ?: 'Member')) ?>
             <?php else: ?>
                 <a class="nav-action-item hidden sm:inline-flex items-center text-[14px] lg:text-[15px] font-bold text-slate-700 hover:text-[#C2410C] transition-colors leading-none py-2" style="--nav-delay: 410ms;" href="<?= url('/auth/login') ?>">Login</a>
                 <a class="nav-action-item hidden sm:inline-flex items-center text-[14px] lg:text-[15px] font-bold text-slate-700 hover:text-[#C2410C] transition-colors leading-none py-2" style="--nav-delay: 470ms;" href="<?= url('/auth/register') ?>">Register</a>
+                <a href="<?= url('/search') ?>" class="nav-action-item hidden md:inline-flex items-center gap-1.5 bg-[#F68A1E] hover:bg-[#E57B10] text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-full shadow-md shadow-orange-500/20 hover:scale-105 active:scale-95 transition-all">
+                    <span>Book Now</span>
+                    <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+                </a>
             <?php endif; ?>
 
             <!-- Mobile Hamburger - Public -->
-            <button type="button" data-mobile-toggle="public" aria-label="Open menu" aria-expanded="false" class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl bg-[#FFF7ED] border border-[#FED7AA] text-[#C2410C] hover:bg-[#F68A1E] hover:text-white hover:border-[#F68A1E] transition-colors shrink-0">
+            <button type="button" data-mobile-toggle="public" aria-label="Open menu" aria-expanded="false" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl bg-[#FFF7ED] border border-[#FED7AA] text-[#C2410C] hover:bg-[#F68A1E] hover:text-white hover:border-[#F68A1E] transition-colors shrink-0">
                 <span class="material-symbols-outlined text-[22px] menu-icon">menu</span>
                 <span class="material-symbols-outlined text-[22px] close-icon hidden">close</span>
             </button>
         </div>
     </div>
     <!-- Mobile Drawer - Public -->
-    <div data-mobile-panel="public" class="hidden md:hidden border-t border-slate-200 bg-white absolute left-0 right-0 top-full shadow-xl z-40">
+    <div data-mobile-panel="public" class="hidden lg:hidden border-t border-slate-200 bg-white absolute left-0 right-0 top-full shadow-xl z-40">
         <div class="mobile-drawer px-4 py-4 space-y-4">
             <nav class="flex flex-col gap-1">
                 <a href="<?= url('/') ?>" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-[15px] font-bold <?= $currentPath === '/' ? 'bg-[#F68A1E] text-white' : 'bg-[#F8FAFC] border border-slate-200 text-slate-700' ?>">Home</a>
@@ -1286,11 +1344,20 @@ $isSystemActive = $adminActive('/admin/seasonal-pricing') || $adminActive('/admi
             </nav>
             <div class="pt-3 border-t border-slate-100 space-y-2.5">
                 <?php if ($user): ?>
-                    <a href="<?= url('/dashboard') ?>" class="flex items-center justify-center gap-2 w-full py-3 rounded-2xl bg-[#F8FAFC] border border-slate-200 text-slate-700 font-bold text-sm">My Bookings</a>
-                    <a href="<?= url('/profile') ?>" class="flex items-center justify-center gap-2 w-full py-3 rounded-2xl bg-[#F8FAFC] border border-slate-200 text-slate-700 font-bold text-sm">My Profile</a>
+                    <a href="<?= url('/dashboard') ?>" class="flex items-center justify-center gap-2 w-full py-3 rounded-2xl bg-[#FFF7ED] border border-[#FED7AA] text-[#C2410C] font-bold text-sm">
+                        <span class="material-symbols-outlined text-[18px]">camping</span>
+                        <span>My Bookings</span>
+                    </a>
+                    <a href="<?= url('/profile') ?>" class="flex items-center justify-center gap-2 w-full py-3 rounded-2xl bg-[#F8FAFC] border border-slate-200 text-slate-700 font-bold text-sm">
+                        <span class="material-symbols-outlined text-[18px]">account_circle</span>
+                        <span>My Profile</span>
+                    </a>
                     <form method="post" action="<?= url('/auth/logout') ?>" class="block">
                         <?= csrf_field() ?>
-                        <button type="submit" class="w-full flex items-center justify-center gap-2 py-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-600 font-bold text-sm">Logout</button>
+                        <button type="submit" class="w-full flex items-center justify-center gap-2 py-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-600 font-bold text-sm">
+                            <span class="material-symbols-outlined text-[18px]">logout</span>
+                            <span>Logout</span>
+                        </button>
                     </form>
                 <?php else: ?>
                     <div class="grid grid-cols-2 gap-2.5">
