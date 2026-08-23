@@ -5,6 +5,10 @@ declare(strict_types=1);
 use App\Core\Database;
 use App\Core\Router;
 
+/* Align PHP date()/MySQL NOW() on Sri Lanka time (email logs, reminders, etc.)
+   Overrides php.ini's UTC default so logged times match local business hours. */
+date_default_timezone_set('Asia/Colombo');
+
 /* Polyfills for PHP < 8.0 compatibility */
 if (!function_exists('str_starts_with')) {
     function str_starts_with(string $haystack, string $needle): bool

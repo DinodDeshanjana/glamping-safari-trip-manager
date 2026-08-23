@@ -21,11 +21,19 @@ class EmailLog extends Model
 
     /**
      * Check whether an email of given type has already been successfully sent for this booking.
+     * The log row must not predate the booking itself - this guards against
+     * recycled booking IDs after demo-data resets truncating the bookings table.
      */
     public static function hasSent(int $bookingId, string $emailType): bool
     {
         $row = static::db()->fetch(
-            'SELECT COUNT(*) AS c FROM email_logs WHERE booking_id = ? AND email_type = ? AND status = "sent"',
+            'SELECT COUNT(*) AS c
+             FROM email_logs el
+             JOIN bookings b ON b.id = el.booking_id
+             WHERE el.booking_id = ?
+               AND el.email_type = ?
+               AND el.status = "sent"
+               AND el.created_at >= b.created_at',
             [$bookingId, $emailType]
         );
 
