@@ -20,8 +20,34 @@
             </a>
         </div>
 
+        <!-- Search Bar -->
+        <form method="get" action="<?= url('/admin/tents') ?>" class="mb-6 flex flex-col sm:flex-row gap-3">
+            <div class="relative flex-1">
+                <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-[20px] pointer-events-none">search</span>
+                <input type="text" name="q" value="<?= e($q ?? '') ?>" placeholder="Search by tent number, category or status..."
+                       class="w-full bg-white border border-[#E2E8F0] focus:border-[#C2410C] focus:ring-2 focus:ring-orange-100 rounded-2xl pl-11 pr-4 py-3 text-sm text-[#0F172A] outline-none transition-all shadow-sm">
+            </div>
+            <button type="submit" class="inline-flex items-center justify-center gap-1.5 bg-[#0F172A] hover:bg-[#C2410C] text-white font-bold text-xs px-6 py-3 rounded-2xl shadow-md transition-all">
+                <span class="material-symbols-outlined text-[16px]">search</span>
+                Search
+            </button>
+            <?php if (($q ?? '') !== ''): ?>
+                <a href="<?= url('/admin/tents') ?>" class="inline-flex items-center justify-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs px-5 py-3 rounded-2xl transition-colors">
+                    <span class="material-symbols-outlined text-[16px]">close</span>
+                    Clear
+                </a>
+            <?php endif; ?>
+        </form>
+
         <!-- Table Card -->
         <div data-reveal data-reveal-delay="100" class="bg-white rounded-3xl shadow-[0_12px_40px_rgba(40,55,120,0.05)] border border-[#E2E8F0] overflow-hidden hover:shadow-md transition-shadow">
+            <?php if ($items === []): ?>
+                <div class="py-14 text-center">
+                    <span class="material-symbols-outlined text-[40px] text-slate-300 block mb-2">search_off</span>
+                    <p class="text-sm font-bold text-slate-500">No tents found<?= ($q ?? '') !== '' ? ' for "' . e($q) . '"' : '' ?>.</p>
+                    <p class="text-xs text-slate-400 mt-1">Try a different search term or clear the filter.</p>
+                </div>
+            <?php else: ?>
             <div class="overflow-x-auto no-scrollbar">
                 <table class="w-full text-sm border-collapse min-w-[650px]">
                     <thead class="bg-[#F8FAFC] text-slate-400 text-[11px] font-bold uppercase tracking-wider border-b border-[#E2E8F0]">
@@ -63,6 +89,7 @@
                     </tbody>
                 </table>
             </div>
+            <?php endif; ?>
         </div>
 
     </div>

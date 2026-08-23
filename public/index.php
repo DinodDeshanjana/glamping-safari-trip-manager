@@ -192,6 +192,7 @@ $router->post('/admin/meal-plans/store', [MealPlanController::class, 'store'], [
 $router->get('/admin/meal-plans/{id}/edit', [MealPlanController::class, 'edit'], [[RoleMiddleware::class, 'requireAdmin']]);
 $router->post('/admin/meal-plans/{id}/update', [MealPlanController::class, 'update'], [[RoleMiddleware::class, 'requireAdmin']]);
 $router->post('/admin/meal-plans/{id}/delete', [MealPlanController::class, 'destroy'], [[RoleMiddleware::class, 'requireAdmin']]);
+$router->post('/admin/meal-plans/{id}/images/{imageId}/delete', [MealPlanController::class, 'destroyImage'], [[RoleMiddleware::class, 'requireAdmin']]);
 
 $router->get('/admin/seasonal-pricing', [SeasonalPricingController::class, 'index'], [[RoleMiddleware::class, 'requireAdmin']]);
 $router->get('/admin/seasonal-pricing/create', [SeasonalPricingController::class, 'create'], [[RoleMiddleware::class, 'requireAdmin']]);

@@ -153,90 +153,8 @@
 
 <div class="max-w-7xl mx-auto px-4 sm:px-6 md:px-8"><div class="premium-divider landing-divider" data-reveal></div></div>
 
-<!-- Packages Section - Premium -->
-<section id="packages" class="py-16 sm:py-20 md:py-28 px-4 sm:px-6 md:px-8 max-w-7xl mx-auto">
-    <div class="text-center mb-12 sm:mb-16" data-reveal>
-        <span class="premium-eyebrow text-xs text-stone-500 mb-3 block">Curated Escapes</span>
-        <h2 class="font-display text-3xl sm:text-4xl md:text-5xl font-extrabold text-stone-900 tracking-tight">
-            Choose Your Adventure
-        </h2>
-        <p class="text-stone-500 text-sm sm:text-[15px] mt-3 max-w-2xl mx-auto">Hand-crafted safari packages balancing wilderness thrill with boutique comfort.</p>
-    </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
-        <!-- Card 1 -->
-        <div data-reveal class="premium-card bg-[#F7F7F6] rounded-[28px] overflow-hidden border border-stone-200/70 shadow-sm flex flex-col justify-between group">
-            <div class="media-wrap is-loading aspect-[4/3] overflow-hidden relative">
-                <img alt="Yala Sunrise Safari" class="premium-card-img media-img w-full h-full object-cover" src="https://images.unsplash.com/photo-1516426122078-c23e76319801?auto=format&fit=crop&w=800&q=80" loading="lazy" decoding="async" />
-                <div class="absolute top-4 right-4 bg-white/90 backdrop-blur-md text-stone-900 font-bold px-3.5 py-1 rounded-full text-xs shadow-sm border border-white/60">
-                    Half Day
-                </div>
-            </div>
-            <div class="p-6 sm:p-7 flex flex-col flex-grow">
-                <h3 class="font-display text-xl font-bold text-stone-900 mb-2">Yala Sunrise Safari</h3>
-                <p class="text-stone-500 text-xs sm:text-sm leading-relaxed mb-6 line-clamp-2">Dawn patrol through Block 1 — best leopard odds with gourmet bush breakfast.</p>
-                <div class="flex items-center justify-between pt-4 border-t border-stone-200/80 mt-auto">
-                    <div>
-                        <span class="block text-[10px] uppercase font-bold tracking-wider text-stone-400 mb-0.5">Starting From</span>
-                        <span class="font-display text-lg font-bold text-stone-900">$150 <span class="text-xs text-stone-500 font-normal">/ person</span></span>
-                    </div>
-                    <a href="<?= url('/search') ?>" class="inline-flex items-center gap-1 text-xs font-bold bg-stone-900 text-white px-4 py-2 rounded-full hover:bg-[#F68A1E] transition-colors">
-                        View Package <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
-                    </a>
-                </div>
-            </div>
-        </div>
-
-        <!-- Card 2 -->
-        <div data-reveal data-reveal-delay="100" class="premium-card bg-[#F7F7F6] rounded-[28px] overflow-hidden border border-stone-200/70 shadow-sm flex flex-col justify-between group">
-            <div class="media-wrap is-loading aspect-[4/3] overflow-hidden relative">
-                <img alt="Wild Explorer" class="premium-card-img media-img w-full h-full object-cover" src="https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=800&q=80" loading="lazy" decoding="async" />
-                <div class="absolute top-4 right-4 bg-[#0F172A] text-white font-bold px-3.5 py-1 rounded-full text-xs shadow-sm">
-                    Full Day • Popular
-                </div>
-            </div>
-            <div class="p-6 sm:p-7 flex flex-col flex-grow">
-                <h3 class="font-display text-xl font-bold text-stone-900 mb-2">Wild Explorer</h3>
-                <p class="text-stone-500 text-xs sm:text-sm leading-relaxed mb-6 line-clamp-2">Full-day immersion with 4x4, naturalist, picnic lunch & sunset lagoon stop.</p>
-                <div class="flex items-center justify-between pt-4 border-t border-stone-200/80 mt-auto">
-                    <div>
-                        <span class="block text-[10px] uppercase font-bold tracking-wider text-stone-400 mb-0.5">Starting From</span>
-                        <span class="font-display text-lg font-bold text-stone-900">$280 <span class="text-xs text-stone-500 font-normal">/ person</span></span>
-                    </div>
-                    <a href="<?= url('/search') ?>" class="inline-flex items-center gap-1 text-xs font-bold bg-stone-900 text-white px-4 py-2 rounded-full hover:bg-[#F68A1E] transition-colors">
-                        View Package <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
-                    </a>
-                </div>
-            </div>
-        </div>
-
-        <!-- Card 3 -->
-        <div data-reveal data-reveal-delay="200" class="premium-card bg-[#F7F7F6] rounded-[28px] overflow-hidden border border-stone-200/70 shadow-sm flex flex-col justify-between group">
-            <div class="media-wrap is-loading aspect-[4/3] overflow-hidden relative">
-                <img alt="Luxury Safari Escape" class="premium-card-img media-img w-full h-full object-cover" src="https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=800&q=80" loading="lazy" decoding="async" />
-                <div class="absolute top-4 right-4 bg-[#F68A1E] text-white font-bold px-3.5 py-1 rounded-full text-xs shadow-sm">
-                    2 Nights • Retreat
-                </div>
-            </div>
-            <div class="p-6 sm:p-7 flex flex-col flex-grow">
-                <h3 class="font-display text-xl font-bold text-stone-900 mb-2">Luxury Safari Escape</h3>
-                <p class="text-stone-500 text-xs sm:text-sm leading-relaxed mb-6 line-clamp-2">Two-night glamping + daily safaris + spa & stargazing deck.</p>
-                <div class="flex items-center justify-between pt-4 border-t border-stone-200/80 mt-auto">
-                    <div>
-                        <span class="block text-[10px] uppercase font-bold tracking-wider text-stone-400 mb-0.5">Starting From</span>
-                        <span class="font-display text-lg font-bold text-stone-900">$850 <span class="text-xs text-stone-500 font-normal">/ person</span></span>
-                    </div>
-                    <a href="<?= url('/search') ?>" class="inline-flex items-center gap-1 text-xs font-bold bg-stone-900 text-white px-4 py-2 rounded-full hover:bg-[#F68A1E] transition-colors">
-                        View Package <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
-                    </a>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
 <!-- Glamping Suites Section - Premium -->
-<section id="glamping" class="py-16 sm:py-20 md:py-28 px-4 sm:px-6 md:px-8 max-w-7xl mx-auto border-t border-stone-200/60">
+<section id="glamping" class="py-16 sm:py-20 md:py-28 px-4 sm:px-6 md:px-8 max-w-7xl mx-auto">
     <div class="text-center mb-12 sm:mb-16" data-reveal>
         <span class="premium-eyebrow text-xs text-stone-500 mb-3 block">Sanctuary Living</span>
         <h2 class="font-display text-3xl sm:text-4xl md:text-5xl font-extrabold text-stone-900 tracking-tight">
@@ -384,6 +302,141 @@
 </section>
 
 <?php include __DIR__ . '/partials/tent_modal.php'; ?>
+<?php include __DIR__ . '/partials/safari_modal.php'; ?>
+
+<!-- Packages Section - Premium -->
+<section id="packages" class="py-16 sm:py-20 md:py-28 px-4 sm:px-6 md:px-8 max-w-7xl mx-auto border-t border-stone-200/60">
+    <div class="text-center mb-12 sm:mb-16" data-reveal>
+        <span class="premium-eyebrow text-xs text-stone-500 mb-3 block">Curated Escapes</span>
+        <h2 class="font-display text-3xl sm:text-4xl md:text-5xl font-extrabold text-stone-900 tracking-tight">
+            Choose Your Adventure
+        </h2>
+        <p class="text-stone-500 text-sm sm:text-[15px] mt-3 max-w-2xl mx-auto">Hand-crafted safari packages balancing wilderness thrill with boutique comfort.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
+        <?php if (!empty($safariPackages)): ?>
+            <?php
+            $pkgMeta = [
+                ['icon' => '🌅', 'grad' => 'from-amber-500 to-orange-600'],
+                ['icon' => '🌇', 'grad' => 'from-orange-500 to-rose-600'],
+                ['icon' => '🌄', 'grad' => 'from-sky-500 to-indigo-600'],
+            ];
+            foreach ($safariPackages as $i => $pkg):
+                $meta = $pkgMeta[$i % 3];
+                $allImgs = safari_package_images((int) $pkg['id']);
+                $img = $allImgs[0] ?? null;
+                $slotLabel = trim((string) ($pkg['slot_name'] ?? ''));
+                $durationText = !empty($pkg['duration']) ? (string) $pkg['duration'] : '';
+                $isExtra = $i >= 3;
+                $pkgPayload = [
+                    'id' => (int)$pkg['id'],
+                    'name' => $pkg['name'],
+                    'slot' => $slotLabel,
+                    'duration' => $durationText,
+                    'price' => lkr($pkg['base_price_per_person']),
+                    'priceRaw' => (float)$pkg['base_price_per_person'],
+                    'description' => $pkg['description'] ?? '',
+                    'images' => $allImgs !== [] ? $allImgs : ($img ? [$img] : []),
+                ];
+                ?>
+                <div data-reveal data-reveal-delay="<?= ($i % 3) * 100 ?>" data-pkg='<?= e(json_encode($pkgPayload, JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP|JSON_UNESCAPED_SLASHES)) ?>' class="pkg-card cursor-pointer premium-card bg-[#F7F7F6] rounded-[28px] overflow-hidden border border-stone-200/70 shadow-sm flex flex-col justify-between group hover:shadow-[0_18px_45px_rgba(15,23,42,0.08)] transition-all duration-300 <?= $isExtra ? 'pkg-extra-card hidden opacity-0 translate-y-4' : '' ?>">
+                    <div class="media-wrap is-loading aspect-[4/3] overflow-hidden relative tent-card-media">
+                        <?php if ($img): ?>
+                            <img alt="<?= e($pkg['name']) ?>" class="premium-card-img media-img w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-700" src="<?= e($img) ?>" loading="lazy" decoding="async" />
+                        <?php else: ?>
+                            <div class="w-full h-full bg-gradient-to-br <?= $meta['grad'] ?> flex items-center justify-center text-5xl"><?= $meta['icon'] ?></div>
+                        <?php endif; ?>
+                        <div class="absolute top-4 right-4 bg-white/90 backdrop-blur-md text-stone-900 font-bold px-3.5 py-1 rounded-full text-xs shadow-sm border border-white/60">
+                            <?= e($slotLabel !== '' ? $slotLabel : (!empty($durationText) ? $durationText : 'Safari')) ?>
+                        </div>
+                        <?php if (count($allImgs) > 1): ?>
+                        <div class="absolute bottom-3 right-3 bg-black/55 backdrop-blur-md text-white text-[11px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1">
+                            <span class="material-symbols-outlined text-[14px]">photo_library</span> <?= count($allImgs) ?>
+                        </div>
+                        <?php endif; ?>
+                    </div>
+                    <div class="p-6 sm:p-7 flex flex-col flex-grow">
+                        <h3 class="font-display text-xl font-bold text-stone-900 mb-2"><?= e($pkg['name']) ?></h3>
+                        <p class="text-stone-600 text-xs sm:text-sm line-clamp-2 leading-relaxed mb-3"><?= e($pkg['description'] ?? '') ?></p>
+                        <div class="flex items-center gap-1.5 flex-wrap mb-4">
+                            <?php if (!empty($durationText)): ?><span class="inline-flex items-center gap-1 bg-white border border-stone-200 text-stone-700 text-[10px] font-bold px-2.5 py-1 rounded-full"><span class="material-symbols-outlined text-[13px]">schedule</span> <?= e($durationText) ?></span><?php endif; ?>
+                            <?php if ($slotLabel !== ''): ?><span class="inline-flex items-center gap-1 bg-white border border-stone-200 text-stone-700 text-[10px] font-bold px-2.5 py-1 rounded-full"><span class="material-symbols-outlined text-[13px] text-[#F68A1E]">wb_twilight</span> <?= e($slotLabel) ?></span><?php endif; ?>
+                        </div>
+                        <div class="flex items-center justify-between pt-4 border-t border-stone-200/80 mt-auto">
+                            <div>
+                                <span class="block text-[10px] uppercase font-bold tracking-wider text-stone-400 mb-0.5">Per Person</span>
+                                <span class="font-display text-lg font-bold text-stone-900"><?= lkr($pkg['base_price_per_person']) ?></span>
+                            </div>
+                            <a href="<?= url('/search') ?>" class="inline-flex items-center gap-1 text-xs font-bold bg-[#F68A1E] text-white px-4 py-2 rounded-full hover:bg-[#E57B10] transition-colors shadow-sm">
+                                View Package <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <?php
+            endforeach;
+        else:
+            foreach ([
+                ['Yala Sunrise Safari', 'Half Day', 'Dawn patrol through Block 1 — best leopard odds with gourmet bush breakfast.', '$150'],
+                ['Wild Explorer', 'Full Day • Popular', 'Full-day immersion with 4x4, naturalist, picnic lunch & sunset lagoon stop.', '$280'],
+                ['Luxury Safari Escape', '2 Nights • Retreat', 'Two-night glamping + daily safaris + spa & stargazing deck.', '$850'],
+            ] as $i => [$name, $badge, $desc, $price]):
+                $imgs = [
+                    'https://images.unsplash.com/photo-1516426122078-c23e76319801?auto=format&fit=crop&w=800&q=80',
+                    'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=800&q=80',
+                    'https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=800&q=80',
+                ];
+                $pkgPayload = [
+                    'id' => 0,
+                    'name' => $name,
+                    'slot' => '',
+                    'duration' => '',
+                    'price' => $price,
+                    'priceRaw' => 0,
+                    'description' => $desc,
+                    'images' => [$imgs[$i]],
+                ];
+                ?>
+                <div data-reveal data-reveal-delay="<?= $i * 100 ?>" data-pkg='<?= e(json_encode($pkgPayload, JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP|JSON_UNESCAPED_SLASHES)) ?>' class="pkg-card cursor-pointer premium-card bg-[#F7F7F6] rounded-[28px] overflow-hidden border border-stone-200/70 shadow-sm flex flex-col justify-between group">
+                    <div class="media-wrap is-loading aspect-[4/3] overflow-hidden relative">
+                        <img alt="<?= e($name) ?>" class="premium-card-img media-img w-full h-full object-cover" src="<?= e($imgs[$i]) ?>" loading="lazy" decoding="async" />
+                        <div class="absolute top-4 right-4 bg-white/90 backdrop-blur-md text-stone-900 font-bold px-3.5 py-1 rounded-full text-xs shadow-sm border border-white/60">
+                            <?= e($badge) ?>
+                        </div>
+                    </div>
+                    <div class="p-6 sm:p-7 flex flex-col flex-grow">
+                        <h3 class="font-display text-xl font-bold text-stone-900 mb-2"><?= e($name) ?></h3>
+                        <p class="text-stone-500 text-xs sm:text-sm leading-relaxed mb-6 line-clamp-2"><?= e($desc) ?></p>
+                        <div class="flex items-center justify-between pt-4 border-t border-stone-200/80 mt-auto">
+                            <div>
+                                <span class="block text-[10px] uppercase font-bold tracking-wider text-stone-400 mb-0.5">Starting From</span>
+                                <span class="font-display text-lg font-bold text-stone-900"><?= e($price) ?> <span class="text-xs text-stone-500 font-normal">/ person</span></span>
+                            </div>
+                            <a href="<?= url('/search') ?>" class="inline-flex items-center gap-1 text-xs font-bold bg-stone-900 text-white px-4 py-2 rounded-full hover:bg-[#F68A1E] transition-colors">
+                                View Package <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <?php
+            endforeach;
+        endif;
+        ?>
+    </div>
+
+    <?php
+    $totalPkgCount = !empty($safariPackages) ? count($safariPackages) : 3;
+    if ($totalPkgCount > 3):
+    ?>
+    <div class="mt-10 sm:mt-14 text-center" data-reveal>
+        <button id="toggleAllPkgsBtn" type="button" class="inline-flex items-center gap-2.5 px-8 py-4 rounded-full bg-stone-900 hover:bg-[#F68A1E] text-white font-bold text-sm sm:text-base shadow-md hover:shadow-xl hover:shadow-orange-500/20 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 group cursor-pointer">
+            <span id="togglePkgsText">View All Adventures (<?= $totalPkgCount ?>)</span>
+            <span id="togglePkgsIcon" class="material-symbols-outlined text-[20px] transition-transform duration-300 group-hover:translate-y-0.5">expand_more</span>
+        </button>
+    </div>
+    <?php endif; ?>
+</section>
 
 <!-- Safari Expeditions Section - Premium -->
 <section id="safari" class="py-16 sm:py-20 md:py-28 px-4 sm:px-6 md:px-8 max-w-7xl mx-auto border-t border-stone-200/60">
@@ -676,6 +729,48 @@
             var glampingSec = document.getElementById('glamping');
             if (glampingSec) {
                 glampingSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+    });
+})();
+</script>
+
+<script>
+// Expand / Collapse Extra Adventure Packages
+(function(){
+    var btn = document.getElementById('toggleAllPkgsBtn');
+    if (!btn) return;
+    var textEl = document.getElementById('togglePkgsText');
+    var iconEl = document.getElementById('togglePkgsIcon');
+    var extraCards = Array.from(document.querySelectorAll('.pkg-extra-card'));
+    if (!extraCards.length) { btn.closest('[data-reveal]').style.display = 'none'; return; }
+    var isExpanded = false;
+    var totalCount = extraCards.length + 3;
+
+    btn.addEventListener('click', function(){
+        isExpanded = !isExpanded;
+        if (isExpanded) {
+            extraCards.forEach(function(card, idx){
+                card.classList.remove('hidden');
+                setTimeout(function(){
+                    card.classList.remove('opacity-0', 'translate-y-4');
+                }, idx * 60 + 20);
+            });
+            if (textEl) textEl.textContent = 'Show Less';
+            if (iconEl) iconEl.style.transform = 'rotate(180deg)';
+        } else {
+            extraCards.forEach(function(card){
+                card.classList.add('opacity-0', 'translate-y-4');
+                setTimeout(function(){
+                    card.classList.add('hidden');
+                }, 300);
+            });
+            if (textEl) textEl.textContent = 'View All Adventures (' + totalCount + ')';
+            if (iconEl) iconEl.style.transform = 'rotate(0deg)';
+
+            var pkgSec = document.getElementById('packages');
+            if (pkgSec) {
+                pkgSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }
         }
     });

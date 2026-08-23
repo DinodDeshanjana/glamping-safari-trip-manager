@@ -6,15 +6,19 @@ namespace App\Controllers\Admin;
 
 use App\Core\Controller;
 use App\Models\MealPlan;
+use App\Models\MealPlanImage;
 use App\Models\MealTime;
 
 class MealPlanController extends Controller
 {
     public function index(): void
     {
+        $q = trim((string) ($_GET['q'] ?? ''));
+
         $this->view('admin/meal_plans/index', [
             'pageTitle' => 'Meal Plans',
-            'items' => MealPlan::allWithMealTime('name ASC'),
+            'items' => MealPlan::allWithMealTime('name ASC', $q !== '' ? $q : null),
+            'q' => $q,
         ]);
     }
 
@@ -24,6 +28,7 @@ class MealPlanController extends Controller
             'pageTitle' => 'New Meal Plan',
             'item' => null,
             'mealTimes' => MealTime::allWithRange(),
+            'images' => [],
         ]);
     }
 
@@ -37,7 +42,8 @@ class MealPlanController extends Controller
             $this->redirect('/admin/meal-plans/create');
         }
 
-        MealPlan::create($data);
+        $id = MealPlan::create($data);
+        $this->handleUploads((int) $id, $_FILES['images'] ?? []);
         set_flash('success', 'Meal plan created.');
         $this->redirect('/admin/meal-plans');
     }
@@ -55,6 +61,7 @@ class MealPlanController extends Controller
             'pageTitle' => 'Edit ' . $item['name'],
             'item' => $item,
             'mealTimes' => MealTime::allWithRange(),
+            'images' => MealPlanImage::forPlan($id),
         ]);
     }
 
@@ -74,21 +81,156 @@ class MealPlanController extends Controller
         }
 
         MealPlan::update($id, $data);
+        $this->handleUploads($id, $_FILES['images'] ?? []);
         set_flash('success', 'Meal plan updated.');
-        $this->redirect('/admin/meal-plans');
+        $this->redirect('/admin/meal-plans/' . $id . '/edit');
     }
 
     public function destroy(int $id): void
     {
         $this->requireCsrf();
 
+        $images = MealPlanImage::forPlan($id);
+
         try {
             MealPlan::delete($id);
             set_flash('success', 'Meal plan deleted.');
         } catch (\PDOException $e) {
             set_flash('error', 'Cannot delete: this meal plan is referenced by bookings or other data.');
+            $this->redirect('/admin/meal-plans');
         }
+
+        foreach ($images as $image) {
+            $file = $this->localPath($image['image_path']);
+            if ($file !== null && is_file($file)) {
+                @unlink($file);
+            }
+        }
+
         $this->redirect('/admin/meal-plans');
+    }
+
+    public function destroyImage(int $planId, int $imageId): void
+    {
+        $this->requireCsrf();
+
+        $image = MealPlanImage::find($imageId);
+
+        if (!$image || (int) $image['meal_plan_id'] !== $planId) {
+            set_flash('error', 'Image not found for this meal plan.');
+            $this->redirect('/admin/meal-plans/' . $planId . '/edit');
+        }
+
+        $file = $this->localPath($image['image_path']);
+        if ($file !== null && is_file($file)) {
+            @unlink($file);
+        }
+
+        MealPlanImage::delete($imageId);
+        set_flash('success', 'Image removed.');
+        $this->redirect('/admin/meal-plans/' . $planId . '/edit');
+    }
+
+    private function handleUploads(int $planId, array $files): void
+    {
+        if (($files['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
+            return;
+        }
+
+        $uploaded = 0;
+
+        if (is_array($files['name'])) {
+            $count = count($files['name']);
+            for ($i = 0; $i < $count; $i++) {
+                if ($this->storeOne($planId, [
+                    'name' => $files['name'][$i],
+                    'tmp_name' => $files['tmp_name'][$i],
+                    'size' => $files['size'][$i],
+                    'error' => $files['error'][$i],
+                ])) {
+                    $uploaded++;
+                }
+            }
+        } elseif ($this->storeOne($planId, $files)) {
+            $uploaded++;
+        }
+
+        if ($uploaded > 0) {
+            set_flash('success', $uploaded . ' image' . ($uploaded > 1 ? 's' : '') . ' uploaded.');
+        }
+    }
+
+    private function storeOne(int $planId, array $file): bool
+    {
+        $error = (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE);
+
+        if ($error === UPLOAD_ERR_NO_FILE) {
+            return false;
+        }
+
+        if ($error === UPLOAD_ERR_INI_SIZE || $error === UPLOAD_ERR_FORM_SIZE) {
+            set_flash('error', 'Image "' . e((string) ($file['name'] ?? '')) . '" is too large (PHP upload limit).');
+            return false;
+        }
+
+        if ($error !== UPLOAD_ERR_OK) {
+            set_flash('error', 'Upload failed for "' . e((string) ($file['name'] ?? '')) . '". Please try again.');
+            return false;
+        }
+
+        if ((int) ($file['size'] ?? 0) > 4 * 1024 * 1024) {
+            set_flash('error', 'Image "' . e((string) ($file['name'] ?? '')) . '" must be smaller than 4MB.');
+            return false;
+        }
+
+        $finfo = new \finfo(FILEINFO_MIME_TYPE);
+        $mime = (string) $finfo->file((string) $file['tmp_name']);
+        $allowed = [
+            'image/jpeg' => 'jpg',
+            'image/png' => 'png',
+            'image/webp' => 'webp',
+            'image/avif' => 'avif',
+        ];
+
+        if (!isset($allowed[$mime])) {
+            set_flash('error', 'Image "' . e((string) ($file['name'] ?? '')) . '" must be JPG, PNG, WEBP or AVIF.');
+            return false;
+        }
+
+        $dir = APP_ROOT . '/public/assets/images/meal_plan_uploads/' . $planId;
+
+        if (!is_dir($dir)) {
+            mkdir($dir, 0755, true);
+        }
+
+        $filename = $planId . '_' . bin2hex(random_bytes(8)) . '.' . $allowed[$mime];
+
+        if (!move_uploaded_file((string) $file['tmp_name'], $dir . '/' . $filename)) {
+            set_flash('error', 'Could not store the uploaded image. Please try again.');
+            return false;
+        }
+
+        $nextOrder = MealPlanImage::db()->fetch(
+            'SELECT COALESCE(MAX(`sort_order`) + 1, 0) AS n FROM `meal_plan_images` WHERE `meal_plan_id` = ?',
+            [$planId]
+        );
+
+        MealPlanImage::create([
+            'meal_plan_id' => $planId,
+            'image_path' => '/assets/images/meal_plan_uploads/' . $planId . '/' . $filename,
+            'sort_order' => (int) ($nextOrder['n'] ?? 0),
+        ]);
+
+        return true;
+    }
+
+    private function localPath(string $imagePath): ?string
+    {
+        if (!str_starts_with($imagePath, '/assets/images/meal_plan_uploads/')) {
+            return null;
+        }
+
+        return APP_ROOT . '/public' . $imagePath;
     }
 
     private function sanitize(array $input): array

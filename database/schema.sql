@@ -259,6 +259,18 @@ ALTER TABLE `meal_plans`
     ADD CONSTRAINT `fk_meal_plans_time`
         FOREIGN KEY (`meal_time_id`) REFERENCES `meal_times` (`id`) ON DELETE SET NULL;
 
+-- 14b. meal_plan_images (gallery images per meal plan)
+DROP TABLE IF EXISTS `meal_plan_images`;
+CREATE TABLE `meal_plan_images` (
+    `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `meal_plan_id` INT UNSIGNED NOT NULL,
+    `image_path` VARCHAR(255) NOT NULL,
+    `sort_order` INT NOT NULL DEFAULT 0,
+    PRIMARY KEY (`id`),
+    KEY `idx_mpi_plan` (`meal_plan_id`),
+    CONSTRAINT `fk_mpi_plan` FOREIGN KEY (`meal_plan_id`) REFERENCES `meal_plans` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- ---------------------------------------------------------------------
 -- 15. booking_meals (per-booking meal plan line items)
 -- ---------------------------------------------------------------------

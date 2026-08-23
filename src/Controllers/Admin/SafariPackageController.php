@@ -13,9 +13,12 @@ class SafariPackageController extends Controller
 {
     public function index(): void
     {
+        $q = trim((string) ($_GET['q'] ?? ''));
+
         $this->view('admin/safari_packages/index', [
             'pageTitle' => 'Safari Packages',
-            'items' => SafariPackage::allWithSlot('name ASC'),
+            'items' => SafariPackage::allWithSlot('name ASC', $q !== '' ? $q : null),
+            'q' => $q,
         ]);
     }
 

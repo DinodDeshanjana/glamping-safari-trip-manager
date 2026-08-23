@@ -89,7 +89,7 @@ class Booking extends Model
         }
     }
 
-    public static function allWithDetails(string $statusFilter = null): array
+    public static function allWithDetails($statusFilter = null): array
     {
         $sql = 'SELECT b.*, u.full_name, u.email,
                        t.tent_number, tt.name AS tent_type_name
@@ -99,7 +99,11 @@ class Booking extends Model
                 JOIN tent_types tt ON tt.id = t.tent_type_id';
 
         $params = [];
-        if ($statusFilter !== null && $statusFilter !== '') {
+        if (is_array($statusFilter) && $statusFilter !== []) {
+            $placeholders = implode(', ', array_fill(0, count($statusFilter), '?'));
+            $sql .= ' WHERE b.status IN (' . $placeholders . ')';
+            $params = array_values($statusFilter);
+        } elseif (is_string($statusFilter) && $statusFilter !== '') {
             $sql .= ' WHERE b.status = ?';
             $params[] = $statusFilter;
         }

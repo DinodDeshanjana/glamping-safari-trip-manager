@@ -12,16 +12,25 @@ class TentController extends Controller
 {
     public function index(): void
     {
-        $tents = Tent::db()->fetchAll(
-            'SELECT t.*, tt.name AS type_name, tt.capacity
+        $q = trim((string) ($_GET['q'] ?? ''));
+
+        $sql = 'SELECT t.*, tt.name AS type_name, tt.capacity
              FROM tents t
-             JOIN tent_types tt ON tt.id = t.tent_type_id
-             ORDER BY t.tent_number ASC'
-        );
+             JOIN tent_types tt ON tt.id = t.tent_type_id';
+        $params = [];
+
+        if ($q !== '') {
+            $sql .= ' WHERE t.tent_number LIKE ? OR tt.name LIKE ? OR t.status LIKE ?';
+            $like = '%' . $q . '%';
+            $params = [$like, $like, $like];
+        }
+
+        $sql .= ' ORDER BY t.tent_number ASC';
 
         $this->view('admin/tents/index', [
             'pageTitle' => 'Tents',
-            'items' => $tents,
+            'items' => Tent::db()->fetchAll($sql, $params),
+            'q' => $q,
         ]);
     }
 

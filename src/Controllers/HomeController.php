@@ -18,7 +18,7 @@ class HomeController extends Controller
             'today' => date('Y-m-d'),
             'isHome' => true,
             'tentTypes' => TentType::all('id ASC'),
-            'safariPackages' => SafariPackage::all('id ASC'),
+            'safariPackages' => SafariPackage::allWithSlot('id ASC'),
         ]);
     }
 

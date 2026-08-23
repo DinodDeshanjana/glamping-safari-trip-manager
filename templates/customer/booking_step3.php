@@ -51,9 +51,14 @@ $plans = $mealPlans ?? $plans ?? [];
                 <?php foreach ($meals as $m): ?>
                     <div class="bg-white rounded-2xl border border-emerald-200 p-4 shadow-sm flex items-center justify-between gap-3">
                         <div class="flex items-center gap-3">
-                            <span class="w-10 h-10 rounded-xl bg-[#FFF7ED] text-[#F68A1E] flex items-center justify-center text-xl shrink-0">
-                                🍛
-                            </span>
+                            <?php $mealThumb = meal_plan_image((int) ($m['meal_plan_id'] ?? 0)); ?>
+                            <?php if ($mealThumb): ?>
+                                <img src="<?= e($mealThumb) ?>" alt="<?= e($m['plan_name']) ?>" class="w-10 h-10 rounded-xl object-cover shrink-0 border border-emerald-200 shadow-sm">
+                            <?php else: ?>
+                                <span class="w-10 h-10 rounded-xl bg-[#FFF7ED] text-[#F68A1E] flex items-center justify-center text-xl shrink-0">
+                                    🍛
+                                </span>
+                            <?php endif; ?>
                             <div>
                                 <h3 class="text-sm font-extrabold text-[#0F172A] flex items-center gap-2">
                                     <span><?= e($m['plan_name']) ?></span>
@@ -98,13 +103,21 @@ $plans = $mealPlans ?? $plans ?? [];
             <input type="hidden" name="action" value="add_meal">
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-                <?php foreach ($plans as $plan): ?>
-                    <?php
+                <?php
+                $mealMeta = [
+                    ['icon' => '🥘', 'grad' => 'from-emerald-500 to-teal-600'],
+                    ['icon' => '🔥', 'grad' => 'from-orange-500 to-rose-600'],
+                    ['icon' => '🍛', 'grad' => 'from-amber-500 to-orange-600'],
+                ];
+                foreach ($plans as $i => $plan):
+                    $meta = $mealMeta[$i % count($mealMeta)];
                     $isRecurring = ($plan['plan_type'] ?? 'recurring') === 'recurring';
                     $mtLabel = $plan['meal_name'] ?? '';
                     $planPrice = (float) ($plan['base_price_per_person'] ?? $plan['price_per_person'] ?? 0);
+                    $imgs = meal_plan_images((int) $plan['id']);
+                    $heroImg = $imgs[0] ?? null;
                     ?>
-                    <label class="meal-plan-card group relative flex flex-col justify-between p-6 rounded-[24px] border-2 border-stone-200/80 bg-white hover:border-[#FED7AA] transition-all duration-300 cursor-pointer overflow-hidden shadow-sm hover:shadow-lg">
+                    <label class="meal-plan-card group relative flex flex-col rounded-[24px] border-2 border-stone-200/80 bg-white hover:border-[#FED7AA] transition-all duration-300 cursor-pointer overflow-hidden shadow-sm hover:shadow-lg">
                         <input type="radio" name="meal_plan_id" value="<?= (int) $plan['id'] ?>"
                                class="meal-radio hidden"
                                data-name="<?= e($plan['name']) ?>"
@@ -113,32 +126,40 @@ $plans = $mealPlans ?? $plans ?? [];
                                data-type="<?= e($plan['plan_type'] ?? 'recurring') ?>"
                                data-meal-name="<?= e($mtLabel) ?>">
 
-                        <div>
-                            <div class="flex items-start justify-between gap-3 mb-3">
-                                <span class="w-10 h-10 rounded-2xl bg-[#FFF7ED] text-[#F68A1E] flex items-center justify-center text-xl shrink-0">
-                                    <?= $isRecurring ? '🥘' : '🔥' ?>
-                                </span>
-                                <span class="meal-check w-7 h-7 rounded-full bg-stone-100 flex items-center justify-center text-stone-300 transition-colors">
-                                    <span class="material-symbols-outlined text-[18px]">check_circle</span>
-                                </span>
-                            </div>
+                        <!-- Image / Icon Header -->
+                        <div class="relative aspect-[16/10] overflow-hidden bg-stone-900">
+                            <?php if ($heroImg): ?>
+                                <img src="<?= e($heroImg) ?>" alt="<?= e($plan['name']) ?>" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                            <?php else: ?>
+                                <div class="w-full h-full bg-gradient-to-br <?= $meta['grad'] ?> flex items-center justify-center text-4xl">
+                                    <?= $meta['icon'] ?>
+                                </div>
+                            <?php endif; ?>
+                            <div class="absolute inset-0 bg-gradient-to-t from-stone-900/80 via-transparent to-transparent"></div>
 
-                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider mb-2 <?= $isRecurring ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-orange-50 text-orange-700 border border-orange-200' ?>">
-                                <?= $isRecurring ? 'Recurring Daily' : 'Single Event' ?>
+                            <span class="absolute top-3.5 right-3.5 meal-check w-7 h-7 rounded-full bg-white/90 backdrop-blur border border-white/60 flex items-center justify-center text-stone-300 shadow-sm transition-colors">
+                                <span class="material-symbols-outlined text-[18px]">check_circle</span>
                             </span>
 
-                            <h3 class="font-bold text-base text-[#0F172A] leading-tight mb-2"><?= e($plan['name']) ?></h3>
-                            <p class="text-xs text-stone-600 line-clamp-3 leading-relaxed mb-4"><?= e($plan['description'] ?? '') ?></p>
+                            <div class="absolute bottom-3 left-4 right-4 text-white">
+                                <span class="inline-block text-[10px] font-extrabold uppercase tracking-widest text-[#F6DE95]"><?= $isRecurring ? 'Recurring Daily' : 'Single Event' ?></span>
+                                <h3 class="font-bold text-base leading-tight mt-0.5"><?= e($plan['name']) ?></h3>
+                            </div>
                         </div>
 
-                        <div class="pt-4 border-t border-stone-100 flex items-end justify-between">
-                            <div>
-                                <span class="text-[10px] uppercase font-bold text-stone-400 block">Rate / Guest</span>
-                                <span class="text-lg font-black text-[#0F172A] font-display"><?= lkr($planPrice) ?></span>
+                        <!-- Content -->
+                        <div class="p-5 flex-1 flex flex-col justify-between">
+                            <p class="text-xs text-stone-600 line-clamp-2 leading-relaxed mb-2"><?= e($plan['description'] ?? '') ?></p>
+
+                            <div class="pt-3 border-t border-stone-100 flex items-end justify-between">
+                                <div>
+                                    <span class="text-[10px] uppercase font-bold text-stone-400 block">Rate / Guest</span>
+                                    <span class="text-lg font-black text-[#0F172A] font-display"><?= lkr($planPrice) ?></span>
+                                </div>
+                                <span class="text-xs font-bold text-[#F68A1E] group-hover:translate-x-0.5 transition-transform flex items-center gap-0.5">
+                                    Select &rarr;
+                                </span>
                             </div>
-                            <span class="text-xs font-bold text-[#F68A1E] group-hover:translate-x-0.5 transition-transform flex items-center gap-0.5">
-                                Select &rarr;
-                            </span>
                         </div>
                     </label>
                 <?php endforeach; ?>

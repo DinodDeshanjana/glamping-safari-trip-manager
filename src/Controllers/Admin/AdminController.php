@@ -134,12 +134,21 @@ class AdminController extends Controller
     public function bookings(): void
     {
         $status = trim((string) ($_GET['status'] ?? ''));
-        $status = in_array($status, self::BOOKING_STATUSES, true) ? $status : null;
+
+        // "checkout" is a group filter: a checked-out booking that has been fully
+        // settled is stored as "completed", so it must be included too.
+        if ($status === 'checkout') {
+            $filter = ['checked_out', 'completed'];
+        } elseif (in_array($status, self::BOOKING_STATUSES, true)) {
+            $filter = $status;
+        } else {
+            $filter = null;
+        }
 
         $this->view('admin/bookings', [
             'pageTitle' => 'All Bookings',
-            'bookings' => Booking::allWithDetails($status),
-            'currentStatus' => $status ?? '',
+            'bookings' => Booking::allWithDetails($filter),
+            'currentStatus' => $status,
         ]);
     }
 

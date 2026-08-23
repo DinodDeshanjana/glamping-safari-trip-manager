@@ -411,6 +411,53 @@ function safari_package_images(int $packageId): array
 }
 
 /* ---------------------------------------------------------------------
+ | Meal plan gallery images
+ | --------------------------------------------------------------------- */
+
+/**
+ * URL of the main gallery image for a meal plan, or null when none is set.
+ */
+function meal_plan_image(int $planId): ?string
+{
+    $url = \App\Models\MealPlanImage::firstUrl($planId);
+    if ($url === null || $url === '') {
+        return null;
+    }
+    $publicDir = dirname(__DIR__, 2) . '/public';
+    $rel = ltrim($url, '/\\');
+    if (strpos($url, 'http') !== 0 && !file_exists($publicDir . '/' . $rel)) {
+        return null;
+    }
+
+    return url($url);
+}
+
+/**
+ * All gallery image URLs for a meal plan.
+ *
+ * @return array<int, string>
+ */
+function meal_plan_images(int $planId): array
+{
+    $images = \App\Models\MealPlanImage::forPlan($planId);
+    $validUrls = [];
+    $publicDir = dirname(__DIR__, 2) . '/public';
+
+    foreach ($images as $img) {
+        $path = (string) ($img['image_path'] ?? '');
+        if ($path === '') {
+            continue;
+        }
+        $rel = ltrim($path, '/\\');
+        if (strpos($path, 'http') === 0 || file_exists($publicDir . '/' . $rel)) {
+            $validUrls[] = url($path);
+        }
+    }
+
+    return $validUrls;
+}
+
+/* ---------------------------------------------------------------------
  | View helper
  | --------------------------------------------------------------------- */
 
