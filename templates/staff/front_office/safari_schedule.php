@@ -74,7 +74,6 @@ $statusColors = [
                                 <th class="px-3 py-3 text-left">Guests</th>
                                 <th class="px-3 py-3 text-left">Booking Ref</th>
                                 <th class="px-3 py-3 text-left">Lead Guest</th>
-                                <th class="px-3 py-3 text-left">Assigned Guide</th>
                                 <th class="px-3 py-3 text-left">Assigned Jeep</th>
                                 <th class="px-4 py-3 text-right">Status</th>
                             </tr>
@@ -94,16 +93,6 @@ $statusColors = [
                                         </a>
                                     </td>
                                     <td class="px-3 py-3.5 font-medium text-slate-700 text-xs"><?= e($s['guest_name']) ?></td>
-                                    <td class="px-3 py-3.5">
-                                        <?php if (!empty($s['guide_name'])): ?>
-                                            <span class="inline-flex items-center gap-1 font-bold text-[#0F172A] text-xs">
-                                                <span class="material-symbols-outlined text-[14px] text-[#F68A1E]">person</span>
-                                                <span><?= e($s['guide_name']) ?></span>
-                                            </span>
-                                        <?php else: ?>
-                                            <span class="text-amber-600 font-semibold italic text-xs">Unassigned</span>
-                                        <?php endif; ?>
-                                    </td>
                                     <td class="px-3 py-3.5">
                                         <?php if (!empty($s['vehicle_name'])): ?>
                                             <span class="inline-flex items-center gap-1 font-bold text-[#0F172A] text-xs">

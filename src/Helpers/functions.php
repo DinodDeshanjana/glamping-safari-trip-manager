@@ -479,8 +479,8 @@ function notification_url(array $notification): string
             return url('/staff/front_office/booking/' . $bookingId);
         case 'Finance Officer':
             return url('/staff/finance/booking/' . $bookingId);
-        case 'Safari Manager':
-            return url('/staff/safari_manager/assign/' . $bookingId);
+        case 'Operations Coordinator':
+            return url('/staff/operations_coordinator/assign/' . $bookingId);
         case 'System Administrator':
             return url('/admin/bookings');
         default:

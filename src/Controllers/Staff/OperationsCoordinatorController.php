@@ -6,18 +6,19 @@ namespace App\Controllers\Staff;
 
 use App\Core\Controller;
 use App\Models\Booking;
-use App\Models\Guide;
+use App\Models\BookingMeal;
 use App\Models\Safari;
 use App\Models\SafariPackage;
 use App\Models\Vehicle;
 use App\Services\NotificationService;
 use App\Services\ResourceAllocationService;
 
-class SafariManagerController extends Controller
+class OperationsCoordinatorController extends Controller
 {
     public function dashboard(): void
     {
         $today = date('Y-m-d');
+        $tomorrow = date('Y-m-d', strtotime('+1 day'));
         $dateParam = (string) ($_GET['date'] ?? 'today');
         $mode = 'today';
         $dateFrom = null;
@@ -27,6 +28,11 @@ class SafariManagerController extends Controller
         if ($dateParam === 'all') {
             $mode = 'all';
             $viewDate = null;
+        } elseif ($dateParam === 'tomorrow') {
+            $mode = 'tomorrow';
+            $dateFrom = $tomorrow;
+            $dateTo = $tomorrow;
+            $viewDate = $tomorrow;
         } elseif ($dateParam === 'upcoming') {
             $mode = 'upcoming';
             $dateFrom = $today;
@@ -36,6 +42,11 @@ class SafariManagerController extends Controller
             $dateFrom = $dateParam;
             $dateTo = $dateParam;
             $viewDate = $dateParam;
+        } else {
+            $mode = 'today';
+            $dateFrom = $today;
+            $dateTo = $today;
+            $viewDate = $today;
         }
 
         $safaris = Safari::pendingByDate('ASC', $dateFrom, $dateTo);
@@ -47,8 +58,23 @@ class SafariManagerController extends Controller
 
         $pending = 0;
         $assigned = 0;
+        $ready = 0;
+        $inProgress = 0;
+        $completed = 0;
+
         foreach ($safaris as $safari) {
-            if (($safari['assignment_status'] ?? '') === 'assigned') {
+            $status = (string) ($safari['status'] ?? '');
+            $assignStatus = (string) ($safari['assignment_status'] ?? '');
+
+            if ($status === 'ready') {
+                $ready++;
+            } elseif ($status === 'in_progress') {
+                $inProgress++;
+            } elseif ($status === 'completed') {
+                $completed++;
+            }
+
+            if ($assignStatus === 'assigned') {
                 $assigned++;
             } else {
                 $pending++;
@@ -56,14 +82,8 @@ class SafariManagerController extends Controller
         }
 
         $allocation = new ResourceAllocationService();
-        $busyGuides = [];
         $busyVehicles = [];
         foreach ($safaris as $safari) {
-            $busyGuides[(int) $safari['id']] = $allocation->getBusyGuideIds(
-                (string) $safari['safari_date'],
-                (int) $safari['time_slot_id'],
-                (int) $safari['id']
-            );
             $busyVehicles[(int) $safari['id']] = $allocation->getBusyVehicleIds(
                 (string) $safari['safari_date'],
                 (int) $safari['time_slot_id'],
@@ -71,11 +91,10 @@ class SafariManagerController extends Controller
             );
         }
 
-        $guides = Guide::all('name ASC');
         $vehicles = Vehicle::all('name ASC');
 
         $todayAssignments = Safari::db()->fetchAll(
-            "SELECT sa.guide_id, sa.vehicle_id
+            "SELECT sa.vehicle_id
              FROM safari_assignments sa
              JOIN safaris s ON s.id = sa.safari_id
              WHERE s.safari_date = ?
@@ -83,31 +102,192 @@ class SafariManagerController extends Controller
                AND sa.status = 'assigned'",
             [$today]
         );
-        $busyGuideIdsToday = array_unique(array_map('intval', array_column($todayAssignments, 'guide_id')));
         $busyVehicleIdsToday = array_unique(array_map('intval', array_column($todayAssignments, 'vehicle_id')));
 
-        $this->view('staff/safari_manager/dashboard', [
-            'pageTitle' => 'Safari Manager Dashboard',
+        /* Meal service bookings (existing booking_meals rows - no extra tables).
+           Same date scope as the safari dispatch: today / tomorrow / upcoming / all / picked date.
+           Recurring plans are expanded per night inside BookingMeal::serviceSchedule(). */
+        [$mealFrom, $mealTo] = match ($mode) {
+            'all' => [null, null],
+            'tomorrow' => [$tomorrow, $tomorrow],
+            'upcoming' => [$today, null],
+            'date' => [(string) $viewDate, (string) $viewDate],
+            default => [$today, $today],
+        };
+
+        $mealRows = BookingMeal::serviceSchedule(null, $mealFrom, $mealTo);
+
+        $mealsGrouped = [];
+        $mealServings = 0;
+        $mealGuests = 0;
+        $breakfastCount = 0;
+        $breakfastGuests = 0;
+        $lunchCount = 0;
+        $lunchGuests = 0;
+        $dinnerCount = 0;
+        $dinnerGuests = 0;
+
+        foreach ($mealRows as $row) {
+            $mealsGrouped[$row['meal_date']][] = $row;
+            $gCount = (int) ($row['guest_count'] ?? 1);
+            $mealServings++;
+            $mealGuests += $gCount;
+
+            $mealName = (string) ($row['meal_name'] ?? '');
+            if ($mealName === 'Breakfast') {
+                $breakfastCount++;
+                $breakfastGuests += $gCount;
+            } elseif ($mealName === 'Lunch') {
+                $lunchCount++;
+                $lunchGuests += $gCount;
+            } elseif ($mealName === 'Dinner') {
+                $dinnerCount++;
+                $dinnerGuests += $gCount;
+            }
+        }
+
+        $this->view('staff/operations_coordinator/dashboard', [
+            'pageTitle' => 'Operations Coordinator Dashboard',
             'grouped' => $grouped,
-            'guides' => $guides,
             'vehicles' => $vehicles,
-            'busyGuides' => $busyGuides,
             'busyVehicles' => $busyVehicles,
-            'busyGuideIdsToday' => $busyGuideIdsToday,
             'busyVehicleIdsToday' => $busyVehicleIdsToday,
             'stats' => [
                 'total' => count($safaris),
                 'pending' => $pending,
                 'assigned' => $assigned,
+                'ready' => $ready,
+                'inProgress' => $inProgress,
+                'completed' => $completed,
                 'unassigned' => count(Safari::unassigned()),
-                'guides' => count($guides),
                 'vehicles' => count($vehicles),
-                'guidesBusy' => count($busyGuideIdsToday),
                 'vehiclesBusy' => count($busyVehicleIdsToday),
+                'meals' => $mealServings,
+                'mealGuests' => $mealGuests,
+                'breakfastCount' => $breakfastCount,
+                'breakfastGuests' => $breakfastGuests,
+                'lunchCount' => $lunchCount,
+                'lunchGuests' => $lunchGuests,
+                'dinnerCount' => $dinnerCount,
+                'dinnerGuests' => $dinnerGuests,
+            ],
+            'mealsGrouped' => $mealsGrouped,
+            'mode' => $mode,
+            'viewDate' => $viewDate,
+            'today' => $today,
+            'tomorrow' => $tomorrow,
+        ]);
+    }
+
+    public function meals(): void
+    {
+        $today = date('Y-m-d');
+        $tomorrow = date('Y-m-d', strtotime('+1 day'));
+        $dateParam = (string) ($_GET['date'] ?? 'today');
+        $mode = 'today';
+        $viewDate = $today;
+
+        if ($dateParam === 'all') {
+            $mode = 'all';
+            $viewDate = null;
+            $mealFrom = null;
+            $mealTo = null;
+        } elseif ($dateParam === 'tomorrow') {
+            $mode = 'tomorrow';
+            $viewDate = $tomorrow;
+            $mealFrom = $tomorrow;
+            $mealTo = $tomorrow;
+        } elseif ($dateParam === 'upcoming') {
+            $mode = 'upcoming';
+            $viewDate = null;
+            $mealFrom = $today;
+            $mealTo = null;
+        } elseif (preg_match('/^\d{4}-\d{2}-\d{2}$/', $dateParam) && strtotime($dateParam) !== false) {
+            $mode = 'date';
+            $viewDate = $dateParam;
+            $mealFrom = $dateParam;
+            $mealTo = $dateParam;
+        } else {
+            $mode = 'today';
+            $viewDate = $today;
+            $mealFrom = $today;
+            $mealTo = $today;
+        }
+
+        $mealRows = BookingMeal::serviceSchedule(null, $mealFrom, $mealTo);
+
+        $mealsByBooking = [];
+        $mealsGrouped = [];
+        $mealServings = 0;
+        $mealGuests = 0;
+        $breakfastCount = 0;
+        $breakfastGuests = 0;
+        $lunchCount = 0;
+        $lunchGuests = 0;
+        $dinnerCount = 0;
+        $dinnerGuests = 0;
+
+        foreach ($mealRows as $row) {
+            $mealsGrouped[$row['meal_date']][] = $row;
+            $gCount = (int) ($row['guest_count'] ?? 1);
+            $mealServings++;
+            $mealGuests += $gCount;
+
+            $bId = (int) $row['booking_id'];
+            if (!isset($mealsByBooking[$bId])) {
+                $mealsByBooking[$bId] = [
+                    'booking_id' => $bId,
+                    'booking_reference' => $row['booking_reference'],
+                    'booking_status' => $row['booking_status'],
+                    'customer_name' => $row['customer_name'],
+                    'customer_email' => $row['customer_email'],
+                    'customer_phone' => $row['customer_phone'],
+                    'tent_number' => $row['tent_number'],
+                    'tent_type_name' => $row['tent_type_name'] ?? null,
+                    'check_in' => $row['check_in'] ?? null,
+                    'check_out' => $row['check_out'] ?? null,
+                    'plan_name' => $row['plan_name'],
+                    'plan_type' => $row['plan_type'],
+                    'meal_name' => $row['meal_name'],
+                    'guest_count' => $gCount,
+                    'total_servings' => 0,
+                    'schedule_days' => [],
+                ];
+            }
+            $mealsByBooking[$bId]['total_servings']++;
+            $mealsByBooking[$bId]['schedule_days'][$row['meal_date']][] = $row;
+
+            $mealName = (string) ($row['meal_name'] ?? '');
+            if ($mealName === 'Breakfast') {
+                $breakfastCount++;
+                $breakfastGuests += $gCount;
+            } elseif ($mealName === 'Lunch') {
+                $lunchCount++;
+                $lunchGuests += $gCount;
+            } elseif ($mealName === 'Dinner') {
+                $dinnerCount++;
+                $dinnerGuests += $gCount;
+            }
+        }
+
+        $this->view('staff/operations_coordinator/meals', [
+            'pageTitle' => 'Dining & Meal Service Schedule (MELS)',
+            'mealsByBooking' => $mealsByBooking,
+            'mealsGrouped' => $mealsGrouped,
+            'stats' => [
+                'meals' => $mealServings,
+                'mealGuests' => $mealGuests,
+                'breakfastCount' => $breakfastCount,
+                'breakfastGuests' => $breakfastGuests,
+                'lunchCount' => $lunchCount,
+                'lunchGuests' => $lunchGuests,
+                'dinnerCount' => $dinnerCount,
+                'dinnerGuests' => $dinnerGuests,
             ],
             'mode' => $mode,
             'viewDate' => $viewDate,
             'today' => $today,
+            'tomorrow' => $tomorrow,
         ]);
     }
 
@@ -117,20 +297,17 @@ class SafariManagerController extends Controller
 
         if (!$booking) {
             set_flash('error', 'Booking not found.');
-            $this->redirect('/staff/safari_manager');
+            $this->redirect('/staff/operations_coordinator');
         }
 
         $safaris = Safari::allForBooking($id);
 
+        /* Expanded meal servings for this booking (recurring plans per stay night) */
+        $meals = BookingMeal::serviceSchedule($id);
+
         $allocation = new ResourceAllocationService();
-        $busyGuides = [];
         $busyVehicles = [];
         foreach ($safaris as $safari) {
-            $busyGuides[(int) $safari['id']] = $allocation->getBusyGuideIds(
-                (string) $safari['safari_date'],
-                (int) $safari['time_slot_id'],
-                (int) $safari['id']
-            );
             $busyVehicles[(int) $safari['id']] = $allocation->getBusyVehicleIds(
                 (string) $safari['safari_date'],
                 (int) $safari['time_slot_id'],
@@ -138,13 +315,12 @@ class SafariManagerController extends Controller
             );
         }
 
-        $this->view('staff/safari_manager/assign_resources', [
-            'pageTitle' => 'Assign Resources - ' . $booking['booking_reference'],
+        $this->view('staff/operations_coordinator/assign_resources', [
+            'pageTitle' => 'Booking Operations - ' . $booking['booking_reference'],
             'booking' => $booking,
             'safaris' => $safaris,
-            'guides' => Guide::all('name ASC'),
+            'meals' => $meals,
             'vehicles' => Vehicle::all('name ASC'),
-            'busyGuides' => $busyGuides,
             'busyVehicles' => $busyVehicles,
         ]);
     }
@@ -154,10 +330,9 @@ class SafariManagerController extends Controller
         $this->requireCsrf();
 
         $safariId = (int) ($_POST['safari_id'] ?? 0);
-        $guideId = ($_POST['guide_id'] ?? '') === '' ? null : (int) $_POST['guide_id'];
         $vehicleId = ($_POST['vehicle_id'] ?? '') === '' ? null : (int) $_POST['vehicle_id'];
 
-        $result = (new ResourceAllocationService())->assignToSafari($safariId, $guideId, $vehicleId);
+        $result = (new ResourceAllocationService())->assignToSafari($safariId, $vehicleId);
 
         if ($result['ok']) {
             $safari = Safari::find($safariId);
@@ -167,7 +342,7 @@ class SafariManagerController extends Controller
                     NotificationService::notifyUser(
                         (int) $booking['user_id'],
                         'safari_assigned',
-                        'Your safari on ' . format_date($safari['safari_date']) . ' has been assigned a guide and vehicle.',
+                        'Your safari on ' . format_date($safari['safari_date']) . ' has been assigned a vehicle.',
                         (int) $booking['id']
                     );
                 }
@@ -176,7 +351,7 @@ class SafariManagerController extends Controller
 
         $result['ok'] ? set_flash('success', $result['message']) : set_flash('error', $result['message']);
 
-        $this->back('/staff/safari_manager');
+        $this->back('/staff/operations_coordinator');
     }
 
     public function assignBooking(): void
@@ -202,7 +377,7 @@ class SafariManagerController extends Controller
                 NotificationService::notifyUser(
                     (int) $booking['user_id'],
                     'safari_assigned',
-                    'Your safari(s) for booking ' . $booking['booking_reference'] . ' have been assigned a guide and vehicle.',
+                    'Your safari(s) for booking ' . $booking['booking_reference'] . ' have been assigned a vehicle.',
                     (int) $booking['id']
                 );
             }
@@ -213,7 +388,7 @@ class SafariManagerController extends Controller
             set_flash('error', 'No safaris found for this booking.');
         }
 
-        $this->back('/staff/safari_manager');
+        $this->back('/staff/operations_coordinator');
     }
 
     public function updateStatus(): void
@@ -233,7 +408,7 @@ class SafariManagerController extends Controller
 
         if (!$safari || !isset($allowed[$newStatus]) || !in_array($safari['status'], $allowed[$newStatus], true)) {
             set_flash('error', 'Invalid safari status transition.');
-            $this->back('/staff/safari_manager');
+            $this->back('/staff/operations_coordinator');
         }
 
         Safari::update($safariId, ['status' => $newStatus]);
@@ -251,101 +426,20 @@ class SafariManagerController extends Controller
         }
 
         set_flash('success', 'Safari marked as ' . str_replace('_', ' ', $newStatus) . '.');
-        $this->back('/staff/safari_manager');
-    }
-
-    public function guides(): void
-    {
-        $this->view('staff/safari_manager/guides/index', [
-            'pageTitle' => 'Guides - Safari Manager',
-            'items' => Guide::all('name ASC'),
-        ]);
-    }
-
-    public function createGuide(): void
-    {
-        $this->view('staff/safari_manager/guides/form', [
-            'pageTitle' => 'New Guide',
-            'item' => null,
-        ]);
-    }
-
-    public function storeGuide(): void
-    {
-        $this->requireCsrf();
-
-        $data = $this->sanitizeGuide($_POST);
-
-        if ($data['name'] === '') {
-            set_flash('error', 'Guide name is required.');
-            $this->redirect('/staff/safari_manager/guides/create');
-        }
-
-        Guide::create($data);
-        set_flash('success', 'Guide created.');
-        $this->redirect('/staff/safari_manager/guides');
-    }
-
-    public function editGuide(int $id): void
-    {
-        $item = Guide::find($id);
-
-        if (!$item) {
-            set_flash('error', 'Guide not found.');
-            $this->redirect('/staff/safari_manager/guides');
-        }
-
-        $this->view('staff/safari_manager/guides/form', [
-            'pageTitle' => 'Edit Guide ' . $item['name'],
-            'item' => $item,
-        ]);
-    }
-
-    public function updateGuide(int $id): void
-    {
-        $this->requireCsrf();
-
-        if (!Guide::find($id)) {
-            set_flash('error', 'Guide not found.');
-            $this->redirect('/staff/safari_manager/guides');
-        }
-
-        $data = $this->sanitizeGuide($_POST);
-
-        if ($data['name'] === '') {
-            set_flash('error', 'Guide name is required.');
-            $this->redirect('/staff/safari_manager/guides/' . $id . '/edit');
-        }
-
-        Guide::update($id, $data);
-        set_flash('success', 'Guide updated.');
-        $this->redirect('/staff/safari_manager/guides');
-    }
-
-    public function destroyGuide(int $id): void
-    {
-        $this->requireCsrf();
-
-        try {
-            Guide::delete($id);
-            set_flash('success', 'Guide deleted.');
-        } catch (\PDOException $e) {
-            set_flash('error', 'Cannot delete: this guide is assigned to one or more safaris.');
-        }
-        $this->redirect('/staff/safari_manager/guides');
+        $this->back('/staff/operations_coordinator');
     }
 
     public function vehicles(): void
     {
-        $this->view('staff/safari_manager/vehicles/index', [
-            'pageTitle' => 'Vehicles - Safari Manager',
+        $this->view('staff/operations_coordinator/vehicles/index', [
+            'pageTitle' => 'Vehicles - Operations Coordinator',
             'items' => Vehicle::all('name ASC'),
         ]);
     }
 
     public function createVehicle(): void
     {
-        $this->view('staff/safari_manager/vehicles/form', [
+        $this->view('staff/operations_coordinator/vehicles/form', [
             'pageTitle' => 'New Vehicle',
             'item' => null,
         ]);
@@ -359,16 +453,16 @@ class SafariManagerController extends Controller
 
         if ($data['name'] === '') {
             set_flash('error', 'Vehicle name is required.');
-            $this->redirect('/staff/safari_manager/vehicles/create');
+            $this->redirect('/staff/operations_coordinator/vehicles/create');
         }
         if ($data['capacity'] < 1) {
             set_flash('error', 'Vehicle capacity must be at least 1.');
-            $this->redirect('/staff/safari_manager/vehicles/create');
+            $this->redirect('/staff/operations_coordinator/vehicles/create');
         }
 
         Vehicle::create($data);
         set_flash('success', 'Vehicle created.');
-        $this->redirect('/staff/safari_manager/vehicles');
+        $this->redirect('/staff/operations_coordinator/vehicles');
     }
 
     public function editVehicle(int $id): void
@@ -377,10 +471,10 @@ class SafariManagerController extends Controller
 
         if (!$item) {
             set_flash('error', 'Vehicle not found.');
-            $this->redirect('/staff/safari_manager/vehicles');
+            $this->redirect('/staff/operations_coordinator/vehicles');
         }
 
-        $this->view('staff/safari_manager/vehicles/form', [
+        $this->view('staff/operations_coordinator/vehicles/form', [
             'pageTitle' => 'Edit Vehicle ' . $item['name'],
             'item' => $item,
         ]);
@@ -392,23 +486,23 @@ class SafariManagerController extends Controller
 
         if (!Vehicle::find($id)) {
             set_flash('error', 'Vehicle not found.');
-            $this->redirect('/staff/safari_manager/vehicles');
+            $this->redirect('/staff/operations_coordinator/vehicles');
         }
 
         $data = $this->sanitizeVehicle($_POST);
 
         if ($data['name'] === '') {
             set_flash('error', 'Vehicle name is required.');
-            $this->redirect('/staff/safari_manager/vehicles/' . $id . '/edit');
+            $this->redirect('/staff/operations_coordinator/vehicles/' . $id . '/edit');
         }
         if ($data['capacity'] < 1) {
             set_flash('error', 'Vehicle capacity must be at least 1.');
-            $this->redirect('/staff/safari_manager/vehicles/' . $id . '/edit');
+            $this->redirect('/staff/operations_coordinator/vehicles/' . $id . '/edit');
         }
 
         Vehicle::update($id, $data);
         set_flash('success', 'Vehicle updated.');
-        $this->redirect('/staff/safari_manager/vehicles');
+        $this->redirect('/staff/operations_coordinator/vehicles');
     }
 
     public function destroyVehicle(int $id): void
@@ -421,16 +515,7 @@ class SafariManagerController extends Controller
         } catch (\PDOException $e) {
             set_flash('error', 'Cannot delete: this vehicle is assigned to one or more safaris.');
         }
-        $this->redirect('/staff/safari_manager/vehicles');
-    }
-
-    private function sanitizeGuide(array $input): array
-    {
-        return [
-            'name' => trim((string) ($input['name'] ?? '')),
-            'skill' => trim((string) ($input['skill'] ?? '')),
-            'phone' => trim((string) ($input['phone'] ?? '')),
-        ];
+        $this->redirect('/staff/operations_coordinator/vehicles');
     }
 
     private function sanitizeVehicle(array $input): array

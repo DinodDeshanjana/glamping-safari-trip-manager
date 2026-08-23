@@ -18,8 +18,8 @@ switch ($role) {
         $backUrl = '/staff/front_office';
         $backLabel = 'Back to Front Office';
         break;
-    case 'Safari Manager':
-        $backUrl = '/staff/safari_manager';
+    case 'Operations Coordinator':
+        $backUrl = '/staff/operations_coordinator';
         $backLabel = 'Back to Safari Dispatch';
         break;
     case 'Finance Officer':

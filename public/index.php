@@ -24,7 +24,7 @@ use App\Controllers\HomeController;
 use App\Controllers\NotificationController;
 use App\Controllers\Staff\FinanceController;
 use App\Controllers\Staff\FrontOfficeController;
-use App\Controllers\Staff\SafariManagerController;
+use App\Controllers\Staff\OperationsCoordinatorController;
 use App\Middleware\AuthMiddleware;
 use App\Middleware\RoleMiddleware;
 
@@ -114,31 +114,26 @@ $router->get('/staff/front_office/arrivals', [FrontOfficeController::class, 'arr
 $router->get('/staff/front_office/departures', [FrontOfficeController::class, 'departures'], [[RoleMiddleware::class, 'requireRole', ['Front Office Officer']]]);
 $router->get('/staff/front_office/in-house', [FrontOfficeController::class, 'inHouse'], [[RoleMiddleware::class, 'requireRole', ['Front Office Officer']]]);
 $router->get('/staff/front_office/tent-status', [FrontOfficeController::class, 'tentStatus'], [[RoleMiddleware::class, 'requireRole', ['Front Office Officer']]]);
-$router->get('/staff/front_office/safari-schedule', [FrontOfficeController::class, 'safariSchedule'], [[RoleMiddleware::class, 'requireRole', ['Front Office Officer', 'Safari Manager']]]);
+$router->get('/staff/front_office/safari-schedule', [FrontOfficeController::class, 'safariSchedule'], [[RoleMiddleware::class, 'requireRole', ['Front Office Officer', 'Operations Coordinator']]]);
 $router->get('/staff/front_office/reports', [FrontOfficeController::class, 'reports'], [[RoleMiddleware::class, 'requireRole', ['Front Office Officer']]]);
 $router->get('/staff/front_office/search', [FrontOfficeController::class, 'search'], [[RoleMiddleware::class, 'requireRole', ['Front Office Officer']]]);
 $router->get('/staff/front_office/booking/{id}', [FrontOfficeController::class, 'viewBooking'], [[RoleMiddleware::class, 'requireRole', ['Front Office Officer']]]);
 
-/* Staff - Safari Manager */
-$router->get('/staff/safari_manager', [SafariManagerController::class, 'dashboard'], [[RoleMiddleware::class, 'requireRole', ['Safari Manager']]]);
-$router->get('/staff/safari_manager/assign/{id}', [SafariManagerController::class, 'showAssign'], [[RoleMiddleware::class, 'requireRole', ['Safari Manager']]]);
-$router->post('/staff/safari_manager/assign/safari', [SafariManagerController::class, 'assignSafari'], [[RoleMiddleware::class, 'requireRole', ['Safari Manager']]]);
-$router->post('/staff/safari_manager/assign/booking', [SafariManagerController::class, 'assignBooking'], [[RoleMiddleware::class, 'requireRole', ['Safari Manager']]]);
-$router->post('/staff/safari_manager/update-status', [SafariManagerController::class, 'updateStatus'], [[RoleMiddleware::class, 'requireRole', ['Safari Manager']]]);
+/* Staff - Operations Coordinator */
+$router->get('/staff/operations_coordinator', [OperationsCoordinatorController::class, 'dashboard'], [[RoleMiddleware::class, 'requireRole', ['Operations Coordinator']]]);
+$router->get('/staff/operations_coordinator/meals', [OperationsCoordinatorController::class, 'meals'], [[RoleMiddleware::class, 'requireRole', ['Operations Coordinator']]]);
+$router->get('/staff/operations_coordinator/assign/{id}', [OperationsCoordinatorController::class, 'showAssign'], [[RoleMiddleware::class, 'requireRole', ['Operations Coordinator']]]);
+$router->post('/staff/operations_coordinator/assign/safari', [OperationsCoordinatorController::class, 'assignSafari'], [[RoleMiddleware::class, 'requireRole', ['Operations Coordinator']]]);
+$router->post('/staff/operations_coordinator/assign/booking', [OperationsCoordinatorController::class, 'assignBooking'], [[RoleMiddleware::class, 'requireRole', ['Operations Coordinator']]]);
+$router->post('/staff/operations_coordinator/update-status', [OperationsCoordinatorController::class, 'updateStatus'], [[RoleMiddleware::class, 'requireRole', ['Operations Coordinator']]]);
 
-/* Staff - Safari Manager: guide & vehicle management */
-$router->get('/staff/safari_manager/guides', [SafariManagerController::class, 'guides'], [[RoleMiddleware::class, 'requireRole', ['Safari Manager']]]);
-$router->get('/staff/safari_manager/guides/create', [SafariManagerController::class, 'createGuide'], [[RoleMiddleware::class, 'requireRole', ['Safari Manager']]]);
-$router->post('/staff/safari_manager/guides/store', [SafariManagerController::class, 'storeGuide'], [[RoleMiddleware::class, 'requireRole', ['Safari Manager']]]);
-$router->get('/staff/safari_manager/guides/{id}/edit', [SafariManagerController::class, 'editGuide'], [[RoleMiddleware::class, 'requireRole', ['Safari Manager']]]);
-$router->post('/staff/safari_manager/guides/{id}/update', [SafariManagerController::class, 'updateGuide'], [[RoleMiddleware::class, 'requireRole', ['Safari Manager']]]);
-$router->post('/staff/safari_manager/guides/{id}/delete', [SafariManagerController::class, 'destroyGuide'], [[RoleMiddleware::class, 'requireRole', ['Safari Manager']]]);
-$router->get('/staff/safari_manager/vehicles', [SafariManagerController::class, 'vehicles'], [[RoleMiddleware::class, 'requireRole', ['Safari Manager']]]);
-$router->get('/staff/safari_manager/vehicles/create', [SafariManagerController::class, 'createVehicle'], [[RoleMiddleware::class, 'requireRole', ['Safari Manager']]]);
-$router->post('/staff/safari_manager/vehicles/store', [SafariManagerController::class, 'storeVehicle'], [[RoleMiddleware::class, 'requireRole', ['Safari Manager']]]);
-$router->get('/staff/safari_manager/vehicles/{id}/edit', [SafariManagerController::class, 'editVehicle'], [[RoleMiddleware::class, 'requireRole', ['Safari Manager']]]);
-$router->post('/staff/safari_manager/vehicles/{id}/update', [SafariManagerController::class, 'updateVehicle'], [[RoleMiddleware::class, 'requireRole', ['Safari Manager']]]);
-$router->post('/staff/safari_manager/vehicles/{id}/delete', [SafariManagerController::class, 'destroyVehicle'], [[RoleMiddleware::class, 'requireRole', ['Safari Manager']]]);
+/* Staff - Operations Coordinator: vehicle management */
+$router->get('/staff/operations_coordinator/vehicles', [OperationsCoordinatorController::class, 'vehicles'], [[RoleMiddleware::class, 'requireRole', ['Operations Coordinator']]]);
+$router->get('/staff/operations_coordinator/vehicles/create', [OperationsCoordinatorController::class, 'createVehicle'], [[RoleMiddleware::class, 'requireRole', ['Operations Coordinator']]]);
+$router->post('/staff/operations_coordinator/vehicles/store', [OperationsCoordinatorController::class, 'storeVehicle'], [[RoleMiddleware::class, 'requireRole', ['Operations Coordinator']]]);
+$router->get('/staff/operations_coordinator/vehicles/{id}/edit', [OperationsCoordinatorController::class, 'editVehicle'], [[RoleMiddleware::class, 'requireRole', ['Operations Coordinator']]]);
+$router->post('/staff/operations_coordinator/vehicles/{id}/update', [OperationsCoordinatorController::class, 'updateVehicle'], [[RoleMiddleware::class, 'requireRole', ['Operations Coordinator']]]);
+$router->post('/staff/operations_coordinator/vehicles/{id}/delete', [OperationsCoordinatorController::class, 'destroyVehicle'], [[RoleMiddleware::class, 'requireRole', ['Operations Coordinator']]]);
 
 /* Staff - Finance */
 $router->get('/staff/finance', [FinanceController::class, 'dashboard'], [[RoleMiddleware::class, 'requireRole', ['Finance Officer']]]);
@@ -186,13 +181,14 @@ $router->post('/admin/safari-packages/{id}/update', [SafariPackageController::cl
 $router->post('/admin/safari-packages/{id}/delete', [SafariPackageController::class, 'destroy'], [[RoleMiddleware::class, 'requireAdmin']]);
 $router->post('/admin/safari-packages/{id}/images/{imageId}/delete', [SafariPackageController::class, 'destroyImage'], [[RoleMiddleware::class, 'requireAdmin']]);
 
-$router->get('/admin/meal-plans', [MealPlanController::class, 'index'], [[RoleMiddleware::class, 'requireAdmin']]);
-$router->get('/admin/meal-plans/create', [MealPlanController::class, 'create'], [[RoleMiddleware::class, 'requireAdmin']]);
-$router->post('/admin/meal-plans/store', [MealPlanController::class, 'store'], [[RoleMiddleware::class, 'requireAdmin']]);
-$router->get('/admin/meal-plans/{id}/edit', [MealPlanController::class, 'edit'], [[RoleMiddleware::class, 'requireAdmin']]);
-$router->post('/admin/meal-plans/{id}/update', [MealPlanController::class, 'update'], [[RoleMiddleware::class, 'requireAdmin']]);
-$router->post('/admin/meal-plans/{id}/delete', [MealPlanController::class, 'destroy'], [[RoleMiddleware::class, 'requireAdmin']]);
-$router->post('/admin/meal-plans/{id}/images/{imageId}/delete', [MealPlanController::class, 'destroyImage'], [[RoleMiddleware::class, 'requireAdmin']]);
+/* Meal plans - managed by the Operations Coordinator (safari + meals role); admin always allowed */
+$router->get('/admin/meal-plans', [MealPlanController::class, 'index'], [[RoleMiddleware::class, 'requireRole', ['Operations Coordinator']]]);
+$router->get('/admin/meal-plans/create', [MealPlanController::class, 'create'], [[RoleMiddleware::class, 'requireRole', ['Operations Coordinator']]]);
+$router->post('/admin/meal-plans/store', [MealPlanController::class, 'store'], [[RoleMiddleware::class, 'requireRole', ['Operations Coordinator']]]);
+$router->get('/admin/meal-plans/{id}/edit', [MealPlanController::class, 'edit'], [[RoleMiddleware::class, 'requireRole', ['Operations Coordinator']]]);
+$router->post('/admin/meal-plans/{id}/update', [MealPlanController::class, 'update'], [[RoleMiddleware::class, 'requireRole', ['Operations Coordinator']]]);
+$router->post('/admin/meal-plans/{id}/delete', [MealPlanController::class, 'destroy'], [[RoleMiddleware::class, 'requireRole', ['Operations Coordinator']]]);
+$router->post('/admin/meal-plans/{id}/images/{imageId}/delete', [MealPlanController::class, 'destroyImage'], [[RoleMiddleware::class, 'requireRole', ['Operations Coordinator']]]);
 
 $router->get('/admin/seasonal-pricing', [SeasonalPricingController::class, 'index'], [[RoleMiddleware::class, 'requireAdmin']]);
 $router->get('/admin/seasonal-pricing/create', [SeasonalPricingController::class, 'create'], [[RoleMiddleware::class, 'requireAdmin']]);

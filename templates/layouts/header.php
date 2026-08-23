@@ -25,16 +25,17 @@ if ($basePath !== '' && str_starts_with($currentPath, $basePath)) {
 
 $isAdmin = $role === 'System Administrator';
 $isFrontOffice = $role === 'Front Office Officer';
-$isSafariManager = $role === 'Safari Manager';
+$isCoordinator = $role === 'Operations Coordinator';
 $isFinance = $role === 'Finance Officer';
-$isStaff = in_array($role, ['Front Office Officer', 'Safari Manager', 'Finance Officer'], true);
+$isStaff = in_array($role, ['Front Office Officer', 'Operations Coordinator', 'Finance Officer'], true);
 
 $isPublicGuestPage = $isHome || $currentPath === '/' || $currentPath === '' || $currentPath === '/search' || str_starts_with($currentPath, '/booking/step');
 
-$isAdminArea = $isAdmin && !$isPublicGuestPage;
-$isFrontOfficeArea = ($isFrontOffice || $isAdmin) && (str_starts_with($currentPath, '/staff/front_office') || ($isFrontOffice && !$isPublicGuestPage));
-$isSafariArea = ($isSafariManager || $isAdmin) && (str_starts_with($currentPath, '/staff/safari_manager') || ($isSafariManager && !$isPublicGuestPage));
-$isFinanceArea = ($isFinance || $isAdmin) && (str_starts_with($currentPath, '/staff/finance') || ($isFinance && !$isPublicGuestPage));
+$isFrontOfficeArea = ($isFrontOffice && !$isPublicGuestPage) || ($isAdmin && str_starts_with($currentPath, '/staff/front_office'));
+$isCoordinatorArea = ($isCoordinator && !$isPublicGuestPage) || ($isAdmin && str_starts_with($currentPath, '/staff/operations_coordinator'));
+$isSafariArea = $isCoordinatorArea;
+$isFinanceArea = ($isFinance && !$isPublicGuestPage) || ($isAdmin && str_starts_with($currentPath, '/staff/finance'));
+$isAdminArea = ($isAdmin && !$isPublicGuestPage && !str_starts_with($currentPath, '/staff/'));
 
 $adminActive = static function (string $prefix) use ($currentPath): bool {
     return $currentPath === $prefix || str_starts_with($currentPath, $prefix . '/');
@@ -946,7 +947,7 @@ $renderUserMenu = function ($roleLabel = null) use ($user, $role) {
             <div class="w-8 h-8 rounded-full bg-[#F68A1E] text-white font-black text-xs flex items-center justify-center shadow-xs ring-2 ring-[#FED7AA]">
                 <?= strtoupper(substr($user['full_name'] ?? 'U', 0, 2)) ?>
             </div>
-            <span class="text-[13px] font-bold text-slate-700 max-w-[130px] truncate hidden xl:inline"><?= e($user['full_name'] ?? 'Account') ?></span>
+            <span class="text-[13px] font-bold text-slate-700 max-w-[180px] truncate hidden xl:inline"><?= e($user['full_name'] ?? 'Account') ?></span>
             <span class="material-symbols-outlined text-[16px] text-slate-400">expand_more</span>
         </button>
         <div class="user-dropdown hidden absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-xl border border-[#E2E8F0] py-2 z-50 text-sm">
@@ -1244,42 +1245,101 @@ $isDashboard = $currentPath === '/admin' || $currentPath === '/admin/';
 </header>
 
 <?php elseif ($isSafariArea): ?>
-<!-- 3. Safari Operations Header -->
+<!-- 3. Operations Coordinator Header (safaris + meals) -->
 <header class="bg-white/90 backdrop-blur-xl border-b border-[#E2E8F0] shadow-sm top-0 z-50 sticky transition-all duration-300" id="main-nav">
     <div class="flex items-center justify-between w-full px-4 sm:px-6 lg:px-8 py-3 max-w-[1680px] mx-auto gap-4">
         <div class="flex items-center gap-2.5 shrink-0">
-            <a class="text-lg sm:text-xl font-black text-[#0F172A] tracking-tight font-display hover:opacity-90 flex items-center gap-2 whitespace-nowrap" href="<?= url('/staff/safari_manager') ?>">
+            <a class="text-lg sm:text-xl font-black text-[#0F172A] tracking-tight font-display hover:opacity-90 flex items-center gap-2 whitespace-nowrap" href="<?= url('/staff/operations_coordinator') ?>">
                 <span class="w-2.5 h-2.5 rounded-full bg-[#F68A1E]"></span>
                 <span>Yala Glamping</span>
             </a>
             <span class="px-2.5 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap">
-                Safari Ops
+                Ops Coordinator
             </span>
         </div>
 
-        <nav class="hidden md:flex items-center gap-2">
-            <a href="<?= url('/staff/safari_manager') ?>" class="flex items-center gap-1.5 px-4 py-2 rounded-full text-[15px] font-bold whitespace-nowrap <?= $staffActive('/staff/safari_manager') && $currentPath === '/staff/safari_manager' ? 'bg-[#F68A1E] text-white shadow-xs' : 'text-slate-600 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>"><span class="material-symbols-outlined text-[18px]">explore</span> Dispatch Center</a>
-            <a href="<?= url('/staff/safari_manager/guides') ?>" class="flex items-center gap-1.5 px-4 py-2 rounded-full text-[15px] font-bold whitespace-nowrap <?= $staffActive('/staff/safari_manager/guides') ? 'bg-[#F68A1E] text-white shadow-xs' : 'text-slate-600 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>"><span class="material-symbols-outlined text-[18px]">person_search</span> Guides Team</a>
-            <a href="<?= url('/staff/safari_manager/vehicles') ?>" class="flex items-center gap-1.5 px-4 py-2 rounded-full text-[15px] font-bold whitespace-nowrap <?= $staffActive('/staff/safari_manager/vehicles') ? 'bg-[#F68A1E] text-white shadow-xs' : 'text-slate-600 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>"><span class="material-symbols-outlined text-[18px]">directions_car</span> 4x4 Fleet</a>
-            <a href="<?= url('/staff/front_office/safari-schedule') ?>" class="flex items-center gap-1.5 px-4 py-2 rounded-full text-[15px] font-bold whitespace-nowrap <?= $staffActive('/staff/front_office/safari-schedule') ? 'bg-[#F68A1E] text-white shadow-xs' : 'text-slate-600 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>"><span class="material-symbols-outlined text-[18px]">calendar_month</span> Daily Schedule</a>
+        <nav class="hidden lg:flex items-center gap-1.5 xl:gap-2">
+            <!-- Main Section 1: Dispatch Center -->
+            <?php $isDispatchArea = (str_starts_with($currentPath, '/staff/operations_coordinator') && !str_starts_with($currentPath, '/staff/operations_coordinator/meals')) || str_starts_with($currentPath, '/staff/front_office/safari-schedule'); ?>
+            <div class="relative group">
+                <a href="<?= url('/staff/operations_coordinator') ?>"
+                   class="flex items-center gap-1.5 px-3.5 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-all <?= $isDispatchArea ? 'bg-[#F68A1E] text-white shadow-md shadow-orange-500/25' : 'text-[#64748B] hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
+                    <span class="material-symbols-outlined text-[18px]">explore</span>
+                    <span>Dispatch Center</span>
+                    <span class="material-symbols-outlined text-[16px] opacity-70 group-hover:rotate-180 transition-transform">expand_more</span>
+                </a>
+                <div class="hidden group-hover:block group-focus-within:block absolute left-0 mt-1.5 w-56 bg-white border border-[#E2E8F0] rounded-2xl shadow-2xl py-2 z-50 text-sm">
+                    <a href="<?= url('/staff/operations_coordinator') ?>" class="flex items-center gap-2.5 px-4 py-2.5 font-semibold <?= in_array($currentPath, ['/staff/operations_coordinator', '/staff/operations_coordinator/assign'], true) || str_starts_with($currentPath, '/staff/operations_coordinator/assign/') ? 'text-[#C2410C] font-bold bg-[#FFF7ED]' : 'text-slate-700 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
+                        <span class="material-symbols-outlined text-[18px]">dashboard</span>
+                        <span>Dispatch Dashboard</span>
+                    </a>
+                    <a href="<?= url('/staff/front_office/safari-schedule') ?>" class="flex items-center gap-2.5 px-4 py-2.5 font-semibold <?= str_starts_with($currentPath, '/staff/front_office/safari-schedule') ? 'text-[#C2410C] font-bold bg-[#FFF7ED]' : 'text-slate-700 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
+                        <span class="material-symbols-outlined text-[18px]">calendar_month</span>
+                        <span>Daily Schedule</span>
+                    </a>
+                    <a href="<?= url('/staff/operations_coordinator/vehicles') ?>" class="flex items-center gap-2.5 px-4 py-2.5 font-semibold <?= str_starts_with($currentPath, '/staff/operations_coordinator/vehicles') ? 'text-[#C2410C] font-bold bg-[#FFF7ED]' : 'text-slate-700 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
+                        <span class="material-symbols-outlined text-[18px]">directions_car</span>
+                        <span>4x4 Fleet</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Main Section 2: MELS -->
+            <?php $isMelsActive = str_starts_with($currentPath, '/staff/operations_coordinator/meals') || str_starts_with($currentPath, '/admin/meal-plans'); ?>
+            <div class="relative group">
+                <a href="<?= url('/staff/operations_coordinator/meals') ?>"
+                   class="flex items-center gap-1.5 px-3.5 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-all <?= $isMelsActive ? 'bg-[#F68A1E] text-white shadow-md shadow-orange-500/25' : 'text-[#64748B] hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
+                    <span class="material-symbols-outlined text-[18px]">restaurant</span>
+                    <span>MELS</span>
+                    <span class="material-symbols-outlined text-[16px] opacity-70 group-hover:rotate-180 transition-transform">expand_more</span>
+                </a>
+                <div class="hidden group-hover:block group-focus-within:block absolute left-0 mt-1.5 w-56 bg-white border border-[#E2E8F0] rounded-2xl shadow-2xl py-2 z-50 text-sm">
+                    <a href="<?= url('/staff/operations_coordinator/meals') ?>" class="flex items-center gap-2.5 px-4 py-2.5 font-semibold <?= str_starts_with($currentPath, '/staff/operations_coordinator/meals') ? 'text-[#C2410C] font-bold bg-[#FFF7ED]' : 'text-slate-700 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
+                        <span class="material-symbols-outlined text-[18px]">restaurant</span>
+                        <span>Dining Bookings</span>
+                    </a>
+                    <a href="<?= url('/admin/meal-plans') ?>" class="flex items-center gap-2.5 px-4 py-2.5 font-semibold <?= str_starts_with($currentPath, '/admin/meal-plans') ? 'text-[#C2410C] font-bold bg-[#FFF7ED]' : 'text-slate-700 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
+                        <span class="material-symbols-outlined text-[18px]">menu_book</span>
+                        <span>Meal Plans</span>
+                    </a>
+                </div>
+            </div>
         </nav>
 
         <div class="flex items-center gap-3 shrink-0">
             <?= $renderNotificationBell() ?>
-            <?= $renderUserMenu('Safari Manager') ?>
-            <button type="button" data-mobile-toggle="safari" aria-label="Open menu" aria-expanded="false" class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 hover:bg-[#F68A1E] hover:text-white hover:border-[#F68A1E] transition-colors shrink-0">
+            <?= $renderUserMenu('Operations Coordinator') ?>
+            <button type="button" data-mobile-toggle="safari" aria-label="Open menu" aria-expanded="false" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 hover:bg-[#F68A1E] hover:text-white hover:border-[#F68A1E] transition-colors shrink-0">
                 <span class="material-symbols-outlined text-[22px] menu-icon">menu</span>
                 <span class="material-symbols-outlined text-[22px] close-icon hidden">close</span>
             </button>
         </div>
     </div>
-    <div data-mobile-panel="safari" class="hidden md:hidden border-t border-[#E2E8F0] bg-white absolute left-0 right-0 top-full shadow-xl z-40">
-        <div class="mobile-drawer px-4 py-4 space-y-2">
-            <nav class="grid grid-cols-1 gap-2">
-                <a href="<?= url('/staff/safari_manager') ?>" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold <?= $staffActive('/staff/safari_manager') && $currentPath === '/staff/safari_manager' ? 'bg-[#F68A1E] text-white' : 'bg-[#F8FAFC] border border-[#E2E8F0] text-slate-700' ?>"><span class="material-symbols-outlined text-[18px]">explore</span> Dispatch Center</a>
-                <a href="<?= url('/staff/safari_manager/guides') ?>" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold <?= $staffActive('/staff/safari_manager/guides') ? 'bg-[#F68A1E] text-white' : 'bg-[#F8FAFC] border border-[#E2E8F0] text-slate-700' ?>"><span class="material-symbols-outlined text-[18px]">person_search</span> Guides Team</a>
-                <a href="<?= url('/staff/safari_manager/vehicles') ?>" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold <?= $staffActive('/staff/safari_manager/vehicles') ? 'bg-[#F68A1E] text-white' : 'bg-[#F8FAFC] border border-[#E2E8F0] text-slate-700' ?>"><span class="material-symbols-outlined text-[18px]">directions_car</span> 4x4 Fleet</a>
-                <a href="<?= url('/staff/front_office/safari-schedule') ?>" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold <?= $staffActive('/staff/front_office/safari-schedule') ? 'bg-[#F68A1E] text-white' : 'bg-[#F8FAFC] border border-[#E2E8F0] text-slate-700' ?>"><span class="material-symbols-outlined text-[18px]">calendar_month</span> Daily Schedule</a>
+    <div data-mobile-panel="safari" class="hidden lg:hidden border-t border-[#E2E8F0] bg-white absolute left-0 right-0 top-full shadow-xl z-40">
+        <div class="mobile-drawer px-4 py-4 space-y-4">
+            <nav class="space-y-4">
+                <!-- Main Section 1: Dispatch Center -->
+                <div>
+                    <p class="text-xs font-black uppercase tracking-wider text-slate-400 px-1 mb-1.5 flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-[14px]">explore</span> Dispatch Center
+                    </p>
+                    <div class="grid grid-cols-1 gap-2">
+                        <a href="<?= url('/staff/operations_coordinator') ?>" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold <?= in_array($currentPath, ['/staff/operations_coordinator', '/staff/operations_coordinator/assign'], true) || str_starts_with($currentPath, '/staff/operations_coordinator/assign/') ? 'bg-[#F68A1E] text-white' : 'bg-[#F8FAFC] border border-[#E2E8F0] text-slate-700' ?>"><span class="material-symbols-outlined text-[18px]">dashboard</span> Dispatch Dashboard</a>
+                        <a href="<?= url('/staff/front_office/safari-schedule') ?>" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold <?= str_starts_with($currentPath, '/staff/front_office/safari-schedule') ? 'bg-[#F68A1E] text-white' : 'bg-[#F8FAFC] border border-[#E2E8F0] text-slate-700' ?>"><span class="material-symbols-outlined text-[18px]">calendar_month</span> Daily Schedule</a>
+                        <a href="<?= url('/staff/operations_coordinator/vehicles') ?>" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold <?= str_starts_with($currentPath, '/staff/operations_coordinator/vehicles') ? 'bg-[#F68A1E] text-white' : 'bg-[#F8FAFC] border border-[#E2E8F0] text-slate-700' ?>"><span class="material-symbols-outlined text-[18px]">directions_car</span> 4x4 Fleet</a>
+                    </div>
+                </div>
+
+                <!-- Main Section 2: MELS -->
+                <div>
+                    <p class="text-xs font-black uppercase tracking-wider text-slate-400 px-1 mb-1.5 flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-[14px]">restaurant</span> MELS
+                    </p>
+                    <div class="grid grid-cols-1 gap-2">
+                        <a href="<?= url('/staff/operations_coordinator/meals') ?>" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold <?= str_starts_with($currentPath, '/staff/operations_coordinator/meals') ? 'bg-[#F68A1E] text-white' : 'bg-[#F8FAFC] border border-[#E2E8F0] text-slate-700' ?>"><span class="material-symbols-outlined text-[18px]">restaurant</span> Dining Bookings</a>
+                        <a href="<?= url('/admin/meal-plans') ?>" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold <?= str_starts_with($currentPath, '/admin/meal-plans') ? 'bg-[#F68A1E] text-white' : 'bg-[#F8FAFC] border border-[#E2E8F0] text-slate-700' ?>"><span class="material-symbols-outlined text-[18px]">menu_book</span> Meal Plans</a>
+                    </div>
+                </div>
             </nav>
         </div>
     </div>

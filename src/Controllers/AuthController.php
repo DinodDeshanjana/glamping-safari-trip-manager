@@ -129,8 +129,8 @@ class AuthController extends Controller
                 return '/admin';
             case 'Front Office Officer':
                 return '/staff/front_office';
-            case 'Safari Manager':
-                return '/staff/safari_manager';
+            case 'Operations Coordinator':
+                return '/staff/operations_coordinator';
             case 'Finance Officer':
                 return '/staff/finance';
             default:

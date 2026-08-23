@@ -259,13 +259,13 @@ class AdminController extends Controller
 
         EmailService::sendBookingConfirmed((int) $booking['id']);
 
-        // Notify Safari Manager — same as Finance flow: safaris now dispatch-ready
+        // Notify Operations Coordinator — same as Finance flow: safaris now dispatch-ready
         $safariCount = count(Safari::allForBooking((int) $booking['id']));
         if ($safariCount > 0) {
             NotificationService::notifyRole(
-                'Safari Manager',
+                'Operations Coordinator',
                 'safari_ready',
-                'Booking ' . $booking['booking_reference'] . ' confirmed (admin override) — ' . $safariCount . ' safari(s) ready for guide & vehicle assignment.',
+                'Booking ' . $booking['booking_reference'] . ' confirmed (admin override) — ' . $safariCount . ' safari(s) ready for vehicle assignment.',
                 (int) $booking['id']
             );
         }

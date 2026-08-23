@@ -471,9 +471,9 @@ class BookingService
 
             if ($walkInSafariCount > 0) {
                 NotificationService::notifyRole(
-                    'Safari Manager',
+                    'Operations Coordinator',
                     'safari_ready',
-                    'Walk-in booking ' . $walkInRef . ' confirmed — ' . $walkInSafariCount . ' safari(s) ready for guide & vehicle assignment.',
+                    'Walk-in booking ' . $walkInRef . ' confirmed — ' . $walkInSafariCount . ' safari(s) ready for vehicle assignment.',
                     $bookingId
                 );
             }

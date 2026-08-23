@@ -18,13 +18,12 @@ class Safari extends Model
         return static::db()->fetch(
             'SELECT s.*, sp.name AS package_name, sp.base_price_per_person,
                     st.slot_name, st.start_time, st.end_time,
-                    sa.id AS assignment_id, sa.guide_id, sa.vehicle_id, sa.status AS assignment_status,
-                    g.name AS guide_name, v.name AS vehicle_name
+                    sa.id AS assignment_id, sa.vehicle_id, sa.status AS assignment_status,
+                    v.name AS vehicle_name
              FROM safaris s
              JOIN safari_packages sp ON sp.id = s.safari_package_id
              JOIN safari_time_slots st ON st.id = s.time_slot_id
              LEFT JOIN safari_assignments sa ON sa.safari_id = s.id
-             LEFT JOIN guides g ON g.id = sa.guide_id
              LEFT JOIN vehicles v ON v.id = sa.vehicle_id
              WHERE s.id = ? LIMIT 1',
             [$id]
@@ -36,13 +35,12 @@ class Safari extends Model
         return static::db()->fetchAll(
             'SELECT s.*, sp.name AS package_name, sp.base_price_per_person,
                     st.slot_name, st.start_time, st.end_time,
-                    sa.id AS assignment_id, sa.guide_id, sa.vehicle_id, sa.status AS assignment_status,
-                    g.name AS guide_name, v.name AS vehicle_name
+                    sa.id AS assignment_id, sa.vehicle_id, sa.status AS assignment_status,
+                    v.name AS vehicle_name
              FROM safaris s
              JOIN safari_packages sp ON sp.id = s.safari_package_id
              JOIN safari_time_slots st ON st.id = s.time_slot_id
              LEFT JOIN safari_assignments sa ON sa.safari_id = s.id
-             LEFT JOIN guides g ON g.id = sa.guide_id
              LEFT JOIN vehicles v ON v.id = sa.vehicle_id
              WHERE s.booking_id = ?
              ORDER BY s.safari_date ASC, st.start_time ASC',
@@ -52,8 +50,8 @@ class Safari extends Model
 
     public static function pendingByDate(string $orderBy = 'ASC', ?string $dateFrom = null, ?string $dateTo = null): array
     {
-        // Only show safaris for bookings that are dispatch-ready (deposit verified)
-        $conditions = ["s.status IN ('scheduled', 'assigned')", "b.status IN ('confirmed','checked_in','payment_verified','checked_out','completed')"];
+        // Show safaris for bookings that are dispatch-ready (deposit verified/confirmed)
+        $conditions = ["s.status IN ('scheduled', 'assigned', 'ready', 'in_progress', 'completed')", "b.status IN ('confirmed','checked_in','payment_verified','checked_out','completed')"];
         $params = [];
 
         if ($dateFrom !== null) {
@@ -67,18 +65,19 @@ class Safari extends Model
 
         return static::db()->fetchAll(
             'SELECT s.*, sp.name AS package_name, b.booking_reference, b.check_in, b.check_out,
+                    u.full_name AS customer_name,
                     st.slot_name, st.start_time, st.end_time,
-                    sa.id AS assignment_id, sa.guide_id, sa.vehicle_id, sa.status AS assignment_status,
-                    g.name AS guide_name, v.name AS vehicle_name,
+                    sa.id AS assignment_id, sa.vehicle_id, sa.status AS assignment_status,
+                    v.name AS vehicle_name,
                     tt.name AS tent_type_name
              FROM safaris s
              JOIN safari_packages sp ON sp.id = s.safari_package_id
              JOIN safari_time_slots st ON st.id = s.time_slot_id
              JOIN bookings b ON b.id = s.booking_id
+             JOIN users u ON u.id = b.user_id
              JOIN tents t ON t.id = b.tent_id
              JOIN tent_types tt ON tt.id = t.tent_type_id
              LEFT JOIN safari_assignments sa ON sa.safari_id = s.id
-             LEFT JOIN guides g ON g.id = sa.guide_id
              LEFT JOIN vehicles v ON v.id = sa.vehicle_id
              WHERE ' . implode(' AND ', $conditions) . '
              ORDER BY s.safari_date ' . $orderBy . ', st.start_time ASC',
@@ -116,15 +115,14 @@ class Safari extends Model
             'SELECT s.*, sp.name AS package_name, sp.duration,
                     st.slot_name, st.start_time, st.end_time,
                     b.booking_reference, u.full_name AS guest_name,
-                    sa.id AS assignment_id, sa.guide_id, sa.vehicle_id, sa.status AS assignment_status,
-                    g.name AS guide_name, v.name AS vehicle_name
+                    sa.id AS assignment_id, sa.vehicle_id, sa.status AS assignment_status,
+                    v.name AS vehicle_name
              FROM safaris s
              JOIN safari_packages sp ON sp.id = s.safari_package_id
              JOIN safari_time_slots st ON st.id = s.time_slot_id
              JOIN bookings b ON b.id = s.booking_id
              JOIN users u ON u.id = b.user_id
              LEFT JOIN safari_assignments sa ON sa.safari_id = s.id
-             LEFT JOIN guides g ON g.id = sa.guide_id
              LEFT JOIN vehicles v ON v.id = sa.vehicle_id
              WHERE s.safari_date = ?
              ORDER BY st.start_time ASC, s.id ASC',

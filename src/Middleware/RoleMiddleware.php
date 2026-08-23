@@ -27,8 +27,8 @@ final class RoleMiddleware
                 case 'Front Office Officer':
                     $home = '/staff/front_office';
                     break;
-                case 'Safari Manager':
-                    $home = '/staff/safari_manager';
+                case 'Operations Coordinator':
+                    $home = '/staff/operations_coordinator';
                     break;
                 case 'Finance Officer':
                     $home = '/staff/finance';

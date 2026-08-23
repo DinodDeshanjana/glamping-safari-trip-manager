@@ -112,7 +112,7 @@ $slipIsImage = function (array $p): bool {
             <div class="overflow-x-auto">
                 <table class="w-full text-sm">
                     <thead class="bg-[#F8FAFC] text-slate-400 text-xs font-bold uppercase tracking-wider border-b border-slate-100">
-                        <tr><th class="px-4 py-3 text-left">Date</th><th class="px-4 py-3 text-left">Time Slot</th><th class="px-4 py-3 text-left">Package</th><th class="px-4 py-3 text-right">Guests</th><th class="px-4 py-3 text-left">Status</th><th class="px-4 py-3 text-left">Guide</th><th class="px-4 py-3 text-left">Vehicle</th></tr>
+                        <tr><th class="px-4 py-3 text-left">Date</th><th class="px-4 py-3 text-left">Time Slot</th><th class="px-4 py-3 text-left">Package</th><th class="px-4 py-3 text-right">Guests</th><th class="px-4 py-3 text-left">Status</th><th class="px-4 py-3 text-left">Vehicle</th></tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100 text-slate-700">
                         <?php foreach($safaris as $s): ?>
@@ -122,7 +122,6 @@ $slipIsImage = function (array $p): bool {
                             <td class="px-4 py-3 font-bold"><?= e($s['package_name']) ?></td>
                             <td class="px-4 py-3 text-right"><?= (int)$s['guest_count'] ?></td>
                             <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-bold border bg-slate-100"><?= e($s['status']) ?></span></td>
-                            <td class="px-4 py-3"><?= $s['guide_name']?e($s['guide_name']):'<span class="text-slate-400">Not assigned</span>' ?></td>
                             <td class="px-4 py-3"><?= $s['vehicle_name']?e($s['vehicle_name']):'<span class="text-slate-400">Not assigned</span>' ?></td>
                         </tr>
                         <?php endforeach; ?>

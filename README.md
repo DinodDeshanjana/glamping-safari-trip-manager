@@ -18,7 +18,7 @@ A complete, production-ready web application built with **PHP 8+ (vanilla, no fr
 
 ### Staff
 - **Front Office Officer**: dashboard of today's check-ins/check-outs, check-in, check-out with invoice generation, balance payment recording, walk-in bookings, printable invoice
-- **Safari Manager**: dashboard of scheduled safaris, manual guide/vehicle assignment with date + time-slot conflict detection (a guide/vehicle can only be on one safari per slot)
+- **Operations Coordinator**: combined safari + meals role — dispatch dashboard of scheduled safaris, manual guide/vehicle assignment with date + time-slot conflict detection (a guide/vehicle can only be on one safari per slot), plus full meal plan management
 - **Finance Officer**: dashboard of pending slip-uploaded payments, verify/reject with bank evidence image, revenue reports (verified totals, monthly revenue, deposit collection)
 
 ### Admin (System Administrator)
@@ -72,7 +72,7 @@ A complete, production-ready web application built with **PHP 8+ (vanilla, no fr
    |-----------------------|--------------------------------|--------------|
    | System Administrator  | `admin@srilankayalasafari.lk`  | `Admin@123`  |
    | Front Office Officer  | `frontoffice@demo.lk`          | `Demo@123`   |
-   | Safari Manager        | `safarimanager@demo.lk`        | `Demo@123`   |
+   | Operations Coordinator | `operations@demo.lk`           | `Demo@123`   |
    | Finance Officer       | `finance@demo.lk`              | `Demo@123`   |
    | Customer              | `customer@demo.lk`             | `Customer@123` |
 
@@ -80,7 +80,7 @@ A complete, production-ready web application built with **PHP 8+ (vanilla, no fr
 
 1. **Customer**: log in → create a booking for `2026-09-05` to `2026-09-07` (Standard Safari Tent is free) → add the Morning Safari + a meal plan → apply promo code `WILD10` (10% off, min 2 nights) → confirm → upload any image as the deposit slip → wait for finance verification.
 2. **Finance Officer**: the pending slip payment appears on the dashboard → Verify → booking becomes `confirmed`, tent marked occupied.
-3. **Safari Manager**: assign a guide and vehicle to the scheduled safaris; trying to assign the same guide to a second safari in the same date/slot is rejected.
+3. **Operations Coordinator**: assign a guide and vehicle to the scheduled safaris; also create/edit meal plans under **Meal Plans**; trying to assign the same guide to a second safari in the same date/slot is rejected.
 4. **Front Office**: booking `BK2026081602` checks in today → check in, then check out (invoice generated automatically), record the balance payment.
 5. **Admin**: manage everything in the `/admin` area; the seeded payment for `BK2026082001` is older than 24h so the payment can be overridden there.
 

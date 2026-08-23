@@ -76,7 +76,7 @@ $pendingSlipsCount = is_array($pendingSlips ?? null) ? count($pendingSlips) : 0;
                     <span class="px-1.5 py-0.5 text-[10px] font-black rounded-full bg-amber-500 text-white"><?= $staleCount ?></span>
                 <?php endif; ?>
             </a>
-            <a href="<?= url('/staff/safari_manager') ?>"
+            <a href="<?= url('/staff/operations_coordinator') ?>"
                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#F8FAFC] hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 font-bold text-xs border border-slate-200/80 hover:border-emerald-200 transition-all shadow-2xs">
                 <span class="material-symbols-outlined text-[18px] text-emerald-600">explore</span>
                 <span>Safari Dispatch</span>
@@ -369,7 +369,7 @@ $pendingSlipsCount = is_array($pendingSlips ?? null) ? count($pendingSlips) : 0;
                                 <div class="text-[11px] text-slate-500 font-medium">
                                     <?= e(format_date($saf['safari_date'])) ?> &bull; <?= e($saf['slot_name']) ?>
                                 </div>
-                                <a href="<?= url('/staff/safari_manager/assign/' . (int) $saf['booking_id']) ?>"
+                                <a href="<?= url('/staff/operations_coordinator/assign/' . (int) $saf['booking_id']) ?>"
                                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all shadow-2xs">
                                     <span>Assign Jeep &amp; Guide</span>
                                 </a>
@@ -380,7 +380,7 @@ $pendingSlipsCount = is_array($pendingSlips ?? null) ? count($pendingSlips) : 0;
             </div>
 
             <div class="pt-4 mt-4 border-t border-slate-100">
-                <a href="<?= url('/staff/safari_manager') ?>" class="text-xs font-bold text-emerald-700 hover:text-emerald-800 inline-flex items-center gap-1.5 hover:underline">
+                <a href="<?= url('/staff/operations_coordinator') ?>" class="text-xs font-bold text-emerald-700 hover:text-emerald-800 inline-flex items-center gap-1.5 hover:underline">
                     <span>Open Safari Dispatch Center</span>
                     <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
                 </a>

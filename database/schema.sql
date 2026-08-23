@@ -184,19 +184,7 @@ CREATE TABLE `safaris` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
--- 10. guides
--- ---------------------------------------------------------------------
-DROP TABLE IF EXISTS `guides`;
-CREATE TABLE `guides` (
-    `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
-    `name` VARCHAR(100) NOT NULL,
-    `skill` VARCHAR(100) NULL,
-    `phone` VARCHAR(20) NULL,
-    PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- ---------------------------------------------------------------------
--- 11. vehicles
+-- 10. vehicles
 -- ---------------------------------------------------------------------
 DROP TABLE IF EXISTS `vehicles`;
 CREATE TABLE `vehicles` (
@@ -208,27 +196,24 @@ CREATE TABLE `vehicles` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
--- 12. safari_assignments
+-- 11. safari_assignments
 -- ---------------------------------------------------------------------
 DROP TABLE IF EXISTS `safari_assignments`;
 CREATE TABLE `safari_assignments` (
     `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
     `safari_id` INT UNSIGNED NOT NULL,
-    `guide_id` INT UNSIGNED NULL,
     `vehicle_id` INT UNSIGNED NULL,
     `status` ENUM('pending','assigned') NOT NULL DEFAULT 'pending',
     `assigned_at` TIMESTAMP NULL DEFAULT NULL,
     PRIMARY KEY (`id`),
     UNIQUE KEY `uq_assignment_safari` (`safari_id`),
-    KEY `idx_assignments_guide` (`guide_id`),
     KEY `idx_assignments_vehicle` (`vehicle_id`),
     CONSTRAINT `fk_assignments_safari` FOREIGN KEY (`safari_id`) REFERENCES `safaris` (`id`) ON DELETE CASCADE,
-    CONSTRAINT `fk_assignments_guide` FOREIGN KEY (`guide_id`) REFERENCES `guides` (`id`),
     CONSTRAINT `fk_assignments_vehicle` FOREIGN KEY (`vehicle_id`) REFERENCES `vehicles` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
--- 13. meal_times
+-- 12. meal_times
 -- ---------------------------------------------------------------------
 DROP TABLE IF EXISTS `meal_times`;
 CREATE TABLE `meal_times` (
@@ -429,10 +414,11 @@ CREATE TABLE `system_settings` (
 -- =====================================================================
 
 -- Roles
+-- Role 3 (Operations Coordinator) manages safaris AND meal plans (merged former Safari Manager)
 INSERT INTO `roles` (`id`, `role_name`) VALUES
 (1, 'Customer'),
 (2, 'Front Office Officer'),
-(3, 'Safari Manager'),
+(3, 'Operations Coordinator'),
 (4, 'Finance Officer'),
 (5, 'System Administrator');
 
@@ -441,7 +427,7 @@ INSERT INTO `roles` (`id`, `role_name`) VALUES
 INSERT INTO `users` (`id`, `full_name`, `email`, `phone`, `password_hash`, `role_id`) VALUES
 (1, 'System Administrator', 'admin@srilankayalasafari.lk', '0771111111', '$2y$10$afSjwTMXL1yrDGxRSP7WJe6fCm4LijQnwMIej5C9/W32ujjRI4cjG', 5),
 (2, 'Front Office Officer', 'frontoffice@demo.lk', '0772222222', '$2y$10$upyEc2U2Yhv.qJGM7TJvwOE8hZQ6QjFFVKqFsqPXkuBx357h3sgEe', 2),
-(3, 'Safari Manager', 'safarimanager@demo.lk', '0773333333', '$2y$10$upyEc2U2Yhv.qJGM7TJvwOE8hZQ6QjFFVKqFsqPXkuBx357h3sgEe', 3),
+(3, 'Operations Coordinator', 'operations@demo.lk', '0773333333', '$2y$10$upyEc2U2Yhv.qJGM7TJvwOE8hZQ6QjFFVKqFsqPXkuBx357h3sgEe', 3),
 (4, 'Finance Officer', 'finance@demo.lk', '0774444444', '$2y$10$upyEc2U2Yhv.qJGM7TJvwOE8hZQ6QjFFVKqFsqPXkuBx357h3sgEe', 4),
 (5, 'Demo Customer', 'customer@demo.lk', '0775555555', '$2y$10$Cmc8Fwl2A1wOlln8XwBVsOFClyi7b0.F7kQxEqSN9YqMOgNL1fqaW', 1);
 
@@ -519,11 +505,6 @@ INSERT INTO `safari_package_images` (`safari_package_id`, `image_path`, `sort_or
 (11, '/assets/images/Tent/358510152.jpg', 0),
 (12, '/assets/images/Tent/358510579.jpg', 0);
 
--- Guides (2)
-INSERT INTO `guides` (`id`, `name`, `skill`, `phone`) VALUES
-(1, 'Guide 1', 'General Wildlife Expert', '0711112222'),
-(2, 'Guide 2 (Bird Expert)', 'Bird Watching Specialist', '0713334444');
-
 -- Vehicles (2)
 INSERT INTO `vehicles` (`id`, `name`, `capacity`, `type`) VALUES
 (1, 'Jeep 1', 6, 'Jeep'),
@@ -554,7 +535,7 @@ INSERT INTO `meal_plans` (`id`, `name`, `plan_type`, `base_price_per_person`, `d
 INSERT INTO `bookings` (`id`, `booking_reference`, `user_id`, `tent_id`, `check_in`, `check_out`,
                         `number_of_guests`, `total_amount`, `deposit_amount`, `balance_amount`,
                         `promo_code`, `discount_amount`, `status`) VALUES
--- Booking 1: pending deposit slip for Finance Officer + Safari Manager demo
+-- Booking 1: pending deposit slip for Finance Officer + Operations Coordinator demo
 (1, 'BK2026082001', 5, 1, '2026-08-20', '2026-08-22', 2,
  86100.00, 25830.00, 60270.00, NULL, 0.00, 'payment_slip_uploaded'),
 -- Booking 2: confirmed, checking in today, for Front Office demo

@@ -23,11 +23,11 @@ include __DIR__ . '/../../../layouts/header.php';
             </div>
 
             <div class="flex items-center gap-2.5">
-                <a href="<?= url('/staff/safari_manager') ?>" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] border border-slate-200/80 hover:border-[#FED7AA] font-bold text-xs transition-all shadow-2xs">
+                <a href="<?= url('/staff/operations_coordinator') ?>" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] border border-slate-200/80 hover:border-[#FED7AA] font-bold text-xs transition-all shadow-2xs">
                     <span class="material-symbols-outlined text-[18px]">arrow_back</span>
                     <span>Back to Dispatch</span>
                 </a>
-                <a href="<?= url('/staff/safari_manager/vehicles/create') ?>" class="inline-flex items-center gap-2 bg-[#F68A1E] hover:bg-[#EA580C] text-white font-black text-xs px-5 py-2.5 rounded-xl shadow-md shadow-orange-500/25 hover:shadow-lg hover:shadow-orange-500/35 hover:scale-[1.02] active:scale-95 transition-all cursor-pointer">
+                <a href="<?= url('/staff/operations_coordinator/vehicles/create') ?>" class="inline-flex items-center gap-2 bg-[#F68A1E] hover:bg-[#EA580C] text-white font-black text-xs px-5 py-2.5 rounded-xl shadow-md shadow-orange-500/25 hover:shadow-lg hover:shadow-orange-500/35 hover:scale-[1.02] active:scale-95 transition-all cursor-pointer">
                     <span class="material-symbols-outlined text-[18px]">add</span>
                     <span>+ New Vehicle</span>
                 </a>
@@ -73,8 +73,8 @@ include __DIR__ . '/../../../layouts/header.php';
                                     </td>
                                     <td class="px-4 py-3.5 font-black text-[#0F172A] text-xs"><?= (int) $item['capacity'] ?> Seats Max</td>
                                     <td class="px-4 py-3.5 text-right whitespace-nowrap">
-                                        <a href="<?= url('/staff/safari_manager/vehicles/' . (int) $item['id'] . '/edit') ?>" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] border border-slate-200 hover:border-[#FED7AA] font-bold text-xs transition-colors inline-block cursor-pointer">Edit</a>
-                                        <form method="post" action="<?= url('/staff/safari_manager/vehicles/' . (int) $item['id'] . '/delete') ?>" class="inline"
+                                        <a href="<?= url('/staff/operations_coordinator/vehicles/' . (int) $item['id'] . '/edit') ?>" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] border border-slate-200 hover:border-[#FED7AA] font-bold text-xs transition-colors inline-block cursor-pointer">Edit</a>
+                                        <form method="post" action="<?= url('/staff/operations_coordinator/vehicles/' . (int) $item['id'] . '/delete') ?>" class="inline"
                                               onsubmit="return confirm('Delete vehicle <?= e($item['name']) ?>?');">
                                             <?= csrf_field() ?>
                                             <button type="submit" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs transition-colors ml-1.5 cursor-pointer">Delete</button>

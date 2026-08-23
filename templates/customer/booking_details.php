@@ -20,9 +20,9 @@ if ($isStaffViewer) {
             $backUrl = '/staff/front_office';
             $backLabel = 'Back to front office';
             break;
-        case 'Safari Manager':
-            $backUrl = '/staff/safari_manager';
-            $backLabel = 'Back to safari manager';
+        case 'Operations Coordinator':
+            $backUrl = '/staff/operations_coordinator';
+            $backLabel = 'Back to Safari Ops';
             break;
         case 'Finance Officer':
             $backUrl = '/staff/finance';

@@ -718,7 +718,7 @@ class BookingController extends Controller
 
     private function isStaffViewer(): bool
     {
-        return in_array(auth_role(), ['Front Office Officer', 'Safari Manager', 'Finance Officer', 'System Administrator'], true);
+        return in_array(auth_role(), ['Front Office Officer', 'Operations Coordinator', 'Finance Officer', 'System Administrator'], true);
     }
 
     /**

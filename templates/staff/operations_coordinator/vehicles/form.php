@@ -21,14 +21,14 @@ include __DIR__ . '/../../../layouts/header.php';
                     <p class="text-xs font-semibold text-slate-400 mt-1">Fleet details, model type, and passenger seat capacity</p>
                 </div>
             </div>
-            <a href="<?= url('/staff/safari_manager/vehicles') ?>" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] border border-slate-200/80 hover:border-[#FED7AA] font-bold text-xs transition-all shadow-2xs">
+            <a href="<?= url('/staff/operations_coordinator/vehicles') ?>" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] border border-slate-200/80 hover:border-[#FED7AA] font-bold text-xs transition-all shadow-2xs">
                 <span class="material-symbols-outlined text-[18px]">arrow_back</span>
                 <span>Back to Fleet</span>
             </a>
         </div>
 
         <!-- Form Card -->
-        <form method="post" action="<?= url($item ? '/staff/safari_manager/vehicles/' . (int) $item['id'] . '/update' : '/staff/safari_manager/vehicles/store') ?>" class="bg-white rounded-3xl shadow-[0_12px_40px_rgba(15,23,42,0.03)] border border-[#E2E8F0] p-5 sm:p-6 space-y-4">
+        <form method="post" action="<?= url($item ? '/staff/operations_coordinator/vehicles/' . (int) $item['id'] . '/update' : '/staff/operations_coordinator/vehicles/store') ?>" class="bg-white rounded-3xl shadow-[0_12px_40px_rgba(15,23,42,0.03)] border border-[#E2E8F0] p-5 sm:p-6 space-y-4">
             <?= csrf_field() ?>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
@@ -55,7 +55,7 @@ include __DIR__ . '/../../../layouts/header.php';
                     <span class="material-symbols-outlined text-[18px]">save</span>
                     <span>Save Vehicle</span>
                 </button>
-                <a href="<?= url('/staff/safari_manager/vehicles') ?>" class="px-5 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition-all">Cancel</a>
+                <a href="<?= url('/staff/operations_coordinator/vehicles') ?>" class="px-5 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition-all">Cancel</a>
             </div>
         </form>
 

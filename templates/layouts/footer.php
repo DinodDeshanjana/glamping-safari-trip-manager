@@ -8,7 +8,7 @@ $basePath = base_path();
 if ($basePath !== '' && str_starts_with($currentPath, $basePath)) {
     $currentPath = substr($currentPath, strlen($basePath));
 }
-$isStaffUser = in_array($role, ['System Administrator', 'Front Office Officer', 'Safari Manager', 'Finance Officer'], true);
+$isStaffUser = in_array($role, ['System Administrator', 'Front Office Officer', 'Operations Coordinator', 'Finance Officer'], true);
 $isPublicGuestPage = ($isHome ?? false) || $currentPath === '/' || $currentPath === '' || $currentPath === '/search' || str_starts_with($currentPath, '/booking/step');
 $isStaffArea = $isStaffUser && !$isPublicGuestPage;
 ?>
