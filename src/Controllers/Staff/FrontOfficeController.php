@@ -105,11 +105,33 @@ class FrontOfficeController extends Controller
             $this->redirect('/staff/front_office');
         }
 
+        $balanceDue = (float) $booking['balance_amount'];
+        $action = (string) ($_POST['checkout_action'] ?? 'settle');
+        $departWithBalance = ($action === 'override') && $balanceDue > 0;
+        $method = (string) ($_POST['payment_method'] ?? 'cash');
+        $method = in_array($method, ['cash', 'card'], true) ? $method : 'cash';
+
+        // Settle-first policy (standard PMS): the outstanding folio balance is
+        // collected at the desk before the tent is released.
+        if ($balanceDue > 0 && !$departWithBalance) {
+            Payment::create([
+                'booking_id' => $id,
+                'payment_type' => 'balance',
+                'amount' => $balanceDue,
+                'payment_method' => $method,
+                'payment_date' => date('Y-m-d'),
+                'status' => 'verified',
+            ]);
+            Booking::update($id, ['balance_amount' => 0]);
+            set_flash('success', 'Final settlement of ' . lkr($balanceDue) . ' received (' . $method . ').');
+            $balanceDue = 0.0;
+        }
+
         $taxRate = (float) settings('tax_rate', 0);
         $tax = round((float) $booking['total_amount'] * $taxRate / 100, 2);
         $invoiceNumber = Invoice::nextNumberForDate(date('Y-m-d'));
 
-        $isZeroBalance = (float) $booking['balance_amount'] <= 0;
+        $isZeroBalance = $balanceDue <= 0;
         $invoiceStatus = $isZeroBalance ? 'paid' : 'issued';
 
         $existingInvoice = Invoice::forBooking($id);
@@ -140,10 +162,10 @@ class FrontOfficeController extends Controller
             $id
         );
 
-        if ($isZeroBalance) {
+        if ($newBookingStatus === 'completed') {
             set_flash('success', 'Guest checked out. Paid in Full Tax Invoice generated.');
         } else {
-            set_flash('success', 'Guest checked out. Please record the final balance settlement below.');
+            set_flash('warning', 'Guest departed with an outstanding balance. The booking is flagged for Finance follow-up.');
         }
 
         $this->redirect('/staff/front_office/check_out/' . $id);

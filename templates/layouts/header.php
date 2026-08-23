@@ -1087,10 +1087,10 @@ $isDashboard = $currentPath === '/admin' || $currentPath === '/admin/';
 
         <!-- Right: Search, Bell & User Profile -->
         <div class="flex items-center gap-3 shrink-0">
-            <form action="<?= url('/admin/bookings') ?>" method="get" class="relative hidden lg:block w-48 xl:w-60">
+            <form action="<?= url('/admin/bookings') ?>" method="get" class="relative hidden lg:block w-40 xl:w-48">
                 <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-[18px]">search</span>
                 <input type="text" name="q" placeholder="Search bookings..."
-                       class="w-full pl-9 pr-3.5 py-2 rounded-full bg-[#F8FAFC] hover:bg-[#FFF7ED]/60 focus:bg-white border border-[#E2E8F0] focus:border-[#F68A1E] text-xs text-[#0F172A] placeholder-slate-400 transition-all outline-none">
+                       class="w-full pl-9 pr-3 py-2 rounded-full bg-[#F8FAFC] hover:bg-[#FFF7ED]/60 focus:bg-white border border-[#E2E8F0] focus:border-[#F68A1E] text-xs text-[#0F172A] placeholder-slate-400 transition-all outline-none">
             </form>
 
             <?= $renderNotificationBell() ?>

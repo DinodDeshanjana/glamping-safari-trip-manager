@@ -16,6 +16,24 @@ $nights = nights_between($booking['check_in'], $booking['check_out']);
 <div class="min-h-screen bg-[#F8FAFC] pb-16 pt-8 text-[#0F172A]">
     <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         
+        <!-- Flash Messages -->
+        <?php foreach (['error', 'warning', 'success', 'info'] as $flashType):
+            if (!has_flash($flashType)) { continue; }
+            $flashStyles = [
+                'error' => ['bg-rose-50 border-rose-200 text-rose-800', 'error'],
+                'warning' => ['bg-amber-50 border-amber-200 text-amber-900', 'warning'],
+                'success' => ['bg-emerald-50 border-emerald-200 text-emerald-800', 'check_circle'],
+                'info' => ['bg-sky-50 border-sky-200 text-sky-800', 'info'],
+            ];
+            $style = $flashStyles[$flashType];
+            foreach (flash($flashType) as $flashMessage): ?>
+                <div class="flex items-center gap-3 p-4 rounded-2xl border <?= $style[0] ?> shadow-sm">
+                    <span class="material-symbols-outlined text-[22px] shrink-0"><?= $style[1] ?></span>
+                    <p class="text-sm font-bold"><?= e($flashMessage) ?></p>
+                </div>
+            <?php endforeach;
+        endforeach; ?>
+
         <!-- Navigation Header Strip -->
         <div class="flex items-center justify-between">
             <a href="<?= url('/staff/front_office/departures') ?>" class="inline-flex items-center gap-1.5 text-sm font-bold text-slate-500 hover:text-[#C2410C] transition-colors">
@@ -174,22 +192,45 @@ $nights = nights_between($booking['check_in'], $booking['check_out']);
 
                 <!-- Action Section -->
                 <?php if ($isCheckedIn): ?>
-                    <!-- Step 1: Confirm Check Out Form -->
+                    <!-- Step 1: Settle & Confirm Check Out (single combined action) -->
                     <div class="p-6 rounded-2xl bg-orange-50/50 border border-orange-200/80 space-y-4">
                         <div class="flex items-start gap-3">
                             <span class="material-symbols-outlined text-[#F68A1E] text-[24px] shrink-0 mt-0.5">info</span>
                             <div class="text-sm text-slate-600 leading-relaxed">
                                 <p class="font-bold text-[#0F172A] text-sm mb-0.5">Check-Out Processing Notice</p>
-                                <p>Confirming this action will immediately mark Tent Suite <strong><?= e($booking['tent_number']) ?></strong> as <span class="text-emerald-700 font-bold">Available</span> in the PMS inventory and automatically generate the official Tax Invoice for this reservation.</p>
+                                <?php if ($isPaidInFull): ?>
+                                    <p>Confirming this action will immediately mark Tent Suite <strong><?= e($booking['tent_number']) ?></strong> as <span class="text-emerald-700 font-bold">Available</span> in the PMS inventory and generate the official <strong>Paid in Full Tax Invoice</strong>. The folio is fully settled.</p>
+                                <?php else: ?>
+                                    <p>Per standard PMS policy, the outstanding balance of <strong class="text-rose-600"><?= lkr((float) $booking['balance_amount']) ?></strong> must be settled at the front desk before release. Confirming will record the payment, mark Tent Suite <strong><?= e($booking['tent_number']) ?></strong> as <span class="text-emerald-700 font-bold">Available</span>, and generate the official <strong>Paid Tax Invoice</strong>.</p>
+                                <?php endif; ?>
                             </div>
                         </div>
 
-                        <form method="post" action="<?= url('/staff/front_office/check_out/' . (int) $booking['id']) ?>" class="pt-2">
+                        <form method="post" action="<?= url('/staff/front_office/check_out/' . (int) $booking['id']) ?>" class="pt-2 space-y-4">
                             <?= csrf_field() ?>
-                            <button type="submit" class="w-full inline-flex items-center justify-center gap-2 bg-[#F68A1E] hover:bg-[#E57B10] text-white font-black text-sm py-4 rounded-2xl shadow-lg shadow-orange-500/25 hover:scale-[1.01] active:scale-[0.99] transition-all cursor-pointer">
-                                <span class="material-symbols-outlined text-[20px]">logout</span>
-                                <span>Confirm Check-Out &amp; Generate Tax Invoice</span>
+
+                            <?php if (!$isPaidInFull): ?>
+                                <div>
+                                    <label for="payment_method" class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">Settle Balance Via</label>
+                                    <select id="payment_method" name="payment_method" class="w-full px-4 py-3 rounded-2xl bg-white border border-[#E2E8F0] focus:border-[#F68A1E] focus:ring-2 focus:ring-orange-100 text-sm font-bold text-[#0F172A] outline-none transition-all shadow-xs cursor-pointer">
+                                        <option value="cash">💵 Cash Payment (Front Desk)</option>
+                                        <option value="card">💳 Credit / Debit Card (POS Terminal)</option>
+                                    </select>
+                                </div>
+                            <?php endif; ?>
+
+                            <button type="submit" name="checkout_action" value="settle" class="w-full inline-flex items-center justify-center gap-2 <?= $isPaidInFull ? 'bg-[#F68A1E] hover:bg-[#E57B10] shadow-lg shadow-orange-500/25' : 'bg-emerald-600 hover:bg-emerald-500 shadow-md shadow-emerald-600/20' ?> text-white font-black text-sm py-4 rounded-2xl hover:scale-[1.01] active:scale-[0.99] transition-all cursor-pointer">
+                                <span class="material-symbols-outlined text-[20px]"><?= $isPaidInFull ? 'logout' : 'payments' ?></span>
+                                <span><?= $isPaidInFull ? 'Confirm Check-Out & Generate Paid Tax Invoice' : 'Receive ' . lkr((float) $booking['balance_amount']) . ' & Check Out' ?></span>
                             </button>
+
+                            <?php if (!$isPaidInFull): ?>
+                                <button type="submit" name="checkout_action" value="override" onclick="return confirm('Release the suite WITHOUT settling the outstanding balance?\n\nThe booking will be flagged as Checked Out with balance due for Finance follow-up.');"
+                                        class="w-full inline-flex items-center justify-center gap-1.5 bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 font-bold text-xs py-2.5 rounded-2xl transition-colors cursor-pointer">
+                                    <span class="material-symbols-outlined text-[15px]">warning</span>
+                                    <span>Exception: Depart With Outstanding Balance</span>
+                                </button>
+                            <?php endif; ?>
                         </form>
                     </div>
 

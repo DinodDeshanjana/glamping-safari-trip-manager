@@ -28,8 +28,8 @@ include __DIR__ . '/../layouts/header.php';
                 <?php endif; ?>
                 <select name="status" onchange="this.form.submit()" class="border border-[#E2E8F0] focus:border-[#F68A1E] focus:ring-2 focus:ring-orange-100 rounded-xl px-3.5 py-2 text-xs font-bold text-[#0F172A] bg-[#F8FAFC] shadow-sm outline-none cursor-pointer">
                     <option value="">All statuses</option>
-                    <option value="checkout" <?= $currentStatus === 'checkout' ? 'selected' : '' ?>>Checked Out</option>
-                    <?php foreach (['pre_booking', 'payment_pending', 'payment_slip_uploaded', 'payment_verified', 'confirmed', 'checked_in', 'checked_out', 'completed', 'cancelled'] as $s): ?>
+                    <option value="checkout" <?= $currentStatus === 'checkout' ? 'selected' : '' ?>>Checked Out (incl. Completed)</option>
+                    <?php foreach (['pre_booking', 'payment_pending', 'payment_slip_uploaded', 'payment_verified', 'confirmed', 'checked_in', 'cancelled'] as $s): ?>
                         <option value="<?= e($s) ?>" <?= $currentStatus === $s ? 'selected' : '' ?>><?= e(ucfirst(str_replace('_', ' ', $s))) ?></option>
                     <?php endforeach; ?>
                 </select>
