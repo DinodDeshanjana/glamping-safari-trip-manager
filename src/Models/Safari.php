@@ -52,7 +52,8 @@ class Safari extends Model
 
     public static function pendingByDate(string $orderBy = 'ASC', ?string $dateFrom = null, ?string $dateTo = null): array
     {
-        $conditions = ["s.status IN ('scheduled', 'assigned')"];
+        // Only show safaris for bookings that are dispatch-ready (deposit verified)
+        $conditions = ["s.status IN ('scheduled', 'assigned')", "b.status IN ('confirmed','checked_in','payment_verified','checked_out','completed')"];
         $params = [];
 
         if ($dateFrom !== null) {
@@ -94,6 +95,7 @@ class Safari extends Model
                  JOIN safari_time_slots st ON st.id = s.time_slot_id
                  JOIN bookings b ON b.id = s.booking_id
                  WHERE s.status IN (\'scheduled\', \'assigned\')
+                   AND b.status IN (\'confirmed\',\'checked_in\',\'payment_verified\',\'checked_out\',\'completed\')
                    AND s.safari_date >= CURDATE()
                    AND NOT EXISTS (
                        SELECT 1 FROM safari_assignments sa
@@ -135,7 +137,9 @@ class Safari extends Model
         $row = static::db()->fetch(
             'SELECT COUNT(*) AS c
              FROM safaris s
+             JOIN bookings b ON b.id = s.booking_id
              WHERE s.status IN (\'scheduled\', \'assigned\')
+               AND b.status IN (\'confirmed\',\'checked_in\',\'payment_verified\',\'checked_out\',\'completed\')
                AND s.safari_date >= CURDATE()
                AND NOT EXISTS (
                    SELECT 1 FROM safari_assignments sa

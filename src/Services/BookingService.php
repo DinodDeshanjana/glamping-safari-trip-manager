@@ -464,7 +464,19 @@ class BookingService
 
             Tent::update((int) $booking['tent_id'], ['status' => 'occupied']);
 
+            $walkInSafariCount = count(Safari::allForBooking($bookingId));
+            $walkInRef = $booking['booking_reference'];
+
             $db->commit();
+
+            if ($walkInSafariCount > 0) {
+                NotificationService::notifyRole(
+                    'Safari Manager',
+                    'safari_ready',
+                    'Walk-in booking ' . $walkInRef . ' confirmed — ' . $walkInSafariCount . ' safari(s) ready for guide & vehicle assignment.',
+                    $bookingId
+                );
+            }
 
             EmailService::sendBookingConfirmed($bookingId);
 

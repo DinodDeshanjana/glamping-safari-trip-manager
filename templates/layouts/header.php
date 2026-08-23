@@ -976,50 +976,53 @@ $renderUserMenu = function ($roleLabel = null) use ($user, $role) {
 ?>
 
 <?php if ($isAdminArea): ?>
-<!-- 1. Administrator Header -->
+<!-- 1. System Administrator Top Navigation Bar -->
 <?php
 $isOpsActive = $adminActive('/admin/bookings') || $adminActive('/admin/payments');
-$isInventoryActive = $adminActive('/admin/tents') || $adminActive('/admin/tent-types') || $adminActive('/admin/meal-plans') || $adminActive('/admin/safari-packages') || str_starts_with($currentPath, '/staff/front_office/safari-schedule');
-$isSystemActive = $adminActive('/admin/seasonal-pricing') || $adminActive('/admin/promotions') || $adminActive('/admin/users') || $adminActive('/admin/settings');
+$isInventoryActive = $adminActive('/admin/tents') || $adminActive('/admin/tent-types') || $adminActive('/admin/meal-plans') || $adminActive('/admin/safari-packages');
+$isBusinessActive = $adminActive('/admin/seasonal-pricing') || $adminActive('/admin/promotions');
+$isSystemActive = $adminActive('/admin/users') || $adminActive('/admin/settings');
+$isDashboard = $currentPath === '/admin' || $currentPath === '/admin/';
 ?>
-<header class="bg-white/90 backdrop-blur-xl border-b border-[#E2E8F0] shadow-[0_4px_25px_rgba(246,138,30,0.04)] top-0 z-50 sticky transition-all duration-300" id="main-nav">
+<header class="bg-white/90 backdrop-blur-xl border-b border-[#E2E8F0] shadow-sm top-0 z-50 sticky transition-all duration-300" id="main-nav">
     <div class="flex items-center justify-between w-full px-4 sm:px-6 lg:px-8 py-3 max-w-[1680px] mx-auto gap-4">
         
-        <!-- Left: Brand & Admin Badge -->
-        <div class="flex items-center gap-2.5 shrink-0">
-            <a class="text-lg sm:text-xl font-black text-[#0F172A] tracking-tight font-display hover:opacity-90 transition-opacity flex items-center gap-2" href="<?= url('/admin') ?>">
-                <span class="w-2.5 h-2.5 rounded-full bg-[#F68A1E] shadow-[0_0_8px_rgba(246,138,30,0.6)]"></span>
+        <!-- Brand & Role Badge -->
+        <div class="flex items-center gap-3 shrink-0">
+            <a href="<?= url('/admin') ?>" class="flex items-center gap-2 font-display font-black text-lg sm:text-xl text-[#0F172A] tracking-tight hover:text-[#F68A1E] transition-colors">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#F68A1E]"></span>
                 <span>Yala Glamping</span>
             </a>
-            <span class="px-2.5 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]">
-                Admin
+            <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#F68A1E]"></span>
+                <span>Administrator</span>
             </span>
         </div>
 
-        <!-- Center: Grouped Navigation -->
-        <nav class="hidden md:flex items-center gap-1.5 lg:gap-2 overflow-visible">
+        <!-- Center Nav Links & Dropdowns -->
+        <nav class="hidden md:flex items-center gap-1.5 text-sm font-semibold">
+            <!-- Dashboard -->
             <a href="<?= url('/admin') ?>"
-               class="flex items-center gap-1.5 px-4 py-2 rounded-full text-[15px] font-bold whitespace-nowrap transition-all
-                      <?= ($currentPath === '/admin' || $currentPath === '/admin/') ? 'bg-[#F68A1E] text-white shadow-md shadow-orange-500/25' : 'text-[#64748B] hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
-                <span class="material-symbols-outlined text-[18px]">dashboard</span>
+               class="px-4 py-2 rounded-full text-[14px] font-bold transition-all <?= $isDashboard ? 'bg-[#F68A1E] text-white shadow-md shadow-orange-500/25' : 'text-[#64748B] hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
                 Dashboard
             </a>
 
             <!-- Operations Dropdown -->
             <div class="relative group">
                 <button type="button"
-                        class="flex items-center gap-1.5 px-4 py-2 rounded-full text-[15px] font-bold whitespace-nowrap transition-all
-                               <?= $isOpsActive ? 'bg-[#F68A1E] text-white shadow-md shadow-orange-500/25' : 'text-[#64748B] hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
-                    <span class="material-symbols-outlined text-[18px]">receipt_long</span>
-                    Operations
+                        class="flex items-center gap-1.5 px-4 py-2 rounded-full text-[14px] font-bold whitespace-nowrap transition-all <?= $isOpsActive ? 'bg-[#F68A1E] text-white shadow-md shadow-orange-500/25' : 'text-[#64748B] hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
+                    <span class="material-symbols-outlined text-[18px]">event_note</span>
+                    <span>Operations</span>
                     <span class="material-symbols-outlined text-[16px] opacity-70 group-hover:rotate-180 transition-transform">expand_more</span>
                 </button>
-                <div class="hidden group-hover:block group-focus-within:block absolute left-0 mt-1.5 w-52 bg-white border border-[#E2E8F0] rounded-2xl shadow-xl py-2 z-50 text-sm">
+                <div class="hidden group-hover:block group-focus-within:block absolute left-0 mt-1.5 w-56 bg-white border border-[#E2E8F0] rounded-2xl shadow-2xl py-2 z-50 text-sm">
                     <a href="<?= url('/admin/bookings') ?>" class="flex items-center gap-2.5 px-4 py-2.5 font-semibold <?= $adminActive('/admin/bookings') ? 'text-[#C2410C] font-bold bg-[#FFF7ED]' : 'text-slate-700 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
-                        <span class="material-symbols-outlined text-[18px]">event_note</span> All Bookings
+                        <span class="material-symbols-outlined text-[18px]">event_note</span>
+                        <span>All Bookings</span>
                     </a>
                     <a href="<?= url('/admin/payments') ?>" class="flex items-center gap-2.5 px-4 py-2.5 font-semibold <?= $adminActive('/admin/payments') ? 'text-[#C2410C] font-bold bg-[#FFF7ED]' : 'text-slate-700 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
-                        <span class="material-symbols-outlined text-[18px]">payments</span> Payments Overrides
+                        <span class="material-symbols-outlined text-[18px]">payments</span>
+                        <span>Payments Queue</span>
                     </a>
                 </div>
             </div>
@@ -1027,50 +1030,56 @@ $isSystemActive = $adminActive('/admin/seasonal-pricing') || $adminActive('/admi
             <!-- Inventory & Safaris Dropdown -->
             <div class="relative group">
                 <button type="button"
-                        class="flex items-center gap-1.5 px-4 py-2 rounded-full text-[15px] font-bold whitespace-nowrap transition-all
-                               <?= $isInventoryActive ? 'bg-[#F68A1E] text-white shadow-md shadow-orange-500/25' : 'text-[#64748B] hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
+                        class="flex items-center gap-1.5 px-4 py-2 rounded-full text-[14px] font-bold whitespace-nowrap transition-all <?= $isInventoryActive ? 'bg-[#F68A1E] text-white shadow-md shadow-orange-500/25' : 'text-[#64748B] hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
                     <span class="material-symbols-outlined text-[18px]">cottage</span>
-                    Inventory &amp; Tours
+                    <span>Inventory &amp; Tours</span>
                     <span class="material-symbols-outlined text-[16px] opacity-70 group-hover:rotate-180 transition-transform">expand_more</span>
                 </button>
-                <div class="hidden group-hover:block group-focus-within:block absolute left-0 mt-1.5 w-56 bg-white border border-[#E2E8F0] rounded-2xl shadow-xl py-2 z-50 text-sm">
+                <div class="hidden group-hover:block group-focus-within:block absolute left-0 mt-1.5 w-56 bg-white border border-[#E2E8F0] rounded-2xl shadow-2xl py-2 z-50 text-sm">
                     <a href="<?= url('/admin/tents') ?>" class="flex items-center gap-2.5 px-4 py-2.5 font-semibold <?= $adminActive('/admin/tents') ? 'text-[#C2410C] font-bold bg-[#FFF7ED]' : 'text-slate-700 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
-                        <span class="material-symbols-outlined text-[18px]">cottage</span> Tents Inventory
+                        <span class="material-symbols-outlined text-[18px]">cottage</span>
+                        <span>Tents Inventory</span>
                     </a>
                     <a href="<?= url('/admin/tent-types') ?>" class="flex items-center gap-2.5 px-4 py-2.5 font-semibold <?= $adminActive('/admin/tent-types') ? 'text-[#C2410C] font-bold bg-[#FFF7ED]' : 'text-slate-700 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
-                        <span class="material-symbols-outlined text-[18px]">tent</span> Tent Types
+                        <span class="material-symbols-outlined text-[18px]">tent</span>
+                        <span>Tent Types</span>
                     </a>
                     <a href="<?= url('/admin/safari-packages') ?>" class="flex items-center gap-2.5 px-4 py-2.5 font-semibold <?= $adminActive('/admin/safari-packages') ? 'text-[#C2410C] font-bold bg-[#FFF7ED]' : 'text-slate-700 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
-                        <span class="material-symbols-outlined text-[18px]">pets</span> Safari Packages
+                        <span class="material-symbols-outlined text-[18px]">pets</span>
+                        <span>Safari Packages</span>
                     </a>
                     <a href="<?= url('/admin/meal-plans') ?>" class="flex items-center gap-2.5 px-4 py-2.5 font-semibold <?= $adminActive('/admin/meal-plans') ? 'text-[#C2410C] font-bold bg-[#FFF7ED]' : 'text-slate-700 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
-                        <span class="material-symbols-outlined text-[18px]">restaurant</span> Meal Plans
+                        <span class="material-symbols-outlined text-[18px]">restaurant</span>
+                        <span>Meal Plans</span>
                     </a>
                 </div>
             </div>
 
-            <!-- Settings & Pricing Dropdown -->
+            <!-- Pricing & Settings Dropdown -->
             <div class="relative group">
                 <button type="button"
-                        class="flex items-center gap-1.5 px-4 py-2 rounded-full text-[15px] font-bold whitespace-nowrap transition-all
-                               <?= $isSystemActive ? 'bg-[#F68A1E] text-white shadow-md shadow-orange-500/25' : 'text-[#64748B] hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
+                        class="flex items-center gap-1.5 px-4 py-2 rounded-full text-[14px] font-bold whitespace-nowrap transition-all <?= ($isBusinessActive || $isSystemActive) ? 'bg-[#F68A1E] text-white shadow-md shadow-orange-500/25' : 'text-[#64748B] hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
                     <span class="material-symbols-outlined text-[18px]">tune</span>
-                    Pricing &amp; Settings
+                    <span>Settings &amp; Rates</span>
                     <span class="material-symbols-outlined text-[16px] opacity-70 group-hover:rotate-180 transition-transform">expand_more</span>
                 </button>
-                <div class="hidden group-hover:block group-focus-within:block absolute right-0 mt-1.5 w-56 bg-white border border-[#E2E8F0] rounded-2xl shadow-xl py-2 z-50 text-sm">
+                <div class="hidden group-hover:block group-focus-within:block absolute right-0 mt-1.5 w-56 bg-white border border-[#E2E8F0] rounded-2xl shadow-2xl py-2 z-50 text-sm">
                     <a href="<?= url('/admin/seasonal-pricing') ?>" class="flex items-center gap-2.5 px-4 py-2.5 font-semibold <?= $adminActive('/admin/seasonal-pricing') ? 'text-[#C2410C] font-bold bg-[#FFF7ED]' : 'text-slate-700 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
-                        <span class="material-symbols-outlined text-[18px]">event_available</span> Seasonal Pricing
+                        <span class="material-symbols-outlined text-[18px]">event_repeat</span>
+                        <span>Seasonal Pricing</span>
                     </a>
                     <a href="<?= url('/admin/promotions') ?>" class="flex items-center gap-2.5 px-4 py-2.5 font-semibold <?= $adminActive('/admin/promotions') ? 'text-[#C2410C] font-bold bg-[#FFF7ED]' : 'text-slate-700 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
-                        <span class="material-symbols-outlined text-[18px]">percent</span> Promotions
+                        <span class="material-symbols-outlined text-[18px]">local_offer</span>
+                        <span>Promotions</span>
                     </a>
                     <hr class="border-slate-100 my-1">
                     <a href="<?= url('/admin/users') ?>" class="flex items-center gap-2.5 px-4 py-2.5 font-semibold <?= $adminActive('/admin/users') ? 'text-[#C2410C] font-bold bg-[#FFF7ED]' : 'text-slate-700 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
-                        <span class="material-symbols-outlined text-[18px]">group</span> Users &amp; Roles
+                        <span class="material-symbols-outlined text-[18px]">group</span>
+                        <span>Users &amp; Roles</span>
                     </a>
                     <a href="<?= url('/admin/settings') ?>" class="flex items-center gap-2.5 px-4 py-2.5 font-semibold <?= $adminActive('/admin/settings') ? 'text-[#C2410C] font-bold bg-[#FFF7ED]' : 'text-slate-700 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
-                        <span class="material-symbols-outlined text-[18px]">settings</span> System Settings
+                        <span class="material-symbols-outlined text-[18px]">settings</span>
+                        <span>System Settings</span>
                     </a>
                 </div>
             </div>
@@ -1078,14 +1087,15 @@ $isSystemActive = $adminActive('/admin/seasonal-pricing') || $adminActive('/admi
 
         <!-- Right: Search, Bell & User Profile -->
         <div class="flex items-center gap-3 shrink-0">
-            <form action="<?= url('/staff/front_office/search') ?>" method="get" class="relative hidden sm:block w-40 lg:w-52">
+            <form action="<?= url('/admin/bookings') ?>" method="get" class="relative hidden lg:block w-48 xl:w-60">
                 <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-[18px]">search</span>
-                <input type="text" name="q" placeholder="Search..."
-                       class="w-full pl-9 pr-3.5 py-2 rounded-full bg-[#F8FAFC] hover:bg-[#FFF7ED]/60 focus:bg-white border border-[#E2E8F0] focus:border-[#F68A1E] text-sm text-[#0F172A] placeholder-slate-400 transition-all outline-none">
+                <input type="text" name="q" placeholder="Search bookings..."
+                       class="w-full pl-9 pr-3.5 py-2 rounded-full bg-[#F8FAFC] hover:bg-[#FFF7ED]/60 focus:bg-white border border-[#E2E8F0] focus:border-[#F68A1E] text-xs text-[#0F172A] placeholder-slate-400 transition-all outline-none">
             </form>
 
             <?= $renderNotificationBell() ?>
             <?= $renderUserMenu('System Administrator') ?>
+
             <!-- Mobile Hamburger -->
             <button type="button" data-mobile-toggle="admin" aria-label="Open menu" aria-expanded="false" class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl bg-[#FFF7ED] border border-[#FED7AA] text-[#C2410C] hover:bg-[#F68A1E] hover:text-white hover:border-[#F68A1E] transition-colors shrink-0">
                 <span class="material-symbols-outlined text-[22px] menu-icon">menu</span>
@@ -1093,33 +1103,67 @@ $isSystemActive = $adminActive('/admin/seasonal-pricing') || $adminActive('/admi
             </button>
         </div>
     </div>
+
     <!-- Mobile Drawer - Admin -->
     <div data-mobile-panel="admin" class="hidden md:hidden border-t border-[#E2E8F0] bg-white absolute left-0 right-0 top-full shadow-xl z-40">
         <div class="mobile-drawer px-4 py-4 space-y-4">
-            <form action="<?= url('/staff/front_office/search') ?>" method="get" class="relative">
+            <form action="<?= url('/admin/bookings') ?>" method="get" class="relative">
                 <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-[18px]">search</span>
                 <input type="text" name="q" placeholder="Search bookings..." class="w-full pl-10 pr-4 py-3 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] focus:border-[#F68A1E] focus:ring-2 focus:ring-orange-100 text-sm outline-none">
             </form>
             <nav class="space-y-1.5">
-                <a href="<?= url('/admin') ?>" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold <?= ($currentPath === '/admin' || $currentPath === '/admin/') ? 'bg-[#F68A1E] text-white' : 'bg-[#F8FAFC] text-slate-700 border border-[#E2E8F0]' ?>"><span class="material-symbols-outlined text-[18px]">dashboard</span> Dashboard</a>
+                <a href="<?= url('/admin') ?>" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold <?= $isDashboard ? 'bg-[#F68A1E] text-white' : 'bg-[#F8FAFC] text-slate-700 border border-[#E2E8F0]' ?>">
+                    <span class="material-symbols-outlined text-[18px]">dashboard</span>
+                    <span>Dashboard</span>
+                </a>
                 <div class="pt-2">
                     <p class="text-xs font-black uppercase tracking-wider text-slate-400 px-1 mb-1.5">Operations</p>
-                    <a href="<?= url('/admin/bookings') ?>" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold <?= $adminActive('/admin/bookings') ? 'bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]' : 'text-slate-700 hover:bg-[#F8FAFC]' ?>"><span class="material-symbols-outlined text-[18px]">event_note</span> All Bookings</a>
-                    <a href="<?= url('/admin/payments') ?>" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold <?= $adminActive('/admin/payments') ? 'bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]' : 'text-slate-700 hover:bg-[#F8FAFC]' ?>"><span class="material-symbols-outlined text-[18px]">payments</span> Payments Overrides</a>
+                    <a href="<?= url('/admin/bookings') ?>" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold <?= $adminActive('/admin/bookings') ? 'bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]' : 'text-slate-700 hover:bg-[#F8FAFC]' ?>">
+                        <span class="material-symbols-outlined text-[18px]">event_note</span>
+                        <span>All Bookings</span>
+                    </a>
+                    <a href="<?= url('/admin/payments') ?>" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold <?= $adminActive('/admin/payments') ? 'bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]' : 'text-slate-700 hover:bg-[#F8FAFC]' ?>">
+                        <span class="material-symbols-outlined text-[18px]">payments</span>
+                        <span>Payments Overrides</span>
+                    </a>
                 </div>
                 <div class="pt-2">
-                    <p class="text-xs font-black uppercase tracking-wider text-slate-400 px-1 mb-1.5">Inventory & Tours</p>
-                    <a href="<?= url('/admin/tents') ?>" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold <?= $adminActive('/admin/tents') ? 'bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]' : 'text-slate-700 hover:bg-[#F8FAFC]' ?>"><span class="material-symbols-outlined text-[18px]">cottage</span> Tents Inventory</a>
-                    <a href="<?= url('/admin/tent-types') ?>" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold <?= $adminActive('/admin/tent-types') ? 'bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]' : 'text-slate-700 hover:bg-[#F8FAFC]' ?>"><span class="material-symbols-outlined text-[18px]">tent</span> Tent Types</a>
-                    <a href="<?= url('/admin/safari-packages') ?>" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold <?= $adminActive('/admin/safari-packages') ? 'bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]' : 'text-slate-700 hover:bg-[#F8FAFC]' ?>"><span class="material-symbols-outlined text-[18px]">pets</span> Safari Packages</a>
-                    <a href="<?= url('/admin/meal-plans') ?>" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold <?= $adminActive('/admin/meal-plans') ? 'bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]' : 'text-slate-700 hover:bg-[#F8FAFC]' ?>"><span class="material-symbols-outlined text-[18px]">restaurant</span> Meal Plans</a>
+                    <p class="text-xs font-black uppercase tracking-wider text-slate-400 px-1 mb-1.5">Inventory &amp; Tours</p>
+                    <a href="<?= url('/admin/tents') ?>" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold <?= $adminActive('/admin/tents') ? 'bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]' : 'text-slate-700 hover:bg-[#F8FAFC]' ?>">
+                        <span class="material-symbols-outlined text-[18px]">cottage</span>
+                        <span>Tents Inventory</span>
+                    </a>
+                    <a href="<?= url('/admin/tent-types') ?>" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold <?= $adminActive('/admin/tent-types') ? 'bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]' : 'text-slate-700 hover:bg-[#F8FAFC]' ?>">
+                        <span class="material-symbols-outlined text-[18px]">tent</span>
+                        <span>Tent Types</span>
+                    </a>
+                    <a href="<?= url('/admin/safari-packages') ?>" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold <?= $adminActive('/admin/safari-packages') ? 'bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]' : 'text-slate-700 hover:bg-[#F8FAFC]' ?>">
+                        <span class="material-symbols-outlined text-[18px]">pets</span>
+                        <span>Safari Packages</span>
+                    </a>
+                    <a href="<?= url('/admin/meal-plans') ?>" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold <?= $adminActive('/admin/meal-plans') ? 'bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]' : 'text-slate-700 hover:bg-[#F8FAFC]' ?>">
+                        <span class="material-symbols-outlined text-[18px]">restaurant</span>
+                        <span>Meal Plans</span>
+                    </a>
                 </div>
                 <div class="pt-2">
-                    <p class="text-xs font-black uppercase tracking-wider text-slate-400 px-1 mb-1.5">Pricing & Settings</p>
-                    <a href="<?= url('/admin/seasonal-pricing') ?>" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold <?= $adminActive('/admin/seasonal-pricing') ? 'bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]' : 'text-slate-700 hover:bg-[#F8FAFC]' ?>"><span class="material-symbols-outlined text-[18px]">event_available</span> Seasonal Pricing</a>
-                    <a href="<?= url('/admin/promotions') ?>" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold <?= $adminActive('/admin/promotions') ? 'bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]' : 'text-slate-700 hover:bg-[#F8FAFC]' ?>"><span class="material-symbols-outlined text-[18px]">percent</span> Promotions</a>
-                    <a href="<?= url('/admin/users') ?>" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold <?= $adminActive('/admin/users') ? 'bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]' : 'text-slate-700 hover:bg-[#F8FAFC]' ?>"><span class="material-symbols-outlined text-[18px]">group</span> Users &amp; Roles</a>
-                    <a href="<?= url('/admin/settings') ?>" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold <?= $adminActive('/admin/settings') ? 'bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]' : 'text-slate-700 hover:bg-[#F8FAFC]' ?>"><span class="material-symbols-outlined text-[18px]">settings</span> System Settings</a>
+                    <p class="text-xs font-black uppercase tracking-wider text-slate-400 px-1 mb-1.5">Pricing &amp; Settings</p>
+                    <a href="<?= url('/admin/seasonal-pricing') ?>" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold <?= $adminActive('/admin/seasonal-pricing') ? 'bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]' : 'text-slate-700 hover:bg-[#F8FAFC]' ?>">
+                        <span class="material-symbols-outlined text-[18px]">event_repeat</span>
+                        <span>Seasonal Pricing</span>
+                    </a>
+                    <a href="<?= url('/admin/promotions') ?>" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold <?= $adminActive('/admin/promotions') ? 'bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]' : 'text-slate-700 hover:bg-[#F8FAFC]' ?>">
+                        <span class="material-symbols-outlined text-[18px]">local_offer</span>
+                        <span>Promotions</span>
+                    </a>
+                    <a href="<?= url('/admin/users') ?>" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold <?= $adminActive('/admin/users') ? 'bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]' : 'text-slate-700 hover:bg-[#F8FAFC]' ?>">
+                        <span class="material-symbols-outlined text-[18px]">group</span>
+                        <span>Users &amp; Roles</span>
+                    </a>
+                    <a href="<?= url('/admin/settings') ?>" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold <?= $adminActive('/admin/settings') ? 'bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]' : 'text-slate-700 hover:bg-[#F8FAFC]' ?>">
+                        <span class="material-symbols-outlined text-[18px]">settings</span>
+                        <span>System Settings</span>
+                    </a>
                 </div>
             </nav>
         </div>

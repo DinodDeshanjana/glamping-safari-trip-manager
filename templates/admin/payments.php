@@ -7,8 +7,8 @@
 include __DIR__ . '/../layouts/header.php';
 ?>
 
-<div class="min-h-screen bg-[#F8FAFC] pb-16 pt-8 text-[#0F172A]">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+<div class="px-4 sm:px-6 lg:px-8 py-6 space-y-6 bg-[#F8FAFC]">
+    <div class="max-w-5xl mx-auto space-y-6">
         
         <!-- Header Strip -->
         <div class="bg-white p-6 rounded-3xl shadow-[0_8px_30px_rgba(15,23,42,0.03)] border border-[#E2E8F0] flex items-center justify-between gap-4">

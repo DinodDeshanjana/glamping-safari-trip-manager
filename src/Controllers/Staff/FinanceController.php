@@ -144,6 +144,26 @@ class FinanceController extends Controller
                 );
             }
             NotificationService::notifyRole('System Administrator', 'payment_verified', 'Payment verified for booking ' . $booking['booking_reference'] . '.', $bookingId);
+            // Notify Safari Manager when deposit becomes verified/confirmed — safari tours now ready for assignment
+            if ($payment['payment_type'] === 'deposit' && $nextStatus === 'confirmed') {
+                $safariCount = count(Safari::allForBooking($bookingId));
+                if ($safariCount > 0) {
+                    NotificationService::notifyRole(
+                        'Safari Manager',
+                        'safari_ready',
+                        'Booking ' . $booking['booking_reference'] . ' confirmed — ' . $safariCount . ' safari(s) ready for guide & vehicle assignment.',
+                        $bookingId
+                    );
+                } else {
+                    // Even without safaris, notify that a booking is confirmed (may add safaris later)
+                    NotificationService::notifyRole(
+                        'Safari Manager',
+                        'booking_confirmed',
+                        'Booking ' . $booking['booking_reference'] . ' confirmed and available in safari schedule.',
+                        $bookingId
+                    );
+                }
+            }
 
             set_flash('success', 'Payment verified. Booking ' . $booking['booking_reference'] . ' is now ' . str_replace('_', ' ', $nextStatus) . '.');
         } catch (\Throwable $e) {

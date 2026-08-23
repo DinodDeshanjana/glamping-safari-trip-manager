@@ -32,13 +32,17 @@ class Payment extends Model
      */
     public static function pendingWithEvidence(int $limit = 0): array
     {
-        $sql = 'SELECT p.*, b.booking_reference, b.status AS booking_status, b.deposit_amount,
-                    u.full_name, u.email,
+        $sql = 'SELECT p.*, b.booking_reference, b.status AS booking_status, b.check_in, b.check_out,
+                    b.number_of_guests, b.total_amount AS booking_total, b.deposit_amount, b.balance_amount,
+                    u.full_name, u.email, u.phone,
+                    t.tent_number, tt.name AS tent_type_name,
                     pe.id AS evidence_id, pe.file_path AS evidence_path, pe.notes AS evidence_notes,
                     pe.uploaded_at AS evidence_uploaded_at
              FROM payments p
              JOIN bookings b ON b.id = p.booking_id
              JOIN users u ON u.id = b.user_id
+             LEFT JOIN tents t ON t.id = b.tent_id
+             LEFT JOIN tent_types tt ON tt.id = t.tent_type_id
              LEFT JOIN payment_evidence pe ON pe.payment_id = p.id
              WHERE p.status = \'pending\'
              ORDER BY p.id ASC';

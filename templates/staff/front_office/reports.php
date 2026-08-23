@@ -41,24 +41,24 @@ include __DIR__ . '/../../layouts/header.php';
     <div class="max-w-[1650px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         
         <!-- Header Strip -->
-        <div data-reveal class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-3xl shadow-[0_8px_30px_rgba(15,23,42,0.03)] border border-[#E2E8F0] hover:shadow-md transition-shadow no-print">
+        <div data-reveal class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 sm:p-6 rounded-3xl shadow-[0_8px_30px_rgba(15,23,42,0.03)] border border-[#E2E8F0] hover:shadow-md transition-shadow no-print">
             <div class="flex items-center gap-3.5">
-                <div class="w-13 h-13 rounded-2xl bg-[#FFF7ED] text-[#F68A1E] border border-[#FED7AA]/60 flex items-center justify-center shadow-sm shrink-0">
-                    <span class="material-symbols-outlined text-[28px]">monitoring</span>
+                <div class="w-12 h-12 rounded-2xl bg-[#FFF7ED] text-[#F68A1E] border border-[#FED7AA]/60 flex items-center justify-center shadow-2xs shrink-0">
+                    <span class="material-symbols-outlined text-[26px]">monitoring</span>
                 </div>
                 <div>
-                    <h1 class="text-2xl sm:text-3xl font-black text-[#0F172A] font-display tracking-tight leading-tight">Front Office Daily Audit</h1>
-                    <p class="text-sm sm:text-base text-slate-500 font-medium mt-0.5">Operations summary and collection audit for <?= e(format_date($today)) ?></p>
+                    <h1 class="text-xl sm:text-2xl font-black text-[#0F172A] font-display tracking-tight leading-tight">Front Office Daily Audit</h1>
+                    <p class="text-xs font-semibold text-slate-400 mt-1">Operations summary and collection audit for <?= e(format_date($today)) ?></p>
                 </div>
             </div>
 
             <div class="flex flex-wrap items-center gap-2.5">
-                <a href="<?= url('/staff/front_office') ?>" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#F8FAFC] hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] border border-[#E2E8F0] hover:border-[#FED7AA] font-bold text-sm transition-all shadow-xs">
-                    <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+                <a href="<?= url('/staff/front_office') ?>" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#F8FAFC] hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] border border-slate-200/80 hover:border-[#FED7AA] font-bold text-xs transition-all shadow-2xs">
+                    <span class="material-symbols-outlined text-[16px]">arrow_back</span>
                     <span>Back to Dashboard</span>
                 </a>
-                <button type="button" onclick="downloadReportPDF()" class="inline-flex items-center gap-1.5 bg-[#F68A1E] hover:bg-[#E57B10] text-white font-bold text-sm px-6 py-2.5 rounded-full shadow-md shadow-orange-500/20 hover:scale-105 active:scale-95 transition-all cursor-pointer">
-                    <span class="material-symbols-outlined text-[18px]">download</span>
+                <button type="button" onclick="downloadReportPDF()" class="inline-flex items-center gap-2 bg-[#F68A1E] hover:bg-[#EA580C] text-white font-black text-xs px-5 py-2.5 rounded-xl shadow-md shadow-orange-500/25 hover:shadow-lg hover:shadow-orange-500/35 hover:scale-[1.02] active:scale-95 transition-all cursor-pointer">
+                    <span class="material-symbols-outlined text-[16px]">download</span>
                     <span>Download PDF Audit</span>
                 </button>
             </div>
@@ -68,106 +68,138 @@ include __DIR__ . '/../../layouts/header.php';
         <div id="report-doc" class="space-y-6 print-area">
 
             <!-- Report Letterhead (Visible in PDF & Print) -->
-            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-[#E2E8F0] shadow-xs">
-                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-6 border-b border-slate-100">
+            <div class="bg-white rounded-3xl p-5 sm:p-6 border border-[#E2E8F0] shadow-xs">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-5 border-b border-slate-100">
                     <div class="flex items-center gap-3">
-                        <div class="w-12 h-12 rounded-2xl bg-[#FFF7ED] text-[#F68A1E] border border-[#FED7AA] flex items-center justify-center shadow-sm shrink-0">
-                            <span class="material-symbols-outlined text-[28px]">cabin</span>
+                        <div class="w-11 h-11 rounded-2xl bg-[#FFF7ED] text-[#F68A1E] border border-[#FED7AA] flex items-center justify-center shadow-2xs shrink-0">
+                            <span class="material-symbols-outlined text-[24px]">cabin</span>
                         </div>
                         <div>
-                            <h2 class="text-xl sm:text-2xl font-black text-[#0F172A] font-display">Yala Glamping &middot; Front Office Daily Audit Report</h2>
-                            <p class="text-sm text-slate-500 font-medium">Guest Flow, Occupancy &amp; Desk Intake Summary &middot; Date: <?= e(format_date($today)) ?></p>
+                            <h2 class="text-base sm:text-lg font-black text-[#0F172A] font-display">Yala Glamping &middot; Front Office Daily Audit Report</h2>
+                            <p class="text-xs font-semibold text-slate-400 mt-0.5">Guest Flow, Occupancy &amp; Desk Intake Summary &middot; Date: <?= e(format_date($today)) ?></p>
                         </div>
                     </div>
                     <div class="text-left sm:text-right">
-                        <span class="px-3.5 py-1 rounded-full text-sm font-black uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">Daily Operations Audit</span>
-                        <p class="text-sm text-slate-400 mt-1.5">Generated: <?= date('Y-m-d H:i') ?></p>
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-black uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">Daily Operations Audit</span>
+                        <p class="text-xs text-slate-400 mt-1">Generated: <?= date('Y-m-d H:i') ?></p>
                     </div>
                 </div>
 
                 <!-- 8 Front Office KPI Cards -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
-                    <div class="bg-[#F8FAFC] rounded-2xl p-5 border border-[#E2E8F0]">
-                        <div class="flex items-center justify-between">
-                            <span class="text-sm font-bold text-emerald-700 uppercase tracking-wider">Today's Arrivals</span>
-                            <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                                <span class="material-symbols-outlined text-[18px]">flight_land</span>
-                            </span>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-5">
+                    
+                    <!-- Today's Arrivals -->
+                    <div class="bg-white rounded-3xl p-5 border border-[#E2E8F0] shadow-2xs flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-black text-slate-400 uppercase tracking-wider">Today's Arrivals</span>
+                                <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-200/60 flex items-center justify-center shrink-0 shadow-2xs">
+                                    <span class="material-symbols-outlined text-[18px]">flight_land</span>
+                                </span>
+                            </div>
+                            <div class="text-2xl font-black text-emerald-600 font-display mt-2"><?= (int) $arrivals ?></div>
                         </div>
-                        <div class="text-3xl font-black text-emerald-700 mt-2"><?= (int) $arrivals ?></div>
-                        <div class="text-sm text-slate-400 mt-1">Expected check-in parties</div>
+                        <div class="text-xs font-semibold text-slate-400 mt-2">Expected check-in parties</div>
                     </div>
 
-                    <div class="bg-[#F8FAFC] rounded-2xl p-5 border border-[#E2E8F0]">
-                        <div class="flex items-center justify-between">
-                            <span class="text-sm font-bold text-amber-700 uppercase tracking-wider">Today's Departures</span>
-                            <span class="w-8 h-8 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center">
-                                <span class="material-symbols-outlined text-[18px]">flight_takeoff</span>
-                            </span>
+                    <!-- Today's Departures -->
+                    <div class="bg-white rounded-3xl p-5 border border-[#E2E8F0] shadow-2xs flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-black text-slate-400 uppercase tracking-wider">Today's Departures</span>
+                                <span class="w-8 h-8 rounded-xl bg-amber-50 text-amber-700 border border-amber-200/60 flex items-center justify-center shrink-0 shadow-2xs">
+                                    <span class="material-symbols-outlined text-[18px]">flight_takeoff</span>
+                                </span>
+                            </div>
+                            <div class="text-2xl font-black text-amber-700 font-display mt-2"><?= (int) $departures ?></div>
                         </div>
-                        <div class="text-3xl font-black text-amber-700 mt-2"><?= (int) $departures ?></div>
-                        <div class="text-sm text-slate-400 mt-1">Scheduled check-out parties</div>
+                        <div class="text-xs font-semibold text-slate-400 mt-2">Scheduled check-out parties</div>
                     </div>
 
-                    <div class="bg-[#F8FAFC] rounded-2xl p-5 border border-[#E2E8F0]">
-                        <div class="flex items-center justify-between">
-                            <span class="text-sm font-bold text-sky-700 uppercase tracking-wider">In-House Guests</span>
-                            <span class="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
-                                <span class="material-symbols-outlined text-[18px]">bed</span>
-                            </span>
+                    <!-- In-House Guests -->
+                    <div class="bg-white rounded-3xl p-5 border border-[#E2E8F0] shadow-2xs flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-black text-slate-400 uppercase tracking-wider">In-House Guests</span>
+                                <span class="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 border border-sky-200/60 flex items-center justify-center shrink-0 shadow-2xs">
+                                    <span class="material-symbols-outlined text-[18px]">bed</span>
+                                </span>
+                            </div>
+                            <div class="text-2xl font-black text-sky-700 font-display mt-2"><?= (int) $inHouse ?></div>
                         </div>
-                        <div class="text-3xl font-black text-sky-700 mt-2"><?= (int) $inHouse ?></div>
-                        <div class="text-sm text-slate-400 mt-1">Currently residing guests</div>
+                        <div class="text-xs font-semibold text-slate-400 mt-2">Currently residing guests</div>
                     </div>
 
-                    <div class="bg-[#F8FAFC] rounded-2xl p-5 border border-[#E2E8F0]">
-                        <div class="flex items-center justify-between">
-                            <span class="text-sm font-bold text-[#C2410C] uppercase tracking-wider">Tent Occupancy</span>
-                            <span class="w-8 h-8 rounded-xl bg-[#FFF7ED] text-[#F68A1E] flex items-center justify-center">
-                                <span class="material-symbols-outlined text-[18px]">cottage</span>
-                            </span>
+                    <!-- Tent Occupancy -->
+                    <div class="bg-white rounded-3xl p-5 border border-[#E2E8F0] shadow-2xs flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-black text-slate-400 uppercase tracking-wider">Tent Occupancy</span>
+                                <span class="w-8 h-8 rounded-xl bg-[#FFF7ED] text-[#F68A1E] border border-[#FED7AA]/60 flex items-center justify-center shrink-0 shadow-2xs">
+                                    <span class="material-symbols-outlined text-[18px]">cottage</span>
+                                </span>
+                            </div>
+                            <div class="text-2xl font-black text-[#0F172A] font-display mt-2"><?= e(number_format((float) $occupancyRate, 1)) ?>%</div>
                         </div>
-                        <div class="text-3xl font-black text-[#0F172A] mt-2"><?= e(number_format((float) $occupancyRate, 1)) ?>%</div>
-                        <div class="text-sm text-slate-400 mt-1"><?= (int) $occupiedTents ?> of <?= (int) $totalTents ?> suites occupied</div>
+                        <div class="text-xs font-semibold text-slate-400 mt-2"><?= (int) $occupiedTents ?> of <?= (int) $totalTents ?> suites occupied</div>
                     </div>
 
-                    <div class="bg-[#F8FAFC] rounded-2xl p-5 border border-[#E2E8F0]">
-                        <div class="flex items-center justify-between">
-                            <span class="text-sm font-bold text-slate-500 uppercase tracking-wider">Deposits Collected</span>
-                            <span class="material-symbols-outlined text-slate-400 text-[18px]">payments</span>
+                    <!-- Deposits Collected -->
+                    <div class="bg-white rounded-3xl p-5 border border-[#E2E8F0] shadow-2xs flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-black text-slate-400 uppercase tracking-wider">Deposits Collected</span>
+                                <span class="w-8 h-8 rounded-xl bg-slate-50 text-slate-500 border border-slate-200/60 flex items-center justify-center shrink-0 shadow-2xs">
+                                    <span class="material-symbols-outlined text-[18px]">payments</span>
+                                </span>
+                            </div>
+                            <div class="text-xl font-black text-[#0F172A] font-display mt-2 truncate" title="<?= lkr((float) $depositsCollected) ?>"><?= lkr((float) $depositsCollected) ?></div>
                         </div>
-                        <div class="text-2xl font-black text-[#0F172A] mt-2"><?= lkr((float) $depositsCollected) ?></div>
-                        <div class="text-sm text-slate-400 mt-1">Advance reservation deposits</div>
+                        <div class="text-xs font-semibold text-slate-400 mt-2">Advance reservation deposits</div>
                     </div>
 
-                    <div class="bg-[#F8FAFC] rounded-2xl p-5 border border-[#E2E8F0]">
-                        <div class="flex items-center justify-between">
-                            <span class="text-sm font-bold text-slate-500 uppercase tracking-wider">Balances Collected</span>
-                            <span class="material-symbols-outlined text-slate-400 text-[18px]">price_check</span>
+                    <!-- Balances Collected -->
+                    <div class="bg-white rounded-3xl p-5 border border-[#E2E8F0] shadow-2xs flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-black text-slate-400 uppercase tracking-wider">Balances Collected</span>
+                                <span class="w-8 h-8 rounded-xl bg-slate-50 text-slate-500 border border-slate-200/60 flex items-center justify-center shrink-0 shadow-2xs">
+                                    <span class="material-symbols-outlined text-[18px]">price_check</span>
+                                </span>
+                            </div>
+                            <div class="text-xl font-black text-[#0F172A] font-display mt-2 truncate" title="<?= lkr((float) $balanceCollected) ?>"><?= lkr((float) $balanceCollected) ?></div>
                         </div>
-                        <div class="text-2xl font-black text-[#0F172A] mt-2"><?= lkr((float) $balanceCollected) ?></div>
-                        <div class="text-sm text-slate-400 mt-1">At check-out settlements</div>
+                        <div class="text-xs font-semibold text-slate-400 mt-2">At check-out settlements</div>
                     </div>
 
-                    <div class="bg-[#F8FAFC] rounded-2xl p-5 border border-[#E2E8F0]">
-                        <div class="flex items-center justify-between">
-                            <span class="text-sm font-bold text-emerald-700 uppercase tracking-wider">Walk-in Revenue</span>
-                            <span class="material-symbols-outlined text-emerald-600 text-[18px]">store</span>
+                    <!-- Walk-in Revenue -->
+                    <div class="bg-white rounded-3xl p-5 border border-[#E2E8F0] shadow-2xs flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-black text-slate-400 uppercase tracking-wider">Walk-in Revenue</span>
+                                <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-200/60 flex items-center justify-center shrink-0 shadow-2xs">
+                                    <span class="material-symbols-outlined text-[18px]">store</span>
+                                </span>
+                            </div>
+                            <div class="text-xl font-black text-emerald-700 font-display mt-2 truncate" title="<?= lkr((float) $walkinRevenue) ?>"><?= lkr((float) $walkinRevenue) ?></div>
                         </div>
-                        <div class="text-2xl font-black text-emerald-700 mt-2"><?= lkr((float) $walkinRevenue) ?></div>
-                        <div class="text-sm text-slate-400 mt-1">On-arrival direct bookings</div>
+                        <div class="text-xs font-semibold text-slate-400 mt-2">On-arrival direct bookings</div>
                     </div>
 
-                    <div class="bg-[#FFFBF5] rounded-2xl p-5 border border-[#FED7AA]">
-                        <div class="flex items-center justify-between">
-                            <span class="text-sm font-bold text-[#C2410C] uppercase tracking-wider">Total Desk Intake</span>
-                            <span class="w-8 h-8 rounded-xl bg-[#F68A1E] text-white flex items-center justify-center">
-                                <span class="material-symbols-outlined text-[18px]">account_balance_wallet</span>
-                            </span>
+                    <!-- Total Desk Intake -->
+                    <div class="bg-[#FFFBF5] rounded-3xl p-5 border border-[#FED7AA] shadow-2xs flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-black text-[#C2410C] uppercase tracking-wider">Total Desk Intake</span>
+                                <span class="w-8 h-8 rounded-xl bg-[#F68A1E] text-white flex items-center justify-center shrink-0 shadow-sm">
+                                    <span class="material-symbols-outlined text-[18px]">account_balance_wallet</span>
+                                </span>
+                            </div>
+                            <div class="text-xl font-black text-[#C2410C] font-display mt-2 truncate" title="<?= lkr((float) ($depositsCollected + $balanceCollected)) ?>"><?= lkr((float) ($depositsCollected + $balanceCollected)) ?></div>
                         </div>
-                        <div class="text-2xl font-black text-[#C2410C] mt-2"><?= lkr((float) ($depositsCollected + $balanceCollected)) ?></div>
-                        <div class="text-sm font-bold text-[#F68A1E] mt-1">Verified total cash &amp; bank transfer</div>
+                        <div class="text-xs font-bold text-[#F68A1E] mt-2">Verified cash &amp; bank transfer</div>
                     </div>
+
                 </div>
             </div>
 
@@ -176,34 +208,34 @@ include __DIR__ . '/../../layouts/header.php';
                 
                 <!-- Today's Verified Payments -->
                 <div class="bg-white rounded-3xl shadow-[0_12px_40px_rgba(15,23,42,0.03)] border border-[#E2E8F0] overflow-hidden">
-                    <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-orange-50/40 to-white">
+                    <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-orange-50/40 to-white">
                         <div class="flex items-center gap-2.5">
-                            <span class="w-3 h-3 rounded-full bg-[#F68A1E]"></span>
-                            <h3 class="font-black text-sm sm:text-base text-[#0F172A]">Today's Verified Payments</h3>
+                            <span class="w-2.5 h-2.5 rounded-full bg-[#F68A1E]"></span>
+                            <h3 class="font-black text-sm text-[#0F172A] font-display">Today's Verified Payments</h3>
                         </div>
                     </div>
 
                     <?php if ($todayPayments === []): ?>
-                        <p class="p-12 text-center text-sm sm:text-sm text-slate-400">No verified payments recorded today.</p>
+                        <p class="p-12 text-center text-xs text-slate-400">No verified payments recorded today.</p>
                     <?php else: ?>
-                        <table class="w-full text-sm sm:text-sm">
-                            <thead class="bg-[#F8FAFC] text-slate-500 text-sm font-bold uppercase tracking-wider border-b border-[#E2E8F0]">
+                        <table class="w-full text-xs">
+                            <thead class="bg-[#F8FAFC] text-slate-400 text-[11px] font-bold uppercase tracking-wider border-b border-[#E2E8F0]">
                                 <tr>
-                                    <th class="px-5 py-3.5 text-left">Booking Ref</th>
-                                    <th class="px-4 py-3.5 text-left">Guest Name</th>
-                                    <th class="px-4 py-3.5 text-left">Payment Method</th>
-                                    <th class="px-5 py-3.5 text-right">Amount</th>
+                                    <th class="px-4 py-3 text-left">Booking Ref</th>
+                                    <th class="px-3 py-3 text-left">Guest Name</th>
+                                    <th class="px-3 py-3 text-left">Payment Method</th>
+                                    <th class="px-4 py-3 text-right">Amount</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-slate-100 text-slate-700">
                                 <?php foreach ($todayPayments as $p): ?>
                                     <tr class="hover:bg-[#FFFBF5]/60 transition-colors">
-                                        <td class="px-5 py-3.5 font-mono font-bold text-[#C2410C]">
+                                        <td class="px-4 py-3 font-mono font-bold text-[#C2410C]">
                                             <?= e($p['booking_reference']) ?>
                                         </td>
-                                        <td class="px-4 py-3.5 font-bold text-[#0F172A]"><?= e($p['full_name']) ?></td>
-                                        <td class="px-4 py-3.5 capitalize text-slate-600"><?= e(str_replace('_', ' ', (string) $p['payment_method'])) ?></td>
-                                        <td class="px-5 py-3.5 text-right font-black text-[#0F172A]"><?= lkr((float) $p['amount']) ?></td>
+                                        <td class="px-3 py-3 font-bold text-[#0F172A]"><?= e($p['full_name']) ?></td>
+                                        <td class="px-3 py-3 capitalize text-slate-600"><?= e(str_replace('_', ' ', (string) $p['payment_method'])) ?></td>
+                                        <td class="px-4 py-3 text-right font-black text-[#0F172A]"><?= lkr((float) $p['amount']) ?></td>
                                     </tr>
                                 <?php endforeach; ?>
                             </tbody>
@@ -213,30 +245,30 @@ include __DIR__ . '/../../layouts/header.php';
 
                 <!-- Monthly Revenue Breakdown -->
                 <div class="bg-white rounded-3xl shadow-[0_12px_40px_rgba(15,23,42,0.03)] border border-[#E2E8F0] overflow-hidden">
-                    <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-slate-50 to-white">
+                    <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-slate-50 to-white">
                         <div class="flex items-center gap-2.5">
-                            <span class="w-3 h-3 rounded-full bg-slate-700"></span>
-                            <h3 class="font-black text-sm sm:text-base text-[#0F172A]">Monthly Performance Archive</h3>
+                            <span class="w-2.5 h-2.5 rounded-full bg-slate-700"></span>
+                            <h3 class="font-black text-sm text-[#0F172A] font-display">Monthly Performance Archive</h3>
                         </div>
                     </div>
 
                     <?php if ($monthly === []): ?>
-                        <p class="p-12 text-center text-sm sm:text-sm text-slate-400">No monthly revenue archives available.</p>
+                        <p class="p-12 text-center text-xs text-slate-400">No monthly revenue archives available.</p>
                     <?php else: ?>
-                        <table class="w-full text-sm sm:text-sm">
-                            <thead class="bg-[#F8FAFC] text-slate-500 text-sm font-bold uppercase tracking-wider border-b border-[#E2E8F0]">
+                        <table class="w-full text-xs">
+                            <thead class="bg-[#F8FAFC] text-slate-400 text-[11px] font-bold uppercase tracking-wider border-b border-[#E2E8F0]">
                                 <tr>
-                                    <th class="px-5 py-3.5 text-left">Billing Month</th>
-                                    <th class="px-4 py-3.5 text-left">Completed Payments</th>
-                                    <th class="px-5 py-3.5 text-right">Total Intake</th>
+                                    <th class="px-4 py-3 text-left">Billing Month</th>
+                                    <th class="px-3 py-3 text-left">Completed Payments</th>
+                                    <th class="px-4 py-3 text-right">Total Intake</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-slate-100 text-slate-700">
                                 <?php foreach ($monthly as $m): ?>
                                     <tr class="hover:bg-[#FFFBF5]/60 transition-colors">
-                                        <td class="px-5 py-3.5 font-bold text-[#0F172A]"><?= e(date('F Y', strtotime((string) $m['month'] . '-01'))) ?></td>
-                                        <td class="px-4 py-3.5 font-semibold text-slate-600"><?= (int) ($m['payment_count'] ?? 0) ?> Transactions</td>
-                                        <td class="px-5 py-3.5 text-right font-black text-[#0F172A]"><?= lkr((float) $m['total']) ?></td>
+                                        <td class="px-4 py-3 font-bold text-[#0F172A]"><?= e(date('F Y', strtotime((string) $m['month'] . '-01'))) ?></td>
+                                        <td class="px-3 py-3 font-semibold text-slate-600"><?= (int) ($m['payment_count'] ?? 0) ?> Transactions</td>
+                                        <td class="px-4 py-3 text-right font-black text-[#0F172A]"><?= lkr((float) $m['total']) ?></td>
                                     </tr>
                                 <?php endforeach; ?>
                             </tbody>
@@ -247,16 +279,16 @@ include __DIR__ . '/../../layouts/header.php';
             </div>
 
             <!-- Front Office Authorization Footer -->
-            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-[#E2E8F0] shadow-xs grid grid-cols-1 sm:grid-cols-2 gap-6 items-end">
-                <div class="text-sm text-slate-500 space-y-1">
+            <div class="bg-white rounded-3xl p-5 sm:p-6 border border-[#E2E8F0] shadow-xs grid grid-cols-1 sm:grid-cols-2 gap-6 items-end">
+                <div class="text-xs text-slate-500 space-y-1">
                     <p class="font-bold text-slate-800 uppercase tracking-wider">Front Office Shift Audit:</p>
                     <p>Verified daily guest count, room status transitions, and cash/card transaction log.</p>
                     <p>&copy; <?= date('Y') ?> Yala Glamping &middot; Operations Department</p>
                 </div>
                 <div class="flex flex-col sm:items-end text-left sm:text-right">
                     <div class="border-b border-slate-300 w-48 mb-1.5 pb-6"></div>
-                    <p class="text-sm font-bold text-slate-800">Front Office Duty Manager</p>
-                    <p class="text-sm text-slate-400 font-medium">Yala Glamping &amp; Safari Resort</p>
+                    <p class="text-xs font-bold text-slate-800">Front Office Duty Manager</p>
+                    <p class="text-xs text-slate-400 font-medium">Yala Glamping &amp; Safari Resort</p>
                 </div>
             </div>
 

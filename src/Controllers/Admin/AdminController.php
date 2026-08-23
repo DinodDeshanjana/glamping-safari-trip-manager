@@ -250,6 +250,17 @@ class AdminController extends Controller
 
         EmailService::sendBookingConfirmed((int) $booking['id']);
 
+        // Notify Safari Manager — same as Finance flow: safaris now dispatch-ready
+        $safariCount = count(Safari::allForBooking((int) $booking['id']));
+        if ($safariCount > 0) {
+            NotificationService::notifyRole(
+                'Safari Manager',
+                'safari_ready',
+                'Booking ' . $booking['booking_reference'] . ' confirmed (admin override) — ' . $safariCount . ' safari(s) ready for guide & vehicle assignment.',
+                (int) $booking['id']
+            );
+        }
+
         set_flash('success', 'Payment overridden to verified. Booking confirmed.');
         $this->redirect('/admin/payments');
     }

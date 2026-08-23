@@ -41,23 +41,23 @@ include __DIR__ . '/../../layouts/header.php';
     <div class="max-w-[1650px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         
         <!-- Header Strip -->
-        <div data-reveal class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-3xl shadow-[0_8px_30px_rgba(15,23,42,0.03)] border border-[#E2E8F0] hover:shadow-md transition-shadow no-print">
+        <div data-reveal class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 sm:p-6 rounded-3xl shadow-[0_8px_30px_rgba(15,23,42,0.03)] border border-[#E2E8F0] hover:shadow-md transition-shadow no-print">
             <div class="flex items-center gap-3.5">
-                <div class="w-13 h-13 rounded-2xl bg-[#FFF7ED] text-[#F68A1E] border border-[#FED7AA]/60 flex items-center justify-center shadow-sm shrink-0">
-                    <span class="material-symbols-outlined text-[28px]">monitoring</span>
+                <div class="w-12 h-12 rounded-2xl bg-[#FFF7ED] text-[#F68A1E] border border-[#FED7AA]/60 flex items-center justify-center shadow-2xs shrink-0">
+                    <span class="material-symbols-outlined text-[26px]">monitoring</span>
                 </div>
                 <div>
-                    <h1 class="text-2xl sm:text-3xl font-black text-[#0F172A] font-display tracking-tight leading-tight">Revenue Reports &amp; Analytics</h1>
-                    <p class="text-sm sm:text-base text-slate-500 font-medium mt-0.5">Financial breakdown from <?= e(format_date($from)) ?> to <?= e(format_date($to)) ?></p>
+                    <h1 class="text-xl sm:text-2xl font-black text-[#0F172A] font-display tracking-tight leading-tight">Revenue Reports &amp; Analytics</h1>
+                    <p class="text-xs font-semibold text-slate-400 mt-1">Financial breakdown from <?= e(format_date($from)) ?> to <?= e(format_date($to)) ?></p>
                 </div>
             </div>
 
             <div class="flex flex-wrap items-center gap-2.5">
-                <a href="<?= url('/staff/finance') ?>" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#F8FAFC] hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] border border-[#E2E8F0] hover:border-[#FED7AA] font-bold text-sm transition-all shadow-xs">
+                <a href="<?= url('/staff/finance') ?>" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] border border-slate-200/80 hover:border-[#FED7AA] font-bold text-xs transition-all shadow-2xs">
                     <span class="material-symbols-outlined text-[18px]">arrow_back</span>
                     <span>Back to Dashboard</span>
                 </a>
-                <button type="button" onclick="downloadReportPDF()" class="inline-flex items-center gap-1.5 bg-[#F68A1E] hover:bg-[#E57B10] text-white font-bold text-sm px-6 py-2.5 rounded-full shadow-md shadow-orange-500/20 hover:scale-105 active:scale-95 transition-all cursor-pointer">
+                <button type="button" onclick="downloadReportPDF()" class="inline-flex items-center gap-2 bg-[#F68A1E] hover:bg-[#EA580C] text-white font-black text-xs px-5 py-2.5 rounded-xl shadow-md shadow-orange-500/25 hover:shadow-lg hover:shadow-orange-500/35 hover:scale-[1.02] active:scale-95 transition-all cursor-pointer">
                     <span class="material-symbols-outlined text-[18px]">download</span>
                     <span>Download PDF Statement</span>
                 </button>
@@ -66,19 +66,19 @@ include __DIR__ . '/../../layouts/header.php';
 
         <!-- Date Range Filter Form -->
         <form method="get" action="<?= url('/staff/finance/reports') ?>" data-reveal data-reveal-delay="50"
-              class="bg-white rounded-3xl shadow-[0_8px_30px_rgba(15,23,42,0.03)] border border-[#E2E8F0] p-6 grid grid-cols-1 sm:grid-cols-3 gap-4 items-end hover:shadow-md transition-shadow no-print">
+              class="bg-white rounded-3xl shadow-[0_8px_30px_rgba(15,23,42,0.03)] border border-[#E2E8F0] p-5 grid grid-cols-1 sm:grid-cols-3 gap-4 items-end hover:shadow-md transition-shadow no-print">
             <div>
-                <label class="block text-sm font-bold text-slate-400 uppercase tracking-wider mb-1" for="rfrom">From Date</label>
+                <label class="block text-[11px] font-black text-slate-400 uppercase tracking-wider mb-1" for="rfrom">From Date</label>
                 <input type="date" id="rfrom" name="from" value="<?= e($from) ?>"
-                       class="w-full text-sm font-semibold text-[#0F172A] border border-[#E2E8F0] focus:border-[#F68A1E] focus:ring-2 focus:ring-orange-100 rounded-2xl px-4 py-2.5 bg-[#F8FAFC] outline-none transition-all">
+                       class="w-full text-xs font-semibold text-[#0F172A] border border-[#E2E8F0] focus:border-[#F68A1E] focus:ring-2 focus:ring-orange-100 rounded-xl px-3 py-2 bg-[#F8FAFC] outline-none transition-all shadow-2xs">
             </div>
             <div>
-                <label class="block text-sm font-bold text-slate-400 uppercase tracking-wider mb-1" for="rto">To Date</label>
+                <label class="block text-[11px] font-black text-slate-400 uppercase tracking-wider mb-1" for="rto">To Date</label>
                 <input type="date" id="rto" name="to" value="<?= e($to) ?>"
-                       class="w-full text-sm font-semibold text-[#0F172A] border border-[#E2E8F0] focus:border-[#F68A1E] focus:ring-2 focus:ring-orange-100 rounded-2xl px-4 py-2.5 bg-[#F8FAFC] outline-none transition-all">
+                       class="w-full text-xs font-semibold text-[#0F172A] border border-[#E2E8F0] focus:border-[#F68A1E] focus:ring-2 focus:ring-orange-100 rounded-xl px-3 py-2 bg-[#F8FAFC] outline-none transition-all shadow-2xs">
             </div>
             <div>
-                <button type="submit" class="w-full bg-[#F68A1E] hover:bg-[#E57B10] text-white font-bold text-sm py-2.5 rounded-2xl shadow-md shadow-orange-500/20 hover:scale-105 active:scale-95 transition-all flex items-center justify-center gap-1.5 cursor-pointer">
+                <button type="submit" class="w-full bg-[#0F172A] hover:bg-[#1E293B] text-white font-bold text-xs py-2.5 rounded-xl shadow-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer">
                     <span class="material-symbols-outlined text-[18px]">filter_alt</span>
                     <span>Apply Custom Range</span>
                 </button>
@@ -89,67 +89,75 @@ include __DIR__ . '/../../layouts/header.php';
         <div id="report-doc" class="space-y-6 print-area">
 
             <!-- Report Letterhead (Visible in PDF & Print) -->
-            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-[#E2E8F0] shadow-xs">
-                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-6 border-b border-slate-100">
+            <div class="bg-white rounded-3xl p-5 sm:p-6 border border-[#E2E8F0] shadow-xs">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-5 border-b border-slate-100">
                     <div class="flex items-center gap-3">
-                        <div class="w-12 h-12 rounded-2xl bg-[#FFF7ED] text-[#F68A1E] border border-[#FED7AA] flex items-center justify-center shadow-sm shrink-0">
-                            <span class="material-symbols-outlined text-[28px]">cabin</span>
+                        <div class="w-10 h-10 rounded-2xl bg-[#FFF7ED] text-[#F68A1E] border border-[#FED7AA] flex items-center justify-center shadow-2xs shrink-0">
+                            <span class="material-symbols-outlined text-[24px]">cabin</span>
                         </div>
                         <div>
-                            <h2 class="text-xl sm:text-2xl font-black text-[#0F172A] font-display">Yala Glamping &middot; Financial Audit Statement</h2>
-                            <p class="text-sm text-slate-500 font-medium">Accounting &amp; Revenue Analytics &middot; Generated <?= e(format_date(date('Y-m-d'))) ?></p>
+                            <h2 class="text-lg sm:text-xl font-black text-[#0F172A] font-display">Yala Glamping &middot; Financial Audit Statement</h2>
+                            <p class="text-xs text-slate-400 font-semibold mt-0.5">Accounting &amp; Revenue Analytics &middot; Generated <?= e(format_date(date('Y-m-d'))) ?></p>
                         </div>
                     </div>
                     <div class="text-left sm:text-right">
-                        <span class="px-3.5 py-1 rounded-full text-sm font-black uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">Official PMS Report</span>
-                        <p class="text-sm font-bold text-slate-700 mt-1.5">Period: <?= e(format_date($from)) ?> &rarr; <?= e(format_date($to)) ?></p>
+                        <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">Official PMS Report</span>
+                        <p class="text-xs font-bold text-slate-600 mt-1">Period: <?= e(format_date($from)) ?> &rarr; <?= e(format_date($to)) ?></p>
                     </div>
                 </div>
 
                 <!-- 4 Financial Summary KPI Cards -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
-                    <div class="bg-[#F8FAFC] rounded-2xl p-5 border border-[#E2E8F0]">
-                        <div class="flex items-center justify-between">
-                            <span class="text-sm font-bold text-slate-500 uppercase tracking-wider">Total Verified Revenue</span>
-                            <span class="w-8 h-8 rounded-xl bg-[#FFF7ED] text-[#F68A1E] flex items-center justify-center">
-                                <span class="material-symbols-outlined text-[18px]">account_balance</span>
-                            </span>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-5">
+                    <div class="bg-white rounded-3xl p-5 border border-[#E2E8F0] shadow-2xs flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-black text-slate-400 uppercase tracking-wider">Total Verified Revenue</span>
+                                <span class="w-8 h-8 rounded-xl bg-[#FFF7ED] text-[#F68A1E] border border-[#FED7AA]/60 flex items-center justify-center shrink-0 shadow-2xs">
+                                    <span class="material-symbols-outlined text-[18px]">account_balance</span>
+                                </span>
+                            </div>
+                            <div class="text-2xl font-black text-[#0F172A] font-display mt-2"><?= lkr((float) $summary['total']) ?></div>
                         </div>
-                        <div class="text-2xl font-black text-[#0F172A] mt-2"><?= lkr((float) $summary['total']) ?></div>
-                        <div class="text-sm text-slate-400 mt-1"><?= (int) $summary['payment_count'] ?> verified payment transactions</div>
+                        <div class="text-xs font-semibold text-slate-400 mt-2"><?= (int) $summary['payment_count'] ?> verified payment transactions</div>
                     </div>
 
-                    <div class="bg-[#F8FAFC] rounded-2xl p-5 border border-[#E2E8F0]">
-                        <div class="flex items-center justify-between">
-                            <span class="text-sm font-bold text-emerald-700 uppercase tracking-wider">Deposits Collected</span>
-                            <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                                <span class="material-symbols-outlined text-[18px]">payments</span>
-                            </span>
+                    <div class="bg-white rounded-3xl p-5 border border-[#E2E8F0] shadow-2xs flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-black text-slate-400 uppercase tracking-wider">Deposits Collected</span>
+                                <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-200/60 flex items-center justify-center shrink-0 shadow-2xs">
+                                    <span class="material-symbols-outlined text-[18px]">payments</span>
+                                </span>
+                            </div>
+                            <div class="text-2xl font-black text-emerald-600 font-display mt-2"><?= lkr((float) $summary['deposits']) ?></div>
                         </div>
-                        <div class="text-2xl font-black text-emerald-700 mt-2"><?= lkr((float) $summary['deposits']) ?></div>
-                        <div class="text-sm text-slate-400 mt-1">Confirmed booking deposits</div>
+                        <div class="text-xs font-semibold text-slate-400 mt-2">Confirmed booking deposits</div>
                     </div>
 
-                    <div class="bg-[#F8FAFC] rounded-2xl p-5 border border-[#E2E8F0]">
-                        <div class="flex items-center justify-between">
-                            <span class="text-sm font-bold text-sky-700 uppercase tracking-wider">Balances Collected</span>
-                            <span class="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
-                                <span class="material-symbols-outlined text-[18px]">price_check</span>
-                            </span>
+                    <div class="bg-white rounded-3xl p-5 border border-[#E2E8F0] shadow-2xs flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-black text-slate-400 uppercase tracking-wider">Balances Collected</span>
+                                <span class="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 border border-sky-200/60 flex items-center justify-center shrink-0 shadow-2xs">
+                                    <span class="material-symbols-outlined text-[18px]">price_check</span>
+                                </span>
+                            </div>
+                            <div class="text-2xl font-black text-sky-700 font-display mt-2"><?= lkr((float) $summary['balances']) ?></div>
                         </div>
-                        <div class="text-2xl font-black text-sky-700 mt-2"><?= lkr((float) $summary['balances']) ?></div>
-                        <div class="text-sm text-slate-400 mt-1">Check-out settle balances</div>
+                        <div class="text-xs font-semibold text-slate-400 mt-2">Final check-out settlements</div>
                     </div>
 
-                    <div class="bg-rose-50/30 rounded-2xl p-5 border border-rose-100">
-                        <div class="flex items-center justify-between">
-                            <span class="text-sm font-bold text-rose-700 uppercase tracking-wider">Refunds Issued</span>
-                            <span class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
-                                <span class="material-symbols-outlined text-[18px]">assignment_return</span>
-                            </span>
+                    <div class="bg-[#FFFBF5] rounded-3xl p-5 border border-[#FED7AA] shadow-2xs flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-black text-[#C2410C] uppercase tracking-wider">Total Refunded</span>
+                                <span class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 border border-rose-200/60 flex items-center justify-center shrink-0 shadow-2xs">
+                                    <span class="material-symbols-outlined text-[18px]">undo</span>
+                                </span>
+                            </div>
+                            <div class="text-2xl font-black text-rose-600 font-display mt-2"><?= lkr((float) $summary['refunds']) ?></div>
                         </div>
-                        <div class="text-2xl font-black text-rose-600 mt-2">-<?= lkr((float) $summary['refunds']) ?></div>
-                        <div class="text-sm font-bold text-emerald-700 mt-1">Net Earnings: <?= lkr(max(0, (float) $summary['total'] - (float) $summary['refunds'])) ?></div>
+                        <div class="text-xs font-bold text-[#F68A1E] mt-2">Processed guest returns</div>
                     </div>
                 </div>
             </div>

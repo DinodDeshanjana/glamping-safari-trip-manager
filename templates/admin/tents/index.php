@@ -1,7 +1,7 @@
 <?php include __DIR__ . '/../../layouts/header.php'; ?>
 
-<div class="min-h-screen bg-[#FFF7ED] pb-16 pt-8 text-[#0F172A]">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+<div class="px-4 sm:px-6 lg:px-8 py-6 text-[#0F172A] bg-[#F8FAFC]">
+    <div class="max-w-6xl mx-auto">
         
         <!-- Header Strip -->
         <div data-reveal class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 bg-white p-6 rounded-3xl shadow-[0_8px_30px_rgba(40,55,120,0.04)] border border-[#E2E8F0] hover:shadow-md transition-shadow">

@@ -36,6 +36,7 @@ class FrontOfficeController extends Controller
             'inHouseCount' => count(Booking::inHouse()),
             'occupiedTents' => Tent::count('status', 'occupied'),
             'totalTents' => Tent::count(),
+            'safarisTodayCount' => count(Safari::scheduleForDate(date('Y-m-d'))),
             'today' => date('Y-m-d'),
         ]);
     }
