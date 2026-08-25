@@ -355,6 +355,10 @@
                             <span class="material-symbols-outlined text-[14px]">photo_library</span> <?= count($allImgs) ?>
                         </div>
                         <?php endif; ?>
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                        <div class="absolute bottom-3 left-3 bg-white/95 backdrop-blur text-stone-900 text-[11px] font-extrabold px-3 py-1.5 rounded-full opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all flex items-center gap-1 shadow-sm">
+                            <span class="material-symbols-outlined text-[14px] text-[#F68A1E]">visibility</span> View Details
+                        </div>
                     </div>
                     <div class="p-6 sm:p-7 flex flex-col flex-grow">
                         <h3 class="font-display text-xl font-bold text-stone-900 mb-2"><?= e($pkg['name']) ?></h3>
@@ -363,14 +367,19 @@
                             <?php if (!empty($durationText)): ?><span class="inline-flex items-center gap-1 bg-white border border-stone-200 text-stone-700 text-[10px] font-bold px-2.5 py-1 rounded-full"><span class="material-symbols-outlined text-[13px]">schedule</span> <?= e($durationText) ?></span><?php endif; ?>
                             <?php if ($slotLabel !== ''): ?><span class="inline-flex items-center gap-1 bg-white border border-stone-200 text-stone-700 text-[10px] font-bold px-2.5 py-1 rounded-full"><span class="material-symbols-outlined text-[13px] text-[#F68A1E]">wb_twilight</span> <?= e($slotLabel) ?></span><?php endif; ?>
                         </div>
-                        <div class="flex items-center justify-between pt-4 border-t border-stone-200/80 mt-auto">
+                        <div class="flex items-center justify-between pt-4 border-t border-stone-200/80 mt-auto gap-2">
                             <div>
                                 <span class="block text-[10px] uppercase font-bold tracking-wider text-stone-400 mb-0.5">Per Person</span>
                                 <span class="font-display text-lg font-bold text-stone-900"><?= lkr($pkg['base_price_per_person']) ?></span>
                             </div>
-                            <a href="<?= url('/search') ?>" class="inline-flex items-center gap-1 text-xs font-bold bg-[#F68A1E] text-white px-4 py-2 rounded-full hover:bg-[#E57B10] transition-colors shadow-sm">
-                                View Package <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
-                            </a>
+                            <div class="flex items-center gap-2">
+                                <button type="button" class="pkg-details-btn inline-flex items-center gap-1 text-xs font-bold bg-white border border-stone-200 text-stone-900 px-4 py-2 rounded-full hover:bg-stone-900 hover:text-white hover:border-stone-900 transition-colors">
+                                    Details <span class="material-symbols-outlined text-[16px]">open_in_new</span>
+                                </button>
+                                <a href="<?= url('/search') ?>" onclick="event.stopPropagation()" class="inline-flex items-center gap-1 text-xs font-bold bg-[#F68A1E] text-white px-4 py-2 rounded-full hover:bg-[#E57B10] transition-colors shadow-sm">
+                                    Book <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+                                </a>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -404,18 +413,27 @@
                         <div class="absolute top-4 right-4 bg-white/90 backdrop-blur-md text-stone-900 font-bold px-3.5 py-1 rounded-full text-xs shadow-sm border border-white/60">
                             <?= e($badge) ?>
                         </div>
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                        <div class="absolute bottom-3 left-3 bg-white/95 backdrop-blur text-stone-900 text-[11px] font-extrabold px-3 py-1.5 rounded-full opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all flex items-center gap-1 shadow-sm">
+                            <span class="material-symbols-outlined text-[14px] text-[#F68A1E]">visibility</span> View Details
+                        </div>
                     </div>
                     <div class="p-6 sm:p-7 flex flex-col flex-grow">
                         <h3 class="font-display text-xl font-bold text-stone-900 mb-2"><?= e($name) ?></h3>
                         <p class="text-stone-500 text-xs sm:text-sm leading-relaxed mb-6 line-clamp-2"><?= e($desc) ?></p>
-                        <div class="flex items-center justify-between pt-4 border-t border-stone-200/80 mt-auto">
+                        <div class="flex items-center justify-between pt-4 border-t border-stone-200/80 mt-auto gap-2">
                             <div>
                                 <span class="block text-[10px] uppercase font-bold tracking-wider text-stone-400 mb-0.5">Starting From</span>
                                 <span class="font-display text-lg font-bold text-stone-900"><?= e($price) ?> <span class="text-xs text-stone-500 font-normal">/ person</span></span>
                             </div>
-                            <a href="<?= url('/search') ?>" class="inline-flex items-center gap-1 text-xs font-bold bg-stone-900 text-white px-4 py-2 rounded-full hover:bg-[#F68A1E] transition-colors">
-                                View Package <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
-                            </a>
+                            <div class="flex items-center gap-2">
+                                <button type="button" class="pkg-details-btn inline-flex items-center gap-1 text-xs font-bold bg-white border border-stone-200 text-stone-900 px-4 py-2 rounded-full hover:bg-stone-900 hover:text-white hover:border-stone-900 transition-colors">
+                                    Details <span class="material-symbols-outlined text-[16px]">open_in_new</span>
+                                </button>
+                                <a href="<?= url('/search') ?>" onclick="event.stopPropagation()" class="inline-flex items-center gap-1 text-xs font-bold bg-stone-900 text-white px-4 py-2 rounded-full hover:bg-[#F68A1E] transition-colors">
+                                    Book <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+                                </a>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -773,6 +791,41 @@
                 pkgSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }
         }
+    });
+})();
+</script>
+
+<script>
+// Open Safari Package Details Modal on Homepage card click
+(function(){
+    document.querySelectorAll('.pkg-card').forEach(function(card){
+        card.addEventListener('click', function(e){
+            // If the user clicked the direct Book link, let navigation proceed
+            if (e.target.closest('a') && !e.target.closest('.pkg-details-btn')) {
+                return;
+            }
+            e.preventDefault();
+            var raw = card.getAttribute('data-pkg');
+            if (!raw) return;
+            try {
+                var pkg = JSON.parse(raw);
+                var data = {
+                    id: pkg.id,
+                    name: pkg.name,
+                    description: pkg.description,
+                    duration: pkg.duration,
+                    price: pkg.priceRaw || pkg.price,
+                    formattedPrice: pkg.price,
+                    slotLabel: pkg.slot,
+                    images: pkg.images || []
+                };
+                if (typeof window.openSafariDetailsModal === 'function') {
+                    window.openSafariDetailsModal(data);
+                }
+            } catch(err) {
+                console.error(err);
+            }
+        });
     });
 })();
 </script>

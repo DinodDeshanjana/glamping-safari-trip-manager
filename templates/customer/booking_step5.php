@@ -1,4 +1,4 @@
-﻿<?php include __DIR__ . '/../layouts/header.php'; ?>
+<?php include __DIR__ . '/../layouts/header.php'; ?>
 
 <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
 
@@ -40,7 +40,7 @@
                 <div>
                     <span class="text-[10px] font-extrabold uppercase tracking-widest text-[#F6DE95] block mb-0.5">Reservation Summary</span>
                     <h2 class="text-xl sm:text-2xl font-black font-display text-white">
-                        <?= e($breakdown['tent']['tent_type_name']) ?> &bull; <span class="text-[#FED7AA]">Unit <?= e($breakdown['tent']['tent_number']) ?></span>
+                        <?= e($breakdown['tent']['tent_type_name']) ?>
                     </h2>
                     <p class="text-xs sm:text-sm text-stone-300 mt-1 flex items-center gap-2 flex-wrap">
                         <span><?= e(format_date($booking['check_in'])) ?> &rarr; <?= e(format_date($booking['check_out'])) ?></span>
@@ -80,7 +80,7 @@
                                     </span>
                                     <div>
                                         <p class="font-bold text-stone-900"><?= e($breakdown['tent']['tent_type_name']) ?> Accommodation</p>
-                                        <p class="text-xs text-stone-500 font-medium"><?= (int)$breakdown['nights'] ?> Nights &bull; Unit <?= e($breakdown['tent']['tent_number']) ?></p>
+                                        <p class="text-xs text-stone-500 font-medium"><?= (int)$breakdown['nights'] ?> Night<?= (int)$breakdown['nights'] > 1 ? 's' : '' ?> &bull; <?= (int)$booking['number_of_guests'] ?> Guest<?= (int)$booking['number_of_guests'] > 1 ? 's' : '' ?></p>
                                     </div>
                                 </div>
                             </td>

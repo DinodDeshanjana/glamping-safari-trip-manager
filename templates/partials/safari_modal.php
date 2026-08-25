@@ -2,95 +2,146 @@
 <div id="safariModal" class="fixed inset-0 z-[99999] hidden items-center justify-center p-3 sm:p-5 md:p-6" style="display: none;" aria-hidden="true">
     <!-- Dark Backdrop -->
     <div id="safariModalBackdrop" class="fixed inset-0 bg-[#0F172A]/75 backdrop-blur-[6px] opacity-0 transition-opacity duration-300"></div>
-
-    <!-- Modal Card -->
-    <div id="safariModalPanel" class="relative z-10 w-full max-w-5xl bg-white rounded-[24px] sm:rounded-[32px] shadow-[0_25px_80px_rgba(0,0,0,0.40)] overflow-hidden opacity-0 scale-[0.96] translate-y-2 transition-all duration-300 max-h-[88vh] min-h-[480px] sm:min-h-[540px] flex flex-col">
-        <button id="safariModalClose" type="button" aria-label="Close" class="absolute top-4 right-4 z-20 w-9 h-9 rounded-full bg-white/95 backdrop-blur border border-stone-200 shadow-sm flex items-center justify-center hover:bg-stone-900 hover:text-white hover:border-stone-900 transition-colors">
+    
+    <!-- Modal Card - Centered in Viewport, Max 88vh -->
+    <div id="safariModalPanel" class="relative z-10 w-full max-w-5xl bg-white rounded-[24px] sm:rounded-[32px] shadow-[0_25px_80px_rgba(0,0,0,0.40)] overflow-hidden opacity-0 scale-[0.96] translate-y-2 transition-all duration-300 max-h-[88vh] flex flex-col">
+        
+        <!-- Close Button -->
+        <button id="safariModalClose" type="button" aria-label="Close" class="absolute top-4 right-4 z-20 w-9 h-9 rounded-full bg-white/95 backdrop-blur border border-stone-200 shadow-sm flex items-center justify-center hover:bg-stone-900 hover:text-white hover:border-stone-900 transition-colors cursor-pointer">
             <span class="material-symbols-outlined text-[20px]">close</span>
         </button>
+
         <div class="grid grid-cols-1 lg:grid-cols-[1.2fr_0.8fr] flex-1 min-h-0 overflow-hidden">
+            
             <!-- Left: Gallery -->
-            <div class="relative bg-stone-900 flex flex-col min-h-[280px] sm:min-h-[340px] lg:min-h-[520px] overflow-hidden">
-                <div class="relative flex-1 overflow-hidden bg-stone-900 flex items-center justify-center min-h-[240px] sm:min-h-[280px]">
+            <div class="relative bg-stone-900 flex flex-col min-h-[260px] sm:min-h-[320px] lg:min-h-0 overflow-hidden">
+                <div class="relative flex-1 overflow-hidden bg-stone-900 flex items-center justify-center min-h-[220px]">
                     <img id="safariModalImage" src="" alt="" class="w-full h-full object-cover transition-opacity duration-300">
-                    <div class="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent pointer-events-none"></div>
+                    <div id="safariModalPlaceholder" class="w-full h-full hidden bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center text-6xl">
+                        🐆
+                    </div>
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent pointer-events-none"></div>
+                    
                     <!-- Nav arrows -->
-                    <button id="safariModalPrev" type="button" aria-label="Previous image" class="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/90 backdrop-blur border border-white/60 shadow-lg flex items-center justify-center hover:bg-white hover:scale-105 transition-all">
+                    <button id="safariModalPrev" type="button" aria-label="Previous image" class="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/90 backdrop-blur border border-white/60 shadow-lg flex items-center justify-center hover:bg-white hover:scale-105 transition-all cursor-pointer">
                         <span class="material-symbols-outlined text-stone-900 text-[20px]">chevron_left</span>
                     </button>
-                    <button id="safariModalNext" type="button" aria-label="Next image" class="absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/90 backdrop-blur border border-white/60 shadow-lg flex items-center justify-center hover:bg-white hover:scale-105 transition-all">
+                    <button id="safariModalNext" type="button" aria-label="Next image" class="absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/90 backdrop-blur border border-white/60 shadow-lg flex items-center justify-center hover:bg-white hover:scale-105 transition-all cursor-pointer">
                         <span class="material-symbols-outlined text-stone-900 text-[20px]">chevron_right</span>
                     </button>
+                    
                     <!-- Counter -->
-                    <div class="absolute top-4 left-4 bg-black/60 backdrop-blur-md text-white text-xs font-bold px-3 py-1.5 rounded-full border border-white/15 flex items-center gap-1.5">
+                    <div id="safariModalCounterContainer" class="absolute top-4 left-4 bg-black/60 backdrop-blur-md text-white text-xs font-bold px-3 py-1.5 rounded-full border border-white/15 flex items-center gap-1.5">
                         <span class="material-symbols-outlined text-[14px]">image</span>
                         <span id="safariModalCounter">1 / 1</span>
                     </div>
                 </div>
+
                 <!-- Thumbnails -->
-                <div class="bg-[#0F172A] p-2.5 sm:p-3 border-t border-white/10 shrink-0">
+                <div id="safariModalThumbsContainer" class="bg-[#0F172A] p-2.5 sm:p-3 border-t border-white/10 shrink-0">
                     <div id="safariModalThumbs" class="flex gap-2 overflow-x-auto no-scrollbar snap-x snap-mandatory scroll-smooth"></div>
-                    <div id="safariModalDots" class="flex justify-center gap-1.5 mt-2"></div>
                 </div>
             </div>
-
+            
             <!-- Right: Details (Scrollable) -->
-            <div class="p-5 sm:p-7 flex flex-col overflow-y-auto max-h-[88vh] lg:max-h-none bg-[#FFFBF5]">
+            <div class="p-5 sm:p-7 flex flex-col overflow-y-auto max-h-[88vh] bg-[#FFFBF5]">
+                
                 <div class="flex items-start justify-between gap-3 pr-8">
                     <div>
-                        <span class="inline-flex items-center gap-1.5 bg-[#FFF7ED] border border-[#FED7AA] text-[#C2410C] text-[10px] sm:text-[11px] font-extrabold tracking-widest uppercase px-3 py-0.5 rounded-full">Safari Expedition</span>
+                        <span class="inline-flex items-center gap-1.5 bg-[#FFF7ED] border border-[#FED7AA] text-[#C2410C] text-[10px] sm:text-[11px] font-extrabold tracking-widest uppercase px-3 py-0.5 rounded-full">
+                            Sanctuary Expedition
+                        </span>
                         <h3 id="safariModalTitle" class="font-display text-xl sm:text-2xl font-extrabold text-stone-900 leading-tight mt-2 sm:mt-3"></h3>
-                        <p id="safariModalSlotLine" class="text-xs font-bold text-stone-500 mt-1 flex items-center gap-1.5"></p>
+                        <p id="safariModalCapacity" class="text-xs font-bold text-stone-500 mt-1 flex items-center gap-1.5"></p>
                     </div>
                 </div>
+
+                <!-- Price Box -->
                 <div class="mt-3 sm:mt-4 bg-white rounded-2xl border border-stone-200 p-3.5 sm:p-4 flex items-center justify-between">
                     <div>
-                        <span class="block text-[10px] uppercase font-bold tracking-widest text-stone-400">Per Person</span>
+                        <span class="block text-[10px] uppercase font-bold tracking-widest text-stone-400">Rate Per Guest</span>
                         <span id="safariModalPrice" class="font-display text-xl sm:text-2xl font-black text-stone-900"></span>
+                        <span class="text-xs text-stone-400">incl. taxes</span>
                     </div>
                     <div class="text-right">
-                        <span class="inline-flex items-center gap-1 bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] sm:text-[11px] font-bold px-2.5 py-1 rounded-full"><span class="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse"></span> Daily Departures</span>
-                        <p class="text-[10px] text-stone-400 mt-0.5">Guide-led &amp; insured</p>
+                        <span class="inline-flex items-center gap-1 bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] sm:text-[11px] font-bold px-2.5 py-1 rounded-full">
+                            <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse"></span>
+                            <span>Guided 4x4 Tour</span>
+                        </span>
+                        <p class="text-[10px] text-stone-400 mt-0.5">Permits &amp; Tracker included</p>
                     </div>
                 </div>
+
+                <!-- Description -->
                 <p id="safariModalDesc" class="text-xs sm:text-sm text-stone-600 leading-relaxed mt-3 sm:mt-4"></p>
+
+                <!-- Amenities & Highlights -->
                 <div class="mt-3 sm:mt-4">
-                    <h4 class="text-[11px] font-extrabold tracking-widest uppercase text-stone-900 mb-2">Expedition Includes</h4>
-                    <div id="safariModalAmenities" class="flex flex-wrap gap-1.5"></div>
+                    <h4 class="text-[11px] font-extrabold tracking-widest uppercase text-stone-900 mb-2">Amenities &amp; Features</h4>
+                    <div class="flex flex-wrap gap-1.5">
+                        <span class="inline-flex items-center gap-1 bg-white border border-stone-200 text-stone-700 text-xs font-semibold px-2.5 py-1 rounded-xl">
+                            <span class="material-symbols-outlined text-[15px] text-[#F68A1E]">directions_car</span> 4x4 Safari Jeep
+                        </span>
+                        <span class="inline-flex items-center gap-1 bg-white border border-stone-200 text-stone-700 text-xs font-semibold px-2.5 py-1 rounded-xl">
+                            <span class="material-symbols-outlined text-[15px] text-[#F68A1E]">visibility</span> Naturalist Tracker
+                        </span>
+                        <span class="inline-flex items-center gap-1 bg-white border border-stone-200 text-stone-700 text-xs font-semibold px-2.5 py-1 rounded-xl">
+                            <span class="material-symbols-outlined text-[15px] text-[#F68A1E]">confirmation_number</span> Park Permits
+                        </span>
+                        <span class="inline-flex items-center gap-1 bg-white border border-stone-200 text-stone-700 text-xs font-semibold px-2.5 py-1 rounded-xl">
+                            <span class="material-symbols-outlined text-[15px] text-[#F68A1E]">local_drink</span> Refreshments
+                        </span>
+                    </div>
+
                     <ul class="mt-3 space-y-1.5 text-xs text-stone-600">
-                        <li class="flex gap-2"><span class="material-symbols-outlined text-[#F68A1E] text-[16px] mt-0.5">check_circle</span> Expert naturalist guide with decades of Yala experience</li>
-                        <li class="flex gap-2"><span class="material-symbols-outlined text-[#F68A1E] text-[16px] mt-0.5">check_circle</span> Customized open-top 4x4 safari jeep with unobstructed views</li>
-                        <li class="flex gap-2"><span class="material-symbols-outlined text-[#F68A1E] text-[16px] mt-0.5">check_circle</span> Park entry fees, refreshments &amp; binoculars onboard</li>
+                        <li class="flex gap-2">
+                            <span class="material-symbols-outlined text-[#F68A1E] text-[16px] mt-0.5">check_circle</span>
+                            <span>Raised stadium seating for unobstructed leopard &amp; wildlife viewing</span>
+                        </li>
+                        <li class="flex gap-2">
+                            <span class="material-symbols-outlined text-[#F68A1E] text-[16px] mt-0.5">check_circle</span>
+                            <span>Expert naturalist guide with spotting scopes &amp; high-powered binoculars</span>
+                        </li>
+                        <li class="flex gap-2">
+                            <span class="material-symbols-outlined text-[#F68A1E] text-[16px] mt-0.5">check_circle</span>
+                            <span>Complimentary chilled king coconut water &amp; official Yala park tickets</span>
+                        </li>
                     </ul>
                 </div>
+
+                <!-- Actions Bottom Row -->
                 <div class="flex gap-2.5 mt-4 sm:mt-6 pt-4 border-t border-stone-200 mt-auto">
-                    <a id="safariModalBook" href="<?= url('/search') ?>" class="flex-1 inline-flex items-center justify-center gap-2 bg-[#F68A1E] hover:bg-[#E57B10] text-white font-bold text-xs sm:text-sm px-5 py-3 rounded-full shadow-md shadow-orange-500/20 hover:shadow-lg transition-all">
-                        Book This Adventure <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
-                    </a>
-                    <button id="safariModalClose2" type="button" class="px-5 py-3 rounded-full bg-white border border-stone-200 text-stone-700 font-bold text-xs sm:text-sm hover:bg-stone-900 hover:text-white hover:border-stone-900 transition-colors">Close</button>
+                    <button id="safariModalSelectBtn" type="button" class="flex-1 inline-flex items-center justify-center gap-2 bg-[#F68A1E] hover:bg-[#E57B10] text-white font-bold text-xs sm:text-sm px-5 py-3 rounded-full shadow-md shadow-orange-500/20 hover:shadow-lg transition-all cursor-pointer">
+                        <span>Select This Package</span>
+                        <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+                    </button>
+                    <button id="safariModalClose2" type="button" class="px-5 py-3 rounded-full bg-white border border-stone-200 text-stone-700 font-bold text-xs sm:text-sm hover:bg-stone-900 hover:text-white hover:border-stone-900 transition-colors cursor-pointer">
+                        Close
+                    </button>
                 </div>
+
             </div>
         </div>
     </div>
 </div>
 
 <script>
-// Safari Package Details Modal - shared robust controller
+// Safari Package Details Modal Controller
 (function(){
-    var FALLBACK_IMG = 'https://images.unsplash.com/photo-1516426122078-c23e76319801?auto=format&fit=crop&w=800&q=80';
-
     var modal = document.getElementById('safariModal');
     var backdrop = document.getElementById('safariModalBackdrop');
     var panel = document.getElementById('safariModalPanel');
     var imgEl = document.getElementById('safariModalImage');
+    var placeholderEl = document.getElementById('safariModalPlaceholder');
     var counterEl = document.getElementById('safariModalCounter');
+    var counterContainer = document.getElementById('safariModalCounterContainer');
     var thumbsEl = document.getElementById('safariModalThumbs');
-    var dotsEl = document.getElementById('safariModalDots');
+    var thumbsContainer = document.getElementById('safariModalThumbsContainer');
     var titleEl = document.getElementById('safariModalTitle');
-    var slotEl = document.getElementById('safariModalSlotLine');
+    var capEl = document.getElementById('safariModalCapacity');
     var priceEl = document.getElementById('safariModalPrice');
     var descEl = document.getElementById('safariModalDesc');
-    var amenEl = document.getElementById('safariModalAmenities');
+    var selectBtn = document.getElementById('safariModalSelectBtn');
     var prevBtn = document.getElementById('safariModalPrev');
     var nextBtn = document.getElementById('safariModalNext');
     var closeBtn = document.getElementById('safariModalClose');
@@ -98,105 +149,120 @@
 
     if (!modal || !panel) { return; }
 
-    var currentImages = [];
-    var currentIndex = 0;
-    var startX = 0;
+    // Ensure modal is directly attached to document body so viewport fixed centering is never distorted by ancestor wrappers
+    if (modal.parentElement !== document.body) {
+        document.body.appendChild(modal);
+    }
 
-    function renderThumbs(){
-        if (!thumbsEl || !dotsEl) return;
+    var currentImages = [];
+    var currentIdx = 0;
+    var activePkgId = null;
+
+    function renderImage(idx) {
+        if (!currentImages.length) {
+            if (imgEl) { imgEl.classList.add('hidden'); }
+            if (placeholderEl) { placeholderEl.classList.remove('hidden'); }
+            if (counterContainer) { counterContainer.classList.add('hidden'); }
+            if (prevBtn) { prevBtn.classList.add('hidden'); }
+            if (nextBtn) { nextBtn.classList.add('hidden'); }
+            if (thumbsContainer) { thumbsContainer.classList.add('hidden'); }
+            return;
+        }
+
+        if (imgEl) { imgEl.classList.remove('hidden'); }
+        if (placeholderEl) { placeholderEl.classList.add('hidden'); }
+        if (counterContainer) { counterContainer.classList.remove('hidden'); }
+        
+        currentIdx = (idx + currentImages.length) % currentImages.length;
+        if (imgEl) {
+            imgEl.style.opacity = '0';
+            setTimeout(function(){
+                imgEl.src = currentImages[currentIdx];
+                imgEl.style.opacity = '1';
+            }, 80);
+        }
+
+        if (counterEl) {
+            counterEl.textContent = (currentIdx + 1) + ' / ' + currentImages.length;
+        }
+
+        if (currentImages.length > 1) {
+            if (prevBtn) { prevBtn.classList.remove('hidden'); }
+            if (nextBtn) { nextBtn.classList.remove('hidden'); }
+            if (thumbsContainer) { thumbsContainer.classList.remove('hidden'); }
+        } else {
+            if (prevBtn) { prevBtn.classList.add('hidden'); }
+            if (nextBtn) { nextBtn.classList.add('hidden'); }
+            if (thumbsContainer) { thumbsContainer.classList.add('hidden'); }
+        }
+
+        if (thumbsEl) {
+            var thumbs = thumbsEl.querySelectorAll('button');
+            thumbs.forEach(function(tb, i){
+                if (i === currentIdx) {
+                    tb.className = 'relative flex-shrink-0 w-16 h-12 rounded-xl overflow-hidden border-2 snap-start transition-all border-[#F68A1E] ring-2 ring-[#F68A1E]/30';
+                } else {
+                    tb.className = 'relative flex-shrink-0 w-16 h-12 rounded-xl overflow-hidden border-2 snap-start transition-all border-white/20 hover:border-white/50 opacity-60 hover:opacity-100';
+                }
+            });
+        }
+    }
+
+    function buildThumbs() {
+        if (!thumbsEl) { return; }
         thumbsEl.innerHTML = '';
-        dotsEl.innerHTML = '';
-        currentImages.forEach(function(src, idx){
-            var b = document.createElement('button');
-            b.type = 'button';
-            b.className = 'relative flex-shrink-0 w-16 h-12 rounded-xl overflow-hidden border-2 snap-start transition-all ' + (idx===currentIndex ? 'border-[#F68A1E] ring-2 ring-[#F68A1E]/30' : 'border-white/20 hover:border-white/50');
+        if (currentImages.length <= 1) {
+            if (thumbsContainer) { thumbsContainer.classList.add('hidden'); }
+            return;
+        }
+        if (thumbsContainer) { thumbsContainer.classList.remove('hidden'); }
+
+        currentImages.forEach(function(src, i){
+            var tb = document.createElement('button');
+            tb.type = 'button';
+            tb.className = 'relative flex-shrink-0 w-16 h-12 rounded-xl overflow-hidden border-2 snap-start transition-all ' + (i === currentIdx ? 'border-[#F68A1E] ring-2 ring-[#F68A1E]/30' : 'border-white/20 hover:border-white/50 opacity-60 hover:opacity-100');
             var imgThumb = document.createElement('img');
             imgThumb.src = src;
             imgThumb.alt = '';
             imgThumb.className = 'w-full h-full object-cover';
-            imgThumb.onerror = function(){ this.src = FALLBACK_IMG; };
-            b.appendChild(imgThumb);
-            b.addEventListener('click', function(e){ e.stopPropagation(); goTo(idx); });
-            thumbsEl.appendChild(b);
-
-            var dot = document.createElement('button');
-            dot.type = 'button';
-            dot.className = 'w-1.5 h-1.5 rounded-full transition-all ' + (idx===currentIndex ? 'bg-[#F68A1E] w-6' : 'bg-white/40 hover:bg-white/70');
-            dot.addEventListener('click', function(e){ e.stopPropagation(); goTo(idx); });
-            dotsEl.appendChild(dot);
+            tb.appendChild(imgThumb);
+            tb.addEventListener('click', function(e){
+                e.stopPropagation();
+                renderImage(i);
+            });
+            thumbsEl.appendChild(tb);
         });
-        var single = currentImages.length <= 1;
-        if (prevBtn) prevBtn.style.display = single ? 'none' : '';
-        if (nextBtn) nextBtn.style.display = single ? 'none' : '';
-        if (thumbsEl.parentElement) thumbsEl.parentElement.style.display = single ? 'none' : '';
-        if (dotsEl) dotsEl.style.display = single ? 'none' : 'flex';
     }
 
-    function updateImage(){
-        if (!currentImages.length || !imgEl) return;
-        imgEl.onerror = function(){ this.src = FALLBACK_IMG; };
-        imgEl.style.opacity = '0';
-        setTimeout(function(){
-            imgEl.src = currentImages[currentIndex];
-            if (titleEl) imgEl.alt = titleEl.textContent;
-            imgEl.style.opacity = '1';
-        }, 80);
-        if (counterEl) counterEl.textContent = (currentIndex+1) + ' / ' + currentImages.length;
-        if (thumbsEl) Array.from(thumbsEl.children).forEach(function(el, i){
-            el.className = 'relative flex-shrink-0 w-16 h-12 rounded-xl overflow-hidden border-2 snap-start transition-all ' + (i===currentIndex ? 'border-[#F68A1E] ring-2 ring-[#F68A1E]/30' : 'border-white/20 hover:border-white/50');
-        });
-        if (dotsEl) Array.from(dotsEl.children).forEach(function(el, i){
-            el.className = 'w-1.5 h-1.5 rounded-full transition-all ' + (i===currentIndex ? 'bg-[#F68A1E] w-6' : 'bg-white/40 hover:bg-white/70');
-        });
-        var activeThumb = thumbsEl ? thumbsEl.children[currentIndex] : null;
-        if (activeThumb) activeThumb.scrollIntoView({behavior:'smooth', block:'nearest', inline:'center'});
-    }
+    window.openSafariDetailsModal = function(data) {
+        if (!modal || !panel) { return; }
 
-    function goTo(idx){
-        var n = currentImages.length;
-        if (n === 0) return;
-        currentIndex = (idx % n + n) % n;
-        renderThumbs();
-        updateImage();
-    }
-
-    // Attach directly to body to avoid clipping by transformed ancestors
-    if (modal && modal.parentElement !== document.body) {
-        document.body.appendChild(modal);
-    }
-
-    function next(){ goTo(currentIndex+1); }
-    function prev(){ goTo(currentIndex-1); }
-
-    function openModal(data){
-        if (!data || !modal || !panel) return;
-
-        currentImages = (data.images && data.images.length) ? data.images : [FALLBACK_IMG];
-        currentIndex = 0;
-        if (titleEl) titleEl.textContent = data.name || '';
-
-        var bits = [];
-        if (data.slot) bits.push(data.slot);
-        if (data.duration) bits.push(data.duration);
-        if (slotEl) {
-            slotEl.innerHTML = '<span class="material-symbols-outlined text-[15px] text-stone-400">' + (bits.length > 1 ? 'wb_twilight' : 'schedule') + '</span> ' + (bits.join(' &middot; ') || 'Guided Expedition');
+        if (modal.parentElement !== document.body) {
+            document.body.appendChild(modal);
         }
 
-        if (priceEl) priceEl.textContent = data.price || '';
-        if (descEl) descEl.textContent = data.description || '';
+        activePkgId = data.id;
+        if (titleEl) { titleEl.textContent = data.name || 'Safari Expedition'; }
+        if (capEl) {
+            var parts = [];
+            if (data.duration) { parts.push('⏱ ' + data.duration); }
+            if (data.slotLabel) { parts.push(data.slotLabel); }
+            capEl.innerHTML = '<span class="material-symbols-outlined text-[15px] text-stone-400">explore</span> ' + (parts.join(' &middot; ') || '4x4 Guided Tour');
+        }
+        if (priceEl) { priceEl.textContent = data.formattedPrice || '—'; }
+        if (descEl) { descEl.textContent = data.description || 'Experience expert-guided wildlife viewing in Yala National Park.'; }
 
-        if (amenEl){
-            var am = [];
-            if (data.duration) am.push('<span class="inline-flex items-center gap-1.5 bg-orange-50 border border-orange-200 text-orange-700 text-xs font-bold px-3 py-1 rounded-full"><span class="material-symbols-outlined text-[15px]">schedule</span> ' + data.duration + '</span>');
-            if (data.slot) am.push('<span class="inline-flex items-center gap-1.5 bg-sky-50 border border-sky-200 text-sky-700 text-xs font-bold px-3 py-1 rounded-full"><span class="material-symbols-outlined text-[15px]">wb_twilight</span> ' + data.slot + '</span>');
-            am.push('<span class="inline-flex items-center gap-1.5 bg-stone-900 text-white text-xs font-bold px-3 py-1 rounded-full"><span class="material-symbols-outlined text-[15px]">directions_car</span> Private 4x4 Jeep</span>');
-            am.push('<span class="inline-flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold px-3 py-1 rounded-full"><span class="material-symbols-outlined text-[15px]">person</span> Naturalist Guide</span>');
-            am.push('<span class="inline-flex items-center gap-1.5 bg-white border border-stone-200 text-stone-700 text-xs font-bold px-3 py-1 rounded-full"><span class="material-symbols-outlined text-[15px]">confirmation_number</span> Park Entry</span>');
-            amenEl.innerHTML = am.join('');
+        if (selectBtn) {
+            var hasRadio = document.querySelector('.pkg-radio');
+            selectBtn.innerHTML = hasRadio 
+                ? '<span>Select This Package</span> <span class="material-symbols-outlined text-[16px]">arrow_forward</span>' 
+                : '<span>Book This Adventure</span> <span class="material-symbols-outlined text-[16px]">arrow_forward</span>';
         }
 
-        renderThumbs();
-        updateImage();
+        currentImages = Array.isArray(data.images) && data.images.length ? data.images : [];
+        currentIdx = 0;
+        buildThumbs();
+        renderImage(0);
 
         modal.classList.remove('hidden');
         modal.style.display = 'flex';
@@ -204,65 +270,78 @@
         document.body.style.overflow = 'hidden';
 
         requestAnimationFrame(function(){
-            if (backdrop) backdrop.classList.remove('opacity-0');
-            if (panel) panel.classList.remove('opacity-0','scale-[0.96]','translate-y-2');
-        });
-        modal.setAttribute('aria-hidden','false');
-    }
-    window.openSafariModal = openModal;
-
-    function closeModal(){
-        if (backdrop) backdrop.classList.add('opacity-0');
-        if (panel) panel.classList.add('opacity-0','scale-[0.96]','translate-y-2');
-        setTimeout(function(){
-            if (modal) {
-                modal.classList.add('hidden');
-                modal.style.display = 'none';
-                modal.setAttribute('aria-hidden','true');
+            if (backdrop) { backdrop.classList.remove('opacity-0'); }
+            if (panel) {
+                panel.classList.remove('opacity-0', 'scale-[0.96]', 'translate-y-2');
+                panel.classList.add('opacity-100', 'scale-100', 'translate-y-0');
             }
+        });
+        modal.setAttribute('aria-hidden', 'false');
+    };
+
+    window.closeSafariDetailsModal = function() {
+        if (!modal) { return; }
+
+        if (backdrop) { backdrop.classList.add('opacity-0'); }
+        if (panel) {
+            panel.classList.add('opacity-0', 'scale-[0.96]', 'translate-y-2');
+            panel.classList.remove('opacity-100', 'scale-100', 'translate-y-0');
+        }
+
+        setTimeout(function(){
+            modal.classList.add('hidden');
+            modal.style.display = 'none';
             document.documentElement.style.overflow = '';
             document.body.style.overflow = '';
-        }, 250);
+            modal.setAttribute('aria-hidden', 'true');
+        }, 280);
+    };
+
+    if (prevBtn) {
+        prevBtn.addEventListener('click', function(e){
+            e.stopPropagation();
+            renderImage(currentIdx - 1);
+        });
     }
-    window.closeSafariModal = closeModal;
 
-    // Delegated click handler for .pkg-card
-    document.addEventListener('click', function(e){
-        var card = e.target.closest('.pkg-card');
+    if (nextBtn) {
+        nextBtn.addEventListener('click', function(e){
+            e.stopPropagation();
+            renderImage(currentIdx + 1);
+        });
+    }
 
-        if (card) {
-            // Don't hijack clicks on explicit links/inputs inside the card
-            if (e.target.closest('a') || e.target.closest('input')) return;
-            var raw = card.getAttribute('data-pkg');
-            if (!raw) return;
-            e.preventDefault();
-            try {
-                openModal(JSON.parse(raw));
-            } catch(err){ console.error('package JSON parse error', err); }
-        }
-    });
+    if (closeBtn) { closeBtn.addEventListener('click', window.closeSafariDetailsModal); }
+    if (closeBtn2) { closeBtn2.addEventListener('click', window.closeSafariDetailsModal); }
+    if (backdrop) { backdrop.addEventListener('click', window.closeSafariDetailsModal); }
 
-    if (prevBtn) prevBtn.addEventListener('click', function(e){ e.stopPropagation(); prev(); });
-    if (nextBtn) nextBtn.addEventListener('click', function(e){ e.stopPropagation(); next(); });
-    if (closeBtn) closeBtn.addEventListener('click', closeModal);
-    if (closeBtn2) closeBtn2.addEventListener('click', closeModal);
-    if (backdrop) backdrop.addEventListener('click', closeModal);
-    modal.addEventListener('click', function(e){ if (e.target === modal) closeModal(); });
+    if (selectBtn) {
+        selectBtn.addEventListener('click', function(){
+            if (activePkgId) {
+                var radio = document.querySelector('.pkg-radio[value="' + activePkgId + '"]');
+                if (radio) {
+                    var card = radio.closest('.safari-pkg-card');
+                    if (card) { card.click(); }
+                    window.closeSafariDetailsModal();
+
+                    setTimeout(function(){
+                        var pkgDetails = document.getElementById('pkgDetails');
+                        if (pkgDetails && !pkgDetails.classList.contains('hidden')) {
+                            pkgDetails.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        }
+                    }, 300);
+                    return;
+                }
+            }
+            window.closeSafariDetailsModal();
+            window.location.href = '<?= url('/search') ?>';
+        });
+    }
 
     document.addEventListener('keydown', function(e){
-        if (modal.classList.contains('hidden') || modal.style.display === 'none') return;
-        if (e.key === 'Escape') closeModal();
-        if (e.key === 'ArrowRight') next();
-        if (e.key === 'ArrowLeft') prev();
+        if (e.key === 'Escape' && modal && !modal.classList.contains('hidden')) {
+            window.closeSafariDetailsModal();
+        }
     });
-
-    if (imgEl){
-        imgEl.addEventListener('click', function(e){ e.stopPropagation(); next(); });
-        imgEl.addEventListener('touchstart', function(e){ startX = e.touches[0].clientX; }, {passive:true});
-        imgEl.addEventListener('touchend', function(e){
-            var dx = e.changedTouches[0].clientX - startX;
-            if (Math.abs(dx) > 40) { if (dx < 0) next(); else prev(); }
-        }, {passive:true});
-    }
 })();
 </script>

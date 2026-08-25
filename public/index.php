@@ -121,6 +121,7 @@ $router->get('/staff/front_office/booking/{id}', [FrontOfficeController::class, 
 
 /* Staff - Operations Coordinator */
 $router->get('/staff/operations_coordinator', [OperationsCoordinatorController::class, 'dashboard'], [[RoleMiddleware::class, 'requireRole', ['Operations Coordinator']]]);
+$router->get('/staff/operations_coordinator/daily-report', [OperationsCoordinatorController::class, 'dailyReport'], [[RoleMiddleware::class, 'requireRole', ['Operations Coordinator']]]);
 $router->get('/staff/operations_coordinator/meals', [OperationsCoordinatorController::class, 'meals'], [[RoleMiddleware::class, 'requireRole', ['Operations Coordinator']]]);
 $router->get('/staff/operations_coordinator/assign/{id}', [OperationsCoordinatorController::class, 'showAssign'], [[RoleMiddleware::class, 'requireRole', ['Operations Coordinator']]]);
 $router->post('/staff/operations_coordinator/assign/safari', [OperationsCoordinatorController::class, 'assignSafari'], [[RoleMiddleware::class, 'requireRole', ['Operations Coordinator']]]);
@@ -151,6 +152,7 @@ $router->post('/staff/finance/refund', [FinanceController::class, 'refund'], [[R
 /* Admin */
 $router->get('/admin', [AdminController::class, 'dashboard'], [[RoleMiddleware::class, 'requireAdmin']]);
 $router->get('/admin/bookings', [AdminController::class, 'bookings'], [[RoleMiddleware::class, 'requireAdmin']]);
+$router->get('/admin/bookings/{id}/quick-view', [AdminController::class, 'quickView'], [[RoleMiddleware::class, 'requireAdmin']]);
 $router->post('/admin/bookings/cancel', [AdminController::class, 'cancelBooking'], [[RoleMiddleware::class, 'requireAdmin']]);
 $router->get('/admin/payments', [AdminController::class, 'payments'], [[RoleMiddleware::class, 'requireAdmin']]);
 $router->post('/admin/payments/verify/{id}', [AdminController::class, 'verifyPayment'], [[RoleMiddleware::class, 'requireAdmin']]);

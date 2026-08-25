@@ -69,6 +69,7 @@ class Safari extends Model
                     st.slot_name, st.start_time, st.end_time,
                     sa.id AS assignment_id, sa.vehicle_id, sa.status AS assignment_status,
                     v.name AS vehicle_name,
+                    t.tent_number,
                     tt.name AS tent_type_name
              FROM safaris s
              JOIN safari_packages sp ON sp.id = s.safari_package_id

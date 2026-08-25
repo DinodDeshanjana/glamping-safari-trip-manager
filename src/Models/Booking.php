@@ -89,23 +89,71 @@ class Booking extends Model
         }
     }
 
-    public static function allWithDetails($statusFilter = null): array
+    public static function allWithDetails($statusFilter = null, ?string $safariFilter = null, ?string $search = null): array
     {
         $sql = 'SELECT b.*, u.full_name, u.email,
-                       t.tent_number, tt.name AS tent_type_name
+                       t.tent_number, tt.name AS tent_type_name,
+                       COALESCE(safari_agg.total_safaris, 0) AS total_safaris,
+                       COALESCE(safari_agg.assigned_safaris, 0) AS assigned_safaris,
+                       COALESCE(safari_agg.unassigned_safaris, 0) AS unassigned_safaris,
+                       COALESCE(safari_agg.completed_safaris, 0) AS completed_safaris,
+                       safari_agg.safari_summary
                 FROM bookings b
                 JOIN users u ON u.id = b.user_id
                 JOIN tents t ON t.id = b.tent_id
-                JOIN tent_types tt ON tt.id = t.tent_type_id';
+                JOIN tent_types tt ON tt.id = t.tent_type_id
+                LEFT JOIN (
+                    SELECT 
+                        s.booking_id,
+                        COUNT(s.id) AS total_safaris,
+                        SUM(CASE WHEN (sa.vehicle_id IS NOT NULL AND sa.status = \'assigned\') 
+                                      OR s.status IN (\'assigned\', \'ready\', \'in_progress\', \'completed\') THEN 1 
+                                 ELSE 0 END) AS assigned_safaris,
+                        SUM(CASE WHEN (sa.vehicle_id IS NULL OR sa.status != \'assigned\') 
+                                      AND s.status NOT IN (\'assigned\', \'ready\', \'in_progress\', \'completed\', \'cancelled\') THEN 1 
+                                 ELSE 0 END) AS unassigned_safaris,
+                        SUM(CASE WHEN s.status = \'completed\' THEN 1 ELSE 0 END) AS completed_safaris,
+                        GROUP_CONCAT(DISTINCT sp.name ORDER BY s.safari_date SEPARATOR \', \') AS safari_summary
+                    FROM safaris s
+                    JOIN safari_packages sp ON sp.id = s.safari_package_id
+                    LEFT JOIN safari_assignments sa ON sa.safari_id = s.id
+                    WHERE s.status != \'cancelled\'
+                    GROUP BY s.booking_id
+                ) safari_agg ON safari_agg.booking_id = b.id';
 
+        $conditions = [];
         $params = [];
+
         if (is_array($statusFilter) && $statusFilter !== []) {
             $placeholders = implode(', ', array_fill(0, count($statusFilter), '?'));
-            $sql .= ' WHERE b.status IN (' . $placeholders . ')';
-            $params = array_values($statusFilter);
+            $conditions[] = 'b.status IN (' . $placeholders . ')';
+            $params = array_merge($params, array_values($statusFilter));
         } elseif (is_string($statusFilter) && $statusFilter !== '') {
-            $sql .= ' WHERE b.status = ?';
+            $conditions[] = 'b.status = ?';
             $params[] = $statusFilter;
+        }
+
+        if ($safariFilter === 'pending_assignment') {
+            $conditions[] = 'COALESCE(safari_agg.unassigned_safaris, 0) > 0';
+        } elseif ($safariFilter === 'assigned') {
+            $conditions[] = 'COALESCE(safari_agg.total_safaris, 0) > 0 AND COALESCE(safari_agg.unassigned_safaris, 0) = 0';
+        } elseif ($safariFilter === 'none') {
+            $conditions[] = 'COALESCE(safari_agg.total_safaris, 0) = 0';
+        } elseif ($safariFilter === 'has_safari') {
+            $conditions[] = 'COALESCE(safari_agg.total_safaris, 0) > 0';
+        }
+
+        if ($search !== null && trim($search) !== '') {
+            $searchVal = '%' . trim($search) . '%';
+            $conditions[] = '(b.booking_reference LIKE ? OR u.full_name LIKE ? OR u.email LIKE ? OR t.tent_number LIKE ?)';
+            $params[] = $searchVal;
+            $params[] = $searchVal;
+            $params[] = $searchVal;
+            $params[] = $searchVal;
+        }
+
+        if ($conditions !== []) {
+            $sql .= ' WHERE ' . implode(' AND ', $conditions);
         }
 
         $sql .= ' ORDER BY b.created_at DESC';

@@ -57,150 +57,178 @@ $availVehiclesCount = max(0, (int) $stats['vehicles'] - (int) $stats['vehiclesBu
                 </div>
                 <div>
                     <h1 class="text-xl sm:text-2xl font-black text-[#0F172A] font-display tracking-tight leading-tight">Game Drive Dispatch Center</h1>
-                    <p class="text-xs font-semibold text-slate-400 mt-1">Assign 4x4 Jeeps to upcoming game drives and monitor live safari status</p>
+                    <p class="text-xs font-semibold text-slate-400 mt-1">Assign 4x4 Jeeps to upcoming game drives, manage vehicle pairing, and monitor live safari fleet status</p>
                 </div>
             </div>
 
-            <!-- Date & Mode Filters Toolbar -->
-            <div class="flex flex-wrap items-center gap-2.5">
-                <form method="get" action="<?= url('/staff/operations_coordinator') ?>" class="flex items-center gap-1.5 bg-[#F8FAFC] p-1.5 rounded-2xl border border-[#E2E8F0] shadow-2xs">
-                    <input type="date" name="date" value="<?= e($viewDate ?? '') ?>"
-                           class="border border-[#E2E8F0] focus:border-[#F68A1E] focus:ring-1 focus:ring-orange-200 rounded-xl px-3 py-1.5 text-xs font-bold text-[#0F172A] bg-white outline-none shadow-2xs">
-                    <button type="submit" class="bg-[#0F172A] hover:bg-[#1E293B] text-white px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all shadow-2xs cursor-pointer">
-                        Go
-                    </button>
-                </form>
-                
-                <div class="flex items-center gap-1 bg-[#F8FAFC] p-1.5 rounded-2xl border border-[#E2E8F0] shadow-2xs overflow-x-auto">
-                    <a href="<?= url('/staff/operations_coordinator?date=today') ?>"
-                       class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap <?= $mode === 'today' ? 'bg-[#F68A1E] text-white shadow-xs' : 'text-slate-600 hover:text-[#C2410C] hover:bg-white' ?>">Today</a>
-                    <a href="<?= url('/staff/operations_coordinator?date=tomorrow') ?>"
-                       class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap <?= $mode === 'tomorrow' ? 'bg-[#F68A1E] text-white shadow-xs' : 'text-slate-600 hover:text-[#C2410C] hover:bg-white' ?>">Tomorrow</a>
-                    <a href="<?= url('/staff/operations_coordinator?date=upcoming') ?>"
-                       class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap <?= $mode === 'upcoming' ? 'bg-[#F68A1E] text-white shadow-xs' : 'text-slate-600 hover:text-[#C2410C] hover:bg-white' ?>">Upcoming</a>
-                    <a href="<?= url('/staff/operations_coordinator?date=all') ?>"
-                       class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap <?= $mode === 'all' ? 'bg-[#F68A1E] text-white shadow-xs' : 'text-slate-600 hover:text-[#C2410C] hover:bg-white' ?>">All Time</a>
-                </div>
+            <!-- Export Manifest Action -->
+            <div class="flex items-center gap-2.5">
+                <a href="<?= url('/staff/operations_coordinator/daily-report?date=' . urlencode($mode === 'tomorrow' ? 'tomorrow' : ($mode === 'date' ? (string)$viewDate : 'today'))) ?>"
+                   target="_blank"
+                   class="inline-flex items-center gap-2 bg-[#0F172A] hover:bg-[#1E293B] text-white px-5 py-3 rounded-2xl text-xs font-black transition-all shadow-sm shadow-slate-900/10 hover:shadow-md cursor-pointer">
+                    <span class="material-symbols-outlined text-[18px] text-[#F68A1E]">picture_as_pdf</span>
+                    <span>Export Daily Manifest</span>
+                </a>
             </div>
         </div>
 
-        <!-- Focused 4-Grid Operational KPI Cards -->
+        <!-- 1. Global High-Level Operational KPI Summary Cards (Resort-Wide Overview) -->
         <div data-reveal-group class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
             
-            <!-- Card 1: Total Game Drives -->
-            <button type="button" onclick="filterSafariDispatch('all')" data-reveal data-reveal-delay="0" data-kpi-filter="all"
-               class="kpi-card group relative bg-white hover:bg-[#FFFBF5]/70 rounded-3xl p-5 border border-[#E2E8F0] hover:border-[#FED7AA] shadow-[0_8px_30px_rgba(15,23,42,0.03)] hover:shadow-xl hover:-translate-y-1 transition-all duration-300 overflow-hidden flex flex-col justify-between cursor-pointer text-left w-full" aria-label="Show all scheduled safaris">
-                <div class="kpi-top-line absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#F68A1E] to-[#FB923C] transition-all duration-200 opacity-90"></div>
+            <!-- Card 1: Global Pending Pairing (Action Required) -->
+            <a href="<?= url('/staff/operations_coordinator?date=pending') ?>" data-reveal data-reveal-delay="0"
+               class="group relative bg-white hover:bg-[#FFF7ED]/40 rounded-3xl p-5 border <?= (int) ($stats['globalPending'] ?? 0) > 0 ? 'border-amber-300 bg-amber-50/15' : 'border-[#E2E8F0]' ?> hover:border-[#F68A1E] shadow-[0_8px_30px_rgba(15,23,42,0.03)] hover:shadow-xl hover:-translate-y-1 transition-all duration-300 overflow-hidden flex flex-col justify-between cursor-pointer text-left w-full outline-none focus:outline-none <?= $mode === 'pending' ? 'border-2 border-[#F68A1E] bg-[#FFF7ED]/30 shadow-md' : '' ?>">
+                <div class="absolute -top-[1px] -left-[1px] -right-[1px] h-1.5 rounded-t-[23px] bg-gradient-to-r from-amber-400 to-[#F68A1E] transition-all duration-200 opacity-90 pointer-events-none"></div>
                 <div>
                     <div class="flex items-center justify-between gap-2">
-                        <span class="text-[11px] font-black text-slate-400 uppercase tracking-wider"><?= $totalLabel ?></span>
-                        <div class="w-10 h-10 rounded-2xl bg-[#FFF7ED] text-[#F68A1E] border border-[#FED7AA]/60 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
-                            <span class="material-symbols-outlined text-[20px]">explore</span>
-                        </div>
-                    </div>
-                    <div class="text-3xl font-black text-[#0F172A] font-display mt-2"><?= (int) $stats['total'] ?></div>
-                </div>
-                <div class="text-xs font-bold text-slate-400 group-hover:text-[#F68A1E] mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between transition-colors">
-                    <span>View Scheduled Drives</span>
-                    <span class="material-symbols-outlined text-[16px] group-hover:translate-x-1 transition-transform">arrow_forward</span>
-                </div>
-            </button>
-
-            <!-- Card 2: Pending Vehicle Assignment -->
-            <button type="button" onclick="filterSafariDispatch('pending')" data-reveal data-reveal-delay="50" data-kpi-filter="pending"
-               class="kpi-card group relative bg-white hover:bg-[#FFF7ED]/30 rounded-3xl p-5 border <?= (int) $stats['pending'] > 0 ? 'border-amber-300 bg-amber-50/10' : 'border-[#E2E8F0]' ?> hover:border-[#F68A1E] shadow-[0_8px_30px_rgba(15,23,42,0.03)] hover:shadow-xl hover:-translate-y-1 transition-all duration-300 overflow-hidden flex flex-col justify-between cursor-pointer text-left w-full" aria-label="Show pending assignments">
-                <div class="kpi-top-line absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-400 to-orange-500 transition-all duration-200 opacity-90"></div>
-                <div>
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-[11px] font-black <?= (int) $stats['pending'] > 0 ? 'text-[#C2410C]' : 'text-slate-400' ?> uppercase tracking-wider">Pending Pairing</span>
+                        <span class="text-[11px] font-black <?= (int) ($stats['globalPending'] ?? 0) > 0 ? 'text-[#C2410C]' : 'text-slate-400' ?> uppercase tracking-wider">
+                            Pending Vehicle Pairing
+                        </span>
                         <div class="w-10 h-10 rounded-2xl bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]/60 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
                             <span class="material-symbols-outlined text-[20px]">pending_actions</span>
                         </div>
                     </div>
-                    <div class="text-3xl font-black text-[#C2410C] font-display mt-2"><?= (int) $stats['pending'] ?></div>
+                    <div class="text-3xl font-black text-[#C2410C] font-display mt-2"><?= (int) ($stats['globalPending'] ?? 0) ?></div>
                 </div>
                 <div class="text-xs font-bold text-[#C2410C] group-hover:text-[#EA580C] mt-3 pt-2.5 border-t border-amber-100 flex items-center justify-between transition-colors">
-                    <span><?= (int) $stats['pending'] > 0 ? 'Assign Jeep Now' : 'All Drives Paired' ?></span>
+                    <span><?= (int) ($stats['globalPending'] ?? 0) > 0 ? 'Action Required &bull; Click to Pair' : 'All Drives Paired' ?></span>
                     <span class="material-symbols-outlined text-[16px] group-hover:translate-x-1 transition-transform">arrow_forward</span>
                 </div>
-            </button>
+            </a>
 
-            <!-- Card 3: Ready & In Drive (Active Field Operations) -->
-            <button type="button" onclick="filterSafariDispatch('active')" data-reveal data-reveal-delay="100" data-kpi-filter="active"
-               class="kpi-card group relative bg-white hover:bg-emerald-50/20 rounded-3xl p-5 border border-[#E2E8F0] hover:border-emerald-300 shadow-[0_8px_30px_rgba(15,23,42,0.03)] hover:shadow-xl hover:-translate-y-1 transition-all duration-300 overflow-hidden flex flex-col justify-between cursor-pointer text-left w-full" aria-label="Show active and ready drives">
-                <div class="kpi-top-line absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-400 to-teal-500 transition-all duration-200 opacity-90"></div>
+            <!-- Card 2: Today's Scheduled Safaris -->
+            <a href="<?= url('/staff/operations_coordinator?date=today') ?>" data-reveal data-reveal-delay="50"
+               class="group relative bg-white hover:bg-[#FFFBF5]/70 rounded-3xl p-5 border border-[#E2E8F0] hover:border-[#FED7AA] shadow-[0_8px_30px_rgba(15,23,42,0.03)] hover:shadow-xl hover:-translate-y-1 transition-all duration-300 overflow-hidden flex flex-col justify-between cursor-pointer text-left w-full outline-none focus:outline-none <?= $mode === 'today' ? 'border-2 border-[#F68A1E] bg-[#FFFBF5] shadow-md' : '' ?>">
+                <div class="absolute -top-[1px] -left-[1px] -right-[1px] h-1.5 rounded-t-[23px] bg-gradient-to-r from-[#F68A1E] to-[#FB923C] transition-all duration-200 opacity-90 pointer-events-none"></div>
                 <div>
                     <div class="flex items-center justify-between gap-2">
-                        <span class="text-[11px] font-black text-slate-400 uppercase tracking-wider">Ready &amp; In Drive</span>
+                        <span class="text-[11px] font-black text-slate-400 uppercase tracking-wider">Today's Safaris</span>
+                        <div class="w-10 h-10 rounded-2xl bg-[#FFF7ED] text-[#F68A1E] border border-[#FED7AA]/60 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+                            <span class="material-symbols-outlined text-[20px]">explore</span>
+                        </div>
+                    </div>
+                    <div class="text-3xl font-black text-[#0F172A] font-display mt-2"><?= (int) ($stats['todayTotal'] ?? 0) ?></div>
+                </div>
+                <div class="text-xs font-bold text-slate-400 group-hover:text-[#F68A1E] mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between transition-colors">
+                    <span><?= (int) ($stats['activeDrivesToday'] ?? 0) ?> Active Live Drives</span>
+                    <span class="material-symbols-outlined text-[16px] group-hover:translate-x-1 transition-transform">arrow_forward</span>
+                </div>
+            </a>
+
+            <!-- Card 3: Tomorrow's Safaris -->
+            <a href="<?= url('/staff/operations_coordinator?date=tomorrow') ?>" data-reveal data-reveal-delay="100"
+               class="group relative bg-white hover:bg-sky-50/20 rounded-3xl p-5 border border-[#E2E8F0] hover:border-sky-300 shadow-[0_8px_30px_rgba(15,23,42,0.03)] hover:shadow-xl hover:-translate-y-1 transition-all duration-300 overflow-hidden flex flex-col justify-between cursor-pointer text-left w-full outline-none focus:outline-none <?= $mode === 'tomorrow' ? 'border-2 border-sky-500 bg-sky-50/30 shadow-md' : '' ?>">
+                <div class="absolute -top-[1px] -left-[1px] -right-[1px] h-1.5 rounded-t-[23px] bg-gradient-to-r from-sky-400 to-blue-500 transition-all duration-200 opacity-90 pointer-events-none"></div>
+                <div>
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-black text-slate-400 uppercase tracking-wider">Tomorrow's Safaris</span>
+                        <div class="w-10 h-10 rounded-2xl bg-sky-50 text-sky-600 border border-sky-200/60 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+                            <span class="material-symbols-outlined text-[20px]">wb_sunny</span>
+                        </div>
+                    </div>
+                    <div class="text-3xl font-black text-slate-900 font-display mt-2"><?= (int) ($stats['tomorrowTotal'] ?? 0) ?></div>
+                </div>
+                <div class="text-xs font-bold text-slate-400 group-hover:text-sky-600 mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between transition-colors">
+                    <span>Next Day Operations Prep</span>
+                    <span class="material-symbols-outlined text-[16px] group-hover:translate-x-1 transition-transform">arrow_forward</span>
+                </div>
+            </a>
+
+            <!-- Card 4: Fleet Readiness -->
+            <a href="<?= url('/staff/operations_coordinator/vehicles') ?>" data-reveal data-reveal-delay="150"
+               class="group relative bg-white hover:bg-emerald-50/20 rounded-3xl p-5 border border-[#E2E8F0] hover:border-emerald-300 shadow-[0_8px_30px_rgba(15,23,42,0.03)] hover:shadow-xl hover:-translate-y-1 transition-all duration-300 overflow-hidden flex flex-col justify-between text-left w-full outline-none focus:outline-none">
+                <div class="absolute -top-[1px] -left-[1px] -right-[1px] h-1.5 rounded-t-[23px] bg-gradient-to-r from-emerald-400 to-teal-500 transition-all duration-200 opacity-90 pointer-events-none"></div>
+                <div>
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-black text-slate-400 uppercase tracking-wider">Fleet Status</span>
                         <div class="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 border border-emerald-200/60 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
                             <span class="material-symbols-outlined text-[20px]">directions_car</span>
                         </div>
                     </div>
-                    <div class="text-3xl font-black text-emerald-600 font-display mt-2"><?= $activeDrivesCount ?></div>
+                    <div class="text-3xl font-black text-emerald-600 font-display mt-2">
+                        <?= $availVehiclesCount ?> <span class="text-base text-slate-400 font-bold">/ <?= (int) $stats['vehicles'] ?> Free</span>
+                    </div>
                 </div>
                 <div class="text-xs font-bold text-slate-400 group-hover:text-emerald-700 mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between transition-colors">
-                    <span><?= (int) $stats['inProgress'] ?> In Progress &middot; <?= (int) $stats['ready'] ?> Ready</span>
-                    <span class="material-symbols-outlined text-[16px] group-hover:translate-x-1 transition-transform">arrow_forward</span>
-                </div>
-            </button>
-
-            <!-- Card 4: Fleet Availability -->
-            <a href="<?= url('/staff/operations_coordinator/vehicles') ?>" data-reveal data-reveal-delay="150"
-               class="group relative bg-white hover:bg-indigo-50/20 rounded-3xl p-5 border border-[#E2E8F0] hover:border-indigo-300 shadow-[0_8px_30px_rgba(15,23,42,0.03)] hover:shadow-xl hover:-translate-y-1 transition-all duration-300 overflow-hidden flex flex-col justify-between text-left w-full">
-                <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-indigo-400 to-blue-500 transition-all duration-200 opacity-90"></div>
-                <div>
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-[11px] font-black text-slate-400 uppercase tracking-wider">Fleet Status</span>
-                        <div class="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 border border-indigo-200/60 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
-                            <span class="material-symbols-outlined text-[20px]">directions_car</span>
-                        </div>
-                    </div>
-                    <div class="text-xs font-black text-[#0F172A] font-display mt-2 space-y-1.5">
-                        <div class="flex items-center justify-between bg-slate-50 px-2.5 py-1.5 rounded-xl border border-slate-100">
-                            <span class="text-xs font-bold text-slate-500">4x4 Jeeps Ready:</span>
-                            <span class="text-xs font-black <?= $availVehiclesCount > 0 ? 'text-emerald-600' : 'text-amber-600' ?>">
-                                <?= $availVehiclesCount ?> / <?= (int) $stats['vehicles'] ?> Free
-                            </span>
-                        </div>
-                    </div>
-                </div>
-                <div class="text-xs font-bold text-slate-400 group-hover:text-indigo-600 mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between transition-colors">
-                    <span>Manage Jeeps</span>
+                    <span>Manage 4x4 Fleet</span>
                     <span class="material-symbols-outlined text-[16px] group-hover:translate-x-1 transition-transform">arrow_forward</span>
                 </div>
             </a>
 
         </div>
 
-        <!-- Filter & Search Bar for Safaris -->
-        <div data-reveal class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-4 rounded-3xl shadow-[0_8px_30px_rgba(15,23,42,0.03)] border border-[#E2E8F0]">
-            <!-- Safari Filter Pills -->
-            <div class="flex flex-wrap items-center gap-1.5">
-                <button type="button" onclick="filterSafariDispatch('all')" data-filter-btn="all" class="dispatch-filter-btn active px-4 py-2 rounded-2xl text-xs font-black bg-[#F68A1E] text-white transition-all cursor-pointer">
-                    All Safaris (<?= (int) $stats['total'] ?>)
-                </button>
-                <button type="button" onclick="filterSafariDispatch('pending')" data-filter-btn="pending" class="dispatch-filter-btn px-4 py-2 rounded-2xl text-xs font-black bg-slate-100 text-slate-600 hover:bg-[#FFF7ED] hover:text-[#C2410C] transition-all cursor-pointer flex items-center gap-1.5">
-                    <span class="material-symbols-outlined text-[15px]">pending_actions</span>
-                    <span>Pending Assignment (<?= (int) $stats['pending'] ?>)</span>
-                </button>
-                <button type="button" onclick="filterSafariDispatch('assigned')" data-filter-btn="assigned" class="dispatch-filter-btn px-4 py-2 rounded-2xl text-xs font-black bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700 transition-all cursor-pointer flex items-center gap-1.5">
-                    <span class="material-symbols-outlined text-[15px]">check_circle</span>
-                    <span>Fully Assigned (<?= (int) $stats['assigned'] ?>)</span>
-                </button>
-                <button type="button" onclick="filterSafariDispatch('active')" data-filter-btn="active" class="dispatch-filter-btn px-4 py-2 rounded-2xl text-xs font-black bg-slate-100 text-slate-600 hover:bg-sky-50 hover:text-sky-700 transition-all cursor-pointer flex items-center gap-1.5">
-                    <span class="material-symbols-outlined text-[15px]">directions_car</span>
-                    <span>Ready / In Drive (<?= $activeDrivesCount ?>)</span>
-                </button>
+        <!-- 2. Integrated Dispatch Workstation Toolbar (Below KPI Cards, Above Table) -->
+        <div data-reveal class="bg-white p-4 sm:p-5 rounded-3xl shadow-[0_8px_30px_rgba(15,23,42,0.03)] border border-[#E2E8F0] space-y-4">
+            
+            <!-- Scope Tabs Navigation Bar -->
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+                    <a href="<?= url('/staff/operations_coordinator?date=pending') ?>"
+                       class="px-4 py-2 rounded-2xl text-xs font-black transition-all whitespace-nowrap flex items-center gap-1.5 <?= $mode === 'pending' ? 'bg-[#F68A1E] text-white shadow-xs' : 'bg-slate-50 text-slate-600 hover:bg-[#FFF7ED] hover:text-[#C2410C]' ?>">
+                        <span class="material-symbols-outlined text-[16px]">pending_actions</span>
+                        <span>Pending Pairing (<?= (int) ($stats['globalPending'] ?? 0) ?>)</span>
+                    </a>
+                    <a href="<?= url('/staff/operations_coordinator?date=today') ?>"
+                       class="px-4 py-2 rounded-2xl text-xs font-black transition-all whitespace-nowrap flex items-center gap-1.5 <?= $mode === 'today' ? 'bg-[#F68A1E] text-white shadow-xs' : 'bg-slate-50 text-slate-600 hover:bg-[#FFF7ED] hover:text-[#C2410C]' ?>">
+                        <span class="material-symbols-outlined text-[16px]">today</span>
+                        <span>Today (<?= (int) ($stats['todayTotal'] ?? 0) ?>)</span>
+                    </a>
+                    <a href="<?= url('/staff/operations_coordinator?date=tomorrow') ?>"
+                       class="px-4 py-2 rounded-2xl text-xs font-black transition-all whitespace-nowrap flex items-center gap-1.5 <?= $mode === 'tomorrow' ? 'bg-[#F68A1E] text-white shadow-xs' : 'bg-slate-50 text-slate-600 hover:bg-[#FFF7ED] hover:text-[#C2410C]' ?>">
+                        <span class="material-symbols-outlined text-[16px]">wb_sunny</span>
+                        <span>Tomorrow (<?= (int) ($stats['tomorrowTotal'] ?? 0) ?>)</span>
+                    </a>
+                    <a href="<?= url('/staff/operations_coordinator?date=upcoming') ?>"
+                       class="px-4 py-2 rounded-2xl text-xs font-black transition-all whitespace-nowrap flex items-center gap-1.5 <?= $mode === 'upcoming' ? 'bg-[#F68A1E] text-white shadow-xs' : 'bg-slate-50 text-slate-600 hover:bg-[#FFF7ED] hover:text-[#C2410C]' ?>">
+                        <span class="material-symbols-outlined text-[16px]">date_range</span>
+                        <span>All Upcoming (<?= (int) ($stats['upcomingTotal'] ?? 0) ?>)</span>
+                    </a>
+                    <a href="<?= url('/staff/operations_coordinator?date=all') ?>"
+                       class="px-4 py-2 rounded-2xl text-xs font-black transition-all whitespace-nowrap flex items-center gap-1.5 <?= $mode === 'all' ? 'bg-[#F68A1E] text-white shadow-xs' : 'bg-slate-50 text-slate-600 hover:bg-[#FFF7ED] hover:text-[#C2410C]' ?>">
+                        <span class="material-symbols-outlined text-[16px]">history</span>
+                        <span>All Time</span>
+                    </a>
+                </div>
+
+                <!-- Custom Date Picker Form -->
+                <form method="get" action="<?= url('/staff/operations_coordinator') ?>" class="flex items-center gap-1.5 bg-[#F8FAFC] p-1.5 rounded-2xl border border-[#E2E8F0] shrink-0">
+                    <input type="date" name="date" value="<?= e($viewDate ?? '') ?>"
+                           class="border border-[#E2E8F0] focus:border-[#F68A1E] focus:ring-1 focus:ring-orange-200 rounded-xl px-3 py-1.5 text-xs font-bold text-[#0F172A] bg-white outline-none shadow-2xs">
+                    <button type="submit" class="bg-[#0F172A] hover:bg-[#1E293B] text-white px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all shadow-2xs cursor-pointer">
+                        Go
+                    </button>
+                </form>
             </div>
 
-            <!-- Instant Search Input -->
-            <div class="relative min-w-[280px]">
-                <span class="material-symbols-outlined text-[18px] text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
-                <input type="text" id="liveSearchInput" onkeyup="handleLiveSearch(this.value)" placeholder="Search guest, booking ID, jeep..."
-                       class="w-full bg-[#F8FAFC] border border-[#E2E8F0] focus:border-[#F68A1E] focus:bg-white focus:ring-2 focus:ring-orange-100 rounded-2xl pl-10 pr-8 py-2 text-xs font-bold text-[#0F172A] outline-none transition-all placeholder:text-slate-400">
-                <button type="button" onclick="clearLiveSearch()" id="clearSearchBtn" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer">
-                    <span class="material-symbols-outlined text-[16px]">cancel</span>
-                </button>
+            <!-- In-Table Quick Filter Pills & Live Search Bar -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <button type="button" onclick="filterSafariDispatch('all')" data-filter-btn="all" class="dispatch-filter-btn active px-3.5 py-1.5 rounded-xl text-xs font-black bg-[#0F172A] text-white transition-all cursor-pointer">
+                        All in View (<?= (int) $stats['total'] ?>)
+                    </button>
+                    <button type="button" onclick="filterSafariDispatch('pending')" data-filter-btn="pending" class="dispatch-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-black bg-slate-100 text-slate-600 hover:bg-[#FFF7ED] hover:text-[#C2410C] transition-all cursor-pointer flex items-center gap-1">
+                        <span class="material-symbols-outlined text-[14px]">pending_actions</span>
+                        <span>Pending (<?= (int) $stats['pending'] ?>)</span>
+                    </button>
+                    <button type="button" onclick="filterSafariDispatch('assigned')" data-filter-btn="assigned" class="dispatch-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-black bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700 transition-all cursor-pointer flex items-center gap-1">
+                        <span class="material-symbols-outlined text-[14px]">check_circle</span>
+                        <span>Assigned (<?= (int) $stats['assigned'] ?>)</span>
+                    </button>
+                    <button type="button" onclick="filterSafariDispatch('active')" data-filter-btn="active" class="dispatch-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-black bg-slate-100 text-slate-600 hover:bg-sky-50 hover:text-sky-700 transition-all cursor-pointer flex items-center gap-1">
+                        <span class="material-symbols-outlined text-[14px]">directions_car</span>
+                        <span>Ready / In Drive (<?= $activeDrivesCount ?>)</span>
+                    </button>
+                </div>
+
+                <!-- Instant Live Search Input -->
+                <div class="relative min-w-[280px]">
+                    <span class="material-symbols-outlined text-[18px] text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+                    <input type="text" id="liveSearchInput" onkeyup="handleLiveSearch(this.value)" placeholder="Search guest, booking ID, jeep..."
+                           class="w-full bg-[#F8FAFC] border border-[#E2E8F0] focus:border-[#F68A1E] focus:bg-white focus:ring-2 focus:ring-orange-100 rounded-2xl pl-10 pr-8 py-2 text-xs font-bold text-[#0F172A] outline-none transition-all placeholder:text-slate-400">
+                    <button type="button" onclick="clearLiveSearch()" id="clearSearchBtn" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer">
+                        <span class="material-symbols-outlined text-[16px]">cancel</span>
+                    </button>
+                </div>
             </div>
         </div>
 
@@ -448,10 +476,10 @@ $availVehiclesCount = max(0, (int) $stats['vehicles'] - (int) $stats['vehiclesBu
 
         document.querySelectorAll('.dispatch-filter-btn').forEach(function(btn){
             if (btn.getAttribute('data-filter-btn') === filter) {
-                btn.classList.add('active', 'bg-[#F68A1E]', 'text-white');
-                btn.classList.remove('bg-slate-100', 'text-slate-600');
+                btn.classList.add('active', 'bg-[#0F172A]', 'text-white');
+                btn.classList.remove('bg-slate-100', 'text-slate-600', 'bg-[#F68A1E]');
             } else {
-                btn.classList.remove('active', 'bg-[#F68A1E]', 'text-white');
+                btn.classList.remove('active', 'bg-[#0F172A]', 'bg-[#F68A1E]', 'text-white');
                 btn.classList.add('bg-slate-100', 'text-slate-600');
             }
         });

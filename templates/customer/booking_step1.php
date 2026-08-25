@@ -19,7 +19,7 @@
                 Select Your Luxury Glamping Tent
             </h1>
             <p class="text-xs sm:text-sm text-stone-500 font-medium mt-1">
-                Choose your preferred canvas pavilion and reserved physical tent unit.
+                Choose your preferred canvas pavilion for your wilderness getaway.
             </p>
         </div>
 
@@ -313,48 +313,7 @@
 
                 <?php if ($tentsOfType !== []): ?>
                     <?php $autoTent = $tentsOfType[0]; ?>
-                    <!-- Auto-Assign Notice (customer no longer must choose) -->
-                    <div class="bg-white rounded-[28px] shadow-sm border border-stone-200/80 p-6 sm:p-8">
-                        <div class="flex items-center gap-3 mb-3">
-                            <div class="w-10 h-10 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600 shrink-0">
-                                <span class="material-symbols-outlined text-[20px]">verified</span>
-                            </div>
-                            <div>
-                                <h3 class="text-lg font-bold text-[#0F172A] font-display">Tent Auto-Assigned</h3>
-                                <p class="text-xs text-stone-500 font-medium">We will automatically allocate the best available unit for your dates — no need to pick a number.</p>
-                            </div>
-                        </div>
-                        <div class="flex flex-wrap items-center gap-2 p-3 rounded-2xl bg-[#F8FAFC] border border-slate-200/70 text-xs">
-                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">
-                                <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Auto: Tent <?= e($autoTent['tent_number']) ?> will be reserved
-                            </span>
-                            <span class="text-slate-500">• <?= count($tentsOfType) ?> unit<?= count($tentsOfType)>1?'s':'' ?> free for this suite • Change not required</span>
-                        </div>
-                        <p class="text-xs text-slate-400 mt-2 leading-relaxed">Your suite type is guaranteed. The exact canvas number is assigned by our PMS to balance cleaning &amp; occupancy. Front-office can still re-assign from the Tent PMS board.</p>
-
-                        <!-- Advanced: manual override (optional) -->
-                        <details class="mt-4 group">
-                            <summary class="inline-flex items-center gap-1.5 text-xs font-bold text-[#C2410C] hover:text-[#E57B10] cursor-pointer select-none list-none">
-                                <span class="material-symbols-outlined text-[16px] group-open:rotate-90 transition-transform">chevron_right</span>
-                                Advanced: choose a specific unit
-                            </summary>
-                            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 pt-3">
-                                <?php foreach ($tentsOfType as $idx => $tent): ?>
-                                    <?php $isChecked = ((int) ($_POST['tent_id'] ?? 0) === (int) $tent['id']) || ($idx === 0); ?>
-                                    <label class="relative flex flex-col p-4 rounded-2xl border-2 transition-all cursor-pointer select-none <?= $isChecked ? 'border-[#F68A1E] bg-[#FFF7ED]/40 shadow-sm ring-2 ring-[#F68A1E]/20' : 'border-stone-200 hover:border-stone-300 bg-white' ?>">
-                                        <div class="flex items-center justify-between mb-2">
-                                            <span class="font-mono font-black text-sm sm:text-base text-[#0F172A]"><?= e($tent['tent_number']) ?></span>
-                                            <input type="radio" name="tent_id" value="<?= (int) $tent['id'] ?>" class="accent-[#F68A1E] w-4 h-4" <?= $isChecked ? 'checked' : '' ?>>
-                                        </div>
-                                        <div class="flex items-center gap-1.5 text-xs font-semibold text-emerald-700">
-                                            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                                            <span>Ready for Check-in</span>
-                                        </div>
-                                    </label>
-                                <?php endforeach; ?>
-                            </div>
-                        </details>
-                    </div>
+                    <input type="hidden" name="tent_id" value="<?= (int) $autoTent['id'] ?>">
 
                     <!-- Bottom Summary Action Card -->
                     <div class="bg-[#0F172A] text-white rounded-[28px] p-5 sm:p-7 shadow-xl flex flex-col sm:flex-row items-center justify-between gap-5">

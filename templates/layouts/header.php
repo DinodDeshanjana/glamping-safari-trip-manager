@@ -1284,13 +1284,13 @@ $isDashboard = $currentPath === '/admin' || $currentPath === '/admin/';
                 </div>
             </div>
 
-            <!-- Main Section 2: MELS -->
-            <?php $isMelsActive = str_starts_with($currentPath, '/staff/operations_coordinator/meals') || str_starts_with($currentPath, '/admin/meal-plans'); ?>
+            <!-- Main Section 2: MEALS -->
+            <?php $isMealsActive = str_starts_with($currentPath, '/staff/operations_coordinator/meals') || str_starts_with($currentPath, '/admin/meal-plans'); ?>
             <div class="relative group">
                 <a href="<?= url('/staff/operations_coordinator/meals') ?>"
-                   class="flex items-center gap-1.5 px-3.5 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-all <?= $isMelsActive ? 'bg-[#F68A1E] text-white shadow-md shadow-orange-500/25' : 'text-[#64748B] hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
+                   class="flex items-center gap-1.5 px-3.5 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-all <?= $isMealsActive ? 'bg-[#F68A1E] text-white shadow-md shadow-orange-500/25' : 'text-[#64748B] hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
                     <span class="material-symbols-outlined text-[18px]">restaurant</span>
-                    <span>MELS</span>
+                    <span>MEALS</span>
                     <span class="material-symbols-outlined text-[16px] opacity-70 group-hover:rotate-180 transition-transform">expand_more</span>
                 </a>
                 <div class="hidden group-hover:block group-focus-within:block absolute left-0 mt-1.5 w-56 bg-white border border-[#E2E8F0] rounded-2xl shadow-2xl py-2 z-50 text-sm">
@@ -1330,10 +1330,10 @@ $isDashboard = $currentPath === '/admin' || $currentPath === '/admin/';
                     </div>
                 </div>
 
-                <!-- Main Section 2: MELS -->
+                <!-- Main Section 2: MEALS -->
                 <div>
                     <p class="text-xs font-black uppercase tracking-wider text-slate-400 px-1 mb-1.5 flex items-center gap-1.5">
-                        <span class="material-symbols-outlined text-[14px]">restaurant</span> MELS
+                        <span class="material-symbols-outlined text-[14px]">restaurant</span> MEALS
                     </p>
                     <div class="grid grid-cols-1 gap-2">
                         <a href="<?= url('/staff/operations_coordinator/meals') ?>" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold <?= str_starts_with($currentPath, '/staff/operations_coordinator/meals') ? 'bg-[#F68A1E] text-white' : 'bg-[#F8FAFC] border border-[#E2E8F0] text-slate-700' ?>"><span class="material-symbols-outlined text-[18px]">restaurant</span> Dining Bookings</a>

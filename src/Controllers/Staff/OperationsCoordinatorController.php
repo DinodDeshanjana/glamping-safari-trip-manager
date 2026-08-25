@@ -19,37 +19,84 @@ class OperationsCoordinatorController extends Controller
     {
         $today = date('Y-m-d');
         $tomorrow = date('Y-m-d', strtotime('+1 day'));
-        $dateParam = (string) ($_GET['date'] ?? 'today');
-        $mode = 'today';
+        $dateParam = (string) ($_GET['date'] ?? '');
         $dateFrom = null;
         $dateTo = null;
         $viewDate = $today;
 
-        if ($dateParam === 'all') {
+        // 1. Calculate Resort-Wide Global Operational Metrics (Always Real-Time)
+        $allActionableSafaris = Safari::pendingByDate('ASC', $today, null);
+        $globalPendingCount = 0;
+        $todaySafarisCount = 0;
+        $tomorrowSafarisCount = 0;
+        $upcomingSafarisCount = count($allActionableSafaris);
+        $activeDrivesToday = 0;
+
+        foreach ($allActionableSafaris as $as) {
+            $sDate = (string) $as['safari_date'];
+            $sStatus = (string) ($as['status'] ?? '');
+            $sAssign = (string) ($as['assignment_status'] ?? '');
+
+            if (empty($as['vehicle_id']) || $sAssign !== 'assigned') {
+                $globalPendingCount++;
+            }
+            if ($sDate === $today) {
+                $todaySafarisCount++;
+                if (in_array($sStatus, ['ready', 'in_progress'], true)) {
+                    $activeDrivesToday++;
+                }
+            } elseif ($sDate === $tomorrow) {
+                $tomorrowSafarisCount++;
+            }
+        }
+
+        // 2. Determine Selected Mode
+        if ($dateParam === 'pending') {
+            $mode = 'pending';
+            $safaris = array_filter($allActionableSafaris, function ($s) {
+                return empty($s['vehicle_id']) || ($s['assignment_status'] ?? '') !== 'assigned';
+            });
+            $viewDate = null;
+        } elseif ($dateParam === 'all') {
             $mode = 'all';
+            $safaris = Safari::pendingByDate('ASC', null, null);
             $viewDate = null;
         } elseif ($dateParam === 'tomorrow') {
             $mode = 'tomorrow';
             $dateFrom = $tomorrow;
             $dateTo = $tomorrow;
             $viewDate = $tomorrow;
+            $safaris = Safari::pendingByDate('ASC', $dateFrom, $dateTo);
         } elseif ($dateParam === 'upcoming') {
             $mode = 'upcoming';
-            $dateFrom = $today;
+            $safaris = $allActionableSafaris;
             $viewDate = null;
         } elseif (preg_match('/^\d{4}-\d{2}-\d{2}$/', $dateParam) && strtotime($dateParam) !== false) {
             $mode = 'date';
             $dateFrom = $dateParam;
             $dateTo = $dateParam;
             $viewDate = $dateParam;
-        } else {
+            $safaris = Safari::pendingByDate('ASC', $dateFrom, $dateTo);
+        } elseif ($dateParam === 'today') {
             $mode = 'today';
             $dateFrom = $today;
             $dateTo = $today;
             $viewDate = $today;
+            $safaris = Safari::pendingByDate('ASC', $dateFrom, $dateTo);
+        } else {
+            // Smart Default: If today has 0 safaris but there are pending upcoming safaris, default to 'upcoming' so nothing is missed
+            if ($todaySafarisCount === 0 && $globalPendingCount > 0) {
+                $mode = 'upcoming';
+                $safaris = $allActionableSafaris;
+                $viewDate = null;
+            } else {
+                $mode = 'today';
+                $dateFrom = $today;
+                $dateTo = $today;
+                $viewDate = $today;
+                $safaris = Safari::pendingByDate('ASC', $dateFrom, $dateTo);
+            }
         }
-
-        $safaris = Safari::pendingByDate('ASC', $dateFrom, $dateTo);
 
         $grouped = [];
         foreach ($safaris as $safari) {
@@ -74,7 +121,7 @@ class OperationsCoordinatorController extends Controller
                 $completed++;
             }
 
-            if ($assignStatus === 'assigned') {
+            if ($assignStatus === 'assigned' && !empty($safari['vehicle_id'])) {
                 $assigned++;
             } else {
                 $pending++;
@@ -104,16 +151,23 @@ class OperationsCoordinatorController extends Controller
         );
         $busyVehicleIdsToday = array_unique(array_map('intval', array_column($todayAssignments, 'vehicle_id')));
 
-        /* Meal service bookings (existing booking_meals rows - no extra tables).
-           Same date scope as the safari dispatch: today / tomorrow / upcoming / all / picked date.
-           Recurring plans are expanded per night inside BookingMeal::serviceSchedule(). */
-        [$mealFrom, $mealTo] = match ($mode) {
-            'all' => [null, null],
-            'tomorrow' => [$tomorrow, $tomorrow],
-            'upcoming' => [$today, null],
-            'date' => [(string) $viewDate, (string) $viewDate],
-            default => [$today, $today],
-        };
+        /* Meal service bookings (same date scope as safari) */
+        if ($mode === 'all') {
+            $mealFrom = null;
+            $mealTo = null;
+        } elseif ($mode === 'tomorrow') {
+            $mealFrom = $tomorrow;
+            $mealTo = $tomorrow;
+        } elseif ($mode === 'upcoming' || $mode === 'pending') {
+            $mealFrom = $today;
+            $mealTo = null;
+        } elseif ($mode === 'date') {
+            $mealFrom = (string) $viewDate;
+            $mealTo = (string) $viewDate;
+        } else {
+            $mealFrom = $today;
+            $mealTo = $today;
+        }
 
         $mealRows = BookingMeal::serviceSchedule(null, $mealFrom, $mealTo);
 
@@ -159,7 +213,11 @@ class OperationsCoordinatorController extends Controller
                 'ready' => $ready,
                 'inProgress' => $inProgress,
                 'completed' => $completed,
-                'unassigned' => count(Safari::unassigned()),
+                'globalPending' => $globalPendingCount,
+                'todayTotal' => $todaySafarisCount,
+                'tomorrowTotal' => $tomorrowSafarisCount,
+                'upcomingTotal' => $upcomingSafarisCount,
+                'activeDrivesToday' => $activeDrivesToday,
                 'vehicles' => count($vehicles),
                 'vehiclesBusy' => count($busyVehicleIdsToday),
                 'meals' => $mealServings,
@@ -179,14 +237,188 @@ class OperationsCoordinatorController extends Controller
         ]);
     }
 
-    public function meals(): void
+    public function dailyReport(): void
     {
         $today = date('Y-m-d');
         $tomorrow = date('Y-m-d', strtotime('+1 day'));
         $dateParam = (string) ($_GET['date'] ?? 'today');
-        $mode = 'today';
+
+        if ($dateParam === 'tomorrow') {
+            $selectedDate = $tomorrow;
+            $mode = 'tomorrow';
+        } elseif (preg_match('/^\d{4}-\d{2}-\d{2}$/', $dateParam) && strtotime($dateParam) !== false) {
+            $selectedDate = $dateParam;
+            $mode = 'custom';
+        } else {
+            $selectedDate = $today;
+            $mode = 'today';
+        }
+
+        // Safaris for selected date
+        $safaris = Safari::pendingByDate('ASC', $selectedDate, $selectedDate);
+
+        // Meals for selected date
+        $meals = BookingMeal::serviceSchedule(null, $selectedDate, $selectedDate);
+
+        // Safari stats
+        $totalSafaris = count($safaris);
+        $totalSafariSeats = 0;
+        $assignedJeeps = 0;
+        $unassignedSafaris = 0;
+        $safariBookingMap = [];
+
+        foreach ($safaris as $s) {
+            $g = (int) ($s['guest_count'] ?? 1);
+            $totalSafariSeats += $g;
+            $bId = (int) ($s['booking_id'] ?? 0);
+            if (!isset($safariBookingMap[$bId])) {
+                $safariBookingMap[$bId] = $g;
+            }
+            if (!empty($s['vehicle_id'])) {
+                $assignedJeeps++;
+            } else {
+                $unassignedSafaris++;
+            }
+        }
+        $uniqueSafariGuests = array_sum($safariBookingMap);
+        $uniqueSafariBookings = count($safariBookingMap);
+
+        // Meal stats
+        $totalMealServings = count($meals);
+        $totalMealGuests = 0;
+        $breakfastCount = 0;
+        $breakfastGuests = 0;
+        $lunchCount = 0;
+        $lunchGuests = 0;
+        $dinnerCount = 0;
+        $dinnerGuests = 0;
+        $mealBookingMap = [];
+
+        foreach ($meals as $m) {
+            $g = (int) ($m['guest_count'] ?? 1);
+            $bId = (int) ($m['booking_id'] ?? 0);
+            if (!isset($mealBookingMap[$bId])) {
+                $mealBookingMap[$bId] = $g;
+            }
+
+            $mealName = (string) ($m['meal_name'] ?? '');
+            $planName = (string) ($m['plan_name'] ?? '');
+
+            $isBreakfast = ($mealName === 'Breakfast' || stripos($planName, 'Breakfast') !== false);
+            $isLunch = ($mealName === 'Lunch' || stripos($planName, 'Lunch') !== false);
+            $isDinner = ($mealName === 'Dinner' || stripos($planName, 'Dinner') !== false || stripos($planName, 'Buffet') !== false || stripos($planName, 'BBQ') !== false);
+
+            if ($isBreakfast) {
+                $breakfastCount++;
+                $breakfastGuests += $g;
+            }
+            if ($isLunch) {
+                $lunchCount++;
+                $lunchGuests += $g;
+            }
+            if ($isDinner) {
+                $dinnerCount++;
+                $dinnerGuests += $g;
+            }
+        }
+        $uniqueMealGuests = array_sum($mealBookingMap);
+        $uniqueMealBookings = count($mealBookingMap);
+
+        // Group by booking for unified single-row guest schedule
+        $safarisByBooking = [];
+        foreach ($safaris as $s) {
+            $bId = (int) $s['booking_id'];
+            if (!isset($safarisByBooking[$bId])) {
+                $safarisByBooking[$bId] = [
+                    'booking_id' => $bId,
+                    'booking_reference' => $s['booking_reference'],
+                    'customer_name' => $s['customer_name'],
+                    'tent_number' => $s['tent_number'] ?? null,
+                    'tent_type_name' => $s['tent_type_name'] ?? null,
+                    'guest_count' => (int) ($s['guest_count'] ?? 1),
+                    'items' => [],
+                ];
+            }
+            $safarisByBooking[$bId]['items'][] = $s;
+        }
+
+        $mealsByBooking = [];
+        foreach ($meals as $m) {
+            $bId = (int) $m['booking_id'];
+            if (!isset($mealsByBooking[$bId])) {
+                $mealsByBooking[$bId] = [
+                    'booking_id' => $bId,
+                    'booking_reference' => $m['booking_reference'],
+                    'customer_name' => $m['customer_name'],
+                    'tent_number' => $m['tent_number'] ?? null,
+                    'tent_type_name' => $m['tent_type_name'] ?? null,
+                    'guest_count' => (int) ($m['guest_count'] ?? 1),
+                    'dietary_requirements' => $m['dietary_requirements'] ?? '',
+                    'special_requests' => $m['special_requests'] ?? '',
+                    'items' => [],
+                ];
+            }
+            $mealsByBooking[$bId]['items'][] = $m;
+        }
+
+        $this->view('staff/operations_coordinator/daily_report', [
+            'pageTitle' => 'Daily Operations Schedule & Dispatch Manifest',
+            'selectedDate' => $selectedDate,
+            'mode' => $mode,
+            'today' => $today,
+            'tomorrow' => $tomorrow,
+            'safaris' => $safaris,
+            'meals' => $meals,
+            'safarisByBooking' => $safarisByBooking,
+            'mealsByBooking' => $mealsByBooking,
+            'stats' => [
+                'totalSafaris' => $totalSafaris,
+                'totalSafariSeats' => $totalSafariSeats,
+                'uniqueSafariGuests' => $uniqueSafariGuests,
+                'uniqueSafariBookings' => $uniqueSafariBookings,
+                'assignedJeeps' => $assignedJeeps,
+                'unassignedSafaris' => $unassignedSafaris,
+                'totalMealServings' => $totalMealServings,
+                'uniqueMealGuests' => $uniqueMealGuests,
+                'uniqueMealBookings' => $uniqueMealBookings,
+                'breakfastCount' => $breakfastCount,
+                'breakfastGuests' => $breakfastGuests,
+                'lunchCount' => $lunchCount,
+                'lunchGuests' => $lunchGuests,
+                'dinnerCount' => $dinnerCount,
+                'dinnerGuests' => $dinnerGuests,
+            ],
+        ]);
+    }
+
+    public function meals(): void
+    {
+        $today = date('Y-m-d');
+        $tomorrow = date('Y-m-d', strtotime('+1 day'));
+        $dateParam = (string) ($_GET['date'] ?? '');
         $viewDate = $today;
 
+        // 1. Calculate Resort-Wide Global Meal Metrics (Always Real-Time)
+        $allActionableMeals = BookingMeal::serviceSchedule(null, $today, null);
+        $globalUpcomingOrders = count($allActionableMeals);
+        $todayCoversTotal = 0;
+        $tomorrowCoversTotal = 0;
+        $dietaryNotesTotal = 0;
+
+        foreach ($allActionableMeals as $am) {
+            $mDate = (string) $am['meal_date'];
+            $g = (int) ($am['guest_count'] ?? 1);
+            if ($mDate === $today) {
+                $todayCoversTotal += $g;
+            } elseif ($mDate === $tomorrow) {
+                $tomorrowCoversTotal += $g;
+            }
+            if (!empty($am['dietary_requirements']) || !empty($am['special_requests'])) {
+                $dietaryNotesTotal++;
+            }
+        }
+
+        // 2. Determine Selected Mode
         if ($dateParam === 'all') {
             $mode = 'all';
             $viewDate = null;
@@ -207,11 +439,24 @@ class OperationsCoordinatorController extends Controller
             $viewDate = $dateParam;
             $mealFrom = $dateParam;
             $mealTo = $dateParam;
-        } else {
+        } elseif ($dateParam === 'today') {
             $mode = 'today';
             $viewDate = $today;
             $mealFrom = $today;
             $mealTo = $today;
+        } else {
+            // Smart Default: If today has 0 meals but there are upcoming orders, default to 'upcoming'
+            if ($todayCoversTotal === 0 && $globalUpcomingOrders > 0) {
+                $mode = 'upcoming';
+                $viewDate = null;
+                $mealFrom = $today;
+                $mealTo = null;
+            } else {
+                $mode = 'today';
+                $viewDate = $today;
+                $mealFrom = $today;
+                $mealTo = $today;
+            }
         }
 
         $mealRows = BookingMeal::serviceSchedule(null, $mealFrom, $mealTo);
@@ -250,6 +495,8 @@ class OperationsCoordinatorController extends Controller
                     'plan_type' => $row['plan_type'],
                     'meal_name' => $row['meal_name'],
                     'guest_count' => $gCount,
+                    'dietary_requirements' => $row['dietary_requirements'] ?? '',
+                    'special_requests' => $row['special_requests'] ?? '',
                     'total_servings' => 0,
                     'schedule_days' => [],
                 ];
@@ -258,20 +505,28 @@ class OperationsCoordinatorController extends Controller
             $mealsByBooking[$bId]['schedule_days'][$row['meal_date']][] = $row;
 
             $mealName = (string) ($row['meal_name'] ?? '');
-            if ($mealName === 'Breakfast') {
+            $planName = (string) ($row['plan_name'] ?? '');
+
+            $isBreakfast = ($mealName === 'Breakfast' || stripos($planName, 'Breakfast') !== false);
+            $isLunch = ($mealName === 'Lunch' || stripos($planName, 'Lunch') !== false);
+            $isDinner = ($mealName === 'Dinner' || stripos($planName, 'Dinner') !== false || stripos($planName, 'Buffet') !== false || stripos($planName, 'BBQ') !== false);
+
+            if ($isBreakfast) {
                 $breakfastCount++;
                 $breakfastGuests += $gCount;
-            } elseif ($mealName === 'Lunch') {
+            }
+            if ($isLunch) {
                 $lunchCount++;
                 $lunchGuests += $gCount;
-            } elseif ($mealName === 'Dinner') {
+            }
+            if ($isDinner) {
                 $dinnerCount++;
                 $dinnerGuests += $gCount;
             }
         }
 
         $this->view('staff/operations_coordinator/meals', [
-            'pageTitle' => 'Dining & Meal Service Schedule (MELS)',
+            'pageTitle' => 'Dining & Meal Service Schedule (MEALS)',
             'mealsByBooking' => $mealsByBooking,
             'mealsGrouped' => $mealsGrouped,
             'stats' => [
@@ -283,6 +538,10 @@ class OperationsCoordinatorController extends Controller
                 'lunchGuests' => $lunchGuests,
                 'dinnerCount' => $dinnerCount,
                 'dinnerGuests' => $dinnerGuests,
+                'globalUpcomingOrders' => $globalUpcomingOrders,
+                'todayCoversTotal' => $todayCoversTotal,
+                'tomorrowCoversTotal' => $tomorrowCoversTotal,
+                'dietaryNotesTotal' => $dietaryNotesTotal,
             ],
             'mode' => $mode,
             'viewDate' => $viewDate,

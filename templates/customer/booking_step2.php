@@ -125,6 +125,23 @@
                             <?php endif; ?>
                             <div class="absolute inset-0 bg-gradient-to-t from-stone-900/80 via-transparent to-transparent"></div>
                             
+                            <!-- Details Button on Image -->
+                            <button type="button" 
+                                    class="open-safari-details-btn absolute top-3.5 left-3.5 z-10 px-3 py-1 rounded-full bg-black/60 hover:bg-black/85 text-white backdrop-blur-md border border-white/20 shadow-sm text-[11px] font-bold inline-flex items-center gap-1 transition-all cursor-pointer hover:scale-105"
+                                    data-pkg-id="<?= (int) $pkg['id'] ?>"
+                                    data-pkg-name="<?= e($pkg['name']) ?>"
+                                    data-pkg-desc="<?= e($pkg['description'] ?? '') ?>"
+                                    data-pkg-duration="<?= e($durationText) ?>"
+                                    data-pkg-price="<?= $pricePerPerson ?>"
+                                    data-pkg-formatted-price="<?= e(lkr($pricePerPerson)) ?>"
+                                    data-pkg-slot-label="<?= e($slotLabel) ?>"
+                                    data-pkg-images='<?= json_encode($imgs, JSON_HEX_APOS | JSON_HEX_QUOT) ?>'
+                                    title="View safari photo gallery & tour details">
+                                <span class="material-symbols-outlined text-[14px]">visibility</span>
+                                <span>Details</span>
+                            </button>
+
+                            <!-- Selection Check Badge -->
                             <span class="absolute top-3.5 right-3.5 pkg-check w-7 h-7 rounded-full bg-white/90 backdrop-blur border border-white/60 flex items-center justify-center text-stone-300 shadow-sm transition-colors">
                                 <span class="material-symbols-outlined text-[18px]">check_circle</span>
                             </span>
@@ -139,14 +156,29 @@
                         <div class="p-5 flex-1 flex flex-col justify-between">
                             <p class="text-xs text-stone-600 line-clamp-2 leading-relaxed mb-4"><?= e($pkg['description'] ?? '') ?></p>
                             
-                            <div class="pt-3 border-t border-stone-100 flex items-end justify-between">
+                            <div class="pt-3 border-t border-stone-100 flex items-center justify-between gap-2">
                                 <div>
                                     <span class="text-[10px] uppercase font-bold text-stone-400 block">Rate Per Guest</span>
-                                    <span class="text-lg font-black text-[#0F172A] font-display"><?= lkr($pricePerPerson) ?></span>
+                                    <span class="text-base sm:text-lg font-black text-[#0F172A] font-display"><?= lkr($pricePerPerson) ?></span>
                                 </div>
-                                <span class="text-xs font-bold text-[#F68A1E] group-hover:translate-x-0.5 transition-transform flex items-center gap-0.5">
-                                    Configure &rarr;
-                                </span>
+                                <div class="flex items-center gap-2">
+                                    <button type="button" 
+                                            class="open-safari-details-btn px-2.5 py-1 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold text-xs transition-colors inline-flex items-center gap-1 cursor-pointer"
+                                            data-pkg-id="<?= (int) $pkg['id'] ?>"
+                                            data-pkg-name="<?= e($pkg['name']) ?>"
+                                            data-pkg-desc="<?= e($pkg['description'] ?? '') ?>"
+                                            data-pkg-duration="<?= e($durationText) ?>"
+                                            data-pkg-price="<?= $pricePerPerson ?>"
+                                            data-pkg-formatted-price="<?= e(lkr($pricePerPerson)) ?>"
+                                            data-pkg-slot-label="<?= e($slotLabel) ?>"
+                                            data-pkg-images='<?= json_encode($imgs, JSON_HEX_APOS | JSON_HEX_QUOT) ?>'>
+                                        <span>Details</span>
+                                        <span class="material-symbols-outlined text-[14px]">open_in_full</span>
+                                    </button>
+                                    <span class="text-xs font-bold text-[#F68A1E] group-hover:translate-x-0.5 transition-transform flex items-center gap-0.5">
+                                        Select &rarr;
+                                    </span>
+                                </div>
                             </div>
                         </div>
                     </label>
@@ -292,9 +324,39 @@
         });
     });
 
+    // Details Modal Triggers
+    document.querySelectorAll('.open-safari-details-btn').forEach(function (btn) {
+        btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            e.preventDefault();
+            var images = [];
+            try {
+                images = JSON.parse(btn.getAttribute('data-pkg-images') || '[]');
+            } catch(err) {
+                images = [];
+            }
+            var data = {
+                id: btn.getAttribute('data-pkg-id'),
+                name: btn.getAttribute('data-pkg-name'),
+                description: btn.getAttribute('data-pkg-desc'),
+                duration: btn.getAttribute('data-pkg-duration'),
+                price: btn.getAttribute('data-pkg-price'),
+                formattedPrice: btn.getAttribute('data-pkg-formatted-price'),
+                slotLabel: btn.getAttribute('data-pkg-slot-label'),
+                images: images
+            };
+            if (typeof window.openSafariDetailsModal === 'function') {
+                window.openSafariDetailsModal(data);
+            }
+        });
+    });
+
     guestsInput.addEventListener('input', refresh);
     refresh();
 })();
 </script>
 
+<?php include __DIR__ . '/../partials/safari_modal.php'; ?>
+
 <?php include __DIR__ . '/../layouts/footer.php'; ?>
+

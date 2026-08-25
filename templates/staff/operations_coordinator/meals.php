@@ -31,168 +31,197 @@ $mealChipColors = [
         <!-- Header Strip -->
         <div data-reveal class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white p-5 sm:p-6 rounded-3xl shadow-[0_8px_30px_rgba(15,23,42,0.03)] border border-[#E2E8F0] hover:shadow-md transition-shadow">
             <div class="flex items-center gap-3.5">
-                <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-500 border border-rose-200/60 flex items-center justify-center shadow-2xs shrink-0">
+                <div class="w-12 h-12 rounded-2xl bg-[#FFF7ED] text-[#F68A1E] border border-[#FED7AA]/60 flex items-center justify-center shadow-2xs shrink-0">
                     <span class="material-symbols-outlined text-[26px]">restaurant</span>
                 </div>
                 <div>
-                    <h1 class="text-xl sm:text-2xl font-black text-[#0F172A] font-display tracking-tight leading-tight">Dining &amp; Meal Bookings (MELS)</h1>
+                    <h1 class="text-xl sm:text-2xl font-black text-[#0F172A] font-display tracking-tight leading-tight">Dining &amp; Meal Bookings (MEALS)</h1>
                     <p class="text-xs font-semibold text-slate-400 mt-1">Track guest meal plan bookings, daily serving time windows, stay itineraries, and kitchen catering preparation</p>
                 </div>
             </div>
 
-            <!-- Date & Mode Filters Toolbar -->
-            <div class="flex flex-wrap items-center gap-2.5">
-                <form method="get" action="<?= url('/staff/operations_coordinator/meals') ?>" class="flex items-center gap-1.5 bg-[#F8FAFC] p-1.5 rounded-2xl border border-[#E2E8F0] shadow-2xs">
+            <!-- Header Action Buttons -->
+            <div class="flex items-center gap-2.5">
+                <a href="<?= url('/staff/operations_coordinator') ?>" class="inline-flex items-center gap-1.5 px-4 py-3 rounded-2xl bg-slate-50 hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] border border-[#E2E8F0] hover:border-[#FED7AA] font-bold text-xs transition-all shadow-2xs">
+                    <span class="material-symbols-outlined text-[16px]">explore</span>
+                    <span>Dispatch Center</span>
+                </a>
+
+                <a href="<?= url('/staff/operations_coordinator/daily-report?date=' . urlencode($mode === 'tomorrow' ? 'tomorrow' : ($mode === 'date' ? (string)$viewDate : 'today'))) ?>"
+                   target="_blank"
+                   class="inline-flex items-center gap-2 bg-[#0F172A] hover:bg-[#1E293B] text-white px-5 py-3 rounded-2xl text-xs font-black transition-all shadow-sm shadow-slate-900/10 hover:shadow-md cursor-pointer">
+                    <span class="material-symbols-outlined text-[18px] text-[#F68A1E]">picture_as_pdf</span>
+                    <span>Export Daily Manifest</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- 1. Global High-Level Kitchen Operational KPI Summary Cards (Resort-Wide Overview) -->
+        <div data-reveal-group class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+            
+            <!-- Card 1: Today's Total Meal Covers -->
+            <a href="<?= url('/staff/operations_coordinator/meals?date=today') ?>" data-reveal data-reveal-delay="0"
+               class="group relative bg-white hover:bg-[#FFFBF5]/70 rounded-3xl p-5 border border-[#E2E8F0] hover:border-[#FED7AA] shadow-[0_8px_30px_rgba(15,23,42,0.03)] hover:shadow-xl hover:-translate-y-1 transition-all duration-300 overflow-hidden flex flex-col justify-between cursor-pointer text-left w-full outline-none focus:outline-none <?= $mode === 'today' ? 'border-2 border-[#F68A1E] bg-[#FFFBF5] shadow-md' : '' ?>">
+                <div class="absolute -top-[1px] -left-[1px] -right-[1px] h-1.5 rounded-t-[23px] bg-gradient-to-r from-[#F68A1E] to-[#FB923C] transition-all duration-200 opacity-90 pointer-events-none"></div>
+                <div>
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-black text-slate-400 uppercase tracking-wider">Today's Dining Covers</span>
+                        <div class="w-10 h-10 rounded-2xl bg-[#FFF7ED] text-[#F68A1E] border border-[#FED7AA]/60 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+                            <span class="material-symbols-outlined text-[20px]">restaurant</span>
+                        </div>
+                    </div>
+                    <div class="text-3xl font-black text-[#0F172A] font-display mt-2"><?= (int) ($stats['todayCoversTotal'] ?? 0) ?></div>
+                </div>
+                <div class="text-xs font-bold text-slate-400 group-hover:text-[#F68A1E] mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between transition-colors">
+                    <span>Live Dining Operations Today</span>
+                    <span class="material-symbols-outlined text-[16px] group-hover:translate-x-1 transition-transform">arrow_forward</span>
+                </div>
+            </a>
+
+            <!-- Card 2: Tomorrow's Meal Lineup -->
+            <a href="<?= url('/staff/operations_coordinator/meals?date=tomorrow') ?>" data-reveal data-reveal-delay="50"
+               class="group relative bg-white hover:bg-sky-50/20 rounded-3xl p-5 border border-[#E2E8F0] hover:border-sky-300 shadow-[0_8px_30px_rgba(15,23,42,0.03)] hover:shadow-xl hover:-translate-y-1 transition-all duration-300 overflow-hidden flex flex-col justify-between cursor-pointer text-left w-full outline-none focus:outline-none <?= $mode === 'tomorrow' ? 'border-2 border-sky-500 bg-sky-50/30 shadow-md' : '' ?>">
+                <div class="absolute -top-[1px] -left-[1px] -right-[1px] h-1.5 rounded-t-[23px] bg-gradient-to-r from-sky-400 to-blue-500 transition-all duration-200 opacity-90 pointer-events-none"></div>
+                <div>
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-black text-slate-400 uppercase tracking-wider">Tomorrow's Covers</span>
+                        <div class="w-10 h-10 rounded-2xl bg-sky-50 text-sky-600 border border-sky-200/60 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+                            <span class="material-symbols-outlined text-[20px]">wb_sunny</span>
+                        </div>
+                    </div>
+                    <div class="text-3xl font-black text-slate-900 font-display mt-2"><?= (int) ($stats['tomorrowCoversTotal'] ?? 0) ?></div>
+                </div>
+                <div class="text-xs font-bold text-slate-400 group-hover:text-sky-600 mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between transition-colors">
+                    <span>Next Day Kitchen Catering Prep</span>
+                    <span class="material-symbols-outlined text-[16px] group-hover:translate-x-1 transition-transform">arrow_forward</span>
+                </div>
+            </a>
+
+            <!-- Card 3: All Upcoming Orders -->
+            <a href="<?= url('/staff/operations_coordinator/meals?date=upcoming') ?>" data-reveal data-reveal-delay="100"
+               class="group relative bg-white hover:bg-purple-50/20 rounded-3xl p-5 border border-[#E2E8F0] hover:border-purple-300 shadow-[0_8px_30px_rgba(15,23,42,0.03)] hover:shadow-xl hover:-translate-y-1 transition-all duration-300 overflow-hidden flex flex-col justify-between cursor-pointer text-left w-full outline-none focus:outline-none <?= $mode === 'upcoming' ? 'border-2 border-purple-500 bg-purple-50/30 shadow-md' : '' ?>">
+                <div class="absolute -top-[1px] -left-[1px] -right-[1px] h-1.5 rounded-t-[23px] bg-gradient-to-r from-purple-400 to-indigo-500 transition-all duration-200 opacity-90 pointer-events-none"></div>
+                <div>
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-black text-slate-400 uppercase tracking-wider">Upcoming Orders</span>
+                        <div class="w-10 h-10 rounded-2xl bg-purple-50 text-purple-600 border border-purple-200/60 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+                            <span class="material-symbols-outlined text-[20px]">calendar_month</span>
+                        </div>
+                    </div>
+                    <div class="text-3xl font-black text-purple-900 font-display mt-2"><?= (int) ($stats['globalUpcomingOrders'] ?? 0) ?></div>
+                </div>
+                <div class="text-xs font-bold text-slate-400 group-hover:text-purple-700 mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between transition-colors">
+                    <span>Upcoming Active Stay Orders</span>
+                    <span class="material-symbols-outlined text-[16px] group-hover:translate-x-1 transition-transform">arrow_forward</span>
+                </div>
+            </a>
+
+            <!-- Card 4: Dietary & Special Notes -->
+            <div data-reveal data-reveal-delay="150"
+                 class="group relative bg-white rounded-3xl p-5 border <?= (int) ($stats['dietaryNotesTotal'] ?? 0) > 0 ? 'border-rose-300 bg-rose-50/15' : 'border-[#E2E8F0]' ?> shadow-[0_8px_30px_rgba(15,23,42,0.03)] overflow-hidden flex flex-col justify-between text-left w-full outline-none focus:outline-none">
+                <div class="absolute -top-[1px] -left-[1px] -right-[1px] h-1.5 rounded-t-[23px] bg-gradient-to-r from-rose-400 to-red-500 transition-all duration-200 opacity-90 pointer-events-none"></div>
+                <div>
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-black <?= (int) ($stats['dietaryNotesTotal'] ?? 0) > 0 ? 'text-rose-700' : 'text-slate-400' ?> uppercase tracking-wider">
+                            Dietary &amp; Special Notes
+                        </span>
+                        <div class="w-10 h-10 rounded-2xl bg-rose-50 text-rose-600 border border-rose-200/60 flex items-center justify-center shrink-0 shadow-2xs">
+                            <span class="material-symbols-outlined text-[20px]">warning</span>
+                        </div>
+                    </div>
+                    <div class="text-3xl font-black text-rose-700 font-display mt-2"><?= (int) ($stats['dietaryNotesTotal'] ?? 0) ?></div>
+                </div>
+                <div class="text-xs font-bold text-rose-600 mt-3 pt-2.5 border-t border-rose-100 flex items-center justify-between">
+                    <span>Allergies &amp; Custom Requests</span>
+                    <span class="material-symbols-outlined text-[16px]">priority_high</span>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- 2. Integrated Scope & Filter Toolbar (Below KPI Cards, Above Tables) -->
+        <div data-reveal class="bg-white p-4 sm:p-5 rounded-3xl shadow-[0_8px_30px_rgba(15,23,42,0.03)] border border-[#E2E8F0] space-y-4">
+            
+            <!-- Scope Tabs Navigation Bar -->
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+                    <a href="<?= url('/staff/operations_coordinator/meals?date=today') ?>"
+                       class="px-4 py-2 rounded-2xl text-xs font-black transition-all whitespace-nowrap flex items-center gap-1.5 <?= $mode === 'today' ? 'bg-[#F68A1E] text-white shadow-xs' : 'bg-slate-50 text-slate-600 hover:bg-[#FFF7ED] hover:text-[#C2410C]' ?>">
+                        <span class="material-symbols-outlined text-[16px]">today</span>
+                        <span>Today (<?= (int) ($stats['todayCoversTotal'] ?? 0) ?>)</span>
+                    </a>
+                    <a href="<?= url('/staff/operations_coordinator/meals?date=tomorrow') ?>"
+                       class="px-4 py-2 rounded-2xl text-xs font-black transition-all whitespace-nowrap flex items-center gap-1.5 <?= $mode === 'tomorrow' ? 'bg-[#F68A1E] text-white shadow-xs' : 'bg-slate-50 text-slate-600 hover:bg-[#FFF7ED] hover:text-[#C2410C]' ?>">
+                        <span class="material-symbols-outlined text-[16px]">wb_sunny</span>
+                        <span>Tomorrow (<?= (int) ($stats['tomorrowCoversTotal'] ?? 0) ?>)</span>
+                    </a>
+                    <a href="<?= url('/staff/operations_coordinator/meals?date=upcoming') ?>"
+                       class="px-4 py-2 rounded-2xl text-xs font-black transition-all whitespace-nowrap flex items-center gap-1.5 <?= $mode === 'upcoming' ? 'bg-[#F68A1E] text-white shadow-xs' : 'bg-slate-50 text-slate-600 hover:bg-[#FFF7ED] hover:text-[#C2410C]' ?>">
+                        <span class="material-symbols-outlined text-[16px]">date_range</span>
+                        <span>All Upcoming (<?= (int) ($stats['globalUpcomingOrders'] ?? 0) ?>)</span>
+                    </a>
+                    <a href="<?= url('/staff/operations_coordinator/meals?date=all') ?>"
+                       class="px-4 py-2 rounded-2xl text-xs font-black transition-all whitespace-nowrap flex items-center gap-1.5 <?= $mode === 'all' ? 'bg-[#F68A1E] text-white shadow-xs' : 'bg-slate-50 text-slate-600 hover:bg-[#FFF7ED] hover:text-[#C2410C]' ?>">
+                        <span class="material-symbols-outlined text-[16px]">history</span>
+                        <span>All Time</span>
+                    </a>
+                </div>
+
+                <!-- Custom Date Picker Form -->
+                <form method="get" action="<?= url('/staff/operations_coordinator/meals') ?>" class="flex items-center gap-1.5 bg-[#F8FAFC] p-1.5 rounded-2xl border border-[#E2E8F0] shrink-0">
                     <input type="date" name="date" value="<?= e($viewDate ?? '') ?>"
                            class="border border-[#E2E8F0] focus:border-[#F68A1E] focus:ring-1 focus:ring-orange-200 rounded-xl px-3 py-1.5 text-xs font-bold text-[#0F172A] bg-white outline-none shadow-2xs">
                     <button type="submit" class="bg-[#0F172A] hover:bg-[#1E293B] text-white px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all shadow-2xs cursor-pointer">
                         Go
                     </button>
                 </form>
+            </div>
+
+            <!-- View Mode Switcher, Slot Filters & Live Search Toolbar -->
+            <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
                 
-                <div class="flex items-center gap-1 bg-[#F8FAFC] p-1.5 rounded-2xl border border-[#E2E8F0] shadow-2xs overflow-x-auto">
-                    <a href="<?= url('/staff/operations_coordinator/meals?date=today') ?>"
-                       class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap <?= $mode === 'today' ? 'bg-[#F68A1E] text-white shadow-xs' : 'text-slate-600 hover:text-[#C2410C] hover:bg-white' ?>">Today</a>
-                    <a href="<?= url('/staff/operations_coordinator/meals?date=tomorrow') ?>"
-                       class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap <?= $mode === 'tomorrow' ? 'bg-[#F68A1E] text-white shadow-xs' : 'text-slate-600 hover:text-[#C2410C] hover:bg-white' ?>">Tomorrow</a>
-                    <a href="<?= url('/staff/operations_coordinator/meals?date=upcoming') ?>"
-                       class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap <?= $mode === 'upcoming' ? 'bg-[#F68A1E] text-white shadow-xs' : 'text-slate-600 hover:text-[#C2410C] hover:bg-white' ?>">Upcoming</a>
-                    <a href="<?= url('/staff/operations_coordinator/meals?date=all') ?>"
-                       class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap <?= $mode === 'all' ? 'bg-[#F68A1E] text-white shadow-xs' : 'text-slate-600 hover:text-[#C2410C] hover:bg-white' ?>">All Time</a>
+                <!-- Left: View Mode Toggle (By Reservation vs By Daily Date) -->
+                <div class="flex items-center gap-1.5 bg-[#F8FAFC] p-1.5 rounded-2xl border border-[#E2E8F0] shadow-2xs shrink-0">
+                    <button type="button" onclick="switchMealViewMode('booking')" id="view-mode-btn-booking"
+                            class="px-4 py-2 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 bg-[#0F172A] text-white shadow-xs cursor-pointer">
+                        <span class="material-symbols-outlined text-[16px]">receipt_long</span>
+                        <span>By Reservation (<?= count($mealsByBooking) ?>)</span>
+                    </button>
+                    <button type="button" onclick="switchMealViewMode('date')" id="view-mode-btn-date"
+                            class="px-4 py-2 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 text-slate-600 hover:text-[#C2410C] hover:bg-white cursor-pointer">
+                        <span class="material-symbols-outlined text-[16px]">calendar_month</span>
+                        <span>Daily Kitchen Roster (<?= count($mealsGrouped) ?> Dates)</span>
+                    </button>
                 </div>
 
-                <a href="<?= url('/staff/operations_coordinator') ?>" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-white hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] border border-[#E2E8F0] hover:border-[#FED7AA] font-bold text-xs transition-all shadow-2xs">
-                    <span class="material-symbols-outlined text-[16px]">explore</span>
-                    <span>Dispatch Center</span>
-                </a>
-            </div>
-        </div>
-
-        <!-- Kitchen Catering KPI Cards -->
-        <div data-reveal-group class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            
-            <!-- Card 1: Total Servings & Guests -->
-            <button type="button" onclick="filterMealRoster('all')" data-meal-kpi="all"
-               class="group relative bg-white hover:bg-rose-50/20 rounded-3xl p-5 border border-[#E2E8F0] hover:border-rose-300 shadow-[0_8px_30px_rgba(15,23,42,0.03)] hover:shadow-xl hover:-translate-y-1 transition-all duration-300 overflow-hidden flex flex-col justify-between cursor-pointer text-left w-full">
-                <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-rose-400 to-pink-500 transition-all duration-200 opacity-90"></div>
-                <div>
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-[11px] font-black text-slate-400 uppercase tracking-wider">Total Dining Servings</span>
-                        <div class="w-10 h-10 rounded-2xl bg-rose-50 text-rose-500 border border-rose-200/60 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
-                            <span class="material-symbols-outlined text-[20px]">room_service</span>
-                        </div>
-                    </div>
-                    <div class="text-3xl font-black text-[#0F172A] font-display mt-2"><?= (int) $stats['meals'] ?></div>
+                <!-- Middle: Meal Slot Filter Pills -->
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <button type="button" onclick="filterMealRoster('all')" data-meal-filter="all" class="meal-filter-btn active px-3.5 py-2 rounded-2xl text-xs font-black bg-[#0F172A] text-white transition-all cursor-pointer">
+                        All Slots
+                    </button>
+                    <button type="button" onclick="filterMealRoster('Breakfast')" data-meal-filter="Breakfast" class="meal-filter-btn px-3 py-2 rounded-2xl text-xs font-black bg-slate-100 text-slate-600 hover:bg-amber-50 hover:text-amber-800 transition-all cursor-pointer flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-[15px]">wb_twilight</span>
+                        <span>Breakfast (<?= (int) $stats['breakfastCount'] ?>)</span>
+                    </button>
+                    <button type="button" onclick="filterMealRoster('Lunch')" data-meal-filter="Lunch" class="meal-filter-btn px-3 py-2 rounded-2xl text-xs font-black bg-slate-100 text-slate-600 hover:bg-sky-50 hover:text-sky-700 transition-all cursor-pointer flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-[15px]">wb_sunny</span>
+                        <span>Lunch (<?= (int) $stats['lunchCount'] ?>)</span>
+                    </button>
+                    <button type="button" onclick="filterMealRoster('Dinner')" data-meal-filter="Dinner" class="meal-filter-btn px-3 py-2 rounded-2xl text-xs font-black bg-slate-100 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 transition-all cursor-pointer flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-[15px]">dark_mode</span>
+                        <span>Dinner (<?= (int) $stats['dinnerCount'] ?>)</span>
+                    </button>
                 </div>
-                <div class="text-xs font-bold text-rose-600 mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between">
-                    <span><?= (int) $stats['mealGuests'] ?> Total Guests to Serve</span>
-                    <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
-                </div>
-            </button>
 
-            <!-- Card 2: Breakfast Prep -->
-            <button type="button" onclick="filterMealRoster('Breakfast')" data-meal-kpi="Breakfast"
-               class="group relative bg-white hover:bg-amber-50/20 rounded-3xl p-5 border border-[#E2E8F0] hover:border-amber-300 shadow-[0_8px_30px_rgba(15,23,42,0.03)] hover:shadow-xl hover:-translate-y-1 transition-all duration-300 overflow-hidden flex flex-col justify-between cursor-pointer text-left w-full">
-                <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-400 to-yellow-500 transition-all duration-200 opacity-90"></div>
-                <div>
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-[11px] font-black text-slate-400 uppercase tracking-wider">Breakfast Service</span>
-                        <div class="w-10 h-10 rounded-2xl bg-amber-50 text-amber-700 border border-amber-200/60 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
-                            <span class="material-symbols-outlined text-[20px]">wb_twilight</span>
-                        </div>
-                    </div>
-                    <div class="text-3xl font-black text-amber-900 font-display mt-2"><?= (int) $stats['breakfastGuests'] ?> <span class="text-sm font-bold text-slate-400">Guests</span></div>
+                <!-- Right: Instant Live Search -->
+                <div class="relative min-w-[260px] xl:w-72">
+                    <span class="material-symbols-outlined text-[18px] text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+                    <input type="text" id="liveSearchInput" onkeyup="handleLiveSearch(this.value)" placeholder="Search guest, booking ID, tent, plan..."
+                           class="w-full bg-[#F8FAFC] border border-[#E2E8F0] focus:border-[#F68A1E] focus:bg-white focus:ring-2 focus:ring-orange-100 rounded-2xl pl-10 pr-8 py-2 text-xs font-bold text-[#0F172A] outline-none transition-all placeholder:text-slate-400">
+                    <button type="button" onclick="clearLiveSearch()" id="clearSearchBtn" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer">
+                        <span class="material-symbols-outlined text-[16px]">cancel</span>
+                    </button>
                 </div>
-                <div class="text-xs font-bold text-amber-800 mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between">
-                    <span><?= (int) $stats['breakfastCount'] ?> Breakfast Orders</span>
-                    <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
-                </div>
-            </button>
-
-            <!-- Card 3: Lunch Prep -->
-            <button type="button" onclick="filterMealRoster('Lunch')" data-meal-kpi="Lunch"
-               class="group relative bg-white hover:bg-sky-50/20 rounded-3xl p-5 border border-[#E2E8F0] hover:border-sky-300 shadow-[0_8px_30px_rgba(15,23,42,0.03)] hover:shadow-xl hover:-translate-y-1 transition-all duration-300 overflow-hidden flex flex-col justify-between cursor-pointer text-left w-full">
-                <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-sky-400 to-cyan-500 transition-all duration-200 opacity-90"></div>
-                <div>
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-[11px] font-black text-slate-400 uppercase tracking-wider">Lunch Service</span>
-                        <div class="w-10 h-10 rounded-2xl bg-sky-50 text-sky-700 border border-sky-200/60 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
-                            <span class="material-symbols-outlined text-[20px]">wb_sunny</span>
-                        </div>
-                    </div>
-                    <div class="text-3xl font-black text-sky-900 font-display mt-2"><?= (int) $stats['lunchGuests'] ?> <span class="text-sm font-bold text-slate-400">Guests</span></div>
-                </div>
-                <div class="text-xs font-bold text-sky-800 mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between">
-                    <span><?= (int) $stats['lunchCount'] ?> Lunch Orders</span>
-                    <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
-                </div>
-            </button>
-
-            <!-- Card 4: Dinner Prep -->
-            <button type="button" onclick="filterMealRoster('Dinner')" data-meal-kpi="Dinner"
-               class="group relative bg-white hover:bg-indigo-50/20 rounded-3xl p-5 border border-[#E2E8F0] hover:border-indigo-300 shadow-[0_8px_30px_rgba(15,23,42,0.03)] hover:shadow-xl hover:-translate-y-1 transition-all duration-300 overflow-hidden flex flex-col justify-between cursor-pointer text-left w-full">
-                <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-indigo-400 to-purple-500 transition-all duration-200 opacity-90"></div>
-                <div>
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-[11px] font-black text-slate-400 uppercase tracking-wider">Dinner Service</span>
-                        <div class="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-700 border border-indigo-200/60 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
-                            <span class="material-symbols-outlined text-[20px]">dark_mode</span>
-                        </div>
-                    </div>
-                    <div class="text-3xl font-black text-indigo-900 font-display mt-2"><?= (int) $stats['dinnerGuests'] ?> <span class="text-sm font-bold text-slate-400">Guests</span></div>
-                </div>
-                <div class="text-xs font-bold text-indigo-800 mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between">
-                    <span><?= (int) $stats['dinnerCount'] ?> Dinner Orders</span>
-                    <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
-                </div>
-            </button>
-
-        </div>
-
-        <!-- View Mode Switcher, Slot Filters & Live Search Toolbar -->
-        <div data-reveal class="flex flex-col xl:flex-row xl:items-center justify-between gap-4 bg-white p-4 rounded-3xl shadow-[0_8px_30px_rgba(15,23,42,0.03)] border border-[#E2E8F0]">
-            
-            <!-- Left: View Mode Toggle (By Reservation vs By Daily Date) -->
-            <div class="flex items-center gap-1.5 bg-[#F8FAFC] p-1.5 rounded-2xl border border-[#E2E8F0] shadow-2xs shrink-0">
-                <button type="button" onclick="switchMealViewMode('booking')" id="view-mode-btn-booking"
-                        class="px-4 py-2 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 bg-[#0F172A] text-white shadow-xs cursor-pointer">
-                    <span class="material-symbols-outlined text-[16px]">receipt_long</span>
-                    <span>By Reservation (<?= count($mealsByBooking) ?>)</span>
-                </button>
-                <button type="button" onclick="switchMealViewMode('date')" id="view-mode-btn-date"
-                        class="px-4 py-2 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 text-slate-600 hover:text-[#C2410C] hover:bg-white cursor-pointer">
-                    <span class="material-symbols-outlined text-[16px]">calendar_month</span>
-                    <span>Daily Kitchen Roster (<?= count($mealsGrouped) ?> Dates)</span>
-                </button>
-            </div>
-
-            <!-- Middle: Meal Slot Filter Pills -->
-            <div class="flex flex-wrap items-center gap-1.5">
-                <button type="button" onclick="filterMealRoster('all')" data-meal-filter="all" class="meal-filter-btn active px-3.5 py-2 rounded-2xl text-xs font-black bg-rose-500 text-white transition-all cursor-pointer">
-                    All Slots
-                </button>
-                <button type="button" onclick="filterMealRoster('Breakfast')" data-meal-filter="Breakfast" class="meal-filter-btn px-3 py-2 rounded-2xl text-xs font-black bg-slate-100 text-slate-600 hover:bg-amber-50 hover:text-amber-800 transition-all cursor-pointer flex items-center gap-1.5">
-                    <span class="material-symbols-outlined text-[15px]">wb_twilight</span>
-                    <span>Breakfast (<?= (int) $stats['breakfastCount'] ?>)</span>
-                </button>
-                <button type="button" onclick="filterMealRoster('Lunch')" data-meal-filter="Lunch" class="meal-filter-btn px-3 py-2 rounded-2xl text-xs font-black bg-slate-100 text-slate-600 hover:bg-sky-50 hover:text-sky-700 transition-all cursor-pointer flex items-center gap-1.5">
-                    <span class="material-symbols-outlined text-[15px]">wb_sunny</span>
-                    <span>Lunch (<?= (int) $stats['lunchCount'] ?>)</span>
-                </button>
-                <button type="button" onclick="filterMealRoster('Dinner')" data-meal-filter="Dinner" class="meal-filter-btn px-3 py-2 rounded-2xl text-xs font-black bg-slate-100 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 transition-all cursor-pointer flex items-center gap-1.5">
-                    <span class="material-symbols-outlined text-[15px]">dark_mode</span>
-                    <span>Dinner (<?= (int) $stats['dinnerCount'] ?>)</span>
-                </button>
-            </div>
-
-            <!-- Right: Instant Live Search -->
-            <div class="relative min-w-[260px] xl:w-72">
-                <span class="material-symbols-outlined text-[18px] text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
-                <input type="text" id="liveSearchInput" onkeyup="handleLiveSearch(this.value)" placeholder="Search guest, booking ID, tent, plan..."
-                       class="w-full bg-[#F8FAFC] border border-[#E2E8F0] focus:border-rose-400 focus:bg-white focus:ring-2 focus:ring-rose-100 rounded-2xl pl-10 pr-8 py-2 text-xs font-bold text-[#0F172A] outline-none transition-all placeholder:text-slate-400">
-                <button type="button" onclick="clearLiveSearch()" id="clearSearchBtn" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer">
-                    <span class="material-symbols-outlined text-[16px]">cancel</span>
-                </button>
             </div>
         </div>
 
@@ -492,10 +521,10 @@ $mealChipColors = [
 
         document.querySelectorAll('.meal-filter-btn').forEach(function(btn){
             if (btn.getAttribute('data-meal-filter') === slot) {
-                btn.classList.add('active', 'bg-rose-500', 'text-white');
-                btn.classList.remove('bg-slate-100', 'text-slate-600');
+                btn.classList.add('active', 'bg-[#0F172A]', 'text-white');
+                btn.classList.remove('bg-slate-100', 'text-slate-600', 'bg-rose-500');
             } else {
-                btn.classList.remove('active', 'bg-rose-500', 'text-white');
+                btn.classList.remove('active', 'bg-[#0F172A]', 'bg-rose-500', 'text-white');
                 btn.classList.add('bg-slate-100', 'text-slate-600');
             }
         });

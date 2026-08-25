@@ -6,10 +6,15 @@ namespace App\Controllers\Admin;
 
 use App\Core\Controller;
 use App\Models\Booking;
+use App\Models\BookingGuest;
+use App\Models\BookingMeal;
+use App\Models\Customer;
+use App\Models\Invoice;
 use App\Models\Payment;
 use App\Models\Safari;
 use App\Models\SystemSetting;
 use App\Models\Tent;
+use App\Models\TentType;
 use App\Models\User;
 use App\Services\EmailService;
 use App\Services\NotificationService;
@@ -134,6 +139,8 @@ class AdminController extends Controller
     public function bookings(): void
     {
         $status = trim((string) ($_GET['status'] ?? ''));
+        $safariStatus = trim((string) ($_GET['safari_status'] ?? ''));
+        $search = trim((string) ($_GET['q'] ?? ($_GET['search'] ?? '')));
 
         // "checkout" is a group filter: a checked-out booking that has been fully
         // settled is stored as "completed", so it must be included too.
@@ -145,10 +152,63 @@ class AdminController extends Controller
             $filter = null;
         }
 
+        // Global operational counters for safari dispatch visibility
+        $allBookings = Booking::allWithDetails();
+        $operationalStats = [
+            'total' => count($allBookings),
+            'pending_assignment' => count(array_filter($allBookings, fn ($b) => (int) ($b['unassigned_safaris'] ?? 0) > 0 && !in_array($b['status'], ['cancelled', 'completed', 'checked_out'], true))),
+            'assigned' => count(array_filter($allBookings, fn ($b) => (int) ($b['total_safaris'] ?? 0) > 0 && (int) ($b['unassigned_safaris'] ?? 0) === 0)),
+            'no_safari' => count(array_filter($allBookings, fn ($b) => (int) ($b['total_safaris'] ?? 0) === 0)),
+        ];
+
+        $bookings = Booking::allWithDetails($filter, $safariStatus !== '' ? $safariStatus : null, $search !== '' ? $search : null);
+
         $this->view('admin/bookings', [
             'pageTitle' => 'All Bookings',
-            'bookings' => Booking::allWithDetails($filter),
+            'bookings' => $bookings,
             'currentStatus' => $status,
+            'currentSafariStatus' => $safariStatus,
+            'searchQuery' => $search,
+            'operationalStats' => $operationalStats,
+        ]);
+    }
+
+    public function quickView(int $id): void
+    {
+        $booking = Booking::find($id);
+        if (!$booking) {
+            http_response_code(404);
+            echo '<div class="p-8 text-center text-slate-500 font-bold text-sm">Booking not found.</div>';
+            return;
+        }
+
+        // If direct page visit (not AJAX), redirect to the full booking details view
+        $isAjax = (isset($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest') || isset($_GET['ajax']);
+        if (!$isAjax) {
+            $this->redirect('/booking/' . $id);
+        }
+
+        $user = User::find((int) $booking['user_id']);
+        $customer = Customer::findByUserId((int) $booking['user_id']);
+        $tent = Tent::find((int) $booking['tent_id']);
+        $tentType = $tent ? TentType::find((int) $tent['tent_type_id']) : null;
+        $safaris = Safari::allForBooking($id);
+        $meals = BookingMeal::allForBooking($id);
+        $guests = BookingGuest::allForBooking($id);
+        $payments = Payment::allForBooking($id);
+        $invoice = Invoice::forBooking($id);
+
+        $this->view('admin/_booking_quick_view_modal', [
+            'booking' => $booking,
+            'user' => $user,
+            'customer' => $customer,
+            'tent' => $tent,
+            'tentType' => $tentType,
+            'safaris' => $safaris,
+            'meals' => $meals,
+            'guests' => $guests,
+            'payments' => $payments,
+            'invoice' => $invoice,
         ]);
     }
 
