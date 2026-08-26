@@ -190,9 +190,19 @@ $statusBadgeClasses = static function (string $status): string {
                             <div class="p-3.5 rounded-2xl bg-[#F8FAFC] border border-slate-100 flex items-center justify-between text-sm">
                                 <div>
                                     <div class="font-bold text-[#0F172A] text-sm"><?= e($s['package_name']) ?></div>
-                                    <div class="text-xs text-slate-500 mt-0.5"><?= e(format_date($s['safari_date'])) ?> &middot; <?= e($s['slot_name']) ?> Slot</div>
+                                    <div class="text-xs text-slate-500 mt-0.5"><?= e(format_date($s['safari_date'])) ?> &middot; <?= e($s['slot_name']) ?> Slot (<?= e(substr((string) $s['start_time'], 0, 5)) ?> - <?= e(substr((string) $s['end_time'], 0, 5)) ?>)</div>
+                                    <?php if (!empty($s['vehicle_name'])): ?>
+                                        <div class="text-xs text-emerald-700 font-bold mt-1.5 flex items-center gap-1.5">
+                                            <span class="material-symbols-outlined text-[14px]">directions_car</span>
+                                            <span><?= e($s['vehicle_name']) ?><?php if (!empty($s['license_plate'])): ?> (<?= e($s['license_plate']) ?>)<?php endif; ?></span>
+                                            <?php if (!empty($s['driver_name'])): ?>
+                                                <span class="text-emerald-900/30">&middot;</span>
+                                                <span>Driver: <?= e($s['driver_name']) ?><?php if (!empty($s['driver_phone'])): ?> (<?= e($s['driver_phone']) ?>)<?php endif; ?></span>
+                                            <?php endif; ?>
+                                        </div>
+                                    <?php endif; ?>
                                 </div>
-                                <span class="px-3 py-1 rounded-xl bg-white border border-slate-200 font-bold text-slate-700 text-xs shadow-2xs">
+                                <span class="px-3 py-1 rounded-xl bg-white border border-slate-200 font-bold text-slate-700 text-xs shadow-2xs shrink-0 self-start sm:self-center">
                                     <?= (int) $s['guest_count'] ?> <?= (int) $s['guest_count'] === 1 ? 'Guest' : 'Guests' ?>
                                 </span>
                             </div>

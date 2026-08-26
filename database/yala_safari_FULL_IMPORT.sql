@@ -210,6 +210,9 @@ CREATE TABLE `vehicles` (
     `name` VARCHAR(50) NOT NULL,
     `capacity` INT NOT NULL DEFAULT 4,
     `type` VARCHAR(50) NOT NULL DEFAULT 'Jeep',
+    `license_plate` VARCHAR(30) NULL,
+    `driver_name` VARCHAR(100) NULL,
+    `driver_phone` VARCHAR(30) NULL,
     PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -513,9 +516,9 @@ INSERT INTO `safari_package_images` (`safari_package_id`, `image_path`, `sort_or
 (12, '/assets/images/Tent/358510579.jpg', 0);
 
 -- Vehicles (2)
-INSERT INTO `vehicles` (`id`, `name`, `capacity`, `type`) VALUES
-(1, 'Jeep 1', 6, 'Jeep'),
-(2, 'Jeep 2', 6, 'Jeep');
+INSERT INTO `vehicles` (`id`, `name`, `capacity`, `type`, `license_plate`, `driver_name`, `driver_phone`) VALUES
+(1, 'Jeep 1', 6, 'Jeep', 'WP-CAB-8842', 'Kamal Silva', '+94 77 123 4567'),
+(2, 'Jeep 2', 6, 'Jeep', 'WP-CAA-4419', 'Sunil Perera', '+94 71 987 6543');
 
 -- Meal times (3)
 INSERT INTO `meal_times` (`id`, `meal_name`, `start_time`, `end_time`) VALUES

@@ -42,18 +42,43 @@ $mealChipColors = [
 
             <!-- Header Action Buttons -->
             <div class="flex items-center gap-2.5">
-                <a href="<?= url('/staff/operations_coordinator') ?>" class="inline-flex items-center gap-1.5 px-4 py-3 rounded-2xl bg-slate-50 hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] border border-[#E2E8F0] hover:border-[#FED7AA] font-bold text-xs transition-all shadow-2xs">
-                    <span class="material-symbols-outlined text-[16px]">explore</span>
-                    <span>Dispatch Center</span>
+                <a href="<?= url('/staff/operations_coordinator') ?>"
+                   class="inline-flex items-center gap-2 bg-slate-50 hover:bg-white text-slate-700 hover:text-[#C2410C] border border-slate-200 hover:border-[#FED7AA] px-4 py-2.5 rounded-2xl text-xs font-black transition-all shadow-2xs hover:shadow-xs cursor-pointer">
+                    <span class="material-symbols-outlined text-[17px] text-[#F68A1E]">explore</span>
+                    <span>Safari Dispatch</span>
                 </a>
 
                 <a href="<?= url('/staff/operations_coordinator/daily-report?date=' . urlencode($mode === 'tomorrow' ? 'tomorrow' : ($mode === 'date' ? (string)$viewDate : 'today'))) ?>"
                    target="_blank"
-                   class="inline-flex items-center gap-2 bg-[#0F172A] hover:bg-[#1E293B] text-white px-5 py-3 rounded-2xl text-xs font-black transition-all shadow-sm shadow-slate-900/10 hover:shadow-md cursor-pointer">
-                    <span class="material-symbols-outlined text-[18px] text-[#F68A1E]">picture_as_pdf</span>
-                    <span>Export Daily Manifest</span>
+                   class="inline-flex items-center gap-2 bg-gradient-to-r from-[#F68A1E] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] text-white px-5 py-2.5 rounded-2xl text-xs font-black transition-all shadow-md shadow-orange-500/25 hover:shadow-lg hover:shadow-orange-500/35 hover:scale-[1.02] active:scale-98 cursor-pointer group">
+                    <span class="material-symbols-outlined text-[18px] text-white group-hover:scale-110 transition-transform">picture_as_pdf</span>
+                    <span>Daily Operations Manifest (PDF)</span>
                 </a>
             </div>
+        </div>
+
+        <!-- Operations Navigation Quick Switcher -->
+        <div data-reveal class="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-1">
+            <a href="<?= url('/staff/operations_coordinator') ?>" 
+               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl font-black text-xs transition-all bg-white text-slate-700 hover:bg-[#FFF7ED] hover:text-[#C2410C] border border-slate-200/80 shadow-2xs hover:shadow-xs">
+                <span class="material-symbols-outlined text-[17px] text-[#F68A1E]">explore</span>
+                <span>Safari Dispatch Center</span>
+            </a>
+            <a href="<?= url('/staff/operations_coordinator/meals') ?>" 
+               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl font-black text-xs transition-all bg-[#F68A1E] text-white shadow-md shadow-orange-500/20">
+                <span class="material-symbols-outlined text-[17px]">restaurant</span>
+                <span>F&amp;B Meal Operations (MEALS)</span>
+            </a>
+            <a href="<?= url('/staff/operations_coordinator/vehicles') ?>" 
+               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl font-black text-xs transition-all bg-white text-slate-700 hover:bg-[#FFF7ED] hover:text-[#C2410C] border border-slate-200/80 shadow-2xs hover:shadow-xs">
+                <span class="material-symbols-outlined text-[17px] text-emerald-600">directions_car</span>
+                <span>4x4 Safari Fleet &amp; Drivers</span>
+            </a>
+            <a href="<?= url('/staff/operations_coordinator/daily-report?date=' . urlencode($mode === 'tomorrow' ? 'tomorrow' : ($mode === 'date' ? (string)$viewDate : 'today'))) ?>" 
+               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl font-black text-xs transition-all bg-white text-slate-700 hover:bg-[#FFF7ED] hover:text-[#C2410C] border border-slate-200/80 shadow-2xs hover:shadow-xs">
+                <span class="material-symbols-outlined text-[17px] text-sky-600">picture_as_pdf</span>
+                <span>Daily Operations Manifest (PDF)</span>
+            </a>
         </div>
 
         <!-- 1. Global High-Level Kitchen Operational KPI Summary Cards (Resort-Wide Overview) -->

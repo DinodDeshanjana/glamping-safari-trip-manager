@@ -9,5 +9,5 @@ use App\Core\Model;
 class Vehicle extends Model
 {
     protected static string $table = 'vehicles';
-    protected static array $fillable = ['name', 'capacity', 'type'];
+    protected static array $fillable = ['name', 'capacity', 'type', 'license_plate', 'driver_name', 'driver_phone'];
 }

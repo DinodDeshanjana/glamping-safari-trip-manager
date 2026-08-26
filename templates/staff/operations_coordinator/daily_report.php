@@ -277,10 +277,17 @@ $formattedDate = date('l, d F Y', strtotime($selectedDate));
                                                     </div>
                                                     <div class="flex items-center gap-2">
                                                         <?php if ($vehicleName): ?>
-                                                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-300 text-xs font-black">
-                                                                <span class="material-symbols-outlined text-[14px] text-emerald-700">directions_car</span>
-                                                                <span><?= e($vehicleName) ?></span>
-                                                            </span>
+                                                            <div class="flex flex-col items-start sm:items-end">
+                                                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-300 text-xs font-black">
+                                                                    <span class="material-symbols-outlined text-[14px] text-emerald-700">directions_car</span>
+                                                                    <span><?= e($vehicleName) ?><?php if (!empty($s['license_plate'])): ?> <span class="font-mono text-[10px] font-bold text-emerald-800">(<?= e($s['license_plate']) ?>)</span><?php endif; ?></span>
+                                                                </span>
+                                                                <?php if (!empty($s['driver_name'])): ?>
+                                                                    <span class="text-[10px] text-emerald-800 font-bold mt-0.5">
+                                                                        Driver: <?= e($s['driver_name']) ?><?php if (!empty($s['driver_phone'])): ?> <span class="font-mono text-emerald-700 font-medium">(<?= e($s['driver_phone']) ?>)</span><?php endif; ?>
+                                                                    </span>
+                                                                <?php endif; ?>
+                                                            </div>
                                                         <?php else: ?>
                                                             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-amber-50 text-amber-900 border border-amber-300 text-[11px] font-black">
                                                                 <span class="material-symbols-outlined text-[13px] text-amber-600">warning</span>

@@ -18,7 +18,6 @@ $isStaffArea = $isStaffUser && !$isPublicGuestPage;
 <footer class="bg-white/90 backdrop-blur-md border-t border-[#E2E8F0] py-4 text-slate-500 text-xs">
     <div class="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2">
         <div class="flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-[#F68A1E]"></span>
             <span class="font-bold text-[#0F172A]">Yala Glamping</span>
             <span class="text-slate-300">&bull;</span>
             <span><?= e($role ?? 'Staff') ?> Portal</span>
@@ -41,7 +40,6 @@ $isStaffArea = $isStaffUser && !$isPublicGuestPage;
             <!-- Column 1: Brand -->
             <div class="flex flex-col gap-5">
                 <div class="text-xl sm:text-2xl font-extrabold text-white tracking-tight font-display flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-[#F68A1E]"></span>
                     <span>Yala Glamping</span>
                 </div>
                 <p class="text-xs sm:text-sm text-stone-400 leading-relaxed max-w-sm">
@@ -111,7 +109,6 @@ $isStaffArea = $isStaffUser && !$isPublicGuestPage;
         <div class="pt-8 border-t border-white/10 flex flex-col sm:flex-row justify-between items-center gap-3">
             <p class="text-xs text-stone-400">&copy; <?= date('Y') ?> Yala Glamping. All rights reserved.</p>
             <div class="flex items-center gap-2 text-xs text-stone-400">
-                <span class="w-1.5 h-1.5 rounded-full bg-[#F68A1E]"></span>
                 <span>Designed for Adventure</span>
             </div>
         </div>

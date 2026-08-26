@@ -15,7 +15,7 @@ include __DIR__ . '/../../layouts/header.php';
 @media print {
     @page {
         size: A4 landscape;
-        margin: 10mm 12mm;
+        margin: 8mm 10mm;
     }
     body {
         background: #ffffff !important;
@@ -23,7 +23,7 @@ include __DIR__ . '/../../layouts/header.php';
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
     }
-    .no-print, header, footer, #main-nav, #toTop {
+    .no-print, header, footer, #main-nav, #toTop, form {
         display: none !important;
     }
     .print-area {
@@ -34,6 +34,31 @@ include __DIR__ . '/../../layouts/header.php';
         width: 100% !important;
         max-width: 100% !important;
     }
+    .page-avoid, .report-card, tr, thead, tfoot {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+    }
+    thead {
+        display: table-header-group !important;
+    }
+    tfoot {
+        display: table-footer-group !important;
+    }
+}
+
+.page-avoid, .report-card {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+}
+tr {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+}
+thead {
+    display: table-header-group;
+}
+tfoot {
+    display: table-footer-group;
 }
 </style>
 
@@ -53,12 +78,16 @@ include __DIR__ . '/../../layouts/header.php';
             </div>
 
             <div class="flex flex-wrap items-center gap-2.5">
-                <a href="<?= url('/staff/front_office') ?>" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#F8FAFC] hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] border border-slate-200/80 hover:border-[#FED7AA] font-bold text-xs transition-all shadow-2xs">
+                <a href="<?= url('/staff/front_office') ?>" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] border border-slate-200/80 hover:border-[#FED7AA] font-bold text-xs transition-all shadow-2xs">
                     <span class="material-symbols-outlined text-[16px]">arrow_back</span>
                     <span>Back to Dashboard</span>
                 </a>
-                <button type="button" onclick="downloadReportPDF()" class="inline-flex items-center gap-2 bg-[#F68A1E] hover:bg-[#EA580C] text-white font-black text-xs px-5 py-2.5 rounded-xl shadow-md shadow-orange-500/25 hover:shadow-lg hover:shadow-orange-500/35 hover:scale-[1.02] active:scale-95 transition-all cursor-pointer">
-                    <span class="material-symbols-outlined text-[16px]">download</span>
+                <button type="button" onclick="window.print()" class="inline-flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs px-4 py-2.5 rounded-xl shadow-xs transition-all cursor-pointer">
+                    <span class="material-symbols-outlined text-[18px]">print</span>
+                    <span>Print Sheet</span>
+                </button>
+                <button type="button" onclick="downloadReportPDF()" class="inline-flex items-center gap-2 bg-gradient-to-r from-[#F68A1E] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] text-white font-black text-xs px-5 py-2.5 rounded-xl shadow-md shadow-orange-500/25 hover:shadow-lg hover:shadow-orange-500/35 hover:scale-[1.02] active:scale-95 transition-all cursor-pointer">
+                    <span class="material-symbols-outlined text-[18px]">download</span>
                     <span>Download PDF Audit</span>
                 </button>
             </div>
@@ -68,7 +97,7 @@ include __DIR__ . '/../../layouts/header.php';
         <div id="report-doc" class="space-y-6 print-area">
 
             <!-- Report Letterhead (Visible in PDF & Print) -->
-            <div class="bg-white rounded-3xl p-5 sm:p-6 border border-[#E2E8F0] shadow-xs">
+            <div class="page-avoid bg-white rounded-3xl p-5 sm:p-6 border border-[#E2E8F0] shadow-xs">
                 <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-5 border-b border-slate-100">
                     <div class="flex items-center gap-3">
                         <div class="w-11 h-11 rounded-2xl bg-[#FFF7ED] text-[#F68A1E] border border-[#FED7AA] flex items-center justify-center shadow-2xs shrink-0">
@@ -203,83 +232,98 @@ include __DIR__ . '/../../layouts/header.php';
                 </div>
             </div>
 
-            <!-- 2 Analytical Tables -->
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                
-                <!-- Today's Verified Payments -->
-                <div class="bg-white rounded-3xl shadow-[0_12px_40px_rgba(15,23,42,0.03)] border border-[#E2E8F0] overflow-hidden">
-                    <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-orange-50/40 to-white">
-                        <div class="flex items-center gap-2.5">
-                            <span class="w-2.5 h-2.5 rounded-full bg-[#F68A1E]"></span>
-                            <h3 class="font-black text-sm text-[#0F172A] font-display">Today's Verified Payments</h3>
-                        </div>
+            <!-- Today's Verified Payments Card -->
+            <div class="report-card bg-white rounded-3xl shadow-[0_12px_40px_rgba(15,23,42,0.03)] border border-[#E2E8F0] overflow-hidden">
+                <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-orange-50/40 to-white">
+                    <div class="flex items-center gap-2.5">
+                        <span class="material-symbols-outlined text-[20px] text-[#F68A1E]">payments</span>
+                        <h3 class="font-black text-sm text-[#0F172A] font-display">Today's Verified Payments</h3>
                     </div>
-
-                    <?php if ($todayPayments === []): ?>
-                        <p class="p-12 text-center text-xs text-slate-400">No verified payments recorded today.</p>
-                    <?php else: ?>
-                        <table class="w-full text-xs">
-                            <thead class="bg-[#F8FAFC] text-slate-400 text-[11px] font-bold uppercase tracking-wider border-b border-[#E2E8F0]">
-                                <tr>
-                                    <th class="px-4 py-3 text-left">Booking Ref</th>
-                                    <th class="px-3 py-3 text-left">Guest Name</th>
-                                    <th class="px-3 py-3 text-left">Payment Method</th>
-                                    <th class="px-4 py-3 text-right">Amount</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-slate-100 text-slate-700">
-                                <?php foreach ($todayPayments as $p): ?>
-                                    <tr class="hover:bg-[#FFFBF5]/60 transition-colors">
-                                        <td class="px-4 py-3 font-mono font-bold text-[#C2410C]">
-                                            <?= e($p['booking_reference']) ?>
-                                        </td>
-                                        <td class="px-3 py-3 font-bold text-[#0F172A]"><?= e($p['full_name']) ?></td>
-                                        <td class="px-3 py-3 capitalize text-slate-600"><?= e(str_replace('_', ' ', (string) $p['payment_method'])) ?></td>
-                                        <td class="px-4 py-3 text-right font-black text-[#0F172A]"><?= lkr((float) $p['amount']) ?></td>
-                                    </tr>
-                                <?php endforeach; ?>
-                            </tbody>
-                        </table>
-                    <?php endif; ?>
                 </div>
 
-                <!-- Monthly Revenue Breakdown -->
-                <div class="bg-white rounded-3xl shadow-[0_12px_40px_rgba(15,23,42,0.03)] border border-[#E2E8F0] overflow-hidden">
-                    <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-slate-50 to-white">
-                        <div class="flex items-center gap-2.5">
-                            <span class="w-2.5 h-2.5 rounded-full bg-slate-700"></span>
-                            <h3 class="font-black text-sm text-[#0F172A] font-display">Monthly Performance Archive</h3>
-                        </div>
-                    </div>
-
-                    <?php if ($monthly === []): ?>
-                        <p class="p-12 text-center text-xs text-slate-400">No monthly revenue archives available.</p>
-                    <?php else: ?>
-                        <table class="w-full text-xs">
-                            <thead class="bg-[#F8FAFC] text-slate-400 text-[11px] font-bold uppercase tracking-wider border-b border-[#E2E8F0]">
-                                <tr>
-                                    <th class="px-4 py-3 text-left">Billing Month</th>
-                                    <th class="px-3 py-3 text-left">Completed Payments</th>
-                                    <th class="px-4 py-3 text-right">Total Intake</th>
+                <?php if ($todayPayments === []): ?>
+                    <p class="p-12 text-center text-xs text-slate-400">No verified payments recorded today.</p>
+                <?php else: ?>
+                    <table class="w-full text-xs">
+                        <thead class="bg-[#F8FAFC] text-slate-400 text-[11px] font-bold uppercase tracking-wider border-b border-[#E2E8F0]">
+                            <tr>
+                                <th class="px-4 py-3 text-left">Booking Ref</th>
+                                <th class="px-3 py-3 text-left">Guest Name</th>
+                                <th class="px-3 py-3 text-left">Payment Method</th>
+                                <th class="px-4 py-3 text-right">Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 text-slate-700">
+                            <?php 
+                                $todayPayTotal = 0;
+                                foreach ($todayPayments as $p): 
+                                    $todayPayTotal += (float)$p['amount'];
+                            ?>
+                                <tr class="hover:bg-[#FFFBF5]/60 transition-colors">
+                                    <td class="px-4 py-3 font-mono font-bold text-[#C2410C]">
+                                        <?= e($p['booking_reference']) ?>
+                                    </td>
+                                    <td class="px-3 py-3 font-bold text-[#0F172A]"><?= e($p['full_name']) ?></td>
+                                    <td class="px-3 py-3 capitalize text-slate-600"><?= e(str_replace('_', ' ', (string) $p['payment_method'])) ?></td>
+                                    <td class="px-4 py-3 text-right font-black text-[#0F172A]"><?= lkr((float) $p['amount']) ?></td>
                                 </tr>
-                            </thead>
-                            <tbody class="divide-y divide-slate-100 text-slate-700">
-                                <?php foreach ($monthly as $m): ?>
-                                    <tr class="hover:bg-[#FFFBF5]/60 transition-colors">
-                                        <td class="px-4 py-3 font-bold text-[#0F172A]"><?= e(date('F Y', strtotime((string) $m['month'] . '-01'))) ?></td>
-                                        <td class="px-3 py-3 font-semibold text-slate-600"><?= (int) ($m['payment_count'] ?? 0) ?> Transactions</td>
-                                        <td class="px-4 py-3 text-right font-black text-[#0F172A]"><?= lkr((float) $m['total']) ?></td>
-                                    </tr>
-                                <?php endforeach; ?>
-                            </tbody>
-                        </table>
-                    <?php endif; ?>
+                            <?php endforeach; ?>
+                        </tbody>
+                        <tfoot class="bg-[#F8FAFC] font-black text-xs border-t-2 border-slate-200">
+                            <tr>
+                                <td colspan="3" class="px-4 py-3 text-slate-800">Total Payments Recorded Today</td>
+                                <td class="px-4 py-3 text-right text-[#C2410C] font-black text-sm"><?= lkr((float) $todayPayTotal) ?></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                <?php endif; ?>
+            </div>
+
+            <!-- Monthly Performance Archive Card -->
+            <div class="report-card bg-white rounded-3xl shadow-[0_12px_40px_rgba(15,23,42,0.03)] border border-[#E2E8F0] overflow-hidden">
+                <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-slate-50 to-white">
+                    <div class="flex items-center gap-2.5">
+                        <span class="material-symbols-outlined text-[20px] text-slate-700">history_toggle_off</span>
+                        <h3 class="font-black text-sm text-[#0F172A] font-display">Monthly Performance Archive</h3>
+                    </div>
                 </div>
 
+                <?php if ($monthly === []): ?>
+                    <p class="p-12 text-center text-xs text-slate-400">No monthly revenue archives available.</p>
+                <?php else: ?>
+                    <table class="w-full text-xs">
+                        <thead class="bg-[#F8FAFC] text-slate-400 text-[11px] font-bold uppercase tracking-wider border-b border-[#E2E8F0]">
+                            <tr>
+                                <th class="px-4 py-3 text-left">Billing Month</th>
+                                <th class="px-3 py-3 text-left">Completed Payments</th>
+                                <th class="px-4 py-3 text-right">Total Intake</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 text-slate-700">
+                            <?php 
+                                $archiveTotal = 0;
+                                foreach ($monthly as $m): 
+                                    $archiveTotal += (float)$m['total'];
+                            ?>
+                                <tr class="hover:bg-[#FFFBF5]/60 transition-colors">
+                                    <td class="px-4 py-3 font-bold text-[#0F172A]"><?= e(date('F Y', strtotime((string) $m['month'] . '-01'))) ?></td>
+                                    <td class="px-3 py-3 font-semibold text-slate-600"><?= (int) ($m['payment_count'] ?? 0) ?> Transactions</td>
+                                    <td class="px-4 py-3 text-right font-black text-[#0F172A]"><?= lkr((float) $m['total']) ?></td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                        <tfoot class="bg-[#F8FAFC] font-black text-xs border-t-2 border-slate-200">
+                            <tr>
+                                <td colspan="2" class="px-4 py-3 text-slate-800">Total Archive Revenue</td>
+                                <td class="px-4 py-3 text-right text-[#0F172A] font-black text-sm"><?= lkr((float) $archiveTotal) ?></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                <?php endif; ?>
             </div>
 
             <!-- Front Office Authorization Footer -->
-            <div class="bg-white rounded-3xl p-5 sm:p-6 border border-[#E2E8F0] shadow-xs grid grid-cols-1 sm:grid-cols-2 gap-6 items-end">
+            <div class="page-avoid bg-white rounded-3xl p-5 sm:p-6 border border-[#E2E8F0] shadow-xs grid grid-cols-1 sm:grid-cols-2 gap-6 items-end">
                 <div class="text-xs text-slate-500 space-y-1">
                     <p class="font-bold text-slate-800 uppercase tracking-wider">Front Office Shift Audit:</p>
                     <p>Verified daily guest count, room status transitions, and cash/card transaction log.</p>
@@ -301,11 +345,12 @@ include __DIR__ . '/../../layouts/header.php';
 function downloadReportPDF() {
     const element = document.getElementById('report-doc');
     const opt = {
-        margin:       [8, 8, 8, 8],
-        filename:     '<?= "FrontOffice_Audit_" . date("Ymd") . ".pdf" ?>',
+        margin:       [8, 10, 8, 10],
+        filename:     '<?= "FrontOffice_Audit_" . date("Ymd_His") . ".pdf" ?>',
         image:        { type: 'jpeg', quality: 0.98 },
-        html2canvas:  { scale: 2, useCORS: true, letterRendering: true },
-        jsPDF:        { unit: 'mm', format: 'a4', orientation: 'landscape' }
+        html2canvas:  { scale: 2, useCORS: true, letterRendering: true, scrollY: 0 },
+        jsPDF:        { unit: 'mm', format: 'a4', orientation: 'landscape' },
+        pagebreak:    { mode: ['avoid-all', 'css', 'legacy'], avoid: ['tr', '.page-avoid', '.report-card'] }
     };
     html2pdf().set(opt).from(element).save();
 }

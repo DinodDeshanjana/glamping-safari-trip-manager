@@ -172,7 +172,14 @@ $mealChipColors = [
                                     <?php if (($s['assignment_status'] ?? '') === 'assigned'): ?>
                                         <span class="inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1 rounded-xl font-bold text-xs">
                                             <span class="material-symbols-outlined text-[14px]">directions_car</span>
-                                            <span>Vehicle: <strong><?= e($s['vehicle_name'] ?? 'None') ?></strong></span>
+                                            <span>Vehicle: <strong><?= e($s['vehicle_name'] ?? 'None') ?></strong><?php if (!empty($s['license_plate'])): ?> (<?= e($s['license_plate']) ?>)<?php endif; ?></span>
+                                            <?php if (!empty($s['driver_name'])): ?>
+                                                <span class="text-emerald-900/30">&middot;</span>
+                                                <span class="inline-flex items-center gap-1 font-semibold text-emerald-800">
+                                                    <span class="material-symbols-outlined text-[13px]">person</span>
+                                                    <span>Driver: <strong><?= e($s['driver_name']) ?></strong><?php if (!empty($s['driver_phone'])): ?> (<?= e($s['driver_phone']) ?>)<?php endif; ?></span>
+                                                </span>
+                                            <?php endif; ?>
                                         </span>
                                     <?php else: ?>
                                         <span class="inline-flex items-center gap-1.5 bg-amber-50 text-amber-800 border border-amber-200 px-3 py-1 rounded-xl font-bold text-xs">
@@ -188,15 +195,18 @@ $mealChipColors = [
                                 <?= csrf_field() ?>
                                 <input type="hidden" name="safari_id" value="<?= (int) $s['id'] ?>">
                                 <div>
-                                    <label class="block text-[11px] font-black text-slate-400 uppercase tracking-wider mb-1">4x4 Jeep</label>
+                                    <label class="block text-[11px] font-black text-slate-400 uppercase tracking-wider mb-1">4x4 Jeep &amp; Driver</label>
                                     <select name="vehicle_id" class="border border-[#E2E8F0] focus:border-[#F68A1E] focus:ring-1 focus:ring-orange-200 rounded-xl px-3 py-1.5 text-xs bg-[#F8FAFC] font-bold text-[#0F172A] outline-none cursor-pointer">
                                         <option value="">-- Choose --</option>
                                         <?php $busyVehiclesIds = $busyVehicles[(int) $s['id']] ?? []; ?>
                                         <?php foreach ($vehicles as $vehicle): ?>
-                                            <?php $isBusy = in_array((int) $vehicle['id'], $busyVehiclesIds, true); ?>
-                                            <?php $tooSmall = (int) $vehicle['capacity'] < (int) $s['guest_count']; ?>
-                                            <option value="<?= (int) $vehicle['id'] ?>" <?= (int) ($s['vehicle_id'] ?? 0) === (int) $vehicle['id'] ? 'selected' : '' ?> <?= ($isBusy || $tooSmall) ? 'disabled' : '' ?>>
-                                                <?= e($vehicle['name']) ?> (<?= (int) $vehicle['capacity'] ?> seats)<?= $isBusy ? ' - busy' : ($tooSmall ? ' - small' : '') ?>
+                                            <?php 
+                                                $isSelected = (int) ($s['vehicle_id'] ?? 0) === (int) $vehicle['id'];
+                                                $isBusy = in_array((int) $vehicle['id'], $busyVehiclesIds, true);
+                                                $tooSmall = (int) $vehicle['capacity'] < (int) $s['guest_count'];
+                                            ?>
+                                            <option value="<?= (int) $vehicle['id'] ?>" <?= $isSelected ? 'selected' : '' ?> <?= (($isBusy || $tooSmall) && !$isSelected) ? 'disabled' : '' ?>>
+                                                <?= e($vehicle['name']) ?><?php if (!empty($vehicle['license_plate'])): ?> [<?= e($vehicle['license_plate']) ?>]<?php endif; ?> (<?= (int) $vehicle['capacity'] ?> seats<?php if (!empty($vehicle['driver_name'])): ?> &middot; <?= e($vehicle['driver_name']) ?><?php endif; ?>)<?= ($isBusy && !$isSelected) ? ' - Busy in this slot' : (($tooSmall && !$isSelected) ? ' - Insufficient capacity' : '') ?>
                                             </option>
                                         <?php endforeach; ?>
                                     </select>

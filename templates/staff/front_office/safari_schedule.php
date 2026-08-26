@@ -95,10 +95,17 @@ $statusColors = [
                                     <td class="px-3 py-3.5 font-medium text-slate-700 text-xs"><?= e($s['guest_name']) ?></td>
                                     <td class="px-3 py-3.5">
                                         <?php if (!empty($s['vehicle_name'])): ?>
-                                            <span class="inline-flex items-center gap-1 font-bold text-[#0F172A] text-xs">
-                                                <span class="material-symbols-outlined text-[14px] text-emerald-600">directions_car</span>
-                                                <span><?= e($s['vehicle_name']) ?></span>
-                                            </span>
+                                            <div>
+                                                <span class="inline-flex items-center gap-1 font-bold text-[#0F172A] text-xs">
+                                                    <span class="material-symbols-outlined text-[14px] text-emerald-600">directions_car</span>
+                                                    <span><?= e($s['vehicle_name']) ?><?php if (!empty($s['license_plate'])): ?> <span class="font-mono text-[10px] text-slate-500">(<?= e($s['license_plate']) ?>)</span><?php endif; ?></span>
+                                                </span>
+                                                <?php if (!empty($s['driver_name'])): ?>
+                                                    <div class="text-[11px] text-slate-500 font-semibold pl-4">
+                                                        <span>Driver: <?= e($s['driver_name']) ?></span><?php if (!empty($s['driver_phone'])): ?> <span class="font-mono text-[10px] text-slate-600">(<?= e($s['driver_phone']) ?>)</span><?php endif; ?>
+                                                    </div>
+                                                <?php endif; ?>
+                                            </div>
                                         <?php else: ?>
                                             <span class="text-amber-600 font-semibold italic text-xs">Unassigned</span>
                                         <?php endif; ?>

@@ -84,11 +84,25 @@ class OperationsCoordinatorController extends Controller
             $viewDate = $today;
             $safaris = Safari::pendingByDate('ASC', $dateFrom, $dateTo);
         } else {
-            // Smart Default: If today has 0 safaris but there are pending upcoming safaris, default to 'upcoming' so nothing is missed
-            if ($todaySafarisCount === 0 && $globalPendingCount > 0) {
-                $mode = 'upcoming';
-                $safaris = $allActionableSafaris;
-                $viewDate = null;
+            // Smart Default: If today has 0 safaris, automatically show tomorrow or upcoming so coordinator immediately sees active operations
+            if ($todaySafarisCount === 0) {
+                if ($tomorrowSafarisCount > 0) {
+                    $mode = 'tomorrow';
+                    $dateFrom = $tomorrow;
+                    $dateTo = $tomorrow;
+                    $viewDate = $tomorrow;
+                    $safaris = Safari::pendingByDate('ASC', $dateFrom, $dateTo);
+                } elseif ($upcomingSafarisCount > 0) {
+                    $mode = 'upcoming';
+                    $safaris = $allActionableSafaris;
+                    $viewDate = null;
+                } else {
+                    $mode = 'today';
+                    $dateFrom = $today;
+                    $dateTo = $today;
+                    $viewDate = $today;
+                    $safaris = Safari::pendingByDate('ASC', $dateFrom, $dateTo);
+                }
             } else {
                 $mode = 'today';
                 $dateFrom = $today;
@@ -783,6 +797,9 @@ class OperationsCoordinatorController extends Controller
             'name' => trim((string) ($input['name'] ?? '')),
             'capacity' => max(0, (int) ($input['capacity'] ?? 0)),
             'type' => trim((string) ($input['type'] ?? 'Jeep')),
+            'license_plate' => trim((string) ($input['license_plate'] ?? '')) ?: null,
+            'driver_name' => trim((string) ($input['driver_name'] ?? '')) ?: null,
+            'driver_phone' => trim((string) ($input['driver_phone'] ?? '')) ?: null,
         ];
     }
 }

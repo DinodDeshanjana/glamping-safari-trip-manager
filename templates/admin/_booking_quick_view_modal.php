@@ -181,10 +181,15 @@ $statusBadge = $statusBadgeMap[$booking['status']] ?? 'bg-slate-100 text-slate-7
 
                         <div>
                             <?php if ($isAssigned): ?>
-                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">
-                                    <span class="material-symbols-outlined text-[14px]">directions_car</span>
-                                    <span><?= e($s['vehicle_name'] ?? 'Jeep Assigned') ?></span>
-                                </span>
+                                <div class="flex flex-col sm:items-end">
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">
+                                        <span class="material-symbols-outlined text-[14px]">directions_car</span>
+                                        <span><?= e($s['vehicle_name'] ?? 'Jeep Assigned') ?><?php if (!empty($s['license_plate'])): ?> <span class="font-mono text-[10px] text-emerald-800">(<?= e($s['license_plate']) ?>)</span><?php endif; ?></span>
+                                    </span>
+                                    <?php if (!empty($s['driver_name'])): ?>
+                                        <span class="text-[10px] text-slate-500 font-semibold mt-0.5">Driver: <?= e($s['driver_name']) ?><?php if (!empty($s['driver_phone'])): ?> (<?= e($s['driver_phone']) ?>)<?php endif; ?></span>
+                                    <?php endif; ?>
+                                </div>
                             <?php else: ?>
                                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-bold">
                                     <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>

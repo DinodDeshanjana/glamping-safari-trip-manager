@@ -19,7 +19,7 @@ class Safari extends Model
             'SELECT s.*, sp.name AS package_name, sp.base_price_per_person,
                     st.slot_name, st.start_time, st.end_time,
                     sa.id AS assignment_id, sa.vehicle_id, sa.status AS assignment_status,
-                    v.name AS vehicle_name
+                    v.name AS vehicle_name, v.license_plate, v.driver_name, v.driver_phone
              FROM safaris s
              JOIN safari_packages sp ON sp.id = s.safari_package_id
              JOIN safari_time_slots st ON st.id = s.time_slot_id
@@ -36,7 +36,7 @@ class Safari extends Model
             'SELECT s.*, sp.name AS package_name, sp.base_price_per_person,
                     st.slot_name, st.start_time, st.end_time,
                     sa.id AS assignment_id, sa.vehicle_id, sa.status AS assignment_status,
-                    v.name AS vehicle_name
+                    v.name AS vehicle_name, v.license_plate, v.driver_name, v.driver_phone
              FROM safaris s
              JOIN safari_packages sp ON sp.id = s.safari_package_id
              JOIN safari_time_slots st ON st.id = s.time_slot_id
@@ -68,7 +68,7 @@ class Safari extends Model
                     u.full_name AS customer_name,
                     st.slot_name, st.start_time, st.end_time,
                     sa.id AS assignment_id, sa.vehicle_id, sa.status AS assignment_status,
-                    v.name AS vehicle_name,
+                    v.name AS vehicle_name, v.license_plate, v.driver_name, v.driver_phone,
                     t.tent_number,
                     tt.name AS tent_type_name
              FROM safaris s
@@ -117,7 +117,7 @@ class Safari extends Model
                     st.slot_name, st.start_time, st.end_time,
                     b.booking_reference, u.full_name AS guest_name,
                     sa.id AS assignment_id, sa.vehicle_id, sa.status AS assignment_status,
-                    v.name AS vehicle_name
+                    v.name AS vehicle_name, v.license_plate, v.driver_name, v.driver_phone
              FROM safaris s
              JOIN safari_packages sp ON sp.id = s.safari_package_id
              JOIN safari_time_slots st ON st.id = s.time_slot_id

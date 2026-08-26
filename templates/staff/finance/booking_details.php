@@ -121,8 +121,16 @@ $slipIsImage = function (array $p): bool {
                             <td class="px-4 py-3"><?= e($s['slot_name']) ?> <span class="text-slate-400 text-xs">(<?= e(substr((string)$s['start_time'],0,5)) ?>-<?= e(substr((string)$s['end_time'],0,5)) ?>)</span></td>
                             <td class="px-4 py-3 font-bold"><?= e($s['package_name']) ?></td>
                             <td class="px-4 py-3 text-right"><?= (int)$s['guest_count'] ?></td>
-                            <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-bold border bg-slate-100"><?= e($s['status']) ?></span></td>
-                            <td class="px-4 py-3"><?= $s['vehicle_name']?e($s['vehicle_name']):'<span class="text-slate-400">Not assigned</span>' ?></td>
+                            <td class="px-4 py-3">
+                                <?php if (!empty($s['vehicle_name'])): ?>
+                                    <span class="font-bold text-[#0F172A]"><?= e($s['vehicle_name']) ?></span><?php if (!empty($s['license_plate'])): ?> <span class="font-mono text-xs text-slate-500">(<?= e($s['license_plate']) ?>)</span><?php endif; ?>
+                                    <?php if (!empty($s['driver_name'])): ?>
+                                        <div class="text-xs text-slate-500 font-medium">Driver: <?= e($s['driver_name']) ?></div>
+                                    <?php endif; ?>
+                                <?php else: ?>
+                                    <span class="text-slate-400">Not assigned</span>
+                                <?php endif; ?>
+                            </td>
                         </tr>
                         <?php endforeach; ?>
                     </tbody>

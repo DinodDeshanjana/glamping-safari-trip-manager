@@ -991,11 +991,9 @@ $isDashboard = $currentPath === '/admin' || $currentPath === '/admin/';
         <!-- Brand & Role Badge -->
         <div class="flex items-center gap-3 shrink-0">
             <a href="<?= url('/admin') ?>" class="flex items-center gap-2 font-display font-black text-lg sm:text-xl text-[#0F172A] tracking-tight hover:text-[#F68A1E] transition-colors">
-                <span class="w-2.5 h-2.5 rounded-full bg-[#F68A1E]"></span>
                 <span>Yala Glamping</span>
             </a>
             <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]">
-                <span class="w-1.5 h-1.5 rounded-full bg-[#F68A1E]"></span>
                 <span>Administrator</span>
             </span>
         </div>
@@ -1179,7 +1177,6 @@ $isDashboard = $currentPath === '/admin' || $currentPath === '/admin/';
         <!-- Brand & Role Badge -->
         <div class="flex items-center gap-2.5 shrink-0">
             <a class="text-lg sm:text-xl font-black text-[#0F172A] tracking-tight font-display hover:opacity-90 flex items-center gap-2 whitespace-nowrap" href="<?= url('/staff/front_office') ?>">
-                <span class="w-2.5 h-2.5 rounded-full bg-[#F68A1E]"></span>
                 <span>Yala Glamping</span>
             </a>
             <span class="px-2.5 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
@@ -1222,16 +1219,16 @@ $isDashboard = $currentPath === '/admin' || $currentPath === '/admin/';
         <!-- Right Actions -->
         <div class="flex items-center gap-3 shrink-0">
             <?= $renderNotificationBell() ?>
-            <?= $renderUserMenu('Front Office Officer') ?>
-            <button type="button" data-mobile-toggle="frontoffice" aria-label="Open menu" aria-expanded="false" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-[#F68A1E] hover:text-white hover:border-[#F68A1E] transition-colors shrink-0">
+            <?= $renderUserMenu('Front Office') ?>
+            <button type="button" data-mobile-toggle="front-office" aria-label="Open menu" aria-expanded="false" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-[#F68A1E] hover:text-white hover:border-[#F68A1E] transition-colors shrink-0">
                 <span class="material-symbols-outlined text-[22px] menu-icon">menu</span>
                 <span class="material-symbols-outlined text-[22px] close-icon hidden">close</span>
             </button>
         </div>
     </div>
-    <div data-mobile-panel="frontoffice" class="hidden lg:hidden border-t border-[#E2E8F0] bg-white absolute left-0 right-0 top-full shadow-xl z-40">
-        <div class="mobile-drawer px-4 py-4 space-y-3">
-            <nav class="grid grid-cols-2 gap-2">
+    <div data-mobile-panel="front-office" class="hidden lg:hidden border-t border-[#E2E8F0] bg-white absolute left-0 right-0 top-full shadow-xl z-40">
+        <div class="mobile-drawer px-4 py-4 space-y-2">
+            <nav class="grid grid-cols-1 gap-2">
                 <a href="<?= url('/staff/front_office') ?>" class="flex items-center gap-2 px-3 py-3 rounded-2xl text-sm font-bold <?= $staffActive('/staff/front_office') && $currentPath === '/staff/front_office' ? 'bg-[#F68A1E] text-white' : 'bg-[#F8FAFC] border border-[#E2E8F0] text-slate-700' ?>"><span class="material-symbols-outlined text-[18px]">desk</span> Dashboard</a>
                 <a href="<?= url('/staff/front_office/arrivals') ?>" class="flex items-center gap-2 px-3 py-3 rounded-2xl text-sm font-bold <?= $staffActive('/staff/front_office/arrivals') ? 'bg-[#F68A1E] text-white' : 'bg-[#F8FAFC] border border-[#E2E8F0] text-slate-700' ?>"><span class="material-symbols-outlined text-[18px]">flight_land</span> Arrivals</a>
                 <a href="<?= url('/staff/front_office/departures') ?>" class="flex items-center gap-2 px-3 py-3 rounded-2xl text-sm font-bold <?= $staffActive('/staff/front_office/departures') ? 'bg-[#F68A1E] text-white' : 'bg-[#F8FAFC] border border-[#E2E8F0] text-slate-700' ?>"><span class="material-symbols-outlined text-[18px]">flight_takeoff</span> Departures</a>
@@ -1250,7 +1247,6 @@ $isDashboard = $currentPath === '/admin' || $currentPath === '/admin/';
     <div class="flex items-center justify-between w-full px-4 sm:px-6 lg:px-8 py-3 max-w-[1680px] mx-auto gap-4">
         <div class="flex items-center gap-2.5 shrink-0">
             <a class="text-lg sm:text-xl font-black text-[#0F172A] tracking-tight font-display hover:opacity-90 flex items-center gap-2 whitespace-nowrap" href="<?= url('/staff/operations_coordinator') ?>">
-                <span class="w-2.5 h-2.5 rounded-full bg-[#F68A1E]"></span>
                 <span>Yala Glamping</span>
             </a>
             <span class="px-2.5 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap">
@@ -1259,13 +1255,13 @@ $isDashboard = $currentPath === '/admin' || $currentPath === '/admin/';
         </div>
 
         <nav class="hidden lg:flex items-center gap-1.5 xl:gap-2">
-            <!-- Main Section 1: Dispatch Center -->
-            <?php $isDispatchArea = (str_starts_with($currentPath, '/staff/operations_coordinator') && !str_starts_with($currentPath, '/staff/operations_coordinator/meals')) || str_starts_with($currentPath, '/staff/front_office/safari-schedule'); ?>
+            <!-- Nav 1: Dispatch Center -->
+            <?php $isDispatchArea = in_array($currentPath, ['/staff/operations_coordinator', '/staff/operations_coordinator/assign'], true) || str_starts_with($currentPath, '/staff/operations_coordinator/assign/') || str_starts_with($currentPath, '/staff/front_office/safari-schedule'); ?>
             <div class="relative group">
                 <a href="<?= url('/staff/operations_coordinator') ?>"
                    class="flex items-center gap-1.5 px-3.5 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-all <?= $isDispatchArea ? 'bg-[#F68A1E] text-white shadow-md shadow-orange-500/25' : 'text-[#64748B] hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
                     <span class="material-symbols-outlined text-[18px]">explore</span>
-                    <span>Dispatch Center</span>
+                    <span>Safari Dispatch</span>
                     <span class="material-symbols-outlined text-[16px] opacity-70 group-hover:rotate-180 transition-transform">expand_more</span>
                 </a>
                 <div class="hidden group-hover:block group-focus-within:block absolute left-0 mt-1.5 w-56 bg-white border border-[#E2E8F0] rounded-2xl shadow-2xl py-2 z-50 text-sm">
@@ -1275,22 +1271,18 @@ $isDashboard = $currentPath === '/admin' || $currentPath === '/admin/';
                     </a>
                     <a href="<?= url('/staff/front_office/safari-schedule') ?>" class="flex items-center gap-2.5 px-4 py-2.5 font-semibold <?= str_starts_with($currentPath, '/staff/front_office/safari-schedule') ? 'text-[#C2410C] font-bold bg-[#FFF7ED]' : 'text-slate-700 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
                         <span class="material-symbols-outlined text-[18px]">calendar_month</span>
-                        <span>Daily Schedule</span>
-                    </a>
-                    <a href="<?= url('/staff/operations_coordinator/vehicles') ?>" class="flex items-center gap-2.5 px-4 py-2.5 font-semibold <?= str_starts_with($currentPath, '/staff/operations_coordinator/vehicles') ? 'text-[#C2410C] font-bold bg-[#FFF7ED]' : 'text-slate-700 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
-                        <span class="material-symbols-outlined text-[18px]">directions_car</span>
-                        <span>4x4 Fleet</span>
+                        <span>Safari Schedule</span>
                     </a>
                 </div>
             </div>
 
-            <!-- Main Section 2: MEALS -->
+            <!-- Nav 2: MEALS / Kitchen Preps -->
             <?php $isMealsActive = str_starts_with($currentPath, '/staff/operations_coordinator/meals') || str_starts_with($currentPath, '/admin/meal-plans'); ?>
             <div class="relative group">
                 <a href="<?= url('/staff/operations_coordinator/meals') ?>"
                    class="flex items-center gap-1.5 px-3.5 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-all <?= $isMealsActive ? 'bg-[#F68A1E] text-white shadow-md shadow-orange-500/25' : 'text-[#64748B] hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
                     <span class="material-symbols-outlined text-[18px]">restaurant</span>
-                    <span>MEALS</span>
+                    <span>Meal Operations</span>
                     <span class="material-symbols-outlined text-[16px] opacity-70 group-hover:rotate-180 transition-transform">expand_more</span>
                 </a>
                 <div class="hidden group-hover:block group-focus-within:block absolute left-0 mt-1.5 w-56 bg-white border border-[#E2E8F0] rounded-2xl shadow-2xl py-2 z-50 text-sm">
@@ -1300,10 +1292,26 @@ $isDashboard = $currentPath === '/admin' || $currentPath === '/admin/';
                     </a>
                     <a href="<?= url('/admin/meal-plans') ?>" class="flex items-center gap-2.5 px-4 py-2.5 font-semibold <?= str_starts_with($currentPath, '/admin/meal-plans') ? 'text-[#C2410C] font-bold bg-[#FFF7ED]' : 'text-slate-700 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
                         <span class="material-symbols-outlined text-[18px]">menu_book</span>
-                        <span>Meal Plans</span>
+                        <span>Meal Plans &amp; Menus</span>
                     </a>
                 </div>
             </div>
+
+            <!-- Nav 3: 4x4 Fleet -->
+            <?php $isFleetActive = str_starts_with($currentPath, '/staff/operations_coordinator/vehicles'); ?>
+            <a href="<?= url('/staff/operations_coordinator/vehicles') ?>"
+               class="flex items-center gap-1.5 px-3.5 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-all <?= $isFleetActive ? 'bg-[#F68A1E] text-white shadow-md shadow-orange-500/25' : 'text-[#64748B] hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
+                <span class="material-symbols-outlined text-[18px]">directions_car</span>
+                <span>4x4 Fleet</span>
+            </a>
+
+            <!-- Nav 4: Daily Operations Manifest (PDF) -->
+            <?php $isReportActive = str_starts_with($currentPath, '/staff/operations_coordinator/daily-report'); ?>
+            <a href="<?= url('/staff/operations_coordinator/daily-report') ?>"
+               class="flex items-center gap-1.5 px-3.5 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-all <?= $isReportActive ? 'bg-[#F68A1E] text-white shadow-md shadow-orange-500/25' : 'text-[#64748B] hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
+                <span class="material-symbols-outlined text-[18px]">picture_as_pdf</span>
+                <span>Daily Manifest</span>
+            </a>
         </nav>
 
         <div class="flex items-center gap-3 shrink-0">
@@ -1317,29 +1325,19 @@ $isDashboard = $currentPath === '/admin' || $currentPath === '/admin/';
     </div>
     <div data-mobile-panel="safari" class="hidden lg:hidden border-t border-[#E2E8F0] bg-white absolute left-0 right-0 top-full shadow-xl z-40">
         <div class="mobile-drawer px-4 py-4 space-y-4">
-            <nav class="space-y-4">
-                <!-- Main Section 1: Dispatch Center -->
-                <div>
-                    <p class="text-xs font-black uppercase tracking-wider text-slate-400 px-1 mb-1.5 flex items-center gap-1.5">
-                        <span class="material-symbols-outlined text-[14px]">explore</span> Dispatch Center
-                    </p>
-                    <div class="grid grid-cols-1 gap-2">
-                        <a href="<?= url('/staff/operations_coordinator') ?>" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold <?= in_array($currentPath, ['/staff/operations_coordinator', '/staff/operations_coordinator/assign'], true) || str_starts_with($currentPath, '/staff/operations_coordinator/assign/') ? 'bg-[#F68A1E] text-white' : 'bg-[#F8FAFC] border border-[#E2E8F0] text-slate-700' ?>"><span class="material-symbols-outlined text-[18px]">dashboard</span> Dispatch Dashboard</a>
-                        <a href="<?= url('/staff/front_office/safari-schedule') ?>" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold <?= str_starts_with($currentPath, '/staff/front_office/safari-schedule') ? 'bg-[#F68A1E] text-white' : 'bg-[#F8FAFC] border border-[#E2E8F0] text-slate-700' ?>"><span class="material-symbols-outlined text-[18px]">calendar_month</span> Daily Schedule</a>
-                        <a href="<?= url('/staff/operations_coordinator/vehicles') ?>" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold <?= str_starts_with($currentPath, '/staff/operations_coordinator/vehicles') ? 'bg-[#F68A1E] text-white' : 'bg-[#F8FAFC] border border-[#E2E8F0] text-slate-700' ?>"><span class="material-symbols-outlined text-[18px]">directions_car</span> 4x4 Fleet</a>
-                    </div>
-                </div>
-
-                <!-- Main Section 2: MEALS -->
-                <div>
-                    <p class="text-xs font-black uppercase tracking-wider text-slate-400 px-1 mb-1.5 flex items-center gap-1.5">
-                        <span class="material-symbols-outlined text-[14px]">restaurant</span> MEALS
-                    </p>
-                    <div class="grid grid-cols-1 gap-2">
-                        <a href="<?= url('/staff/operations_coordinator/meals') ?>" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold <?= str_starts_with($currentPath, '/staff/operations_coordinator/meals') ? 'bg-[#F68A1E] text-white' : 'bg-[#F8FAFC] border border-[#E2E8F0] text-slate-700' ?>"><span class="material-symbols-outlined text-[18px]">restaurant</span> Dining Bookings</a>
-                        <a href="<?= url('/admin/meal-plans') ?>" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold <?= str_starts_with($currentPath, '/admin/meal-plans') ? 'bg-[#F68A1E] text-white' : 'bg-[#F8FAFC] border border-[#E2E8F0] text-slate-700' ?>"><span class="material-symbols-outlined text-[18px]">menu_book</span> Meal Plans</a>
-                    </div>
-                </div>
+            <nav class="space-y-3">
+                <a href="<?= url('/staff/operations_coordinator') ?>" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold <?= in_array($currentPath, ['/staff/operations_coordinator', '/staff/operations_coordinator/assign'], true) || str_starts_with($currentPath, '/staff/operations_coordinator/assign/') ? 'bg-[#F68A1E] text-white' : 'bg-[#F8FAFC] border border-[#E2E8F0] text-slate-700' ?>">
+                    <span class="material-symbols-outlined text-[18px]">explore</span> Safari Dispatch Center
+                </a>
+                <a href="<?= url('/staff/operations_coordinator/meals') ?>" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold <?= str_starts_with($currentPath, '/staff/operations_coordinator/meals') ? 'bg-[#F68A1E] text-white' : 'bg-[#F8FAFC] border border-[#E2E8F0] text-slate-700' ?>">
+                    <span class="material-symbols-outlined text-[18px]">restaurant</span> F&amp;B Meal Operations
+                </a>
+                <a href="<?= url('/staff/operations_coordinator/vehicles') ?>" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold <?= str_starts_with($currentPath, '/staff/operations_coordinator/vehicles') ? 'bg-[#F68A1E] text-white' : 'bg-[#F8FAFC] border border-[#E2E8F0] text-slate-700' ?>">
+                    <span class="material-symbols-outlined text-[18px]">directions_car</span> 4x4 Safari Fleet
+                </a>
+                <a href="<?= url('/staff/operations_coordinator/daily-report') ?>" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold <?= str_starts_with($currentPath, '/staff/operations_coordinator/daily-report') ? 'bg-[#F68A1E] text-white' : 'bg-[#F8FAFC] border border-[#E2E8F0] text-slate-700' ?>">
+                    <span class="material-symbols-outlined text-[18px]">picture_as_pdf</span> Daily Operations Manifest (PDF)
+                </a>
             </nav>
         </div>
     </div>
@@ -1351,7 +1349,6 @@ $isDashboard = $currentPath === '/admin' || $currentPath === '/admin/';
     <div class="flex items-center justify-between w-full px-4 sm:px-6 lg:px-8 py-3 max-w-[1680px] mx-auto gap-4">
         <div class="flex items-center gap-2.5 shrink-0">
             <a class="text-lg sm:text-xl font-black text-[#0F172A] tracking-tight font-display hover:opacity-90 flex items-center gap-2 whitespace-nowrap" href="<?= url('/staff/finance') ?>">
-                <span class="w-2.5 h-2.5 rounded-full bg-[#F68A1E]"></span>
                 <span>Yala Glamping</span>
             </a>
             <span class="px-2.5 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-sky-50 text-sky-700 border border-sky-200 whitespace-nowrap">
@@ -1395,7 +1392,6 @@ $isDashboard = $currentPath === '/admin' || $currentPath === '/admin/';
         <!-- Left: Brand -->
         <div class="flex items-center gap-2.5 shrink-0">
             <a class="text-xl sm:text-2xl font-black text-[#0F172A] tracking-tight font-display hover:opacity-90 flex items-center gap-2" href="<?= url('/') ?>">
-                <span class="w-2.5 h-2.5 rounded-full bg-[#F68A1E] shadow-[0_0_8px_rgba(246,138,30,0.6)]"></span>
                 <span>Yala Glamping</span>
             </a>
         </div>

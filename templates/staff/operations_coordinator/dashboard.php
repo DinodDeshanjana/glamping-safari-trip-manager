@@ -26,6 +26,45 @@ $bookingStatusColors = [
     'cancelled' => 'bg-rose-50 text-rose-700 border-rose-200',
 ];
 
+$slotDesignConfig = [
+    'Morning' => [
+        'name' => 'Morning Safari Session',
+        'icon' => 'wb_twilight',
+        'label' => 'Morning',
+        'headerBg' => 'bg-gradient-to-r from-amber-500/10 via-amber-500/5 to-white',
+        'sectionBorder' => 'border-amber-200/90',
+        'iconBox' => 'bg-amber-100 text-amber-800 border-amber-300/80',
+        'pill' => 'bg-amber-50 text-amber-800 border-amber-200',
+    ],
+    'Evening' => [
+        'name' => 'Evening Safari Session',
+        'icon' => 'routine',
+        'label' => 'Evening',
+        'headerBg' => 'bg-gradient-to-r from-orange-500/10 via-orange-500/5 to-white',
+        'sectionBorder' => 'border-orange-200/90',
+        'iconBox' => 'bg-orange-100 text-orange-800 border-orange-300/80',
+        'pill' => 'bg-orange-50 text-orange-800 border-orange-200',
+    ],
+    'Full Day' => [
+        'name' => 'Full Day Safari Expedition',
+        'icon' => 'wb_sunny',
+        'label' => 'Full Day',
+        'headerBg' => 'bg-gradient-to-r from-sky-500/10 via-sky-500/5 to-white',
+        'sectionBorder' => 'border-sky-200/90',
+        'iconBox' => 'bg-sky-100 text-sky-800 border-sky-300/80',
+        'pill' => 'bg-sky-50 text-sky-800 border-sky-200',
+    ],
+    'Night' => [
+        'name' => 'Night Nature Walk & Drive',
+        'icon' => 'dark_mode',
+        'label' => 'Night',
+        'headerBg' => 'bg-gradient-to-r from-indigo-500/10 via-indigo-500/5 to-white',
+        'sectionBorder' => 'border-indigo-200/90',
+        'iconBox' => 'bg-indigo-100 text-indigo-800 border-indigo-300/80',
+        'pill' => 'bg-indigo-50 text-indigo-800 border-indigo-200',
+    ],
+];
+
 $totalLabel = 'Today\'s Scheduled Safaris';
 switch ($mode) {
     case 'all':
@@ -61,15 +100,44 @@ $availVehiclesCount = max(0, (int) $stats['vehicles'] - (int) $stats['vehiclesBu
                 </div>
             </div>
 
-            <!-- Export Manifest Action -->
+            <!-- Header Action Buttons -->
             <div class="flex items-center gap-2.5">
+                <a href="<?= url('/staff/operations_coordinator/meals') ?>"
+                   class="inline-flex items-center gap-2 bg-slate-50 hover:bg-white text-slate-700 hover:text-[#C2410C] border border-slate-200 hover:border-[#FED7AA] px-4 py-2.5 rounded-2xl text-xs font-black transition-all shadow-2xs hover:shadow-xs cursor-pointer">
+                    <span class="material-symbols-outlined text-[17px] text-[#F68A1E]">restaurant</span>
+                    <span>Meal Operations</span>
+                </a>
                 <a href="<?= url('/staff/operations_coordinator/daily-report?date=' . urlencode($mode === 'tomorrow' ? 'tomorrow' : ($mode === 'date' ? (string)$viewDate : 'today'))) ?>"
                    target="_blank"
-                   class="inline-flex items-center gap-2 bg-[#0F172A] hover:bg-[#1E293B] text-white px-5 py-3 rounded-2xl text-xs font-black transition-all shadow-sm shadow-slate-900/10 hover:shadow-md cursor-pointer">
-                    <span class="material-symbols-outlined text-[18px] text-[#F68A1E]">picture_as_pdf</span>
-                    <span>Export Daily Manifest</span>
+                   class="inline-flex items-center gap-2 bg-gradient-to-r from-[#F68A1E] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] text-white px-5 py-2.5 rounded-2xl text-xs font-black transition-all shadow-md shadow-orange-500/25 hover:shadow-lg hover:shadow-orange-500/35 hover:scale-[1.02] active:scale-98 cursor-pointer group">
+                    <span class="material-symbols-outlined text-[18px] text-white group-hover:scale-110 transition-transform">picture_as_pdf</span>
+                    <span>Daily Operations Manifest (PDF)</span>
                 </a>
             </div>
+        </div>
+
+        <!-- Operations Navigation Quick Switcher -->
+        <div data-reveal class="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-1">
+            <a href="<?= url('/staff/operations_coordinator') ?>" 
+               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl font-black text-xs transition-all bg-[#F68A1E] text-white shadow-md shadow-orange-500/20">
+                <span class="material-symbols-outlined text-[17px]">explore</span>
+                <span>Safari Dispatch Center</span>
+            </a>
+            <a href="<?= url('/staff/operations_coordinator/meals') ?>" 
+               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl font-black text-xs transition-all bg-white text-slate-700 hover:bg-[#FFF7ED] hover:text-[#C2410C] border border-slate-200/80 shadow-2xs hover:shadow-xs">
+                <span class="material-symbols-outlined text-[17px] text-[#F68A1E]">restaurant</span>
+                <span>F&amp;B Meal Operations (MEALS)</span>
+            </a>
+            <a href="<?= url('/staff/operations_coordinator/vehicles') ?>" 
+               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl font-black text-xs transition-all bg-white text-slate-700 hover:bg-[#FFF7ED] hover:text-[#C2410C] border border-slate-200/80 shadow-2xs hover:shadow-xs">
+                <span class="material-symbols-outlined text-[17px] text-emerald-600">directions_car</span>
+                <span>4x4 Safari Fleet &amp; Drivers</span>
+            </a>
+            <a href="<?= url('/staff/operations_coordinator/daily-report?date=' . urlencode($mode === 'tomorrow' ? 'tomorrow' : ($mode === 'date' ? (string)$viewDate : 'today'))) ?>" 
+               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl font-black text-xs transition-all bg-white text-slate-700 hover:bg-[#FFF7ED] hover:text-[#C2410C] border border-slate-200/80 shadow-2xs hover:shadow-xs">
+                <span class="material-symbols-outlined text-[17px] text-sky-600">picture_as_pdf</span>
+                <span>Daily Operations Manifest (PDF)</span>
+            </a>
         </div>
 
         <!-- 1. Global High-Level Operational KPI Summary Cards (Resort-Wide Overview) -->
@@ -241,174 +309,312 @@ $availVehiclesCount = max(0, (int) $stats['vehicles'] - (int) $stats['vehiclesBu
             </button>
         </div>
 
-        <!-- Safari Game Drives Roster Grouped by Date -->
+        <!-- Safari Game Drives Roster Grouped by Date & Time Slot Sessions -->
         <?php if ($grouped === []): ?>
-            <div data-reveal class="bg-white rounded-3xl shadow-[0_8px_30px_rgba(15,23,42,0.03)] border border-dashed border-slate-300 p-16 text-center">
+            <div data-reveal class="bg-white rounded-3xl shadow-[0_8px_30px_rgba(15,23,42,0.03)] border border-dashed border-slate-300 p-12 sm:p-16 text-center">
                 <div class="w-16 h-16 rounded-full bg-[#FFF7ED] text-[#F68A1E] border border-[#FED7AA] flex items-center justify-center mx-auto mb-4">
                     <span class="material-symbols-outlined text-3xl">pets</span>
                 </div>
-                <h3 class="font-bold text-base text-[#0F172A]">No Safaris To Assign</h3>
-                <p class="text-xs text-slate-400 mt-1 max-w-md mx-auto">
-                    <?= $mode === 'all' ? 'All safaris have been completed or none are scheduled yet.' : 'No scheduled safaris for this view. Try "Tomorrow", "Upcoming", or "All Time".' ?>
+                <h3 class="font-bold text-base text-[#0F172A]">
+                    <?= $mode === 'today' ? 'No Game Drives Scheduled For Today' : ($mode === 'pending' ? 'All Scheduled Safaris Have Jeeps Assigned' : 'No Safaris Found For This View') ?>
+                </h3>
+                <p class="text-xs text-slate-400 mt-1.5 max-w-md mx-auto">
+                    <?php if ($mode === 'today'): ?>
+                        There are no safari drives scheduled for today (<?= format_date($today) ?>). <?php if ((int)($stats['tomorrowTotal'] ?? 0) > 0): ?>You have <strong><?= (int) $stats['tomorrowTotal'] ?> game drives</strong> scheduled for tomorrow.<?php endif; ?>
+                    <?php elseif ($mode === 'pending'): ?>
+                        Every active game drive has already been paired with a 4x4 Jeep.
+                    <?php elseif ($mode === 'all'): ?>
+                        All safaris have been completed or none are scheduled yet.
+                    <?php else: ?>
+                        No scheduled safaris for this date. Try clicking "Tomorrow", "All Upcoming", or "All Time".
+                    <?php endif; ?>
                 </p>
+                <div class="flex flex-wrap items-center justify-center gap-3 mt-5">
+                    <?php if ($mode !== 'tomorrow' && (int)($stats['tomorrowTotal'] ?? 0) > 0): ?>
+                        <a href="<?= url('/staff/operations_coordinator?date=tomorrow') ?>" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#F68A1E] hover:bg-[#EA580C] text-white font-bold text-xs shadow-xs transition-all">
+                            <span class="material-symbols-outlined text-[16px]">wb_sunny</span>
+                            <span>View Tomorrow's Schedule (<?= (int)$stats['tomorrowTotal'] ?>)</span>
+                        </a>
+                    <?php endif; ?>
+                    <?php if ($mode !== 'upcoming' && (int)($stats['upcomingTotal'] ?? 0) > 0): ?>
+                        <a href="<?= url('/staff/operations_coordinator?date=upcoming') ?>" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] font-bold text-xs border border-slate-200 hover:border-[#FED7AA] transition-all">
+                            <span class="material-symbols-outlined text-[16px]">date_range</span>
+                            <span>View All Upcoming (<?= (int)$stats['upcomingTotal'] ?>)</span>
+                        </a>
+                    <?php endif; ?>
+                </div>
             </div>
         <?php else: ?>
-            <div class="space-y-6">
+            <div class="space-y-8">
                 <?php $groupIdx = 0; foreach ($grouped as $date => $safaris): ?>
+                    <?php
+                        // Sub-group safaris by time slot name (Morning, Evening, Full Day, Night)
+                        $safarisBySlot = [];
+                        foreach ($safaris as $s) {
+                            $slotKey = (string) ($s['slot_name'] ?? 'Flexible');
+                            $safarisBySlot[$slotKey][] = $s;
+                        }
+                    ?>
                     <div data-reveal data-reveal-delay="<?= ($groupIdx++ * 80) ?>" data-dispatch-group class="dispatch-group bg-white rounded-3xl shadow-[0_8px_30px_rgba(15,23,42,0.03)] border border-[#E2E8F0] overflow-hidden hover:shadow-md transition-shadow">
                         
-                        <!-- Luxury Date Header -->
-                        <div class="p-4 sm:p-5 border-b border-[#FED7AA]/60 flex items-center justify-between bg-gradient-to-r from-[#FFF7ED] via-orange-50/40 to-white">
+                        <!-- Luxury Date Header with Session Breakdown Bar -->
+                        <div class="p-4 sm:p-5 border-b border-[#FED7AA]/60 flex flex-col md:flex-row md:items-center justify-between gap-3.5 bg-gradient-to-r from-[#FFF7ED] via-orange-50/40 to-white">
                             <div class="flex items-center gap-3">
-                                <div class="w-10 h-10 rounded-2xl bg-white text-[#F68A1E] border border-[#FED7AA] flex items-center justify-center shadow-2xs">
-                                    <span class="material-symbols-outlined text-[22px]">calendar_month</span>
+                                <div class="w-11 h-11 rounded-2xl bg-white text-[#F68A1E] border border-[#FED7AA] flex items-center justify-center shadow-2xs shrink-0">
+                                    <span class="material-symbols-outlined text-[24px]">calendar_month</span>
                                 </div>
                                 <div>
-                                    <h3 class="font-black text-sm text-[#0F172A] font-display"><?= e(format_date($date)) ?></h3>
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <h3 class="font-black text-base text-[#0F172A] font-display"><?= e(format_date($date)) ?></h3>
+                                        <?php if ($date === $today): ?>
+                                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-[#F68A1E] text-white tracking-wider uppercase">Today</span>
+                                        <?php elseif ($date === $tomorrow): ?>
+                                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-sky-500 text-white tracking-wider uppercase">Tomorrow</span>
+                                        <?php endif; ?>
+                                    </div>
                                     <span class="text-[11px] text-slate-400 font-medium">Daily Game Drive Dispatch Roster</span>
                                 </div>
                             </div>
-                            <span class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA] shadow-2xs">
-                                <?= count($safaris) ?> Game <?= count($safaris) === 1 ? 'Drive' : 'Drives' ?>
-                            </span>
+
+                            <!-- Session Breakdown Pills -->
+                            <div class="flex flex-wrap items-center gap-2">
+                                <?php foreach ($safarisBySlot as $slotK => $slotItems): ?>
+                                    <?php 
+                                        $sConf = $slotDesignConfig[$slotK] ?? [
+                                            'name' => $slotK,
+                                            'icon' => 'schedule',
+                                            'label' => $slotK,
+                                            'pill' => 'bg-slate-100 text-slate-700 border-slate-200',
+                                        ]; 
+                                    ?>
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold border <?= $sConf['pill'] ?> shadow-2xs">
+                                        <span class="material-symbols-outlined text-[15px]"><?= $sConf['icon'] ?></span>
+                                        <span class="font-extrabold uppercase tracking-wide text-[11px]"><?= e($sConf['label']) ?>:</span>
+                                        <strong><?= count($slotItems) ?> <?= count($slotItems) === 1 ? 'Drive' : 'Drives' ?></strong>
+                                    </span>
+                                <?php endforeach; ?>
+                                <span class="px-3 py-1 rounded-xl text-xs font-black bg-[#0F172A] text-white shadow-2xs">
+                                    <?= count($safaris) ?> Total
+                                </span>
+                            </div>
                         </div>
 
-                        <div class="divide-y divide-slate-100 text-xs">
-                            <?php foreach ($safaris as $s): ?>
-                                <?php 
-                                    $isAssigned = ($s['assignment_status'] === 'assigned'); 
-                                    $searchableText = strtolower($s['booking_reference'] . ' ' . ($s['customer_name'] ?? '') . ' ' . $s['package_name'] . ' ' . ($s['vehicle_name'] ?? '') . ' ' . ($s['tent_type_name'] ?? ''));
-                                    $busyVehiclesIds = $busyVehicles[(int) $s['id']] ?? [];
+                        <!-- Time Slot Session Blocks -->
+                        <div class="p-4 sm:p-6 space-y-6 bg-[#FAFBFD]">
+                            <?php foreach ($safarisBySlot as $slotName => $slotSafaris): ?>
+                                <?php
+                                    $config = $slotDesignConfig[$slotName] ?? [
+                                        'name' => $slotName . ' Safari Session',
+                                        'icon' => 'schedule',
+                                        'tag' => $slotName,
+                                        'headerBg' => 'bg-gradient-to-r from-slate-100 to-white',
+                                        'sectionBorder' => 'border-slate-200',
+                                        'iconBox' => 'bg-slate-100 text-slate-700 border-slate-300',
+                                        'pill' => 'bg-slate-100 text-slate-700 border-slate-200',
+                                        'dot' => 'bg-slate-500',
+                                    ];
+
+                                    // Slot metrics
+                                    $slotGuests = array_sum(array_map(static fn($item) => (int) ($item['guest_count'] ?? 1), $slotSafaris));
+                                    $slotAssigned = count(array_filter($slotSafaris, static fn($item) => ($item['assignment_status'] ?? '') === 'assigned' && !empty($item['vehicle_id'])));
+                                    $slotAllAssigned = ($slotAssigned === count($slotSafaris));
+                                    $firstSlotItem = $slotSafaris[0] ?? null;
+                                    $slotTimeRange = ($firstSlotItem && !empty($firstSlotItem['start_time'])) 
+                                        ? substr((string) $firstSlotItem['start_time'], 0, 5) . ' – ' . substr((string) $firstSlotItem['end_time'], 0, 5)
+                                        : '';
                                 ?>
-                                <div data-dispatch-item 
-                                     data-assignment="<?= $isAssigned ? 'assigned' : 'pending' ?>" 
-                                     data-status="<?= e($s['status']) ?>"
-                                     data-search="<?= e($searchableText) ?>"
-                                     class="dispatch-item p-5 hover:bg-[#FFFBF5]/50 transition-colors">
-                                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-                                        
-                                        <!-- Left: Safari & Booking Details -->
-                                        <div class="space-y-2.5 flex-1 min-w-0">
-                                            <div class="flex flex-wrap items-center gap-2">
-                                                <span class="font-black text-sm text-[#0F172A]"><?= e($s['package_name']) ?></span>
-                                                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border <?= $statusColors[$s['status']] ?? 'bg-slate-100 text-slate-600' ?>">
-                                                    <?= e(str_replace('_', ' ', $s['status'])) ?>
-                                                </span>
-                                                <span class="text-slate-600 font-bold text-xs bg-slate-100 px-3 py-1 rounded-full inline-flex items-center gap-1">
-                                                    <span class="material-symbols-outlined text-[14px]">schedule</span>
-                                                    <?= e($s['slot_name']) ?>: <?= e(substr((string) $s['start_time'], 0, 5)) ?> &ndash; <?= e(substr((string) $s['end_time'], 0, 5)) ?>
-                                                </span>
+
+                                <div data-slot-section="<?= e($slotName) ?>" class="dispatch-slot-section bg-white rounded-2xl border-2 <?= $config['sectionBorder'] ?> overflow-hidden shadow-xs hover:shadow-md transition-all">
+                                    
+                                    <!-- Distinct Time Slot Session Header -->
+                                    <div class="p-3.5 sm:p-4 border-b <?= $config['sectionBorder'] ?> flex flex-col sm:flex-row sm:items-center justify-between gap-3 <?= $config['headerBg'] ?>">
+                                        <div class="flex items-center gap-3">
+                                            <div class="w-9 h-9 rounded-xl <?= $config['iconBox'] ?> border flex items-center justify-center shadow-2xs shrink-0">
+                                                <span class="material-symbols-outlined text-[20px]"><?= $config['icon'] ?></span>
                                             </div>
-
-                                            <div class="text-slate-500 text-xs flex flex-wrap items-center gap-2">
-                                                <span>Booking:</span>
-                                                <a href="<?= url('/staff/operations_coordinator/assign/' . (int) $s['booking_id']) ?>" 
-                                                   class="font-mono font-bold text-[#C2410C] bg-[#FFF7ED] px-2.5 py-0.5 rounded-md border border-[#FED7AA] hover:underline"
-                                                   title="Click to view detailed booking operations">
-                                                    <?= e($s['booking_reference']) ?>
-                                                </a>
-                                                <span>&middot; Guest: <strong class="text-slate-800 font-bold"><?= e($s['customer_name'] ?? 'Guest') ?></strong></span>
-                                                <span>&middot; <strong class="text-slate-800 font-bold"><?= (int) $s['guest_count'] ?></strong> <?= (int) $s['guest_count'] === 1 ? 'Guest' : 'Guests' ?></span>
-                                                <?php if (!empty($s['tent_type_name'])): ?>
-                                                    <span>&middot; <span class="text-slate-600 font-medium"><?= e($s['tent_type_name']) ?></span></span>
-                                                <?php endif; ?>
-                                            </div>
-
-                                            <!-- Assigned Resources Indicator -->
-                                            <div class="pt-0.5 flex flex-wrap items-center gap-2">
-                                                <?php if ($s['assignment_status'] === 'assigned'): ?>
-                                                    <span class="inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200 px-3.5 py-1.5 rounded-2xl font-bold text-xs shadow-2xs">
-                                                        <span class="material-symbols-outlined text-[15px]">verified</span>
-                                                        <span>Vehicle: <strong><?= e($s['vehicle_name'] ?? 'Assigned') ?></strong></span>
-                                                    </span>
-                                                <?php else: ?>
-                                                    <span class="inline-flex items-center gap-1.5 bg-amber-50 text-amber-800 border border-amber-200 px-3.5 py-1.5 rounded-2xl font-bold text-xs shadow-2xs">
-                                                        <span class="material-symbols-outlined text-[15px]">pending_actions</span>
-                                                        <span>Pending Vehicle Assignment</span>
-                                                    </span>
-                                                <?php endif; ?>
-
-                                                <a href="<?= url('/staff/operations_coordinator/assign/' . (int) $s['booking_id']) ?>" 
-                                                   class="inline-flex items-center gap-1 bg-white hover:bg-sky-50 text-sky-700 hover:text-sky-800 border border-sky-200 px-3.5 py-1.5 rounded-2xl font-bold text-xs transition-colors shadow-2xs">
-                                                    <span class="material-symbols-outlined text-[14px]">open_in_new</span>
-                                                    <span>Booking Details</span>
-                                                </a>
+                                            <div>
+                                                <div class="flex items-center gap-2 flex-wrap">
+                                                    <h4 class="font-black text-sm sm:text-base text-[#0F172A] font-display tracking-tight">
+                                                        <?= e($config['name']) ?>
+                                                    </h4>
+                                                    <?php if ($slotTimeRange): ?>
+                                                        <span class="px-2.5 py-0.5 rounded-lg text-xs font-mono font-bold bg-white/90 text-slate-700 border border-slate-200/80 shadow-2xs">
+                                                            <?= e($slotTimeRange) ?>
+                                                        </span>
+                                                    <?php endif; ?>
+                                                </div>
+                                                <span class="text-[11px] text-slate-500 font-semibold">
+                                                    <?= count($slotSafaris) ?> <?= count($slotSafaris) === 1 ? 'Game Drive scheduled' : 'Game Drives scheduled' ?> &middot; <?= $slotGuests ?> <?= $slotGuests === 1 ? 'Guest' : 'Guests' ?>
+                                                </span>
                                             </div>
                                         </div>
 
-                                        <!-- Right: Quick Assign Form with Busy Detection -->
-                                        <form method="post" action="<?= url('/staff/operations_coordinator/assign/safari') ?>" class="flex flex-wrap sm:flex-nowrap items-end gap-2.5 shrink-0 bg-[#F8FAFC] p-3 rounded-2xl border border-slate-200/80 shadow-2xs">
-                                            <?= csrf_field() ?>
-                                            <input type="hidden" name="safari_id" value="<?= (int) $s['id'] ?>">
-                                            <div class="min-w-[140px] flex-1">
-                                                <label class="block text-[10px] font-black text-slate-400 uppercase tracking-wider mb-1">Jeep</label>
-                                                <select name="vehicle_id" class="w-full border border-slate-200 focus:border-[#F68A1E] focus:ring-1 focus:ring-orange-200 rounded-xl px-2.5 py-1.5 text-xs bg-white font-bold text-[#0F172A] outline-none shadow-2xs cursor-pointer">
-                                                    <option value="">-- Assign Jeep --</option>
-                                                    <?php foreach ($vehicles as $vehicle): ?>
-                                                        <?php 
-                                                            $isSelected = (int) ($s['vehicle_id'] ?? 0) === (int) $vehicle['id'];
-                                                            $isBusy = in_array((int) $vehicle['id'], $busyVehiclesIds, true);
-                                                            $tooSmall = (int) $vehicle['capacity'] < (int) $s['guest_count'];
-                                                        ?>
-                                                        <option value="<?= (int) $vehicle['id'] ?>" <?= $isSelected ? 'selected' : '' ?> <?= (($isBusy || $tooSmall) && !$isSelected) ? 'disabled' : '' ?>>
-                                                            <?= e($vehicle['name']) ?> (<?= (int) $vehicle['capacity'] ?> seats)<?= ($isBusy && !$isSelected) ? ' - Busy' : (($tooSmall && !$isSelected) ? ' - Small' : '') ?>
-                                                        </option>
-                                                    <?php endforeach; ?>
-                                                </select>
-                                            </div>
-                                            <button type="submit" class="bg-[#F68A1E] hover:bg-[#EA580C] text-white text-xs font-black px-4 py-2 rounded-xl shadow-md transition-all cursor-pointer h-[34px]">
-                                                <?= $isAssigned ? 'Update' : 'Assign' ?>
-                                            </button>
-                                        </form>
-
-                                    </div>
-
-                                    <!-- Status Transition Actions -->
-                                    <?php if (in_array($s['status'], ['assigned', 'ready', 'in_progress'], true)): ?>
-                                        <div class="flex flex-wrap items-center gap-2 mt-3 pt-2.5 border-t border-slate-100">
-                                            <span class="text-[11px] font-black text-slate-400 uppercase tracking-wider mr-1">Drive Lifecycle:</span>
-                                            <?php if ($s['status'] === 'assigned'): ?>
-                                                <form method="post" action="<?= url('/staff/operations_coordinator/update-status') ?>" class="inline">
-                                                    <?= csrf_field() ?>
-                                                    <input type="hidden" name="safari_id" value="<?= (int) $s['id'] ?>">
-                                                    <button type="submit" name="new_status" value="ready"
-                                                            class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-3.5 py-1.5 rounded-xl shadow-xs transition-all cursor-pointer flex items-center gap-1">
-                                                        <span class="material-symbols-outlined text-[14px]">flag</span>
-                                                        <span>Mark Ready</span>
-                                                    </button>
-                                                </form>
-                                                <form method="post" action="<?= url('/staff/operations_coordinator/update-status') ?>" class="inline">
-                                                    <?= csrf_field() ?>
-                                                    <input type="hidden" name="safari_id" value="<?= (int) $s['id'] ?>">
-                                                    <button type="submit" name="new_status" value="in_progress"
-                                                            class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-1.5 rounded-xl shadow-xs transition-all cursor-pointer flex items-center gap-1">
-                                                        <span class="material-symbols-outlined text-[14px]">directions_car</span>
-                                                        <span>Start Drive</span>
-                                                    </button>
-                                                </form>
-                                            <?php elseif ($s['status'] === 'ready'): ?>
-                                                <form method="post" action="<?= url('/staff/operations_coordinator/update-status') ?>" class="inline">
-                                                    <?= csrf_field() ?>
-                                                    <input type="hidden" name="safari_id" value="<?= (int) $s['id'] ?>">
-                                                    <button type="submit" name="new_status" value="in_progress"
-                                                            class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-1.5 rounded-xl shadow-xs transition-all cursor-pointer flex items-center gap-1">
-                                                        <span class="material-symbols-outlined text-[14px]">directions_car</span>
-                                                        <span>Start Drive</span>
-                                                    </button>
-                                                </form>
-                                            <?php elseif ($s['status'] === 'in_progress'): ?>
-                                                <form method="post" action="<?= url('/staff/operations_coordinator/update-status') ?>" class="inline">
-                                                    <?= csrf_field() ?>
-                                                    <input type="hidden" name="safari_id" value="<?= (int) $s['id'] ?>">
-                                                    <button type="submit" name="new_status" value="completed"
-                                                            class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3.5 py-1.5 rounded-xl shadow-xs transition-all cursor-pointer flex items-center gap-1">
-                                                        <span class="material-symbols-outlined text-[14px]">task_alt</span>
-                                                        <span>Complete Drive</span>
-                                                    </button>
-                                                </form>
+                                        <!-- Slot Assignment Status Badge -->
+                                        <div class="flex items-center gap-2 shrink-0">
+                                            <?php if ($slotAllAssigned): ?>
+                                                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-2xs">
+                                                    <span class="material-symbols-outlined text-[15px] text-emerald-600">verified</span>
+                                                    <span>All Jeeps Assigned (<?= $slotAssigned ?>/<?= count($slotSafaris) ?>)</span>
+                                                </span>
+                                            <?php else: ?>
+                                                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 shadow-2xs">
+                                                    <span class="material-symbols-outlined text-[15px] text-amber-600">pending_actions</span>
+                                                    <span><?= $slotAssigned ?>/<?= count($slotSafaris) ?> Assigned &middot; <?= count($slotSafaris) - $slotAssigned ?> Pending</span>
+                                                </span>
                                             <?php endif; ?>
                                         </div>
-                                    <?php endif; ?>
+                                    </div>
+
+                                    <!-- Safari Rows Inside This Session -->
+                                    <div class="divide-y divide-slate-100 text-xs">
+                                        <?php foreach ($slotSafaris as $s): ?>
+                                            <?php 
+                                                $isAssigned = ($s['assignment_status'] === 'assigned'); 
+                                                $searchableText = strtolower($s['booking_reference'] . ' ' . ($s['customer_name'] ?? '') . ' ' . $s['package_name'] . ' ' . ($s['vehicle_name'] ?? '') . ' ' . ($s['driver_name'] ?? '') . ' ' . ($s['driver_phone'] ?? '') . ' ' . ($s['license_plate'] ?? '') . ' ' . ($s['tent_type_name'] ?? '') . ' ' . $slotName);
+                                                $busyVehiclesIds = $busyVehicles[(int) $s['id']] ?? [];
+                                            ?>
+                                            <div data-dispatch-item 
+                                                 data-slot-name="<?= e($slotName) ?>"
+                                                 data-assignment="<?= $isAssigned ? 'assigned' : 'pending' ?>" 
+                                                 data-status="<?= e($s['status']) ?>"
+                                                 data-search="<?= e($searchableText) ?>"
+                                                 class="dispatch-item p-4 sm:p-5 hover:bg-[#FFFBF5]/60 transition-colors">
+                                                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                                                    
+                                                    <!-- Left: Safari & Booking Details -->
+                                                    <div class="space-y-2.5 flex-1 min-w-0">
+                                                        <div class="flex flex-wrap items-center gap-2">
+                                                            <span class="font-black text-sm text-[#0F172A]"><?= e($s['package_name']) ?></span>
+                                                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border <?= $statusColors[$s['status']] ?? 'bg-slate-100 text-slate-600' ?>">
+                                                                <?= e(str_replace('_', ' ', $s['status'])) ?>
+                                                            </span>
+                                                            <span class="text-slate-600 font-bold text-xs bg-slate-100 px-3 py-0.5 rounded-full inline-flex items-center gap-1">
+                                                                <span class="material-symbols-outlined text-[13px]">schedule</span>
+                                                                <?= e(substr((string) $s['start_time'], 0, 5)) ?> &ndash; <?= e(substr((string) $s['end_time'], 0, 5)) ?>
+                                                            </span>
+                                                        </div>
+
+                                                        <div class="text-slate-500 text-xs flex flex-wrap items-center gap-2">
+                                                            <span>Booking:</span>
+                                                            <a href="<?= url('/staff/operations_coordinator/assign/' . (int) $s['booking_id']) ?>" 
+                                                               class="font-mono font-bold text-[#C2410C] bg-[#FFF7ED] px-2.5 py-0.5 rounded-md border border-[#FED7AA] hover:underline"
+                                                               title="Click to view detailed booking operations">
+                                                                <?= e($s['booking_reference']) ?>
+                                                            </a>
+                                                            <span>&middot; Guest: <strong class="text-slate-800 font-bold"><?= e($s['customer_name'] ?? 'Guest') ?></strong></span>
+                                                            <span>&middot; <strong class="text-slate-800 font-bold"><?= (int) $s['guest_count'] ?></strong> <?= (int) $s['guest_count'] === 1 ? 'Guest' : 'Guests' ?></span>
+                                                            <?php if (!empty($s['tent_number'])): ?>
+                                                                <span>&middot; <span class="text-slate-700 font-bold">Tent <?= e($s['tent_number']) ?></span> (<?= e($s['tent_type_name'] ?? '') ?>)</span>
+                                                            <?php elseif (!empty($s['tent_type_name'])): ?>
+                                                                <span>&middot; <span class="text-slate-600 font-medium"><?= e($s['tent_type_name']) ?></span></span>
+                                                            <?php endif; ?>
+                                                        </div>
+
+                                                        <!-- Assigned Resources Indicator -->
+                                                        <div class="pt-0.5 flex flex-wrap items-center gap-2">
+                                                            <?php if ($s['assignment_status'] === 'assigned'): ?>
+                                                                <span class="inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200 px-3.5 py-1.5 rounded-2xl font-bold text-xs shadow-2xs">
+                                                                    <span class="material-symbols-outlined text-[15px]">verified</span>
+                                                                    <span>Vehicle: <strong><?= e($s['vehicle_name'] ?? 'Assigned') ?></strong><?php if (!empty($s['license_plate'])): ?> <span class="font-mono text-[11px] font-semibold text-emerald-800">(<?= e($s['license_plate']) ?>)</span><?php endif; ?></span>
+                                                                    <?php if (!empty($s['driver_name'])): ?>
+                                                                        <span class="text-emerald-900/30">&middot;</span>
+                                                                        <span class="inline-flex items-center gap-1 font-semibold text-emerald-800">
+                                                                            <span class="material-symbols-outlined text-[14px]">person</span>
+                                                                            <span>Driver: <strong><?= e($s['driver_name']) ?></strong><?php if (!empty($s['driver_phone'])): ?> <span class="font-mono text-[11px] text-emerald-700">(<?= e($s['driver_phone']) ?>)</span><?php endif; ?></span>
+                                                                        </span>
+                                                                    <?php endif; ?>
+                                                                </span>
+                                                            <?php else: ?>
+                                                                <span class="inline-flex items-center gap-1.5 bg-amber-50 text-amber-800 border border-amber-200 px-3.5 py-1.5 rounded-2xl font-bold text-xs shadow-2xs">
+                                                                    <span class="material-symbols-outlined text-[15px]">pending_actions</span>
+                                                                    <span>Pending Vehicle Assignment</span>
+                                                                </span>
+                                                            <?php endif; ?>
+
+                                                            <a href="<?= url('/staff/operations_coordinator/assign/' . (int) $s['booking_id']) ?>" 
+                                                               class="inline-flex items-center gap-1 bg-white hover:bg-sky-50 text-sky-700 hover:text-sky-800 border border-sky-200 px-3 py-1 rounded-2xl font-bold text-xs transition-colors shadow-2xs">
+                                                                <span class="material-symbols-outlined text-[14px]">open_in_new</span>
+                                                                <span>Booking Details</span>
+                                                            </a>
+                                                        </div>
+                                                    </div>
+
+                                                    <!-- Right: Quick Assign Form with Busy Detection -->
+                                                    <form method="post" action="<?= url('/staff/operations_coordinator/assign/safari') ?>" class="flex flex-wrap sm:flex-nowrap items-end gap-2.5 shrink-0 bg-[#F8FAFC] p-3 rounded-2xl border border-slate-200/80 shadow-2xs">
+                                                        <?= csrf_field() ?>
+                                                        <input type="hidden" name="safari_id" value="<?= (int) $s['id'] ?>">
+                                                        <div class="min-w-[170px] flex-1">
+                                                            <label class="block text-[10px] font-black text-slate-400 uppercase tracking-wider mb-1">Jeep &amp; Driver</label>
+                                                            <select name="vehicle_id" class="w-full border border-slate-200 focus:border-[#F68A1E] focus:ring-1 focus:ring-orange-200 rounded-xl px-2.5 py-1.5 text-xs bg-white font-bold text-[#0F172A] outline-none shadow-2xs cursor-pointer">
+                                                                <option value="">-- Assign Jeep --</option>
+                                                                <?php foreach ($vehicles as $vehicle): ?>
+                                                                    <?php 
+                                                                        $isSelected = (int) ($s['vehicle_id'] ?? 0) === (int) $vehicle['id'];
+                                                                        $isBusy = in_array((int) $vehicle['id'], $busyVehiclesIds, true);
+                                                                        $tooSmall = (int) $vehicle['capacity'] < (int) $s['guest_count'];
+                                                                    ?>
+                                                                    <option value="<?= (int) $vehicle['id'] ?>" <?= $isSelected ? 'selected' : '' ?> <?= (($isBusy || $tooSmall) && !$isSelected) ? 'disabled' : '' ?>>
+                                                                        <?= e($vehicle['name']) ?><?php if (!empty($vehicle['license_plate'])): ?> [<?= e($vehicle['license_plate']) ?>]<?php endif; ?> (<?= (int) $vehicle['capacity'] ?> seats<?php if (!empty($vehicle['driver_name'])): ?> &middot; <?= e($vehicle['driver_name']) ?><?php endif; ?>)<?= ($isBusy && !$isSelected) ? ' - Busy in this slot' : (($tooSmall && !$isSelected) ? ' - Insufficient capacity' : '') ?>
+                                                                    </option>
+                                                                <?php endforeach; ?>
+                                                            </select>
+                                                        </div>
+                                                        <button type="submit" class="bg-[#F68A1E] hover:bg-[#EA580C] text-white text-xs font-black px-4 py-2 rounded-xl shadow-md transition-all cursor-pointer h-[34px]">
+                                                            <?= $isAssigned ? 'Update' : 'Assign' ?>
+                                                        </button>
+                                                    </form>
+
+                                                </div>
+
+                                                <!-- Status Transition Actions -->
+                                                <?php if (in_array($s['status'], ['assigned', 'ready', 'in_progress'], true)): ?>
+                                                    <div class="flex flex-wrap items-center gap-2 mt-3 pt-2.5 border-t border-slate-100">
+                                                        <span class="text-[11px] font-black text-slate-400 uppercase tracking-wider mr-1">Drive Lifecycle:</span>
+                                                        <?php if ($s['status'] === 'assigned'): ?>
+                                                            <form method="post" action="<?= url('/staff/operations_coordinator/update-status') ?>" class="inline">
+                                                                <?= csrf_field() ?>
+                                                                <input type="hidden" name="safari_id" value="<?= (int) $s['id'] ?>">
+                                                                <button type="submit" name="new_status" value="ready"
+                                                                        class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-3.5 py-1.5 rounded-xl shadow-xs transition-all cursor-pointer flex items-center gap-1">
+                                                                    <span class="material-symbols-outlined text-[14px]">flag</span>
+                                                                    <span>Mark Ready</span>
+                                                                </button>
+                                                            </form>
+                                                            <form method="post" action="<?= url('/staff/operations_coordinator/update-status') ?>" class="inline">
+                                                                <?= csrf_field() ?>
+                                                                <input type="hidden" name="safari_id" value="<?= (int) $s['id'] ?>">
+                                                                <button type="submit" name="new_status" value="in_progress"
+                                                                        class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-1.5 rounded-xl shadow-xs transition-all cursor-pointer flex items-center gap-1">
+                                                                    <span class="material-symbols-outlined text-[14px]">directions_car</span>
+                                                                    <span>Start Drive</span>
+                                                                </button>
+                                                            </form>
+                                                        <?php elseif ($s['status'] === 'ready'): ?>
+                                                            <form method="post" action="<?= url('/staff/operations_coordinator/update-status') ?>" class="inline">
+                                                                <?= csrf_field() ?>
+                                                                <input type="hidden" name="safari_id" value="<?= (int) $s['id'] ?>">
+                                                                <button type="submit" name="new_status" value="in_progress"
+                                                                        class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-1.5 rounded-xl shadow-xs transition-all cursor-pointer flex items-center gap-1">
+                                                                    <span class="material-symbols-outlined text-[14px]">directions_car</span>
+                                                                    <span>Start Drive</span>
+                                                                </button>
+                                                            </form>
+                                                        <?php elseif ($s['status'] === 'in_progress'): ?>
+                                                            <form method="post" action="<?= url('/staff/operations_coordinator/update-status') ?>" class="inline">
+                                                                <?= csrf_field() ?>
+                                                                <input type="hidden" name="safari_id" value="<?= (int) $s['id'] ?>">
+                                                                <button type="submit" name="new_status" value="completed"
+                                                                        class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3.5 py-1.5 rounded-xl shadow-xs transition-all cursor-pointer flex items-center gap-1">
+                                                                    <span class="material-symbols-outlined text-[14px]">task_alt</span>
+                                                                    <span>Complete Drive</span>
+                                                                </button>
+                                                            </form>
+                                                        <?php endif; ?>
+                                                    </div>
+                                                <?php endif; ?>
+                                            </div>
+                                        <?php endforeach; ?>
+                                    </div>
                                 </div>
                             <?php endforeach; ?>
                         </div>
@@ -445,16 +651,27 @@ $availVehiclesCount = max(0, (int) $stats['vehicles'] - (int) $stats['vehiclesBu
                             <?php $busyToday = in_array((int) $vehicle['id'], $busyVehicleIdsToday, true); ?>
                             <div class="p-3.5 flex items-center justify-between gap-3 hover:bg-[#FFFBF5]/60 transition-colors">
                                 <div class="flex items-center gap-3">
-                                    <div class="w-7 h-7 rounded-full bg-emerald-50 text-emerald-700 font-bold flex items-center justify-center text-xs">
-                                        <span class="material-symbols-outlined text-[15px]">directions_car</span>
+                                    <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 font-bold flex items-center justify-center text-xs border border-emerald-200 shadow-2xs shrink-0">
+                                        <span class="material-symbols-outlined text-[16px]">directions_car</span>
                                     </div>
                                     <div>
-                                        <div class="font-bold text-[#0F172A] text-xs"><?= e($vehicle['name']) ?></div>
-                                        <div class="text-[11px] text-slate-400"><?= e($vehicle['type']) ?> &middot; <?= (int) $vehicle['capacity'] ?> Seats Max</div>
+                                        <div class="font-bold text-[#0F172A] text-xs flex items-center gap-1.5">
+                                            <span><?= e($vehicle['name']) ?></span>
+                                            <?php if (!empty($vehicle['license_plate'])): ?>
+                                                <span class="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded bg-slate-100 text-slate-700 border border-slate-200"><?= e($vehicle['license_plate']) ?></span>
+                                            <?php endif; ?>
+                                        </div>
+                                        <div class="text-[11px] text-slate-500">
+                                            <?= e($vehicle['type']) ?> &middot; <?= (int) $vehicle['capacity'] ?> Seats Max
+                                            <?php if (!empty($vehicle['driver_name'])): ?>
+                                                &middot; <strong class="text-slate-700">Driver: <?= e($vehicle['driver_name']) ?></strong><?php if (!empty($vehicle['driver_phone'])): ?> <span class="font-mono text-[10px] text-slate-600">(<?= e($vehicle['driver_phone']) ?>)</span><?php endif; ?>
+                                            <?php endif; ?>
+                                        </div>
                                     </div>
                                 </div>
-                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border <?= $busyToday ? 'bg-[#FFF7ED] text-[#C2410C] border-[#FED7AA]' : 'bg-emerald-50 text-emerald-700 border-emerald-200' ?>">
-                                    <?= $busyToday ? '● On Drive' : '○ Available' ?>
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold border <?= $busyToday ? 'bg-[#FFF7ED] text-[#C2410C] border-[#FED7AA]' : 'bg-emerald-50 text-emerald-700 border-emerald-200' ?>">
+                                    <span class="material-symbols-outlined text-[13px]"><?= $busyToday ? 'sync' : 'check_circle' ?></span>
+                                    <span><?= $busyToday ? 'On Drive' : 'Available' ?></span>
                                 </span>
                             </div>
                         <?php endforeach; ?>
@@ -498,6 +715,11 @@ $availVehiclesCount = max(0, (int) $stats['vehicles'] - (int) $stats['vehiclesBu
             if (show) visibleCount++;
         });
 
+        document.querySelectorAll('.dispatch-slot-section').forEach(function(s){
+            var visibleInSlot = s.querySelectorAll('.dispatch-item:not([style*="display: none"])').length;
+            s.style.display = visibleInSlot > 0 ? '' : 'none';
+        });
+
         groups.forEach(function(g){
             var visibleInGroup = g.querySelectorAll('.dispatch-item:not([style*="display: none"])').length;
             g.style.display = visibleInGroup > 0 ? '' : 'none';
@@ -525,6 +747,11 @@ $availVehiclesCount = max(0, (int) $stats['vehicles'] - (int) $stats['vehiclesBu
             var match = (q === '' || text.indexOf(q) !== -1);
             el.style.display = match ? '' : 'none';
             if (match) safariVisible++;
+        });
+
+        document.querySelectorAll('.dispatch-slot-section').forEach(function(s){
+            var visibleInSlot = s.querySelectorAll('.dispatch-item:not([style*="display: none"])').length;
+            s.style.display = visibleInSlot > 0 ? '' : 'none';
         });
 
         safariGroups.forEach(function(g){
