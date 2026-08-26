@@ -145,12 +145,11 @@ $stats = $operationalStats ?? ['total' => count($bookings), 'pending_assignment'
                             
                             <!-- Reference -->
                             <td class="pl-5 pr-3 py-4 align-middle font-mono font-bold text-[#C2410C] whitespace-nowrap text-xs">
-                                <button type="button" 
-                                        onclick="openBookingQuickView(<?= (int) $b['id'] ?>)"
-                                        class="hover:underline text-left cursor-pointer font-mono font-bold text-[#C2410C] block"
-                                        title="Click to open popup summary">
+                                <a href="<?= url('/booking/' . (int) $b['id']) ?>" 
+                                   class="hover:underline text-left font-mono font-bold text-[#C2410C] block"
+                                   title="View booking details">
                                     <span><?= e($b['booking_reference']) ?></span>
-                                </button>
+                                </a>
                                 <span class="text-[11px] font-sans text-slate-400 block font-normal mt-1">
                                     <?= e(date('d M Y', strtotime($b['created_at'] ?? 'now'))) ?>
                                 </span>
@@ -246,12 +245,11 @@ $stats = $operationalStats ?? ['total' => count($bookings), 'pending_assignment'
                             <!-- Actions -->
                             <td class="pl-3 pr-5 py-4 align-middle text-right whitespace-nowrap">
                                 <div class="inline-flex items-center justify-end gap-1.5">
-                                    <button type="button" 
-                                            onclick="openBookingQuickView(<?= (int) $b['id'] ?>)"
-                                            class="px-3 py-1.5 rounded-lg bg-[#0F172A] hover:bg-[#1E293B] text-white font-bold text-xs shadow-2xs transition-colors inline-block cursor-pointer"
-                                            title="Quick view popup panel">
+                                    <a href="<?= url('/booking/' . (int) $b['id']) ?>" 
+                                       class="px-3 py-1.5 rounded-lg bg-[#0F172A] hover:bg-[#1E293B] text-white font-bold text-xs shadow-2xs transition-colors inline-block"
+                                       title="View booking details">
                                         View
-                                    </button>
+                                    </a>
 
                                     <?php if ($unassignedSafaris > 0 && !$isCancelled && !$isFinished): ?>
                                         <a href="<?= url('/staff/operations_coordinator?date=all') ?>" 
@@ -277,45 +275,8 @@ $stats = $operationalStats ?? ['total' => count($bookings), 'pending_assignment'
             </div>
         </div>
 
-        <!-- Quick View Popup Information Modal -->
-        <div id="quick-view-modal" class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 overflow-y-auto">
-            <div class="bg-white rounded-3xl shadow-2xl border border-[#E2E8F0] w-full max-w-3xl my-6 overflow-hidden flex flex-col max-h-[90vh] transition-all transform">
-                
-                <!-- Modal Top Header -->
-                <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-white shrink-0">
-                    <div class="flex items-center gap-2.5">
-                        <div class="w-9 h-9 rounded-xl bg-[#FFF7ED] text-[#F68A1E] flex items-center justify-center font-bold border border-[#FED7AA]/60">
-                            <span class="material-symbols-outlined text-[20px]">info</span>
-                        </div>
-                        <div>
-                            <h2 class="text-base font-black text-[#0F172A] font-display">Reservation Details</h2>
-                            <p class="text-[11px] text-slate-400">Glamping &amp; Safari Trip Information</p>
-                        </div>
-                    </div>
-                    <button type="button" onclick="closeBookingQuickView()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center transition-colors cursor-pointer">
-                        <span class="material-symbols-outlined text-[18px]">close</span>
-                    </button>
-                </div>
-
-                <!-- Modal Body (Scrollable & AJAX Loaded) -->
-                <div id="quick-view-content" class="p-6 overflow-y-auto no-scrollbar flex-1 space-y-4">
-                    <!-- Dynamic AJAX content inserted here -->
-                </div>
-
-                <!-- Modal Footer -->
-                <div class="px-6 py-3.5 bg-[#F8FAFC] border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 shrink-0">
-                    <div id="quick-view-footer-actions" class="flex items-center gap-2">
-                        <!-- Dynamic buttons (Open Full Details, Print Invoice, etc.) -->
-                    </div>
-                    <button type="button" onclick="closeBookingQuickView()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs transition-colors cursor-pointer">
-                        Close
-                    </button>
-                </div>
-            </div>
-        </div>
-
         <!-- Cancel Modal -->
-        <div id="cancel-modal" class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+        <div id="cancel-modal" class="hidden fixed inset-0 z-[99999] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4" style="display: none;">
             <form method="post" action="<?= url('/admin/bookings/cancel') ?>" class="bg-white rounded-3xl shadow-2xl border border-[#E2E8F0] p-6 sm:p-7 w-full max-w-md space-y-4">
                 <?= csrf_field() ?>
                 <input type="hidden" name="booking_id" id="cancel-booking-id" value="">
@@ -341,51 +302,7 @@ $stats = $operationalStats ?? ['total' => count($bookings), 'pending_assignment'
 </div>
 
 <script>
-window.openBookingQuickView = function (id) {
-    var modal = document.getElementById('quick-view-modal');
-    var content = document.getElementById('quick-view-content');
-    var footerActions = document.getElementById('quick-view-footer-actions');
-    if (!modal || !content) { return; }
-
-    modal.classList.remove('hidden');
-    document.body.style.overflow = 'hidden';
-    content.innerHTML = '<div class="py-16 text-center text-slate-400 space-y-3"><div class="w-8 h-8 border-3 border-[#F68A1E] border-t-transparent rounded-full animate-spin mx-auto"></div><p class="text-xs font-bold text-slate-500">Loading reservation details...</p></div>';
-    
-    if (footerActions) {
-        footerActions.innerHTML = '<a href="<?= url('/booking/') ?>' + id + '" class="px-4 py-2 rounded-xl bg-[#0F172A] hover:bg-[#1E293B] text-white font-bold text-xs shadow-xs transition-all inline-flex items-center gap-1.5"><span>Open Full Page</span><span class="material-symbols-outlined text-[15px]">open_in_new</span></a>';
-    }
-
-    fetch('<?= url('/admin/bookings') ?>/' + id + '/quick-view', {
-        headers: { 'X-Requested-With': 'XMLHttpRequest' }
-    })
-    .then(function (r) {
-        if (!r.ok) { throw new Error('HTTP error ' + r.status); }
-        return r.text();
-    })
-    .then(function (html) {
-        content.innerHTML = html;
-    })
-    .catch(function (err) {
-        content.innerHTML = '<div class="p-8 text-center text-rose-500 font-bold text-xs">Failed to load reservation data. <a href="<?= url('/booking/') ?>' + id + '" class="underline ml-1 font-bold">Click here to open full page</a>.</div>';
-    });
-};
-
-window.closeBookingQuickView = function () {
-    var modal = document.getElementById('quick-view-modal');
-    if (modal) {
-        modal.classList.add('hidden');
-        document.body.style.overflow = '';
-    }
-};
-
 (function () {
-    var quickModal = document.getElementById('quick-view-modal');
-    if (quickModal) {
-        quickModal.addEventListener('click', function (e) {
-            if (e.target === quickModal) { closeBookingQuickView(); }
-        });
-    }
-
     // Cancel Modal Setup
     var cancelModal = document.getElementById('cancel-modal');
     var idInput = document.getElementById('cancel-booking-id');
@@ -397,18 +314,29 @@ window.closeBookingQuickView = function () {
                 idInput.value = btn.getAttribute('data-cancel-booking');
                 refSpan.textContent = btn.getAttribute('data-reference');
                 cancelModal.classList.remove('hidden');
+                cancelModal.style.display = 'flex';
             });
         });
-        if (cancelCloseBtn) { cancelCloseBtn.addEventListener('click', function () { cancelModal.classList.add('hidden'); }); }
+        if (cancelCloseBtn) {
+            cancelCloseBtn.addEventListener('click', function () {
+                cancelModal.classList.add('hidden');
+                cancelModal.style.display = 'none';
+            });
+        }
         cancelModal.addEventListener('click', function (e) {
-            if (e.target === cancelModal) { cancelModal.classList.add('hidden'); }
+            if (e.target === cancelModal) {
+                cancelModal.classList.add('hidden');
+                cancelModal.style.display = 'none';
+            }
         });
     }
 
     document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') {
-            closeBookingQuickView();
-            if (cancelModal) { cancelModal.classList.add('hidden'); }
+            if (cancelModal) {
+                cancelModal.classList.add('hidden');
+                cancelModal.style.display = 'none';
+            }
         }
     });
 })();

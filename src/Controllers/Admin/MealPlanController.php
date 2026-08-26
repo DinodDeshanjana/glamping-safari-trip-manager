@@ -7,7 +7,6 @@ namespace App\Controllers\Admin;
 use App\Core\Controller;
 use App\Models\MealPlan;
 use App\Models\MealPlanImage;
-use App\Models\MealTime;
 
 class MealPlanController extends Controller
 {
@@ -27,7 +26,6 @@ class MealPlanController extends Controller
         $this->view('admin/meal_plans/form', [
             'pageTitle' => 'New Meal Plan',
             'item' => null,
-            'mealTimes' => MealTime::allWithRange(),
             'images' => [],
         ]);
     }
@@ -60,7 +58,6 @@ class MealPlanController extends Controller
         $this->view('admin/meal_plans/form', [
             'pageTitle' => 'Edit ' . $item['name'],
             'item' => $item,
-            'mealTimes' => MealTime::allWithRange(),
             'images' => MealPlanImage::forPlan($id),
         ]);
     }
@@ -235,26 +232,55 @@ class MealPlanController extends Controller
 
     private function sanitize(array $input): array
     {
-        $mealTimeId = (int) ($input['meal_time_id'] ?? 0);
+        $mealType = trim((string) ($input['meal_type'] ?? 'Breakfast'));
+        if (!in_array($mealType, ['Breakfast', 'Lunch', 'Dinner'], true)) {
+            $mealType = 'Breakfast';
+        }
+
+        $startTime = trim((string) ($input['start_time'] ?? '07:00'));
+        if (strlen($startTime) === 5) {
+            $startTime .= ':00';
+        } elseif (strlen($startTime) !== 8) {
+            $startTime = '07:00:00';
+        }
+
+        $endTime = trim((string) ($input['end_time'] ?? '09:00'));
+        if (strlen($endTime) === 5) {
+            $endTime .= ':00';
+        } elseif (strlen($endTime) !== 8) {
+            $endTime = '09:00:00';
+        }
 
         return [
             'name' => trim((string) ($input['name'] ?? '')),
+            'meal_type' => $mealType,
+            'start_time' => $startTime,
+            'end_time' => $endTime,
             'plan_type' => ($input['plan_type'] ?? '') === 'one_time' ? 'one_time' : 'recurring',
             'base_price_per_person' => max(0, (float) ($input['base_price_per_person'] ?? 0)),
             'description' => trim((string) ($input['description'] ?? '')),
-            'meal_time_id' => $mealTimeId > 0 ? $mealTimeId : null,
         ];
     }
 
     private function fails(array $data): bool
     {
         if ($data['name'] === '') {
-            set_flash('error', 'Name is required.');
+            set_flash('error', 'Plan Name is required.');
             return true;
         }
 
-        if ($data['meal_time_id'] !== null && !MealTime::find($data['meal_time_id'])) {
-            set_flash('error', 'Please select a valid meal time.');
+        if (!in_array($data['meal_type'], ['Breakfast', 'Lunch', 'Dinner'], true)) {
+            set_flash('error', 'Please select a valid meal type (Breakfast, Lunch, or Dinner).');
+            return true;
+        }
+
+        if (empty($data['start_time']) || empty($data['end_time'])) {
+            set_flash('error', 'Both start time and end time are required.');
+            return true;
+        }
+
+        if ($data['end_time'] <= $data['start_time']) {
+            set_flash('error', 'Serving End Time must be later than Start Time.');
             return true;
         }
 

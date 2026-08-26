@@ -31,6 +31,9 @@ if ($isStaffViewer) {
     }
 }
 
+$cancellationPolicy = new \App\Services\CancellationPolicyService();
+$cancelPolicy = $cancellationPolicy->canCustomerCancel($booking);
+
 // Status badge styling helper
 $statusBadgeClasses = static function (string $status): string {
     $map = [
@@ -58,12 +61,21 @@ $statusBadgeClasses = static function (string $status): string {
                 <span><?= e($backLabel) ?></span>
             </a>
 
-            <?php if ($invoice): ?>
-                <a href="<?= url('/invoice/' . (int) $invoice['id']) ?>" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#0F172A] hover:bg-[#1E293B] text-white font-bold text-sm transition-all shadow-sm">
-                    <span class="material-symbols-outlined text-[18px]">receipt</span>
-                    <span>View Invoice</span>
-                </a>
-            <?php endif; ?>
+            <div class="flex items-center gap-2">
+                <?php if (!$isStaffViewer && $cancelPolicy['allowed']): ?>
+                    <button type="button" id="openDetailsCancelModalBtn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 font-bold text-sm transition-all shadow-xs cursor-pointer">
+                        <span class="material-symbols-outlined text-[18px]">cancel</span>
+                        <span>Cancel Stay</span>
+                    </button>
+                <?php endif; ?>
+
+                <?php if ($invoice): ?>
+                    <a href="<?= url('/invoice/' . (int) $invoice['id']) ?>" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#0F172A] hover:bg-[#1E293B] text-white font-bold text-sm transition-all shadow-sm">
+                        <span class="material-symbols-outlined text-[18px]">receipt</span>
+                        <span>View Invoice</span>
+                    </a>
+                <?php endif; ?>
+            </div>
         </div>
 
         <!-- Booking Header Card -->
@@ -343,5 +355,98 @@ $statusBadgeClasses = static function (string $status): string {
 
     </div>
 </div>
+
+<?php if (!$isStaffViewer && $cancelPolicy['allowed']): ?>
+    <!-- Details Cancellation Modal -->
+    <div id="details-cancel-modal" class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 animate-fade-in">
+        <div class="bg-white rounded-3xl shadow-2xl border border-[#E2E8F0] p-6 sm:p-7 w-full max-w-lg space-y-4 relative">
+            <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3.5">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-rose-50 text-rose-600 border border-rose-200 flex items-center justify-center shrink-0">
+                        <span class="material-symbols-outlined text-[22px]">cancel</span>
+                    </div>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-black text-[#0F172A]">Cancel Booking</h3>
+                        <p class="text-xs text-slate-500 font-medium font-mono"><?= e($booking['booking_reference']) ?></p>
+                    </div>
+                </div>
+                <button type="button" id="details-cancel-close-x" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-100 transition-colors">
+                    <span class="material-symbols-outlined text-[20px]">close</span>
+                </button>
+            </div>
+
+            <!-- Summary & Policy Notice -->
+            <div class="space-y-3 text-xs">
+                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex justify-between items-center text-slate-700">
+                    <div>
+                        <span class="block text-[10px] font-black uppercase tracking-wider text-slate-400">Stay Duration</span>
+                        <span class="font-bold text-slate-800"><?= e(format_date($booking['check_in'])) ?> &rarr; <?= e(format_date($booking['check_out'])) ?></span>
+                    </div>
+                    <div class="text-right">
+                        <span class="block text-[10px] font-black uppercase tracking-wider text-slate-400">Total Price</span>
+                        <span class="font-black text-[#0F172A]"><?= lkr((float) $booking['total_amount']) ?></span>
+                    </div>
+                </div>
+
+                <div class="p-3.5 rounded-2xl border text-xs font-medium space-y-1 <?= e($cancelPolicy['badge_class']) ?>">
+                    <div class="font-bold flex items-center gap-1.5 text-xs">
+                        <span class="material-symbols-outlined text-[16px]">info</span>
+                        <span>Cancellation &amp; Refund Policy</span>
+                    </div>
+                    <p class="leading-relaxed text-[11px]"><?= e($cancelPolicy['message']) ?></p>
+                </div>
+            </div>
+
+            <form method="post" action="<?= url('/booking/' . (int) $booking['id'] . '/cancel') ?>" class="space-y-4">
+                <?= csrf_field() ?>
+                <div>
+                    <label for="details_cancellation_reason" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                        Reason for Cancellation <span class="text-slate-400 font-normal">(Optional)</span>
+                    </label>
+                    <textarea id="details_cancellation_reason" name="cancellation_reason" rows="2"
+                              class="w-full text-xs rounded-xl border border-slate-200 p-3 focus:border-[#F68A1E] focus:ring-1 focus:ring-[#F68A1E] focus:outline-none placeholder:text-slate-400 text-slate-700 transition-colors"
+                              placeholder="e.g., Change in travel plans, medical emergency, reschedule..."></textarea>
+                </div>
+
+                <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
+                    <button type="button" id="details-cancel-keep-btn"
+                            class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 font-bold text-xs hover:bg-slate-50 transition-colors cursor-pointer">
+                        Keep Booking
+                    </button>
+                    <button type="submit"
+                            class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow-md shadow-rose-600/20 transition-all cursor-pointer inline-flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-[16px]">check_circle</span>
+                        <span>Confirm Cancellation</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var modal = document.getElementById('details-cancel-modal');
+        var openBtn = document.getElementById('openDetailsCancelModalBtn');
+        var closeX = document.getElementById('details-cancel-close-x');
+        var keepBtn = document.getElementById('details-cancel-keep-btn');
+
+        function closeModal() {
+            if (modal) modal.classList.add('hidden');
+        }
+        function openModal() {
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        if (openBtn) openBtn.addEventListener('click', openModal);
+        if (closeX) closeX.addEventListener('click', closeModal);
+        if (keepBtn) keepBtn.addEventListener('click', closeModal);
+        if (modal) {
+            modal.addEventListener('click', function (e) {
+                if (e.target === modal) closeModal();
+            });
+        }
+    });
+    </script>
+<?php endif; ?>
 
 <?php include __DIR__ . '/../layouts/footer.php'; ?>

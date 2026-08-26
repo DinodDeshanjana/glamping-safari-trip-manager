@@ -147,7 +147,8 @@ class OperationsCoordinatorController extends Controller
         foreach ($safaris as $safari) {
             $busyVehicles[(int) $safari['id']] = $allocation->getBusyVehicleIds(
                 (string) $safari['safari_date'],
-                (int) $safari['time_slot_id'],
+                (string) ($safari['start_time'] ?? '06:00:00'),
+                (string) ($safari['end_time'] ?? '09:00:00'),
                 (int) $safari['id']
             );
         }
@@ -583,7 +584,8 @@ class OperationsCoordinatorController extends Controller
         foreach ($safaris as $safari) {
             $busyVehicles[(int) $safari['id']] = $allocation->getBusyVehicleIds(
                 (string) $safari['safari_date'],
-                (int) $safari['time_slot_id'],
+                (string) ($safari['start_time'] ?? '06:00:00'),
+                (string) ($safari['end_time'] ?? '09:00:00'),
                 (int) $safari['id']
             );
         }

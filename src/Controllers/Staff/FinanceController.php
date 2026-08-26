@@ -121,7 +121,8 @@ class FinanceController extends Controller
 
             Booking::update($bookingId, ['status' => $nextStatus]);
 
-            if (!in_array($booking['status'], ['cancelled'], true)) {
+            $today = date('Y-m-d');
+            if (!in_array($booking['status'], ['cancelled'], true) && (string) $booking['check_in'] <= $today && (string) $booking['check_out'] > $today) {
                 Tent::update((int) $booking['tent_id'], ['status' => 'occupied']);
             }
 

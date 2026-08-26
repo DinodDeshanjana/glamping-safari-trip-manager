@@ -5,6 +5,7 @@
  * Complementary Palette: Deep Charcoal Slate (#0F172A), Clean Slate Canvas (#F8FAFC)
  */
 include __DIR__ . '/../layouts/header.php';
+$cancellationPolicy = new \App\Services\CancellationPolicyService();
 ?>
 
 <div class="min-h-screen bg-[#F8FAFC] pb-16 pt-8 text-[#0F172A]">
@@ -134,14 +135,21 @@ include __DIR__ . '/../layouts/header.php';
                                             <a href="<?= url('/booking/' . (int) $b['id']) ?>" class="inline-flex items-center gap-1 px-3 py-1.5 bg-[#0F172A] hover:bg-[#1E293B] text-white font-bold rounded-xl text-xs shadow-xs transition-all whitespace-nowrap cursor-pointer">
                                                 <span class="material-symbols-outlined text-[14px]">visibility</span> View Stay
                                             </a>
-                                            <?php if (in_array($b['status'], ['pre_booking', 'payment_pending', 'payment_slip_uploaded'], true)): ?>
-                                                <form method="post" action="<?= url('/booking/' . (int) $b['id'] . '/cancel') ?>" class="inline-flex"
-                                                      onsubmit="return confirm('Cancel booking <?= e($b['booking_reference']) ?>?');">
-                                                    <?= csrf_field() ?>
-                                                    <button type="submit" class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold rounded-xl text-xs border border-rose-200 transition-colors whitespace-nowrap cursor-pointer">
-                                                        <span class="material-symbols-outlined text-[14px]">cancel</span> Cancel
-                                                    </button>
-                                                </form>
+                                            <?php 
+                                                $cancelPolicy = $cancellationPolicy->canCustomerCancel($b);
+                                                if ($cancelPolicy['allowed']): 
+                                            ?>
+                                                <button type="button"
+                                                        data-cancel-booking-id="<?= (int) $b['id'] ?>"
+                                                        data-cancel-booking-ref="<?= e($b['booking_reference']) ?>"
+                                                        data-cancel-booking-dates="<?= e(format_date($b['check_in'])) ?> &rarr; <?= e(format_date($b['check_out'])) ?>"
+                                                        data-cancel-booking-total="<?= lkr((float) $b['total_amount']) ?>"
+                                                        data-cancel-policy-msg="<?= e($cancelPolicy['message']) ?>"
+                                                        data-cancel-badge-class="<?= e($cancelPolicy['badge_class']) ?>"
+                                                        data-cancel-refund-tier="<?= e($cancelPolicy['refund_tier']) ?>"
+                                                        class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold rounded-xl text-xs border border-rose-200 transition-colors whitespace-nowrap cursor-pointer">
+                                                    <span class="material-symbols-outlined text-[14px]">cancel</span> Cancel
+                                                </button>
                                             <?php endif; ?>
                                         </div>
                                     </td>
@@ -174,6 +182,7 @@ include __DIR__ . '/../layouts/header.php';
             <!-- Mobile Cards (visible only on mobile) -->
             <div class="md:hidden space-y-3" data-reveal data-reveal-delay="100">
                 <?php foreach ($bookings as $b): ?>
+                    <?php $cancelPolicy = $cancellationPolicy->canCustomerCancel($b); ?>
                     <div class="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-4 space-y-3">
                         <div class="flex items-center justify-between gap-2">
                             <a href="<?= url('/booking/' . (int) $b['id']) ?>" class="inline-flex items-center gap-1.5 font-mono font-bold text-[#C2410C] text-xs">
@@ -190,7 +199,7 @@ include __DIR__ . '/../layouts/header.php';
                         <div class="grid grid-cols-2 gap-3 text-xs bg-[#F8FAFC] rounded-xl p-3 border border-slate-100">
                             <div>
                                 <span class="block text-[11px] font-black uppercase tracking-wider text-slate-400">Stay Dates</span>
-                                <span class="font-semibold text-slate-700 text-xs"><?= e(format_date($b['check_in'])) ?> → <?= e(format_date($b['check_out'])) ?></span>
+                                <span class="font-semibold text-slate-700 text-xs"><?= e(format_date($b['check_in'])) ?> &rarr; <?= e(format_date($b['check_out'])) ?></span>
                             </div>
                             <div class="text-right">
                                 <span class="block text-[11px] font-black uppercase tracking-wider text-slate-400">Total</span>
@@ -204,11 +213,18 @@ include __DIR__ . '/../layouts/header.php';
                                 <a href="<?= url('/booking/' . (int) $b['id']) ?>" class="inline-flex items-center gap-1 px-3 py-1.5 bg-[#0F172A] hover:bg-[#1E293B] text-white font-bold rounded-xl text-xs">View Stay <span class="material-symbols-outlined text-[14px]">arrow_forward</span></a>
                             </div>
                         </div>
-                        <?php if (in_array($b['status'], ['pre_booking', 'payment_pending', 'payment_slip_uploaded'], true)): ?>
-                            <form method="post" action="<?= url('/booking/' . (int) $b['id'] . '/cancel') ?>" onsubmit="return confirm('Cancel booking <?= e($b['booking_reference']) ?>?');">
-                                <?= csrf_field() ?>
-                                <button type="submit" class="w-full inline-flex items-center justify-center gap-1 py-2 bg-rose-50 border border-rose-200 text-rose-600 font-bold rounded-xl text-xs">Cancel Booking</button>
-                            </form>
+                        <?php if ($cancelPolicy['allowed']): ?>
+                            <button type="button"
+                                    data-cancel-booking-id="<?= (int) $b['id'] ?>"
+                                    data-cancel-booking-ref="<?= e($b['booking_reference']) ?>"
+                                    data-cancel-booking-dates="<?= e(format_date($b['check_in'])) ?> &rarr; <?= e(format_date($b['check_out'])) ?>"
+                                    data-cancel-booking-total="<?= lkr((float) $b['total_amount']) ?>"
+                                    data-cancel-policy-msg="<?= e($cancelPolicy['message']) ?>"
+                                    data-cancel-badge-class="<?= e($cancelPolicy['badge_class']) ?>"
+                                    data-cancel-refund-tier="<?= e($cancelPolicy['refund_tier']) ?>"
+                                    class="w-full inline-flex items-center justify-center gap-1 py-2 bg-rose-50 border border-rose-200 text-rose-600 font-bold rounded-xl text-xs cursor-pointer hover:bg-rose-100 transition-colors">
+                                <span class="material-symbols-outlined text-[14px]">cancel</span> Cancel Booking
+                            </button>
                         <?php endif; ?>
                     </div>
                 <?php endforeach; ?>
@@ -229,30 +245,118 @@ include __DIR__ . '/../layouts/header.php';
     </div>
 </div>
 
+<!-- Customer Cancellation Modal -->
+<div id="customer-cancel-modal" class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 animate-fade-in">
+    <div class="bg-white rounded-3xl shadow-2xl border border-[#E2E8F0] p-6 sm:p-7 w-full max-w-lg space-y-4 relative">
+        <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3.5">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-rose-50 text-rose-600 border border-rose-200 flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-[22px]">cancel</span>
+                </div>
+                <div>
+                    <h3 class="text-base sm:text-lg font-black text-[#0F172A]">Cancel Booking</h3>
+                    <p class="text-xs text-slate-500 font-medium font-mono" id="modal-cancel-ref">Reference</p>
+                </div>
+            </div>
+            <button type="button" id="modal-cancel-close-x" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-100 transition-colors">
+                <span class="material-symbols-outlined text-[20px]">close</span>
+            </button>
+        </div>
+
+        <!-- Summary & Policy Notice -->
+        <div class="space-y-3 text-xs">
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex justify-between items-center text-slate-700">
+                <div>
+                    <span class="block text-[10px] font-black uppercase tracking-wider text-slate-400">Stay Duration</span>
+                    <span class="font-bold text-slate-800" id="modal-cancel-dates">--</span>
+                </div>
+                <div class="text-right">
+                    <span class="block text-[10px] font-black uppercase tracking-wider text-slate-400">Total Price</span>
+                    <span class="font-black text-[#0F172A]" id="modal-cancel-total">--</span>
+                </div>
+            </div>
+
+            <div id="modal-cancel-policy-box" class="p-3.5 rounded-2xl border text-xs font-medium space-y-1">
+                <div class="font-bold flex items-center gap-1.5 text-xs">
+                    <span class="material-symbols-outlined text-[16px]">info</span>
+                    <span>Cancellation &amp; Refund Policy</span>
+                </div>
+                <p id="modal-cancel-policy-msg" class="leading-relaxed text-[11px]"></p>
+            </div>
+        </div>
+
+        <form id="customer-cancel-form" method="post" action="" class="space-y-4">
+            <?= csrf_field() ?>
+            <div>
+                <label for="modal_cancellation_reason" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                    Reason for Cancellation <span class="text-slate-400 font-normal">(Optional)</span>
+                </label>
+                <textarea id="modal_cancellation_reason" name="cancellation_reason" rows="2"
+                          class="w-full text-xs rounded-xl border border-slate-200 p-3 focus:border-[#F68A1E] focus:ring-1 focus:ring-[#F68A1E] focus:outline-none placeholder:text-slate-400 text-slate-700 transition-colors"
+                          placeholder="e.g., Change in travel plans, medical emergency, reschedule..."></textarea>
+            </div>
+
+            <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
+                <button type="button" id="modal-cancel-keep-btn"
+                        class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 font-bold text-xs hover:bg-slate-50 transition-colors cursor-pointer">
+                    Keep Booking
+                </button>
+                <button type="submit" id="modal-cancel-submit-btn"
+                        class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow-md shadow-rose-600/20 transition-all cursor-pointer inline-flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-[16px]">check_circle</span>
+                    <span>Confirm Cancellation</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-    var btn = document.getElementById('filterDropdownBtn');
-    var menu = document.getElementById('filterDropdownMenu');
-    if (btn && menu) {
-        btn.addEventListener('click', function (e) {
-            e.stopPropagation();
-            var isHidden = menu.classList.contains('hidden');
-            menu.classList.toggle('hidden');
-            var arrow = btn.querySelector('.dropdown-arrow');
-            if (arrow) {
-                arrow.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
-            }
-        });
-        document.addEventListener('click', function (e) {
-            if (!btn.contains(e.target) && !menu.contains(e.target)) {
-                menu.classList.add('hidden');
-                var arrow = btn.querySelector('.dropdown-arrow');
-                if (arrow) {
-                    arrow.style.transform = 'rotate(0deg)';
-                }
-            }
+    var modal = document.getElementById('customer-cancel-modal');
+    var form = document.getElementById('customer-cancel-form');
+    var refElem = document.getElementById('modal-cancel-ref');
+    var datesElem = document.getElementById('modal-cancel-dates');
+    var totalElem = document.getElementById('modal-cancel-total');
+    var policyBox = document.getElementById('modal-cancel-policy-box');
+    var policyMsg = document.getElementById('modal-cancel-policy-msg');
+    var closeX = document.getElementById('modal-cancel-close-x');
+    var keepBtn = document.getElementById('modal-cancel-keep-btn');
+
+    function closeModal() {
+        if (modal) modal.classList.add('hidden');
+    }
+
+    if (closeX) closeX.addEventListener('click', closeModal);
+    if (keepBtn) keepBtn.addEventListener('click', closeModal);
+    if (modal) {
+        modal.addEventListener('click', function (e) {
+            if (e.target === modal) closeModal();
         });
     }
+
+    document.querySelectorAll('[data-cancel-booking-id]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var id = btn.getAttribute('data-cancel-booking-id');
+            var ref = btn.getAttribute('data-cancel-booking-ref');
+            var dates = btn.getAttribute('data-cancel-booking-dates');
+            var total = btn.getAttribute('data-cancel-booking-total');
+            var msg = btn.getAttribute('data-cancel-policy-msg');
+            var badgeClass = btn.getAttribute('data-cancel-badge-class');
+
+            if (form) form.action = '<?= url('/booking/') ?>' + id + '/cancel';
+            if (refElem) refElem.textContent = ref;
+            if (datesElem) datesElem.innerHTML = dates;
+            if (totalElem) totalElem.textContent = total;
+            if (policyMsg) policyMsg.textContent = msg;
+
+            if (policyBox) {
+                policyBox.className = 'p-3.5 rounded-2xl border text-xs font-medium space-y-1 ' + (badgeClass || 'bg-slate-50 text-slate-700 border-slate-200');
+            }
+
+            if (modal) modal.classList.remove('hidden');
+        });
+    });
 });
 </script>
 

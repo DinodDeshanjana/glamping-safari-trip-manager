@@ -64,21 +64,32 @@
                     <p class="text-[11px] text-slate-400 mt-1">Set to 0 for dietary preference flags (Vegetarian/Vegan/Kids).</p>
                 </div>
             </div>
-            <div>
-                <label for="meal_time_id" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Assigned Meal Schedule</label>
-                <select id="meal_time_id" name="meal_time_id" class="w-full border border-[#E2E8F0] focus:border-[#C2410C] focus:ring-2 focus:ring-orange-100 rounded-2xl px-4 py-2.5 text-sm text-[#0F172A] bg-[#F8FAFC] outline-none transition-all">
-                    <option value="">-- Not a fixed single meal (All-day / General) --</option>
-                    <?php foreach ($mealTimes as $mt): ?>
-                        <option value="<?= (int) $mt['id'] ?>" <?= (int) ($item['meal_time_id'] ?? 0) === (int) $mt['id'] ? 'selected' : '' ?>>
-                            <?= e($mt['label']) ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                    <label for="meal_type" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Meal Category *</label>
+                    <select id="meal_type" name="meal_type" required class="w-full border border-[#E2E8F0] focus:border-[#C2410C] focus:ring-2 focus:ring-orange-100 rounded-2xl px-4 py-2.5 text-sm text-[#0F172A] bg-[#F8FAFC] outline-none transition-all">
+                        <option value="Breakfast" <?= ($item['meal_type'] ?? 'Breakfast') === 'Breakfast' ? 'selected' : '' ?>>Breakfast</option>
+                        <option value="Lunch" <?= ($item['meal_type'] ?? '') === 'Lunch' ? 'selected' : '' ?>>Lunch</option>
+                        <option value="Dinner" <?= ($item['meal_type'] ?? '') === 'Dinner' ? 'selected' : '' ?>>Dinner</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="start_time" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Serving Start Time *</label>
+                    <input type="time" id="start_time" name="start_time" required
+                           value="<?= e(substr((string) ($item['start_time'] ?? '07:00:00'), 0, 5)) ?>"
+                           class="w-full border border-[#E2E8F0] focus:border-[#C2410C] focus:ring-2 focus:ring-orange-100 rounded-2xl px-4 py-2.5 text-sm text-[#0F172A] bg-[#F8FAFC] outline-none transition-all">
+                </div>
+                <div>
+                    <label for="end_time" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Serving End Time *</label>
+                    <input type="time" id="end_time" name="end_time" required
+                           value="<?= e(substr((string) ($item['end_time'] ?? '09:00:00'), 0, 5)) ?>"
+                           class="w-full border border-[#E2E8F0] focus:border-[#C2410C] focus:ring-2 focus:ring-orange-100 rounded-2xl px-4 py-2.5 text-sm text-[#0F172A] bg-[#F8FAFC] outline-none transition-all">
+                </div>
             </div>
             <div>
                 <label for="description" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Description</label>
                 <textarea id="description" name="description" rows="3"
-                          class="w-full border border-[#E2E8F0] focus:border-[#C2410C] focus:ring-2 focus:ring-orange-100 rounded-2xl px-4 py-2.5 text-sm text-[#0F172A] bg-[#F8FAFC] outline-none transition-all"><?= e($item['description'] ?? '') ?></textarea>
+                          class="w-full border border-[#E2E8F0] focus:border-[#C2410C] focus:ring-2 focus:ring-orange-100 rounded-2xl px-4 py-2.5 text-sm text-[#0F172A] bg-[#F8FAFC] outline-none transition-all" placeholder="Describe the culinary experience, included beverages, or special dietary features"><?= e($item['description'] ?? '') ?></textarea>
             </div>
 
             <div class="border-t border-slate-100 pt-4">

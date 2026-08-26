@@ -112,7 +112,7 @@ $plans = $mealPlans ?? $plans ?? [];
                 foreach ($plans as $i => $plan):
                     $meta = $mealMeta[$i % count($mealMeta)];
                     $isRecurring = ($plan['plan_type'] ?? 'recurring') === 'recurring';
-                    $mtLabel = $plan['meal_name'] ?? '';
+                    $mtLabel = $plan['meal_type'] ?? $plan['meal_name'] ?? '';
                     $planPrice = (float) ($plan['base_price_per_person'] ?? $plan['price_per_person'] ?? 0);
                     $imgs = meal_plan_images((int) $plan['id']);
                     $heroImg = $imgs[0] ?? null;
@@ -142,7 +142,7 @@ $plans = $mealPlans ?? $plans ?? [];
                             </span>
 
                             <div class="absolute bottom-3 left-4 right-4 text-white">
-                                <span class="inline-block text-[10px] font-extrabold uppercase tracking-widest text-[#F6DE95]"><?= $isRecurring ? 'Recurring Daily' : 'Single Event' ?></span>
+                                <span class="inline-block text-[10px] font-extrabold uppercase tracking-widest text-[#F6DE95]"><?= e($mtLabel) ? e($mtLabel) . ' &bull; ' : '' ?><?= $isRecurring ? 'Recurring Daily' : 'Single Event' ?></span>
                                 <h3 class="font-bold text-base leading-tight mt-0.5"><?= e($plan['name']) ?></h3>
                             </div>
                         </div>

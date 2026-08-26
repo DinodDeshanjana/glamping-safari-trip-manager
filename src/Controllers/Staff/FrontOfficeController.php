@@ -13,7 +13,6 @@ use App\Models\Invoice;
 use App\Models\Payment;
 use App\Models\Safari;
 use App\Models\SafariPackage;
-use App\Models\SafariTimeSlot;
 use App\Models\Tent;
 use App\Services\AvailabilityEngine;
 use App\Services\BookingService;
@@ -285,7 +284,6 @@ class FrontOfficeController extends Controller
             'selectedType' => $selectedType,
             'tentsOfType' => $tentsOfType,
             'packages' => SafariPackage::allWithSlot('name ASC'),
-            'slots' => SafariTimeSlot::allWithRange(),
         ]);
     }
 

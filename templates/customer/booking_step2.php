@@ -53,7 +53,7 @@
                             <div>
                                 <h3 class="text-sm font-extrabold text-[#0F172A]"><?= e($s['package_name']) ?></h3>
                                 <p class="text-xs text-stone-500 font-medium mt-0.5">
-                                    <?= e(format_date($s['safari_date'])) ?> &bull; <?= e($s['slot_name']) ?> &bull; <?= (int) $s['guest_count'] ?> Guests
+                                    <?= e(format_date($s['safari_date'])) ?> &bull; <?= e($s['safari_type'] ?? $s['slot_name']) ?> (<?= e(substr((string) ($s['start_time'] ?? '06:00:00'), 0, 5)) ?>&ndash;<?= e(substr((string) ($s['end_time'] ?? '09:00:00'), 0, 5)) ?>) &bull; <?= (int) $s['guest_count'] ?> Guests
                                 </p>
                             </div>
                         </div>
@@ -80,7 +80,7 @@
             </div>
             <div>
                 <h2 class="text-lg sm:text-xl font-bold text-[#0F172A] font-display">Select Safari Package</h2>
-                <p class="text-xs text-stone-500 font-medium">Choose an expedition style to customize time slot and date.</p>
+                <p class="text-xs text-stone-500 font-medium">Choose an expedition style to customize expedition date and guests.</p>
             </div>
         </div>
 
@@ -99,8 +99,10 @@
                     $meta = $pkgMeta[$i % count($pkgMeta)];
                     $imgs = safari_package_images((int) $pkg['id']);
                     $heroImg = $imgs[0] ?? null;
-                    $slotId = (int) ($pkg['time_slot_id'] ?? 0);
-                    $slotLabel = $pkg['slot_name'] ?? '';
+                    $safariType = $pkg['safari_type'] ?? $pkg['slot_name'] ?? 'Morning';
+                    $startTime = substr((string) ($pkg['start_time'] ?? '06:00:00'), 0, 5);
+                    $endTime = substr((string) ($pkg['end_time'] ?? '09:00:00'), 0, 5);
+                    $slotLabel = $safariType . ' (' . $startTime . ' - ' . $endTime . ')';
                     $durationText = !empty($pkg['duration']) ? (string)$pkg['duration'] : '3-4 Hours';
                     $pricePerPerson = (float) ($pkg['base_price_per_person'] ?? $pkg['price_per_person'] ?? 0);
                     ?>
@@ -111,7 +113,8 @@
                                data-desc="<?= e($pkg['description'] ?? '') ?>"
                                data-duration="<?= e($durationText) ?>"
                                data-price="<?= $pricePerPerson ?>"
-                               data-slot-id="<?= $slotId ?>"
+                               data-safari-type="<?= e($safariType) ?>"
+                               data-time-range="<?= e($startTime . ' – ' . $endTime) ?>"
                                data-slot-label="<?= e($slotLabel) ?>">
 
                         <!-- Image / Icon Header -->
@@ -147,7 +150,7 @@
                             </span>
 
                             <div class="absolute bottom-3 left-4 right-4 text-white">
-                                <span class="inline-block text-[10px] font-extrabold uppercase tracking-widest text-[#F6DE95]">⏱ <?= e($durationText) ?></span>
+                                <span class="inline-block text-[10px] font-extrabold uppercase tracking-widest text-[#F6DE95]"><?= e($safariType) ?> &bull; <?= e($durationText) ?></span>
                                 <h3 class="font-bold text-base leading-tight mt-0.5"><?= e($pkg['name']) ?></h3>
                             </div>
                         </div>
@@ -207,18 +210,12 @@
                                class="w-full bg-white border border-slate-200 rounded-2xl px-3.5 py-2.5 text-sm font-semibold outline-none focus:border-[#F68A1E] focus:ring-4 focus:ring-orange-500/10">
                     </div>
 
-                    <div id="slotField">
-                        <label for="time_slot_id" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Time Slot *</label>
-                        <select id="time_slot_id" name="time_slot_id" required class="w-full bg-white border border-slate-200 rounded-2xl px-3.5 py-2.5 text-sm font-semibold outline-none focus:border-[#F68A1E] focus:ring-4 focus:ring-orange-500/10">
-                            <?php foreach ($slots as $slot): ?>
-                                <option value="<?= (int) $slot['id'] ?>"><?= e($slot['label'] ?? $slot['slot_name'] ?? '') ?></option>
-                            <?php endforeach; ?>
-                        </select>
-                    </div>
-
-                    <div id="slotFixed" class="hidden">
-                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Time Slot (Fixed)</label>
-                        <div class="bg-white border border-slate-200 rounded-2xl px-3.5 py-2.5 text-sm font-semibold text-slate-700" id="slotFixedText">-</div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Schedule & Operating Window</label>
+                        <div class="bg-white border border-slate-200 rounded-2xl px-3.5 py-2.5 text-sm font-bold text-[#C2410C] flex items-center gap-1.5" id="pkgTimingBox">
+                            <span class="material-symbols-outlined text-[16px]">schedule</span>
+                            <span id="pkgTimingText">-</span>
+                        </div>
                     </div>
 
                     <div>
@@ -266,12 +263,9 @@
     const pkgName = document.getElementById('pkgName');
     const pkgDesc = document.getElementById('pkgDesc');
     const pkgDuration = document.getElementById('pkgDuration');
+    const pkgTimingText = document.getElementById('pkgTimingText');
     const pkgTotal = document.getElementById('pkgTotal');
     const guestsInput = document.getElementById('safari_guests');
-    const slotField = document.getElementById('slotField');
-    const slotFixed = document.getElementById('slotFixed');
-    const slotFixedText = document.getElementById('slotFixedText');
-    const slotSelect = document.getElementById('time_slot_id');
 
     function fmt(n) {
         const v = Math.round(Number(n));
@@ -288,22 +282,10 @@
         pkgName.textContent = checked.dataset.name;
         pkgDesc.textContent = checked.dataset.desc;
         pkgDuration.textContent = '⏱ ' + checked.dataset.duration;
+        pkgTimingText.textContent = checked.dataset.slotLabel || (checked.dataset.safariType + ' (' + checked.dataset.timeRange + ')');
         const gCount = parseInt(guestsInput.value, 10) || 1;
         const pRate = parseFloat(checked.dataset.price) || 0;
         pkgTotal.textContent = fmt(pRate * gCount) + ' (' + fmt(pRate) + ' × ' + gCount + ')';
-
-        const fixedSlotId = parseInt(checked.dataset.slotId, 10) || 0;
-        if (fixedSlotId > 0) {
-            slotSelect.value = String(fixedSlotId);
-            slotFixedText.textContent = checked.dataset.slotLabel || 'Fixed Slot';
-            slotSelect.required = false;
-            slotField.classList.add('hidden');
-            slotFixed.classList.remove('hidden');
-        } else {
-            slotSelect.required = true;
-            slotField.classList.remove('hidden');
-            slotFixed.classList.add('hidden');
-        }
     }
 
     cards.forEach(function (card) {

@@ -61,21 +61,33 @@
                            class="w-full border border-[#E2E8F0] focus:border-[#C2410C] focus:ring-2 focus:ring-orange-100 rounded-2xl px-4 py-2.5 text-sm text-[#0F172A] bg-[#F8FAFC] outline-none transition-all">
                 </div>
             </div>
-            <div>
-                <label for="time_slot_id" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Time Slot *</label>
-                <select id="time_slot_id" name="time_slot_id" required class="w-full border border-[#E2E8F0] focus:border-[#C2410C] focus:ring-2 focus:ring-orange-100 rounded-2xl px-4 py-2.5 text-sm text-[#0F172A] bg-[#F8FAFC] outline-none transition-all">
-                    <option value="">-- Select a time slot --</option>
-                    <?php foreach ($slots as $slot): ?>
-                        <option value="<?= (int) $slot['id'] ?>" <?= (int) ($item['time_slot_id'] ?? 0) === (int) $slot['id'] ? 'selected' : '' ?>>
-                            <?= e($slot['label']) ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                    <label for="safari_type" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Safari Type *</label>
+                    <select id="safari_type" name="safari_type" required class="w-full border border-[#E2E8F0] focus:border-[#C2410C] focus:ring-2 focus:ring-orange-100 rounded-2xl px-4 py-2.5 text-sm text-[#0F172A] bg-[#F8FAFC] outline-none transition-all">
+                        <option value="Morning" <?= ($item['safari_type'] ?? 'Morning') === 'Morning' ? 'selected' : '' ?>>Morning</option>
+                        <option value="Evening" <?= ($item['safari_type'] ?? '') === 'Evening' ? 'selected' : '' ?>>Evening</option>
+                        <option value="Full Day" <?= ($item['safari_type'] ?? '') === 'Full Day' ? 'selected' : '' ?>>Full Day</option>
+                        <option value="Night" <?= ($item['safari_type'] ?? '') === 'Night' ? 'selected' : '' ?>>Night</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="start_time" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Operating Start Time *</label>
+                    <input type="time" id="start_time" name="start_time" required
+                           value="<?= e(substr((string) ($item['start_time'] ?? '06:00:00'), 0, 5)) ?>"
+                           class="w-full border border-[#E2E8F0] focus:border-[#C2410C] focus:ring-2 focus:ring-orange-100 rounded-2xl px-4 py-2.5 text-sm text-[#0F172A] bg-[#F8FAFC] outline-none transition-all">
+                </div>
+                <div>
+                    <label for="end_time" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Operating End Time *</label>
+                    <input type="time" id="end_time" name="end_time" required
+                           value="<?= e(substr((string) ($item['end_time'] ?? '09:00:00'), 0, 5)) ?>"
+                           class="w-full border border-[#E2E8F0] focus:border-[#C2410C] focus:ring-2 focus:ring-orange-100 rounded-2xl px-4 py-2.5 text-sm text-[#0F172A] bg-[#F8FAFC] outline-none transition-all">
+                </div>
             </div>
             <div>
                 <label for="description" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Description</label>
                 <textarea id="description" name="description" rows="3"
-                          class="w-full border border-[#E2E8F0] focus:border-[#C2410C] focus:ring-2 focus:ring-orange-100 rounded-2xl px-4 py-2.5 text-sm text-[#0F172A] bg-[#F8FAFC] outline-none transition-all"><?= e($item['description'] ?? '') ?></textarea>
+                          class="w-full border border-[#E2E8F0] focus:border-[#C2410C] focus:ring-2 focus:ring-orange-100 rounded-2xl px-4 py-2.5 text-sm text-[#0F172A] bg-[#F8FAFC] outline-none transition-all" placeholder="Describe the safari drive route, highlights, and wildlife encounters"><?= e($item['description'] ?? '') ?></textarea>
             </div>
 
             <div class="border-t border-slate-100 pt-4">

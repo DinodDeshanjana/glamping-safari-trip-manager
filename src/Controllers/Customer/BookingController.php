@@ -15,7 +15,6 @@ use App\Models\MealPlan;
 use App\Models\Payment;
 use App\Models\Safari;
 use App\Models\SafariPackage;
-use App\Models\SafariTimeSlot;
 use App\Models\Tent;
 use App\Models\TentType;
 use App\Models\User;
@@ -238,9 +237,10 @@ class BookingController extends Controller
     {
         $this->requireCsrf();
         $booking = $this->ownBooking($id);
+        $reason = trim((string) ($_POST['cancellation_reason'] ?? ''));
 
         try {
-            $this->bookingService->cancelBooking($id);
+            $this->bookingService->cancelBooking($id, $reason !== '' ? $reason : 'Cancelled by customer', true);
             set_flash('success', 'Booking ' . $booking['booking_reference'] . ' has been cancelled.');
 
             if ($this->sessionBookingId() === $id) {
@@ -354,13 +354,8 @@ class BookingController extends Controller
                 throw new \DomainException('Sorry, Tent ' . $tent['tent_number'] . ' is no longer available for ' . format_date($checkIn) . ' → ' . format_date($checkOut) . '. Please choose another tent or dates. Availability is also reflected on the Front Office Tent PMS board.');
             }
 
-            if ($existing && $existing['status'] !== 'cancelled') {
-                Booking::update((int) $existing['id'], [
-                    'tent_id' => $tentId,
-                    'check_in' => $checkIn,
-                    'check_out' => $checkOut,
-                    'number_of_guests' => $guests,
-                ]);
+            if ($existing && $existing['status'] === 'pre_booking') {
+                $this->bookingService->updatePreBooking((int) $existing['id'], $tentId, $checkIn, $checkOut, $guests);
                 $bookingId = (int) $existing['id'];
             } else {
                 if ($existing) {
@@ -391,7 +386,6 @@ class BookingController extends Controller
             'booking' => $booking,
             'safaris' => Safari::allForBooking((int) $booking['id']),
             'packages' => SafariPackage::allWithSlot('name ASC'),
-            'slots' => SafariTimeSlot::allWithRange(),
         ]);
     }
 
@@ -407,7 +401,6 @@ class BookingController extends Controller
                     $this->bookingService->addSafari(
                         (int) $booking['id'],
                         (int) ($_POST['safari_package_id'] ?? 0),
-                        (int) ($_POST['time_slot_id'] ?? 0),
                         (string) ($_POST['safari_date'] ?? ''),
                         (int) ($_POST['safari_guests'] ?? 0)
                     );

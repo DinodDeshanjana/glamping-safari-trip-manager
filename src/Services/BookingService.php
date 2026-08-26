@@ -15,7 +15,6 @@ use App\Models\Payment;
 use App\Models\PaymentEvidence;
 use App\Models\Safari;
 use App\Models\SafariPackage;
-use App\Models\SafariTimeSlot;
 use App\Models\Tent;
 use App\Models\TentType;
 use App\Models\User;
@@ -41,56 +40,143 @@ class BookingService
     }
 
     /**
-     * Step 1 - creates the pre-booking record.
+     * Step 1 - creates the pre-booking record with row-level locking and 20-min TTL.
      */
     public function createPreBooking(int $userId, int $tentId, string $checkIn, string $checkOut, int $guests): int
     {
-        $tent = Tent::find($tentId);
+        $db = Database::instance();
+        $ownsTransaction = !$db->pdo()->inTransaction();
 
-        if (!$tent) {
-            throw new \DomainException('Selected tent does not exist.');
+        if ($ownsTransaction) {
+            $db->beginTransaction();
         }
 
-        if ((string) $tent['status'] === 'maintenance') {
-            throw new \DomainException('Selected tent is currently under maintenance and cannot be booked.');
+        try {
+            $lockedTent = $db->fetch(
+                'SELECT t.id, t.tent_number, t.status, t.tent_type_id, tt.capacity
+                 FROM tents t
+                 JOIN tent_types tt ON tt.id = t.tent_type_id
+                 WHERE t.id = ?
+                 FOR UPDATE',
+                [$tentId]
+            );
+
+            if (!$lockedTent) {
+                throw new \DomainException('Selected tent does not exist.');
+            }
+
+            if ((string) $lockedTent['status'] === 'maintenance') {
+                throw new \DomainException('Selected tent is currently under maintenance and cannot be booked.');
+            }
+
+            if ($guests < 1 || $guests > (int) $lockedTent['capacity']) {
+                throw new \DomainException('Guest count must be between 1 and ' . $lockedTent['capacity'] . ' for this tent type.');
+            }
+
+            if ($checkIn >= $checkOut) {
+                throw new \DomainException('Check-out date must be after check-in date.');
+            }
+
+            if (!$this->availability->isTentAvailable($tentId, $checkIn, $checkOut)) {
+                throw new \DomainException('Sorry, Tent ' . $lockedTent['tent_number'] . ' is no longer available for ' . format_date($checkIn) . ' → ' . format_date($checkOut) . '. It has just been reserved by another customer – please choose another tent or dates.');
+            }
+
+            $reference = 'BK' . date('Ymd') . strtoupper(substr(bin2hex(random_bytes(3)), 0, 4));
+
+            $bookingId = (int) Booking::create([
+                'booking_reference' => $reference,
+                'user_id' => $userId,
+                'tent_id' => $tentId,
+                'check_in' => $checkIn,
+                'check_out' => $checkOut,
+                'number_of_guests' => $guests,
+                'status' => 'pre_booking',
+                'expires_at' => date('Y-m-d H:i:s', time() + 20 * 60),
+            ]);
+
+            if ($ownsTransaction) {
+                $db->commit();
+            }
+
+            NotificationService::notifyUser($userId, 'booking_created', 'Your booking ' . $reference . ' has been created and is pending payment.');
+            NotificationService::notifyRole('System Administrator', 'booking_created', 'New booking ' . $reference . ' from ' . ((User::find($userId)['full_name'] ?? 'a customer')) . '.');
+
+            return $bookingId;
+        } catch (\Throwable $e) {
+            if ($ownsTransaction && $db->pdo()->inTransaction()) {
+                $db->rollBack();
+            }
+
+            throw $e;
+        }
+    }
+
+    /**
+     * Step 1 - updates an existing pre-booking record with row-level locking and refreshed 20-min TTL.
+     */
+    public function updatePreBooking(int $bookingId, int $tentId, string $checkIn, string $checkOut, int $guests): void
+    {
+        $db = Database::instance();
+        $ownsTransaction = !$db->pdo()->inTransaction();
+
+        if ($ownsTransaction) {
+            $db->beginTransaction();
         }
 
-        $type = TentType::find((int) $tent['tent_type_id']);
+        try {
+            $lockedTent = $db->fetch(
+                'SELECT t.id, t.tent_number, t.status, t.tent_type_id, tt.capacity
+                 FROM tents t
+                 JOIN tent_types tt ON tt.id = t.tent_type_id
+                 WHERE t.id = ?
+                 FOR UPDATE',
+                [$tentId]
+            );
 
-        if ($guests < 1 || $guests > (int) $type['capacity']) {
-            throw new \DomainException('Guest count must be between 1 and ' . $type['capacity'] . ' for this tent type.');
+            if (!$lockedTent) {
+                throw new \DomainException('Selected tent does not exist.');
+            }
+
+            if ((string) $lockedTent['status'] === 'maintenance') {
+                throw new \DomainException('Selected tent is currently under maintenance and cannot be booked.');
+            }
+
+            if ($guests < 1 || $guests > (int) $lockedTent['capacity']) {
+                throw new \DomainException('Guest count must be between 1 and ' . $lockedTent['capacity'] . ' for this tent type.');
+            }
+
+            if ($checkIn >= $checkOut) {
+                throw new \DomainException('Check-out date must be after check-in date.');
+            }
+
+            if (!$this->availability->isTentAvailable($tentId, $checkIn, $checkOut, $bookingId)) {
+                throw new \DomainException('Sorry, Tent ' . $lockedTent['tent_number'] . ' is no longer available for ' . format_date($checkIn) . ' → ' . format_date($checkOut) . '. It has just been reserved by another customer – please choose another tent or dates.');
+            }
+
+            Booking::update($bookingId, [
+                'tent_id' => $tentId,
+                'check_in' => $checkIn,
+                'check_out' => $checkOut,
+                'number_of_guests' => $guests,
+                'expires_at' => date('Y-m-d H:i:s', time() + 20 * 60),
+            ]);
+
+            if ($ownsTransaction) {
+                $db->commit();
+            }
+        } catch (\Throwable $e) {
+            if ($ownsTransaction && $db->pdo()->inTransaction()) {
+                $db->rollBack();
+            }
+
+            throw $e;
         }
-
-        if ($checkIn >= $checkOut) {
-            throw new \DomainException('Check-out date must be after check-in date.');
-        }
-
-        if (!$this->availability->isTentAvailable($tentId, $checkIn, $checkOut)) {
-            throw new \DomainException('Sorry, Tent ' . $tent['tent_number'] . ' is no longer available for ' . format_date($checkIn) . ' → ' . format_date($checkOut) . '. It is already reserved for those dates – please choose another tent or dates.');
-        }
-
-        $reference = 'BK' . date('Ymd') . strtoupper(substr(bin2hex(random_bytes(3)), 0, 4));
-
-        $bookingId = Booking::create([
-            'booking_reference' => $reference,
-            'user_id' => $userId,
-            'tent_id' => $tentId,
-            'check_in' => $checkIn,
-            'check_out' => $checkOut,
-            'number_of_guests' => $guests,
-            'status' => 'pre_booking',
-        ]);
-
-        NotificationService::notifyUser($userId, 'booking_created', 'Your booking ' . $reference . ' has been created and is pending payment.');
-        NotificationService::notifyRole('System Administrator', 'booking_created', 'New booking ' . $reference . ' from ' . ((User::find($userId)['full_name'] ?? 'a customer')) . '.');
-
-        return $bookingId;
     }
 
     /**
      * Step 2 - adds a safari session within the stay.
      */
-    public function addSafari(int $bookingId, int $packageId, int $slotId, string $date, int $guests): void
+    public function addSafari(int $bookingId, int $packageId, string $date, int $guests = 0): void
     {
         $booking = Booking::find($bookingId);
 
@@ -102,7 +188,11 @@ class BookingService
             throw new \DomainException('Safari date must be inside your stay.');
         }
 
-        if ($guests < 1 || $guests > (int) $booking['number_of_guests']) {
+        if ($guests < 1) {
+            $guests = (int) $booking['number_of_guests'];
+        }
+
+        if ($guests > (int) $booking['number_of_guests']) {
             throw new \DomainException('Safari guest count must be between 1 and the number of guests on the booking.');
         }
 
@@ -112,19 +202,10 @@ class BookingService
             throw new \DomainException('Safari package not found.');
         }
 
-        $fixedSlotId = (int) ($package['time_slot_id'] ?? 0);
-
-        if ($fixedSlotId > 0) {
-            $slotId = $fixedSlotId;
-        } elseif ($slotId < 1 || !SafariTimeSlot::find($slotId)) {
-            throw new \DomainException('Please select a valid time slot.');
-        }
-
         $conflicts = Safari::db()->fetchAll(
-            'SELECT s.id, s.safari_package_id, s.time_slot_id, sp.name AS package_name, st.slot_name
+            'SELECT s.id, s.safari_package_id, sp.name AS package_name, sp.safari_type, sp.start_time, sp.end_time
              FROM safaris s
              JOIN safari_packages sp ON sp.id = s.safari_package_id
-             JOIN safari_time_slots st ON st.id = s.time_slot_id
              WHERE s.booking_id = ? AND s.safari_date = ? AND s.status != \'cancelled\'',
             [$bookingId, $date]
         );
@@ -136,10 +217,9 @@ class BookingService
                 );
             }
 
-            if ((int) $c['time_slot_id'] === $slotId) {
+            if ($package['start_time'] < $c['end_time'] && $package['end_time'] > $c['start_time']) {
                 throw new \DomainException(
-                    'You already have a safari in the ' . $c['slot_name'] . ' slot on ' . format_date($date)
-                    . ' - one safari per time slot per day.'
+                    'You already have an overlapping safari (' . $c['package_name'] . ') booked on ' . format_date($date) . '.'
                 );
             }
         }
@@ -148,16 +228,17 @@ class BookingService
 
         if ($fleetSeats > 0) {
             $bookedSeats = (int) (Safari::db()->fetch(
-                'SELECT COALESCE(SUM(guest_count), 0) AS guests
-                 FROM safaris
-                 WHERE safari_date = ? AND time_slot_id = ? AND status != \'cancelled\'',
-                [$date, $slotId]
+                'SELECT COALESCE(SUM(s.guest_count), 0) AS guests
+                 FROM safaris s
+                 JOIN safari_packages sp ON sp.id = s.safari_package_id
+                 WHERE s.safari_date = ? AND s.status != \'cancelled\'
+                   AND sp.start_time < ? AND sp.end_time > ?',
+                [$date, $package['end_time'], $package['start_time']]
             )['guests'] ?? 0);
 
             if ($bookedSeats + $guests > $fleetSeats) {
-                $slot = SafariTimeSlot::find($slotId);
                 throw new \DomainException(
-                    'The ' . ($slot['slot_name'] ?? 'selected') . ' slot on ' . format_date($date)
+                    'The ' . ($package['safari_type'] ?? 'selected') . ' safari on ' . format_date($date)
                     . ' is full (' . $bookedSeats . ' of ' . $fleetSeats . ' seats booked).'
                 );
             }
@@ -166,7 +247,6 @@ class BookingService
         Safari::create([
             'booking_id' => $bookingId,
             'safari_package_id' => $packageId,
-            'time_slot_id' => $slotId,
             'safari_date' => $date,
             'guest_count' => $guests,
             'status' => 'scheduled',
@@ -271,41 +351,80 @@ class BookingService
 
     /**
      * Step 4 - final confirmation: re-checks availability, applies promo,
-     * recomputes totals and moves the booking to payment_pending.
+     * recomputes totals and moves the booking to payment_pending atomically.
      */
     public function confirmBooking(int $bookingId, ?string $promoCode): void
     {
-        $booking = Booking::find($bookingId);
+        $db = Database::instance();
+        $ownsTransaction = !$db->pdo()->inTransaction();
 
-        if (!$booking) {
-            throw new \DomainException('Booking not found.');
+        if ($ownsTransaction) {
+            $db->beginTransaction();
         }
 
-        if (!$this->availability->isTentAvailable((int) $booking['tent_id'], (string) $booking['check_in'], (string) $booking['check_out'], $bookingId)) {
-            throw new \DomainException('Sorry, the selected tent is no longer available for these dates.');
-        }
+        try {
+            $booking = $db->fetch(
+                'SELECT * FROM bookings WHERE id = ? FOR UPDATE',
+                [$bookingId]
+            );
 
-        if (trim((string) $promoCode) !== '') {
-            if (!$this->pricing->applyPromotion($bookingId, $promoCode)) {
-                throw new \DomainException('The promo code is invalid, expired or does not meet the minimum night requirement.');
+            if (!$booking) {
+                throw new \DomainException('Booking not found.');
             }
-        } else {
-            $this->pricing->applyPromotion($bookingId, null);
+
+            if ($booking['status'] !== 'pre_booking') {
+                throw new \DomainException('Only pre-bookings can be confirmed.');
+            }
+
+            $tentId = (int) $booking['tent_id'];
+            $lockedTent = $db->fetch(
+                'SELECT id, tent_number, status FROM tents WHERE id = ? FOR UPDATE',
+                [$tentId]
+            );
+
+            if (!$lockedTent || (string) $lockedTent['status'] === 'maintenance') {
+                throw new \DomainException('Selected tent is under maintenance and cannot be confirmed.');
+            }
+
+            if (!$this->availability->isTentAvailable($tentId, (string) $booking['check_in'], (string) $booking['check_out'], $bookingId)) {
+                throw new \DomainException('Sorry, the selected tent is no longer available for these dates.');
+            }
+
+            if (trim((string) $promoCode) !== '') {
+                if (!$this->pricing->applyPromotion($bookingId, $promoCode)) {
+                    throw new \DomainException('The promo code is invalid, expired or does not meet the minimum night requirement.');
+                }
+            } else {
+                $this->pricing->applyPromotion($bookingId, null);
+            }
+
+            $this->pricing->calculateTotal($bookingId);
+
+            Booking::update($bookingId, [
+                'status' => 'payment_pending',
+                'expires_at' => null,
+            ]);
+
+            if ($ownsTransaction) {
+                $db->commit();
+            }
+
+            NotificationService::notifyUser(
+                (int) $booking['user_id'],
+                'booking_confirmed',
+                'Your booking ' . $booking['booking_reference'] . ' has been confirmed. Please upload your deposit payment slip.',
+                $bookingId
+            );
+
+            EmailService::sendBookingSubmitted($bookingId);
+            EmailService::sendAdminNewBooking($bookingId);
+        } catch (\Throwable $e) {
+            if ($ownsTransaction && $db->pdo()->inTransaction()) {
+                $db->rollBack();
+            }
+
+            throw $e;
         }
-
-        $this->pricing->calculateTotal($bookingId);
-
-        Booking::update($bookingId, ['status' => 'payment_pending']);
-
-        NotificationService::notifyUser(
-            (int) $booking['user_id'],
-            'booking_confirmed',
-            'Your booking ' . $booking['booking_reference'] . ' has been confirmed. Please upload your deposit payment slip.',
-            $bookingId
-        );
-
-        EmailService::sendBookingSubmitted($bookingId);
-        EmailService::sendAdminNewBooking($bookingId);
     }
 
     /**
@@ -426,7 +545,6 @@ class BookingService
                 $this->addSafari(
                     $bookingId,
                     (int) $data['safari_package_id'],
-                    (int) $data['time_slot_id'],
                     (string) $data['safari_date'],
                     (int) ($data['safari_guests'] ?? $data['number_of_guests'])
                 );
@@ -457,6 +575,7 @@ class BookingService
 
             Booking::update($bookingId, [
                 'status' => 'confirmed',
+                'expires_at' => null,
                 'total_amount' => $booking['total_amount'],
                 'deposit_amount' => $booking['deposit_amount'],
                 'balance_amount' => $booking['balance_amount'],
@@ -488,30 +607,127 @@ class BookingService
         }
     }
 
-    public function cancelBooking(int $bookingId, string $reason = 'Cancelled by customer'): void
+    /**
+     * Cancels a booking safely within a database transaction, enforcing policy,
+     * updating child safaris, releasing vehicle assignments, and safeguarding tent status.
+     *
+     * @param int    $bookingId
+     * @param string $reason
+     * @param bool   $isCustomer True when initiated by customer self-service (enforces policy & deadlines)
+     */
+    public function cancelBooking(int $bookingId, string $reason = 'Cancelled by customer', bool $isCustomer = true): void
     {
-        $booking = Booking::find($bookingId);
+        $db = Database::instance();
+        $ownsTransaction = !$db->pdo()->inTransaction();
 
-        if (!$booking) {
-            throw new \DomainException('Booking not found.');
+        if ($ownsTransaction) {
+            $db->beginTransaction();
         }
 
-        if (in_array($booking['status'], ['completed', 'cancelled', 'checked_out'], true)) {
-            throw new \DomainException('This booking can no longer be cancelled.');
+        try {
+            $booking = $db->fetch('SELECT * FROM bookings WHERE id = ? FOR UPDATE', [$bookingId]);
+
+            if (!$booking) {
+                throw new \DomainException('Booking not found.');
+            }
+
+            if ($isCustomer) {
+                $policy = (new CancellationPolicyService())->canCustomerCancel($booking);
+                if (!$policy['allowed']) {
+                    throw new \DomainException($policy['reason']);
+                }
+            } else {
+                if (in_array($booking['status'], ['completed', 'cancelled', 'checked_out'], true)) {
+                    throw new \DomainException('This booking can no longer be cancelled.');
+                }
+            }
+
+            // Clean reason string
+            $cleanReason = trim($reason);
+            if ($cleanReason === '') {
+                $cleanReason = $isCustomer ? 'Cancelled by customer' : 'Cancelled by administrator';
+            } elseif ($isCustomer && $cleanReason !== 'Cancelled by customer' && strpos($cleanReason, 'Cancelled by customer:') !== 0) {
+                $cleanReason = 'Cancelled by customer: ' . $cleanReason;
+            }
+
+            // 1. Update booking status and persist cancellation reason
+            Booking::update($bookingId, [
+                'status' => 'cancelled',
+                'cancellation_reason' => $cleanReason,
+                'expires_at' => null,
+            ]);
+
+            // 2. Cancel active/scheduled safaris for this booking
+            $db->execute(
+                "UPDATE safaris
+                 SET status = 'cancelled'
+                 WHERE booking_id = ? AND status IN ('scheduled', 'assigned', 'ready')",
+                [$bookingId]
+            );
+
+            // 3. Release vehicle assignments for this booking
+            $db->execute(
+                "UPDATE safari_assignments sa
+                 JOIN safaris s ON s.id = sa.safari_id
+                 SET sa.status = 'pending', sa.vehicle_id = NULL
+                 WHERE s.booking_id = ?",
+                [$bookingId]
+            );
+
+            // 4. Safely update tent physical status:
+            // Only update tent status if it was 'occupied' and no OTHER active in-house booking exists today.
+            // NEVER overwrite 'maintenance' to 'available'.
+            $tent = $db->fetch('SELECT id, status FROM tents WHERE id = ?', [(int) $booking['tent_id']]);
+            if ($tent && (string) $tent['status'] === 'occupied') {
+                $otherActive = $db->fetch(
+                    "SELECT COUNT(*) AS c FROM bookings
+                     WHERE tent_id = ?
+                       AND id <> ?
+                       AND status IN ('confirmed', 'payment_verified', 'checked_in')
+                       AND check_in <= CURDATE() AND check_out > CURDATE()",
+                    [(int) $booking['tent_id'], $bookingId]
+                );
+
+                if ((int) ($otherActive['c'] ?? 0) === 0) {
+                    Tent::update((int) $booking['tent_id'], ['status' => 'available']);
+                }
+            }
+
+            if ($ownsTransaction) {
+                $db->commit();
+            }
+
+            // In-app notifications
+            NotificationService::notifyUser(
+                (int) $booking['user_id'],
+                'booking_cancelled',
+                'Your booking ' . $booking['booking_reference'] . ' has been cancelled.',
+                $bookingId
+            );
+            NotificationService::notifyRole(
+                'System Administrator',
+                'booking_cancelled',
+                'Booking ' . $booking['booking_reference'] . ' was cancelled. Reason: ' . $cleanReason,
+                $bookingId
+            );
+
+            if (in_array($booking['status'], ['confirmed', 'payment_verified'], true)) {
+                NotificationService::notifyRole(
+                    'Operations Coordinator',
+                    'safari_cancelled',
+                    'Booking ' . $booking['booking_reference'] . ' was cancelled. Associated safari assignments have been released.',
+                    $bookingId
+                );
+            }
+
+            // Email notification
+            EmailService::sendBookingCancelled($bookingId, $cleanReason);
+        } catch (\Throwable $e) {
+            if ($ownsTransaction && $db->pdo()->inTransaction()) {
+                $db->rollBack();
+            }
+
+            throw $e;
         }
-
-        Booking::update($bookingId, ['status' => 'cancelled']);
-
-        $freeing = Booking::db()->fetch(
-            'SELECT COUNT(*) AS c FROM bookings
-             WHERE tent_id = ? AND status NOT IN (\'cancelled\', \'pre_booking\')',
-            [(int) $booking['tent_id']]
-        );
-
-        if ((int) ($freeing['c'] ?? 0) === 0) {
-            Tent::update((int) $booking['tent_id'], ['status' => 'available']);
-        }
-
-        EmailService::sendBookingCancelled($bookingId, $reason);
     }
 }

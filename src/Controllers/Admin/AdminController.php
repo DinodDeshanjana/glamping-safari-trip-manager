@@ -243,22 +243,13 @@ class AdminController extends Controller
             $this->redirect('/admin/bookings');
         }
 
-        Booking::update($id, [
-            'status' => 'cancelled',
-            'cancellation_reason' => $reason,
-        ]);
-        Tent::update((int) $booking['tent_id'], ['status' => 'available']);
+        try {
+            (new \App\Services\BookingService())->cancelBooking($id, $reason, false);
+            set_flash('success', 'Booking ' . $booking['booking_reference'] . ' cancelled.');
+        } catch (\Throwable $e) {
+            set_flash('error', $e->getMessage());
+        }
 
-        NotificationService::notifyUser(
-            (int) $booking['user_id'],
-            'booking_cancelled',
-            'Your booking ' . $booking['booking_reference'] . ' was cancelled. Reason: ' . $reason,
-            $id
-        );
-
-        EmailService::sendBookingCancelled($id, $reason);
-
-        set_flash('success', 'Booking ' . $booking['booking_reference'] . ' cancelled.');
         $this->redirect('/admin/bookings');
     }
 
@@ -304,33 +295,78 @@ class AdminController extends Controller
             $this->redirect('/admin/payments');
         }
 
-        Payment::update($id, ['status' => 'verified']);
-
-        $booking = Booking::find((int) $payment['booking_id']);
-        Booking::update((int) $booking['id'], ['status' => 'confirmed']);
-        Tent::update((int) $booking['tent_id'], ['status' => 'occupied']);
-
-        NotificationService::notifyUser(
-            (int) $booking['user_id'],
-            'payment_verified',
-            'Your payment for booking ' . $booking['booking_reference'] . ' was verified by the administrator.',
-            (int) $booking['id']
-        );
-
-        EmailService::sendBookingConfirmed((int) $booking['id']);
-
-        // Notify Operations Coordinator — same as Finance flow: safaris now dispatch-ready
-        $safariCount = count(Safari::allForBooking((int) $booking['id']));
-        if ($safariCount > 0) {
-            NotificationService::notifyRole(
-                'Operations Coordinator',
-                'safari_ready',
-                'Booking ' . $booking['booking_reference'] . ' confirmed (admin override) — ' . $safariCount . ' safari(s) ready for vehicle assignment.',
-                (int) $booking['id']
-            );
+        $db = \App\Core\Database::instance();
+        $ownsTransaction = !$db->pdo()->inTransaction();
+        if ($ownsTransaction) {
+            $db->beginTransaction();
         }
 
-        set_flash('success', 'Payment overridden to verified. Booking confirmed.');
+        try {
+            $bookingId = (int) $payment['booking_id'];
+            $booking = $db->fetch(
+                'SELECT * FROM bookings WHERE id = ? FOR UPDATE',
+                [$bookingId]
+            );
+
+            if (!$booking) {
+                throw new \DomainException('Associated booking not found.');
+            }
+
+            if ($booking['status'] === 'cancelled') {
+                throw new \DomainException('Cannot verify payment on a cancelled booking.');
+            }
+
+            if ($booking['status'] === 'completed') {
+                throw new \DomainException('Booking is already completed.');
+            }
+
+            $availabilityEngine = new \App\Services\AvailabilityEngine();
+            if (!in_array($booking['status'], ['confirmed', 'checked_in', 'checked_out'], true)) {
+                if (!$availabilityEngine->isTentAvailable((int) $booking['tent_id'], (string) $booking['check_in'], (string) $booking['check_out'], $bookingId)) {
+                    throw new \DomainException('The assigned tent is no longer available for these dates.');
+                }
+            }
+
+            Payment::update($id, ['status' => 'verified']);
+            Booking::update($bookingId, ['status' => 'confirmed']);
+
+            $today = date('Y-m-d');
+            if ((string) $booking['check_in'] <= $today && (string) $booking['check_out'] > $today) {
+                Tent::update((int) $booking['tent_id'], ['status' => 'occupied']);
+            }
+
+            if ($ownsTransaction) {
+                $db->commit();
+            }
+
+            NotificationService::notifyUser(
+                (int) $booking['user_id'],
+                'payment_verified',
+                'Your payment for booking ' . $booking['booking_reference'] . ' was verified by the administrator.',
+                $bookingId
+            );
+
+            EmailService::sendBookingConfirmed($bookingId);
+
+            // Notify Operations Coordinator — same as Finance flow: safaris now dispatch-ready
+            $safariCount = count(Safari::allForBooking($bookingId));
+            if ($safariCount > 0) {
+                NotificationService::notifyRole(
+                    'Operations Coordinator',
+                    'safari_ready',
+                    'Booking ' . $booking['booking_reference'] . ' confirmed (admin override) — ' . $safariCount . ' safari(s) ready for vehicle assignment.',
+                    $bookingId
+                );
+            }
+
+            set_flash('success', 'Payment overridden to verified. Booking confirmed.');
+        } catch (\Throwable $e) {
+            if ($ownsTransaction && $db->pdo()->inTransaction()) {
+                $db->rollBack();
+            }
+            set_flash('error', 'Could not verify payment: ' . $e->getMessage());
+        }
+
         $this->redirect('/admin/payments');
     }
 

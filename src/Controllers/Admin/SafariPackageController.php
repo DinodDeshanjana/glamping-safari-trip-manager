@@ -7,7 +7,6 @@ namespace App\Controllers\Admin;
 use App\Core\Controller;
 use App\Models\SafariPackage;
 use App\Models\SafariPackageImage;
-use App\Models\SafariTimeSlot;
 
 class SafariPackageController extends Controller
 {
@@ -27,7 +26,6 @@ class SafariPackageController extends Controller
         $this->view('admin/safari_packages/form', [
             'pageTitle' => 'New Safari Package',
             'item' => null,
-            'slots' => SafariTimeSlot::allWithRange(),
             'images' => [],
         ]);
     }
@@ -60,7 +58,6 @@ class SafariPackageController extends Controller
         $this->view('admin/safari_packages/form', [
             'pageTitle' => 'Edit ' . $item['name'],
             'item' => $item,
-            'slots' => SafariTimeSlot::allWithRange(),
             'images' => SafariPackageImage::forPackage($id),
         ]);
     }
@@ -235,26 +232,55 @@ class SafariPackageController extends Controller
 
     private function sanitize(array $input): array
     {
-        $slotId = (int) ($input['time_slot_id'] ?? 0);
+        $safariType = trim((string) ($input['safari_type'] ?? 'Morning'));
+        if (!in_array($safariType, ['Morning', 'Evening', 'Full Day', 'Night'], true)) {
+            $safariType = 'Morning';
+        }
+
+        $startTime = trim((string) ($input['start_time'] ?? '06:00'));
+        if (strlen($startTime) === 5) {
+            $startTime .= ':00';
+        } elseif (strlen($startTime) !== 8) {
+            $startTime = '06:00:00';
+        }
+
+        $endTime = trim((string) ($input['end_time'] ?? '09:00'));
+        if (strlen($endTime) === 5) {
+            $endTime .= ':00';
+        } elseif (strlen($endTime) !== 8) {
+            $endTime = '09:00:00';
+        }
 
         return [
             'name' => trim((string) ($input['name'] ?? '')),
+            'safari_type' => $safariType,
+            'start_time' => $startTime,
+            'end_time' => $endTime,
             'duration' => trim((string) ($input['duration'] ?? '')),
             'base_price_per_person' => max(0, (float) ($input['base_price_per_person'] ?? 0)),
             'description' => trim((string) ($input['description'] ?? '')),
-            'time_slot_id' => $slotId > 0 ? $slotId : null,
         ];
     }
 
     private function fails(array $data): bool
     {
         if ($data['name'] === '') {
-            set_flash('error', 'Name is required.');
+            set_flash('error', 'Package Name is required.');
             return true;
         }
 
-        if ($data['time_slot_id'] === null || !SafariTimeSlot::find($data['time_slot_id'])) {
-            set_flash('error', 'Please select a valid time slot.');
+        if (!in_array($data['safari_type'], ['Morning', 'Evening', 'Full Day', 'Night'], true)) {
+            set_flash('error', 'Please select a valid safari type (Morning, Evening, Full Day, or Night).');
+            return true;
+        }
+
+        if (empty($data['start_time']) || empty($data['end_time'])) {
+            set_flash('error', 'Both start time and end time are required.');
+            return true;
+        }
+
+        if ($data['end_time'] <= $data['start_time']) {
+            set_flash('error', 'End Time must be later than Start Time.');
             return true;
         }
 

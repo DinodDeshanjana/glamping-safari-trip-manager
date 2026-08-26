@@ -7,12 +7,12 @@ namespace App\Services;
 use App\Core\Database;
 use App\Models\Safari;
 use App\Models\SafariAssignment;
-use App\Models\SafariTimeSlot;
+use App\Models\SafariPackage;
 use App\Models\Vehicle;
 
 /**
  * Assigns vehicles to safaris, respecting
- * date + time slot availability of each vehicle.
+ * date + operating time window availability of each vehicle.
  */
 class ResourceAllocationService
 {
@@ -63,7 +63,7 @@ class ResourceAllocationService
             'vehicle' => $vehicle['name'] ?? null,
             'message' => $assignmentStatus === 'assigned'
                 ? 'Resources assigned successfully.'
-                : 'No available vehicle for this date and slot yet.',
+                : 'No available vehicle for this date and time slot yet.',
         ];
     }
 
@@ -74,7 +74,7 @@ class ResourceAllocationService
      */
     public function assignToSafari(int $safariId, ?int $vehicleId): array
     {
-        $safari = Safari::find($safariId);
+        $safari = Safari::withRelations($safariId);
 
         if (!$safari) {
             return ['ok' => false, 'message' => 'Safari not found.'];
@@ -88,7 +88,7 @@ class ResourceAllocationService
             if ((int) $vehicle['capacity'] < (int) $safari['guest_count']) {
                 return ['ok' => false, 'message' => 'Selected vehicle does not have enough capacity for this safari.'];
             }
-            if (!$this->isVehicleFree($vehicleId, (string) $safari['safari_date'], (int) $safari['time_slot_id'], $safariId)) {
+            if (!$this->isVehicleFree($vehicleId, (string) $safari['safari_date'], (string) $safari['start_time'], (string) $safari['end_time'], $safariId)) {
                 return ['ok' => false, 'message' => 'That vehicle is already assigned to another safari in an overlapping time slot.'];
             }
         }
@@ -107,7 +107,7 @@ class ResourceAllocationService
 
     public function findAvailableVehicle(int $safariId): ?array
     {
-        $safari = Safari::find($safariId);
+        $safari = Safari::withRelations($safariId);
 
         if (!$safari) {
             return null;
@@ -117,7 +117,7 @@ class ResourceAllocationService
             if ((int) $vehicle['capacity'] < (int) $safari['guest_count']) {
                 continue;
             }
-            if ($this->isVehicleFree((int) $vehicle['id'], (string) $safari['safari_date'], (int) $safari['time_slot_id'], $safariId)) {
+            if ($this->isVehicleFree((int) $vehicle['id'], (string) $safari['safari_date'], (string) $safari['start_time'], (string) $safari['end_time'], $safariId)) {
                 return $vehicle;
             }
         }
@@ -125,26 +125,22 @@ class ResourceAllocationService
         return null;
     }
 
-    public function isVehicleFree(int $vehicleId, string $date, int $timeSlotId, ?int $excludeSafariId = null): bool
+    public function isVehicleFree(int $vehicleId, string $date, string $startTime, string $endTime, ?int $excludeSafariId = null): bool
     {
-        $slot = SafariTimeSlot::find($timeSlotId);
-
-        if (!$slot) {
-            return false;
-        }
-
-        $params = [$vehicleId, $date, $slot['end_time'], $slot['start_time']];
+        $params = [$vehicleId, $date, $endTime, $startTime];
 
         $sql = 'SELECT COUNT(*) AS c
                 FROM safari_assignments sa
                 JOIN safaris s ON s.id = sa.safari_id
-                JOIN safari_time_slots st ON st.id = s.time_slot_id
+                JOIN bookings b ON b.id = s.booking_id
+                JOIN safari_packages sp ON sp.id = s.safari_package_id
                 WHERE sa.vehicle_id = ?
                   AND sa.status = \'assigned\'
                   AND s.status <> \'cancelled\'
+                  AND b.status NOT IN (\'cancelled\')
                   AND s.safari_date = ?
-                  AND st.start_time < ?
-                  AND st.end_time > ?';
+                  AND sp.start_time < ?
+                  AND sp.end_time > ?';
 
         if ($excludeSafariId !== null) {
             $sql .= ' AND s.id <> ?';
@@ -157,37 +153,33 @@ class ResourceAllocationService
     }
 
     /**
-     * IDs of vehicles already assigned to an overlapping slot on the given date.
+     * IDs of vehicles already assigned to an overlapping session on the given date.
      *
      * @return array<int, int>
      */
-    public function getBusyVehicleIds(string $date, int $timeSlotId, ?int $excludeSafariId = null): array
+    public function getBusyVehicleIds(string $date, string $startTime, string $endTime, ?int $excludeSafariId = null): array
     {
-        return $this->busyResourceIds('sa.vehicle_id', $date, $timeSlotId, $excludeSafariId);
+        return $this->busyResourceIds('sa.vehicle_id', $date, $startTime, $endTime, $excludeSafariId);
     }
 
     /**
      * @return array<int, int>
      */
-    private function busyResourceIds(string $column, string $date, int $timeSlotId, ?int $excludeSafariId = null): array
+    private function busyResourceIds(string $column, string $date, string $startTime, string $endTime, ?int $excludeSafariId = null): array
     {
-        $slot = SafariTimeSlot::find($timeSlotId);
-
-        if (!$slot) {
-            return [];
-        }
-
-        $params = [$date, $slot['end_time'], $slot['start_time']];
+        $params = [$date, $endTime, $startTime];
 
         $sql = "SELECT DISTINCT $column AS id
                 FROM safari_assignments sa
                 JOIN safaris s ON s.id = sa.safari_id
-                JOIN safari_time_slots st ON st.id = s.time_slot_id
+                JOIN bookings b ON b.id = s.booking_id
+                JOIN safari_packages sp ON sp.id = s.safari_package_id
                 WHERE sa.status = 'assigned'
                   AND s.status <> 'cancelled'
+                  AND b.status NOT IN ('cancelled')
                   AND s.safari_date = ?
-                  AND st.start_time < ?
-                  AND st.end_time > ?";
+                  AND sp.start_time < ?
+                  AND sp.end_time > ?";
 
         if ($excludeSafariId !== null) {
             $sql .= ' AND s.id <> ?';

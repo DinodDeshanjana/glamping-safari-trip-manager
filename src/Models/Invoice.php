@@ -20,9 +20,49 @@ class Invoice extends Model
 
     public static function nextNumberForDate(string $date): string
     {
-        $count = static::count('*', null);
-        $seq = $count + 1;
+        $db = static::db();
+        $ownsTransaction = !$db->pdo()->inTransaction();
+        if ($ownsTransaction) {
+            $db->beginTransaction();
+        }
 
-        return 'INV-' . str_replace('-', '', $date) . '-' . str_pad((string) $seq, 3, '0', STR_PAD_LEFT);
+        try {
+            $row = $db->fetch(
+                'SELECT last_number FROM invoice_sequences WHERE sequence_date = ? FOR UPDATE',
+                [$date]
+            );
+
+            if ($row) {
+                $seq = (int) $row['last_number'] + 1;
+                $db->execute(
+                    'UPDATE invoice_sequences SET last_number = ? WHERE sequence_date = ?',
+                    [$seq, $date]
+                );
+            } else {
+                $existingMax = $db->fetch(
+                    "SELECT MAX(CAST(SUBSTRING_INDEX(invoice_number, '-', -1) AS UNSIGNED)) AS max_seq 
+                     FROM invoices 
+                     WHERE invoice_date = ?",
+                    [$date]
+                );
+                $maxNum = (int) ($existingMax['max_seq'] ?? 0);
+                $seq = $maxNum + 1;
+                $db->execute(
+                    'INSERT INTO invoice_sequences (sequence_date, last_number) VALUES (?, ?)',
+                    [$date, $seq]
+                );
+            }
+
+            if ($ownsTransaction) {
+                $db->commit();
+            }
+
+            return 'INV-' . str_replace('-', '', $date) . '-' . str_pad((string) $seq, 3, '0', STR_PAD_LEFT);
+        } catch (\Throwable $e) {
+            if ($ownsTransaction && $db->pdo()->inTransaction()) {
+                $db->rollBack();
+            }
+            throw $e;
+        }
     }
 }

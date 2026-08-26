@@ -181,8 +181,8 @@ include __DIR__ . '/../../layouts/header.php';
                                    data-price="<?= (float) $p['base_price_per_person'] ?>"
                                    data-duration="<?= e($p['duration'] ?? '') ?>"
                                    data-desc="<?= e($p['description'] ?? '') ?>"
-                                   data-slot-id="<?= (int) ($p['time_slot_id'] ?? 0) ?>"
-                                   data-slot-label="<?= e(($p['slot_name'] ?? '') . ((!empty($p['start_time']) && !empty($p['end_time'])) ? ' (' . substr((string) $p['start_time'], 0, 5) . ' - ' . substr((string) $p['end_time'], 0, 5) . ')' : '')) ?>">
+                                   data-safari-type="<?= e($p['safari_type'] ?? $p['slot_name'] ?? 'Morning') ?>"
+                                   data-slot-label="<?= e(($p['safari_type'] ?? $p['slot_name'] ?? 'Morning') . ' (' . substr((string) ($p['start_time'] ?? '06:00:00'), 0, 5) . ' – ' . substr((string) ($p['end_time'] ?? '09:00:00'), 0, 5) . ')') ?>">
 
                             <div class="absolute top-3 right-3 z-10 bg-white/95 backdrop-blur rounded-full p-1 shadow-xs">
                                 <span class="material-symbols-outlined pkg-check text-[18px] text-slate-300">check_circle</span>
@@ -223,17 +223,12 @@ include __DIR__ . '/../../layouts/header.php';
                             <input type="date" id="safari_date" name="safari_date"
                                    class="w-full border border-[#E2E8F0] focus:border-[#F68A1E] rounded-xl px-3 py-2 text-sm font-semibold text-[#0F172A] bg-white outline-none">
                         </div>
-                        <div id="slotField">
-                            <label for="time_slot_id" class="block text-sm font-bold text-slate-400 uppercase tracking-wider mb-1">Time Slot</label>
-                            <select id="time_slot_id" name="time_slot_id" class="w-full border border-[#E2E8F0] focus:border-[#F68A1E] rounded-xl px-3 py-2 text-sm font-semibold text-[#0F172A] bg-white outline-none">
-                                <?php foreach ($slots as $slot): ?>
-                                    <option value="<?= (int) $slot['id'] ?>"><?= e($slot['label']) ?></option>
-                                <?php endforeach; ?>
-                            </select>
-                        </div>
-                        <div id="slotFixed" class="hidden">
-                            <label class="block text-sm font-bold text-slate-400 uppercase tracking-wider mb-1">Time Slot</label>
-                            <p class="border border-[#E2E8F0] bg-slate-50 rounded-xl px-3 py-2 text-sm font-semibold text-slate-700" id="slotFixedText"></p>
+                        <div>
+                            <label class="block text-sm font-bold text-slate-400 uppercase tracking-wider mb-1">Operating Schedule</label>
+                            <div class="border border-[#E2E8F0] bg-white rounded-xl px-3 py-2 text-sm font-bold text-[#C2410C] flex items-center gap-1.5" id="slotFixed">
+                                <span class="material-symbols-outlined text-[16px]">schedule</span>
+                                <span id="slotFixedText">-</span>
+                            </div>
                         </div>
                         <div>
                             <label for="safari_guests" class="block text-sm font-bold text-slate-400 uppercase tracking-wider mb-1">Guests for Safari</label>
@@ -263,8 +258,8 @@ include __DIR__ . '/../../layouts/header.php';
                                 <?php if ((float) $mp['base_price_per_person'] <= 0) continue; ?>
                                 <option value="<?= (int) $mp['id'] ?>"
                                         data-type="<?= e($mp['plan_type']) ?>"
-                                        data-meal="<?= e($mp['meal_name'] ?? '') ?>"
-                                        data-time="<?= e((!empty($mp['meal_name']) && !empty($mp['start_time']) && !empty($mp['end_time'])) ? ' (' . $mp['meal_name'] . ' ' . substr((string) $mp['start_time'], 0, 5) . ' - ' . substr((string) $mp['end_time'], 0, 5) . ')' : '') ?>">
+                                        data-meal="<?= e($mp['meal_type'] ?? $mp['meal_name'] ?? '') ?>"
+                                        data-time="<?= e((!empty($mp['start_time']) && !empty($mp['end_time'])) ? ' (' . ($mp['meal_type'] ?? $mp['meal_name'] ?? 'Serving') . ' ' . substr((string) $mp['start_time'], 0, 5) . ' - ' . substr((string) $mp['end_time'], 0, 5) . ')' : '') ?>">
                                     <?= e($mp['name']) ?> (<?= lkr((float) $mp['base_price_per_person']) ?>/person<?= $mp['plan_type'] === 'recurring' ? '/night' : '' ?>)
                                 </option>
                             <?php endforeach; ?>
@@ -338,10 +333,7 @@ include __DIR__ . '/../../layouts/header.php';
     const stayGuests = document.getElementById('number_of_guests');
     const checkIn = document.getElementById('check_in');
     const checkOut = document.getElementById('check_out');
-    const slotField = document.getElementById('slotField');
-    const slotFixed = document.getElementById('slotFixed');
     const slotFixedText = document.getElementById('slotFixedText');
-    const slotSelect = document.getElementById('time_slot_id');
     const mealSelect = document.getElementById('meal_plan_id');
     const mealDate = document.getElementById('meal_date');
     const mealDateField = document.getElementById('mealDateField');
@@ -399,18 +391,8 @@ include __DIR__ . '/../../layouts/header.php';
         pkgDesc.textContent = checked.dataset.desc;
         pkgDuration.textContent = '⏱ ' + checked.dataset.duration;
         pkgTotal.textContent = fmt(checked.dataset.price * (parseInt(safariGuests.value, 10) || 1)) + ' (' + fmt(checked.dataset.price) + ' × ' + (parseInt(safariGuests.value, 10) || 1) + ')';
-
-        const fixedSlotId = parseInt(checked.dataset.slotId, 10) || 0;
-        if (fixedSlotId > 0) {
-            slotSelect.value = String(fixedSlotId);
-            slotFixedText.textContent = checked.dataset.slotLabel || 'Fixed slot';
-            slotSelect.required = false;
-            slotField.classList.add('hidden');
-            slotFixed.classList.remove('hidden');
-        } else {
-            slotSelect.required = false;
-            slotField.classList.remove('hidden');
-            slotFixed.classList.add('hidden');
+        if (slotFixedText) {
+            slotFixedText.textContent = checked.dataset.slotLabel || 'Fixed schedule';
         }
 
         if (checkIn.value && checkOut.value) {

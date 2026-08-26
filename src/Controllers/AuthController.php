@@ -21,18 +21,27 @@ class AuthController extends Controller
 
         $email = trim((string) ($_POST['email'] ?? ''));
         $password = (string) ($_POST['password'] ?? '');
+        $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? '127.0.0.1');
 
         if ($email === '' || $password === '') {
             set_flash('error', 'Email and password are required.');
             $this->redirect('/auth/login');
         }
 
+        if ($this->isRateLimited($email, $ip)) {
+            set_flash('error', 'Too many failed login attempts. Please try again in 15 minutes.');
+            $this->redirect('/auth/login');
+        }
+
         $user = User::findByEmail($email);
 
         if (!$user || !password_verify($password, (string) $user['password_hash'])) {
+            $this->recordFailedLogin($email, $ip);
             set_flash('error', 'Invalid email or password.');
             $this->redirect('/auth/login');
         }
+
+        $this->clearLoginAttempts($email, $ip);
 
         $user = User::withRole((int) $user['id']);
         login_user($user);
@@ -49,6 +58,37 @@ class AuthController extends Controller
         }
 
         $this->redirect($this->homeForRole($user['role_name']));
+    }
+
+    private function isRateLimited(string $identifier, string $ip): bool
+    {
+        $db = \App\Core\Database::instance();
+        $row = $db->fetch(
+            "SELECT COUNT(*) AS c 
+             FROM login_attempts 
+             WHERE identifier = ? AND ip_address = ? AND attempted_at > (NOW() - INTERVAL 15 MINUTE)",
+            [$identifier, $ip]
+        );
+
+        return ((int) ($row['c'] ?? 0)) >= 5;
+    }
+
+    private function recordFailedLogin(string $identifier, string $ip): void
+    {
+        $db = \App\Core\Database::instance();
+        $db->execute(
+            "INSERT INTO login_attempts (identifier, ip_address, attempted_at) VALUES (?, ?, NOW())",
+            [$identifier, $ip]
+        );
+    }
+
+    private function clearLoginAttempts(string $identifier, string $ip): void
+    {
+        $db = \App\Core\Database::instance();
+        $db->execute(
+            "DELETE FROM login_attempts WHERE identifier = ? AND ip_address = ?",
+            [$identifier, $ip]
+        );
     }
 
     public function showRegister(): void

@@ -14,10 +14,9 @@ class BookingMeal extends Model
     public static function allForBooking(int $bookingId): array
     {
         return static::db()->fetchAll(
-            'SELECT bm.*, mp.name AS plan_name, mp.plan_type, mp.base_price_per_person, mt.meal_name
+            'SELECT bm.*, mp.name AS plan_name, mp.plan_type, mp.base_price_per_person, mp.meal_type AS meal_name, mp.meal_type, mp.start_time, mp.end_time
              FROM booking_meals bm
              JOIN meal_plans mp ON mp.id = bm.meal_plan_id
-             LEFT JOIN meal_times mt ON mt.id = mp.meal_time_id
              WHERE bm.booking_id = ?
              ORDER BY bm.id ASC',
             [$bookingId]
@@ -71,7 +70,7 @@ class BookingMeal extends Model
                         COALESCE(bm.meal_date, sn.night_date) AS meal_date,
                         bm.guest_count,
                         mp.name AS plan_name, mp.plan_type,
-                        mt.meal_name, mt.start_time, mt.end_time,
+                        mp.meal_type AS meal_name, mp.meal_type, mp.start_time, mp.end_time,
                         b.booking_reference, b.status AS booking_status,
                         b.check_in, b.check_out,
                         u.full_name AS customer_name,
@@ -81,7 +80,6 @@ class BookingMeal extends Model
                         tt.name AS tent_type_name
                  FROM booking_meals bm
                  JOIN meal_plans mp ON mp.id = bm.meal_plan_id
-                 LEFT JOIN meal_times mt ON mt.id = mp.meal_time_id
                  JOIN bookings b ON b.id = bm.booking_id
                  JOIN users u ON u.id = b.user_id
                  LEFT JOIN tents t ON t.id = b.tent_id

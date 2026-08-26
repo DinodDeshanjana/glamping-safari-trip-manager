@@ -26,6 +26,7 @@ class AvailabilityEngine
                AND t.id NOT IN (
                    SELECT b.tent_id FROM bookings b
                    WHERE b.status NOT IN (\'cancelled\')
+                     AND NOT (b.status = \'pre_booking\' AND b.expires_at IS NOT NULL AND b.expires_at < NOW())
                      AND (? IS NULL OR b.id <> ?)
                      AND b.check_in < ? AND b.check_out > ?
                )

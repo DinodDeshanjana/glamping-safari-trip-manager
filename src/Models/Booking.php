@@ -12,8 +12,22 @@ class Booking extends Model
     protected static array $fillable = [
         'booking_reference', 'user_id', 'tent_id', 'check_in', 'check_out', 'number_of_guests',
         'total_amount', 'deposit_amount', 'balance_amount', 'promo_code', 'discount_amount', 'status',
-        'cancellation_reason',
+        'expires_at', 'cancellation_reason',
     ];
+
+    public static function cleanupExpiredPreBookings(): int
+    {
+        $stmt = static::db()->pdo()->prepare(
+            "UPDATE bookings
+             SET status = 'cancelled', cancellation_reason = 'Pre-booking reservation expired (20-minute limit exceeded)'
+             WHERE status = 'pre_booking'
+               AND expires_at IS NOT NULL
+               AND expires_at < NOW()"
+        );
+        $stmt->execute();
+
+        return $stmt->rowCount();
+    }
 
     public static function withDetails($id): ?array
     {
@@ -247,7 +261,7 @@ class Booking extends Model
              JOIN tents t ON t.id = b.tent_id
              JOIN tent_types tt ON tt.id = t.tent_type_id
              WHERE b.balance_amount > 0
-               AND b.status IN (\'confirmed\', \'payment_verified\', \'checked_in\')
+               AND b.status IN (\'confirmed\', \'payment_verified\', \'checked_in\', \'checked_out\')
              ORDER BY b.balance_amount DESC'
         );
     }
@@ -258,7 +272,7 @@ class Booking extends Model
             'SELECT COALESCE(SUM(balance_amount), 0) AS total
              FROM bookings
              WHERE balance_amount > 0
-               AND status IN (\'confirmed\', \'payment_verified\', \'checked_in\')'
+               AND status IN (\'confirmed\', \'payment_verified\', \'checked_in\', \'checked_out\')'
         );
 
         return (float) ($row['total'] ?? 0);

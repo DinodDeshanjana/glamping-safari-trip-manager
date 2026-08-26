@@ -124,12 +124,13 @@ DROP TABLE IF EXISTS `safari_packages`;
 CREATE TABLE `safari_packages` (
     `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
     `name` VARCHAR(100) NOT NULL,
+    `safari_type` ENUM('Morning','Evening','Full Day','Night') NOT NULL DEFAULT 'Morning',
+    `start_time` TIME NOT NULL DEFAULT '06:00:00',
+    `end_time` TIME NOT NULL DEFAULT '09:00:00',
     `duration` VARCHAR(50) NULL,
     `base_price_per_person` DECIMAL(10,2) NOT NULL DEFAULT 0,
     `description` TEXT NULL,
-    `time_slot_id` INT UNSIGNED NULL,
-    PRIMARY KEY (`id`),
-    KEY `idx_safari_packages_slot` (`time_slot_id`)
+    PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
@@ -147,23 +148,6 @@ CREATE TABLE `safari_package_images` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
--- 8. safari_time_slots
--- ---------------------------------------------------------------------
-DROP TABLE IF EXISTS `safari_time_slots`;
-CREATE TABLE `safari_time_slots` (
-    `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
-    `slot_name` ENUM('Morning','Evening','Full Day','Night') NOT NULL,
-    `start_time` TIME NOT NULL,
-    `end_time` TIME NOT NULL,
-    PRIMARY KEY (`id`),
-    UNIQUE KEY `uq_slots_name` (`slot_name`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-ALTER TABLE `safari_packages`
-    ADD CONSTRAINT `fk_safari_packages_slot`
-        FOREIGN KEY (`time_slot_id`) REFERENCES `safari_time_slots` (`id`) ON DELETE SET NULL;
-
--- ---------------------------------------------------------------------
 -- 9. safaris (booked safari sessions; FK to bookings created below)
 -- ---------------------------------------------------------------------
 DROP TABLE IF EXISTS `safaris`;
@@ -171,16 +155,15 @@ CREATE TABLE `safaris` (
     `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
     `booking_id` INT UNSIGNED NOT NULL,
     `safari_package_id` INT UNSIGNED NOT NULL,
-    `time_slot_id` INT UNSIGNED NOT NULL,
     `safari_date` DATE NOT NULL,
     `guest_count` INT NOT NULL,
     `status` ENUM('scheduled','assigned','ready','in_progress','completed','cancelled') NOT NULL DEFAULT 'scheduled',
     PRIMARY KEY (`id`),
     KEY `idx_safaris_booking` (`booking_id`),
-    KEY `idx_safaris_date_slot` (`safari_date`, `time_slot_id`),
+    KEY `idx_safaris_date` (`safari_date`),
+    KEY `idx_safaris_date_status` (`safari_date`, `status`),
     CONSTRAINT `fk_safaris_booking` FOREIGN KEY (`booking_id`) REFERENCES `bookings` (`id`) ON DELETE CASCADE,
-    CONSTRAINT `fk_safaris_package` FOREIGN KEY (`safari_package_id`) REFERENCES `safari_packages` (`id`),
-    CONSTRAINT `fk_safaris_slot` FOREIGN KEY (`time_slot_id`) REFERENCES `safari_time_slots` (`id`)
+    CONSTRAINT `fk_safaris_package` FOREIGN KEY (`safari_package_id`) REFERENCES `safari_packages` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
@@ -195,7 +178,8 @@ CREATE TABLE `vehicles` (
     `license_plate` VARCHAR(30) NULL,
     `driver_name` VARCHAR(100) NULL,
     `driver_phone` VARCHAR(30) NULL,
-    PRIMARY KEY (`id`)
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_vehicles_license_plate` (`license_plate`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
@@ -216,36 +200,20 @@ CREATE TABLE `safari_assignments` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
--- 12. meal_times
--- ---------------------------------------------------------------------
-DROP TABLE IF EXISTS `meal_times`;
-CREATE TABLE `meal_times` (
-    `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
-    `meal_name` ENUM('Breakfast','Lunch','Dinner') NOT NULL,
-    `start_time` TIME NOT NULL,
-    `end_time` TIME NOT NULL,
-    PRIMARY KEY (`id`),
-    UNIQUE KEY `uq_meal_times_name` (`meal_name`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- ---------------------------------------------------------------------
 -- 14. meal_plans
 -- ---------------------------------------------------------------------
 DROP TABLE IF EXISTS `meal_plans`;
 CREATE TABLE `meal_plans` (
     `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
     `name` VARCHAR(100) NOT NULL,
+    `meal_type` ENUM('Breakfast','Lunch','Dinner') NOT NULL DEFAULT 'Breakfast',
+    `start_time` TIME NOT NULL DEFAULT '07:00:00',
+    `end_time` TIME NOT NULL DEFAULT '09:00:00',
     `plan_type` ENUM('recurring','one_time') NOT NULL DEFAULT 'recurring',
     `base_price_per_person` DECIMAL(10,2) NOT NULL DEFAULT 0,
     `description` TEXT NULL,
-    `meal_time_id` INT UNSIGNED NULL,
-    PRIMARY KEY (`id`),
-    KEY `idx_meal_plans_time` (`meal_time_id`)
+    PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-ALTER TABLE `meal_plans`
-    ADD CONSTRAINT `fk_meal_plans_time`
-        FOREIGN KEY (`meal_time_id`) REFERENCES `meal_times` (`id`) ON DELETE SET NULL;
 
 -- 14b. meal_plan_images (gallery images per meal plan)
 DROP TABLE IF EXISTS `meal_plan_images`;
@@ -294,12 +262,17 @@ CREATE TABLE `bookings` (
     `promo_code` VARCHAR(20) NULL,
     `discount_amount` DECIMAL(10,2) NOT NULL DEFAULT 0,
     `status` ENUM('pre_booking','payment_pending','payment_slip_uploaded','payment_verified','confirmed','checked_in','checked_out','completed','cancelled') NOT NULL DEFAULT 'pre_booking',
+    `cancellation_reason` TEXT NULL,
+    `expires_at` DATETIME NULL DEFAULT NULL,
     `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (`id`),
     UNIQUE KEY `uq_bookings_reference` (`booking_reference`),
     KEY `idx_bookings_user` (`user_id`),
     KEY `idx_bookings_tent` (`tent_id`),
     KEY `idx_bookings_dates_status` (`check_in`, `check_out`, `status`),
+    KEY `idx_bookings_status_expires` (`status`, `expires_at`),
+    CONSTRAINT `chk_booking_dates` CHECK (`check_in` < `check_out`),
+    CONSTRAINT `chk_bookings_amounts` CHECK (`total_amount` >= 0 AND `deposit_amount` >= 0 AND `balance_amount` >= 0),
     CONSTRAINT `fk_bookings_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`),
     CONSTRAINT `fk_bookings_tent` FOREIGN KEY (`tent_id`) REFERENCES `tents` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -334,7 +307,9 @@ CREATE TABLE `payments` (
     PRIMARY KEY (`id`),
     KEY `idx_payments_booking` (`booking_id`),
     KEY `idx_payments_status` (`status`),
-    CONSTRAINT `fk_payments_booking` FOREIGN KEY (`booking_id`) REFERENCES `bookings` (`id`) ON DELETE CASCADE
+    KEY `idx_payments_date_status` (`payment_date`, `status`),
+    CONSTRAINT `chk_payments_amount` CHECK (`amount` > 0),
+    CONSTRAINT `fk_payments_booking` FOREIGN KEY (`booking_id`) REFERENCES `bookings` (`id`) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
@@ -363,11 +338,65 @@ CREATE TABLE `invoices` (
     `invoice_date` DATE NOT NULL,
     `total_amount` DECIMAL(10,2) NOT NULL DEFAULT 0,
     `tax_amount` DECIMAL(10,2) NOT NULL DEFAULT 0,
-    `status` ENUM('draft','issued') NOT NULL DEFAULT 'draft',
+    `status` ENUM('draft','issued','paid','cancelled') NOT NULL DEFAULT 'draft',
     PRIMARY KEY (`id`),
     UNIQUE KEY `uq_invoices_number` (`invoice_number`),
     KEY `idx_invoices_booking` (`booking_id`),
-    CONSTRAINT `fk_invoices_booking` FOREIGN KEY (`booking_id`) REFERENCES `bookings` (`id`) ON DELETE CASCADE
+    KEY `idx_invoices_invoice_date` (`invoice_date`),
+    CONSTRAINT `chk_invoices_amounts` CHECK (`total_amount` >= 0 AND `tax_amount` >= 0),
+    CONSTRAINT `fk_invoices_booking` FOREIGN KEY (`booking_id`) REFERENCES `bookings` (`id`) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 20b. invoice_sequences (atomic daily sequence numbering)
+DROP TABLE IF EXISTS `invoice_sequences`;
+CREATE TABLE `invoice_sequences` (
+    `sequence_date` DATE NOT NULL,
+    `last_number` INT UNSIGNED NOT NULL DEFAULT 0,
+    PRIMARY KEY (`sequence_date`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 20c. notifications (in-app notifications)
+DROP TABLE IF EXISTS `notifications`;
+CREATE TABLE `notifications` (
+    `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `user_id` INT UNSIGNED NOT NULL,
+    `type` VARCHAR(50) NOT NULL,
+    `message` VARCHAR(255) NOT NULL,
+    `booking_id` INT UNSIGNED NULL,
+    `is_read` TINYINT(1) NOT NULL DEFAULT 0,
+    `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    KEY `idx_notifications_user` (`user_id`),
+    KEY `idx_notifications_booking` (`booking_id`),
+    CONSTRAINT `fk_notifications_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+    CONSTRAINT `fk_notifications_booking` FOREIGN KEY (`booking_id`) REFERENCES `bookings` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 20d. email_logs (delivery and error tracking)
+DROP TABLE IF EXISTS `email_logs`;
+CREATE TABLE `email_logs` (
+    `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `booking_id` INT UNSIGNED NULL,
+    `recipient` VARCHAR(255) NOT NULL,
+    `email_type` VARCHAR(50) NOT NULL,
+    `subject` VARCHAR(255) NOT NULL,
+    `status` ENUM('sent','failed') NOT NULL DEFAULT 'sent',
+    `error_message` TEXT NULL,
+    `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    KEY `idx_email_logs_booking` (`booking_id`),
+    KEY `idx_email_logs_created` (`created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 20e. login_attempts (brute-force rate limiting)
+DROP TABLE IF EXISTS `login_attempts`;
+CREATE TABLE `login_attempts` (
+    `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `identifier` VARCHAR(191) NOT NULL,
+    `ip_address` VARCHAR(45) NOT NULL,
+    `attempted_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    KEY `idx_login_attempts_lookup` (`identifier`, `ip_address`, `attempted_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
@@ -397,7 +426,8 @@ CREATE TABLE `seasonal_pricing` (
     `end_date` DATE NOT NULL,
     `multiplier` DECIMAL(3,2) NOT NULL DEFAULT 1.00,
     PRIMARY KEY (`id`),
-    KEY `idx_seasonal_dates` (`start_date`, `end_date`)
+    KEY `idx_seasonal_dates` (`start_date`, `end_date`),
+    CONSTRAINT `chk_seasonal_dates` CHECK (`start_date` <= `end_date`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
@@ -472,26 +502,19 @@ INSERT INTO `tents` (`id`, `tent_type_id`, `tent_number`, `status`) VALUES
 (8, 8, 'T008', 'available');
 
 -- Safari packages (12)
-INSERT INTO `safari_packages` (`id`, `name`, `duration`, `base_price_per_person`, `description`, `time_slot_id`) VALUES
-(1,  'Morning Safari',           '3 Hours',     5000.00,  'Early morning drive into Yala National Park.', 1),
-(2,  'Evening Safari',           '3 Hours',     5000.00,  'Late afternoon drive, best for leopard sightings.', 2),
-(3,  'Full Day Safari',          '12 Hours',    12000.00, 'Full day exploration with packed lunch.', 3),
-(4,  'Leopard Tracking Safari',  '3 Hours',     8000.00,  'Specialised drive targeting leopard territories.', 2),
-(5,  'Bird Watching Safari',     '3 Hours',     4500.00,  'Guided bird watching with expert naturalist.', 1),
-(6,  'Elephant Watching Safari', '3 Hours',     5500.00,  'Focus on elephant herds and waterholes.', 2),
-(7,  'Sloth Bear Safari',        '4 Hours',     6000.00,  'Dawn drive for sloth bear habitats.', 1),
-(8,  'Wildlife Photography Safari', '4 Hours',  10000.00, 'Photography-focused drive with photographer guide.', 2),
-(9,  'Night Nature Walk',        '2 Hours',     3000.00,  'Guided night walk on camp trails.', 4),
-(10, 'Camping Experience',       '1 Night',     20000.00, 'Bush camping experience under the stars.', 4),
-(11, 'Jeep Safari + Picnic Lunch', '5 Hours',   15000.00, 'Safari drive followed by lakeside picnic lunch.', 3),
-(12, 'Family Wildlife Safari',   '3 Hours',     4000.00,  'Family friendly safari for children and parents.', 1);
-
--- Time slots (4)
-INSERT INTO `safari_time_slots` (`id`, `slot_name`, `start_time`, `end_time`) VALUES
-(1, 'Morning',  '06:00:00', '09:00:00'),
-(2, 'Evening',  '15:00:00', '18:00:00'),
-(3, 'Full Day', '06:00:00', '18:00:00'),
-(4, 'Night',    '19:00:00', '21:00:00');
+INSERT INTO `safari_packages` (`id`, `name`, `safari_type`, `start_time`, `end_time`, `duration`, `base_price_per_person`, `description`) VALUES
+(1,  'Morning Safari',           'Morning',  '06:00:00', '09:00:00', '3 Hours',     5000.00,  'Early morning drive into Yala National Park.'),
+(2,  'Evening Safari',           'Evening',  '15:00:00', '18:00:00', '3 Hours',     5000.00,  'Late afternoon drive, best for leopard sightings.'),
+(3,  'Full Day Safari',          'Full Day', '06:00:00', '18:00:00', '12 Hours',    12000.00, 'Full day exploration with packed lunch.'),
+(4,  'Leopard Tracking Safari',  'Evening',  '15:00:00', '18:00:00', '3 Hours',     8000.00,  'Specialised drive targeting leopard territories.'),
+(5,  'Bird Watching Safari',     'Morning',  '06:00:00', '09:00:00', '3 Hours',     4500.00,  'Guided bird watching with expert naturalist.'),
+(6,  'Elephant Watching Safari', 'Evening',  '15:00:00', '18:00:00', '3 Hours',     5500.00,  'Focus on elephant herds and waterholes.'),
+(7,  'Sloth Bear Safari',        'Morning',  '06:00:00', '09:00:00', '4 Hours',     6000.00,  'Dawn drive for sloth bear habitats.'),
+(8,  'Wildlife Photography Safari', 'Evening', '15:00:00', '18:00:00', '4 Hours',  10000.00, 'Photography-focused drive with photographer guide.'),
+(9,  'Night Nature Walk',        'Night',    '19:00:00', '21:00:00', '2 Hours',     3000.00,  'Guided night walk on camp trails.'),
+(10, 'Camping Experience',       'Night',    '19:00:00', '21:00:00', '1 Night',     20000.00, 'Bush camping experience under the stars.'),
+(11, 'Jeep Safari + Picnic Lunch', 'Full Day', '06:00:00', '18:00:00', '5 Hours',   15000.00, 'Safari drive followed by lakeside picnic lunch.'),
+(12, 'Family Wildlife Safari',   'Morning',  '06:00:00', '09:00:00', '3 Hours',     4000.00,  'Family friendly safari for children and parents.');
 
 -- Safari package images (one per package, reuse shipped safari photos)
 INSERT INTO `safari_package_images` (`safari_package_id`, `image_path`, `sort_order`) VALUES
@@ -513,26 +536,20 @@ INSERT INTO `vehicles` (`id`, `name`, `capacity`, `type`, `license_plate`, `driv
 (1, 'Jeep 1', 6, 'Jeep', 'WP-CAB-8842', 'Kamal Silva', '+94 77 123 4567'),
 (2, 'Jeep 2', 6, 'Jeep', 'WP-CAA-4419', 'Sunil Perera', '+94 71 987 6543');
 
--- Meal times (3)
-INSERT INTO `meal_times` (`id`, `meal_name`, `start_time`, `end_time`) VALUES
-(1, 'Breakfast', '07:00:00', '09:00:00'),
-(2, 'Lunch',     '12:00:00', '14:00:00'),
-(3, 'Dinner',    '19:00:00', '21:00:00');
-
 -- Meal plans (12)
-INSERT INTO `meal_plans` (`id`, `name`, `plan_type`, `base_price_per_person`, `description`, `meal_time_id`) VALUES
-(1,  'Breakfast Only',              'recurring', 2500.00,  'Daily breakfast at camp restaurant.', 1),
-(2,  'Dinner Only',                 'recurring', 4000.00,  'Daily dinner at camp restaurant.', 3),
-(3,  'Breakfast + Dinner',          'recurring', 6000.00,  'Daily breakfast and dinner.', NULL),
-(4,  'Half Board',                  'recurring', 6500.00,  'Breakfast and dinner with water.', NULL),
-(5,  'Full Board',                  'recurring', 9000.00,  'All three meals daily.', NULL),
-(6,  'All Inclusive',               'recurring', 12000.00, 'All meals plus selected beverages.', NULL),
-(7,  'Picnic Breakfast',            'one_time',  3500.00,  'Breakfast pack for morning safaris.', 1),
-(8,  'BBQ Dinner Under the Stars',  'one_time',  7000.00,  'One night BBQ experience.', 3),
-(9,  'Vegetarian Meal',             'recurring', 0.00,     'Dietary flag - use as guest dietary note, not a plan.', NULL),
-(10, 'Vegan Meal',                  'recurring', 0.00,     'Dietary flag - use as guest dietary note, not a plan.', NULL),
-(11, 'Kids Meal',                   'recurring', 0.00,     'Dietary flag - use as guest dietary note, not a plan.', NULL),
-(12, 'Sri Lankan Traditional Buffet', 'one_time', 5000.00, 'Authentic Sri Lankan buffet dinner.', 3);
+INSERT INTO `meal_plans` (`id`, `name`, `meal_type`, `start_time`, `end_time`, `plan_type`, `base_price_per_person`, `description`) VALUES
+(1,  'Breakfast Only',              'Breakfast', '07:00:00', '09:00:00', 'recurring', 2500.00,  'Daily breakfast at camp restaurant.'),
+(2,  'Dinner Only',                 'Dinner',    '19:00:00', '21:00:00', 'recurring', 4000.00,  'Daily dinner at camp restaurant.'),
+(3,  'Breakfast + Dinner',          'Dinner',    '19:00:00', '21:00:00', 'recurring', 6000.00,  'Daily breakfast and dinner.'),
+(4,  'Half Board',                  'Dinner',    '19:00:00', '21:00:00', 'recurring', 6500.00,  'Breakfast and dinner with water.'),
+(5,  'Full Board',                  'Lunch',     '12:00:00', '14:00:00', 'recurring', 9000.00,  'All three meals daily.'),
+(6,  'All Inclusive',               'Dinner',    '19:00:00', '21:00:00', 'recurring', 12000.00, 'All meals plus selected beverages.'),
+(7,  'Picnic Breakfast',            'Breakfast', '06:30:00', '09:00:00', 'one_time',  3500.00,  'Breakfast pack for morning safaris.'),
+(8,  'BBQ Dinner Under the Stars',  'Dinner',    '19:30:00', '22:00:00', 'one_time',  7000.00,  'One night BBQ experience.'),
+(9,  'Vegetarian Meal',             'Lunch',     '12:00:00', '14:00:00', 'recurring', 0.00,     'Dietary flag - use as guest dietary note, not a plan.'),
+(10, 'Vegan Meal',                  'Lunch',     '12:00:00', '14:00:00', 'recurring', 0.00,     'Dietary flag - use as guest dietary note, not a plan.'),
+(11, 'Kids Meal',                   'Lunch',     '12:00:00', '14:00:00', 'recurring', 0.00,     'Dietary flag - use as guest dietary note, not a plan.'),
+(12, 'Sri Lankan Traditional Buffet', 'Dinner',  '19:00:00', '21:30:00', 'one_time',  5000.00,  'Authentic Sri Lankan buffet dinner.');
 
 -- Sample bookings (for demonstration of every role workflow)
 INSERT INTO `bookings` (`id`, `booking_reference`, `user_id`, `tent_id`, `check_in`, `check_out`,
@@ -560,9 +577,9 @@ INSERT INTO `booking_guests` (`booking_id`, `guest_id`) VALUES
 (2, 4);
 
 -- Safaris
-INSERT INTO `safaris` (`id`, `booking_id`, `safari_package_id`, `time_slot_id`, `safari_date`, `guest_count`, `status`) VALUES
-(1, 1, 1, 1, '2026-08-21', 2, 'scheduled'),  -- Morning Safari for booking 1
-(2, 2, 2, 2, '2026-08-17', 4, 'scheduled');  -- Evening Safari for booking 2
+INSERT INTO `safaris` (`id`, `booking_id`, `safari_package_id`, `safari_date`, `guest_count`, `status`) VALUES
+(1, 1, 1, '2026-08-21', 2, 'scheduled'),  -- Morning Safari for booking 1
+(2, 2, 2, '2026-08-17', 4, 'scheduled');  -- Evening Safari for booking 2
 
 -- Booking meals
 INSERT INTO `booking_meals` (`booking_id`, `meal_plan_id`, `meal_date`, `guest_count`) VALUES

@@ -36,8 +36,20 @@ final class Database
                 PDO::ATTR_STRINGIFY_FETCHES => false,
             ]);
         } catch (PDOException $e) {
+            $logDir = dirname(__DIR__, 2) . '/storage/logs';
+            if (!is_dir($logDir)) {
+                mkdir($logDir, 0755, true);
+            }
+            $logFile = $logDir . '/database.log';
+            $entry = sprintf("[%s] DB Connection Error: %s%s", date('Y-m-d H:i:s'), $e->getMessage(), PHP_EOL);
+            @file_put_contents($logFile, $entry, FILE_APPEND | LOCK_EX);
+
             http_response_code(500);
-            exit('Database connection failed: ' . htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8'));
+            $appEnv = (string) Config::get('APP_ENV', 'production');
+            if ($appEnv === 'local' || $appEnv === 'development') {
+                exit('Database connection error occurred. Check storage/logs/database.log for details.');
+            }
+            exit('An internal service error occurred. Please try again later.');
         }
     }
 

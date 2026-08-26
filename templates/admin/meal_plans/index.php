@@ -70,11 +70,17 @@
                                 </span>
                             </td>
                             <td class="px-4 py-4">
-                                <?php if (!empty($item['meal_name'])): ?>
-                                    <span class="bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA] text-xs font-bold px-2.5 py-1 rounded-full"><?= e($item['meal_name']) ?></span>
-                                <?php else: ?>
-                                    <span class="text-slate-300">-</span>
-                                <?php endif; ?>
+                                <div class="flex flex-col gap-1 items-start">
+                                    <span class="bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA] text-xs font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1">
+                                        <span class="material-symbols-outlined text-[13px]"><?= ($item['meal_type'] ?? '') === 'Dinner' ? 'dark_mode' : (($item['meal_type'] ?? '') === 'Lunch' ? 'wb_sunny' : 'wb_twilight') ?></span>
+                                        <span><?= e($item['meal_type'] ?? $item['meal_name'] ?? 'Breakfast') ?></span>
+                                    </span>
+                                    <?php if (!empty($item['start_time']) && !empty($item['end_time'])): ?>
+                                        <span class="text-[11px] font-mono text-slate-500 font-semibold pl-1">
+                                            <?= e(substr((string) $item['start_time'], 0, 5)) ?> &ndash; <?= e(substr((string) $item['end_time'], 0, 5)) ?>
+                                        </span>
+                                    <?php endif; ?>
+                                </div>
                             </td>
                             <td class="px-4 py-4 text-right font-black text-[#0F172A]">
                                 <?= (float) $item['base_price_per_person'] > 0 ? lkr($item['base_price_per_person']) : '<span class="text-slate-400 font-normal">Included / Flag</span>' ?>

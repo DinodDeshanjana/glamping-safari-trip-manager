@@ -92,14 +92,20 @@ class Payment extends Model
      */
     public static function revenueByType(?string $from = null, ?string $to = null): array
     {
-        $sql = 'SELECT
-                    COALESCE(SUM(CASE WHEN payment_type = \'deposit\' THEN amount ELSE 0 END), 0) AS deposits,
-                    COALESCE(SUM(CASE WHEN payment_type = \'balance\' THEN amount ELSE 0 END), 0) AS balances,
-                    COALESCE(SUM(CASE WHEN payment_type = \'refund\' THEN amount ELSE 0 END), 0) AS refunds,
-                    COALESCE(SUM(CASE WHEN payment_type <> \'refund\' THEN amount ELSE 0 END), 0) AS total,
-                    COUNT(CASE WHEN payment_type <> \'refund\' THEN 1 END) AS payment_count
+        $sql = "SELECT
+                    COALESCE(SUM(CASE WHEN payment_type = 'deposit' THEN amount ELSE 0 END), 0) AS deposits,
+                    COALESCE(SUM(CASE WHEN payment_type = 'balance' THEN amount ELSE 0 END), 0) AS balances,
+                    COALESCE(SUM(CASE WHEN payment_type = 'refund' THEN amount ELSE 0 END), 0) AS refunds,
+                    COALESCE(SUM(
+                        CASE 
+                            WHEN payment_type IN ('deposit', 'balance') THEN amount 
+                            WHEN payment_type = 'refund' THEN -amount 
+                            ELSE 0 
+                        END
+                    ), 0) AS total,
+                    COUNT(CASE WHEN payment_type <> 'refund' THEN 1 END) AS payment_count
                  FROM payments
-                 WHERE status = \'verified\'';
+                 WHERE status = 'verified'";
 
         $params = [];
         if ($from !== null && $from !== '') {
@@ -134,15 +140,21 @@ class Payment extends Model
 
     public static function verifiedRevenue(?string $from = null, ?string $to = null): float
     {
-        $sql = 'SELECT COALESCE(SUM(p.amount), 0) AS total FROM payments p
-                WHERE p.status = \'verified\'';
+        $sql = "SELECT COALESCE(SUM(
+                    CASE 
+                        WHEN p.payment_type IN ('deposit', 'balance') THEN p.amount 
+                        WHEN p.payment_type = 'refund' THEN -p.amount 
+                        ELSE 0 
+                    END
+                ), 0) AS total FROM payments p
+                WHERE p.status = 'verified'";
         $params = [];
 
-        if ($from !== null) {
+        if ($from !== null && $from !== '') {
             $sql .= ' AND p.payment_date >= ?';
             $params[] = $from;
         }
-        if ($to !== null) {
+        if ($to !== null && $to !== '') {
             $sql .= ' AND p.payment_date <= ?';
             $params[] = $to;
         }
@@ -154,11 +166,17 @@ class Payment extends Model
 
     public static function monthlyRevenue(?string $from = null, ?string $to = null): array
     {
-        $sql = 'SELECT DATE_FORMAT(p.payment_date, \'%Y-%m\') AS month,
-                        COUNT(*) AS payment_count,
-                        COALESCE(SUM(p.amount), 0) AS total
+        $sql = "SELECT DATE_FORMAT(p.payment_date, '%Y-%m') AS month,
+                        COUNT(CASE WHEN p.payment_type <> 'refund' THEN 1 END) AS payment_count,
+                        COALESCE(SUM(
+                            CASE 
+                                WHEN p.payment_type IN ('deposit', 'balance') THEN p.amount 
+                                WHEN p.payment_type = 'refund' THEN -p.amount 
+                                ELSE 0 
+                            END
+                        ), 0) AS total
                  FROM payments p
-                 WHERE p.status = \'verified\'';
+                 WHERE p.status = 'verified'";
         $params = [];
 
         if ($from !== null && $from !== '') {
@@ -227,19 +245,25 @@ class Payment extends Model
     }
 
     /**
-     * Sum of verified deposit + balance payments for a booking (refunds excluded).
-     * Used to compute refundable amounts.
+     * Sum of verified deposit + balance payments for a booking MINUS verified refunds.
+     * Used to compute remaining refundable amounts safely.
      */
     public static function verifiedPaidForBooking(int $bookingId): float
     {
         $row = static::db()->fetch(
-            'SELECT COALESCE(SUM(amount), 0) AS total
+            "SELECT COALESCE(SUM(
+                CASE 
+                    WHEN payment_type IN ('deposit', 'balance') THEN amount 
+                    WHEN payment_type = 'refund' THEN -amount 
+                    ELSE 0 
+                END
+            ), 0) AS total
              FROM payments
-             WHERE booking_id = ? AND status = \'verified\' AND payment_type IN (\'deposit\', \'balance\')',
+             WHERE booking_id = ? AND status = 'verified'",
             [$bookingId]
         );
 
-        return (float) ($row['total'] ?? 0);
+        return max(0.0, (float) ($row['total'] ?? 0));
     }
 
     /**
@@ -253,15 +277,21 @@ class Payment extends Model
         $to = date('Y-m-d');
 
         $rows = static::db()->fetchAll(
-            'SELECT DATE_FORMAT(p.payment_date, \'%Y-%m\') AS month,
-                    COUNT(*) AS payment_count,
-                    COALESCE(SUM(p.amount), 0) AS total
+            "SELECT DATE_FORMAT(p.payment_date, '%Y-%m') AS month,
+                    COUNT(CASE WHEN p.payment_type <> 'refund' THEN 1 END) AS payment_count,
+                    COALESCE(SUM(
+                        CASE 
+                            WHEN p.payment_type IN ('deposit', 'balance') THEN p.amount 
+                            WHEN p.payment_type = 'refund' THEN -p.amount 
+                            ELSE 0 
+                        END
+                    ), 0) AS total
              FROM payments p
-             WHERE p.status = \'verified\'
+             WHERE p.status = 'verified'
                AND p.payment_date >= ?
                AND p.payment_date <= ?
-             GROUP BY DATE_FORMAT(p.payment_date, \'%Y-%m\')
-             ORDER BY month ASC',
+             GROUP BY DATE_FORMAT(p.payment_date, '%Y-%m')
+             ORDER BY month ASC",
             [$from, $to]
         );
 

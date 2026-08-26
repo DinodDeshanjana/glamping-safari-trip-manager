@@ -9,7 +9,7 @@ use App\Core\Database;
 use App\Models\Booking;
 use App\Models\Safari;
 use App\Models\SafariAssignment;
-use App\Models\SafariTimeSlot;
+use App\Models\SafariPackage;
 use App\Models\Vehicle;
 use App\Services\ResourceAllocationService;
 
@@ -23,12 +23,14 @@ $db = Database::instance();
 $pdo = $db->pdo();
 $allocationService = new ResourceAllocationService();
 
-// Ensure test data requirements
-$morningSlot = SafariTimeSlot::find(1); // 06:00 - 09:00
-$eveningSlot = SafariTimeSlot::find(2); // 15:00 - 18:00
+// Find packages
+$morningPkg = SafariPackage::find(1); // Morning: 06:00 - 09:00
+$eveningPkg = SafariPackage::find(2); // Evening: 15:00 - 18:00
+$fullDayPkg = SafariPackage::find(3); // Full Day: 06:00 - 18:00
+$nightPkg = SafariPackage::find(9);   // Night: 19:00 - 21:00
 
-if (!$morningSlot || !$eveningSlot) {
-    echo "[-] Error: Required time slots (Morning=1, Evening=2) not found in database.\n";
+if (!$morningPkg || !$eveningPkg) {
+    echo "[-] Error: Required packages (1=Morning, 2=Evening) not found in database.\n";
     exit(1);
 }
 
@@ -52,8 +54,8 @@ $bookingId = (int) $existingBooking['id'];
 
 echo "[i] Using Test Vehicle: {$testVehicle['name']} (ID: {$testVehicleId}, Capacity: {$testVehicleCapacity})\n";
 echo "[i] Using Test Booking ID: {$bookingId} ({$existingBooking['booking_reference']})\n";
-echo "[i] Morning Slot: {$morningSlot['start_time']} - {$morningSlot['end_time']}\n";
-echo "[i] Evening Slot: {$eveningSlot['start_time']} - {$eveningSlot['end_time']}\n\n";
+echo "[i] Morning Package: {$morningPkg['name']} ({$morningPkg['start_time']} - {$morningPkg['end_time']})\n";
+echo "[i] Evening Package: {$eveningPkg['name']} ({$eveningPkg['start_time']} - {$eveningPkg['end_time']})\n\n";
 
 $today = '2026-09-01';
 $tomorrow = '2026-09-02';
@@ -79,47 +81,43 @@ function assertCondition(bool $condition, string $testName, string $failureDetai
 $pdo->beginTransaction();
 
 try {
-    // Safari 1: Today, Morning (Slot 1), 2 guests
+    // Safari 1: Today, Morning Package (1), 2 guests
     $s1Id = Safari::create([
         'booking_id' => $bookingId,
         'safari_package_id' => 1,
-        'time_slot_id' => 1,
         'safari_date' => $today,
         'guest_count' => 2,
         'status' => 'scheduled'
     ]);
 
-    // Safari 2: Today, Morning (Slot 1 - Same as Safari 1), 2 guests
+    // Safari 2: Today, Morning Package (1 - Same time window as Safari 1), 2 guests
     $s2Id = Safari::create([
         'booking_id' => $bookingId,
         'safari_package_id' => 1,
-        'time_slot_id' => 1,
         'safari_date' => $today,
         'guest_count' => 2,
         'status' => 'scheduled'
     ]);
 
-    // Safari 3: Today, Evening (Slot 2 - Different time from Safari 1), 2 guests
+    // Safari 3: Today, Evening Package (2 - Different time from Safari 1), 2 guests
     $s3Id = Safari::create([
         'booking_id' => $bookingId,
         'safari_package_id' => 2,
-        'time_slot_id' => 2,
         'safari_date' => $today,
         'guest_count' => 2,
         'status' => 'scheduled'
     ]);
 
-    // Safari 4: Tomorrow, Morning (Slot 1 - Different date from Safari 1), 2 guests
+    // Safari 4: Tomorrow, Morning Package (1 - Different date from Safari 1), 2 guests
     $s4Id = Safari::create([
         'booking_id' => $bookingId,
         'safari_package_id' => 1,
-        'time_slot_id' => 1,
         'safari_date' => $tomorrow,
         'guest_count' => 2,
         'status' => 'scheduled'
     ]);
 
-    echo "--- TEST CASE 1: Same Date + Same Time Slot (Conflict) ---\n";
+    echo "--- TEST CASE 1: Same Date + Overlapping Operating Hours (Conflict) ---\n";
     // Assign vehicle to Safari 1
     $res1 = $allocationService->assignToSafari($s1Id, $testVehicleId);
     assertCondition($res1['ok'] === true, "Assign Vehicle {$testVehicleId} to Safari 1 (Today Morning)");
@@ -129,18 +127,18 @@ try {
     assertCondition($res2['ok'] === false, "Reject assigning same Vehicle {$testVehicleId} to Safari 2 (Today Morning Overlap)", $res2['message'] ?? '');
 
     // Check busy IDs list for Safari 2
-    $busyIdsTodayMorning = $allocationService->getBusyVehicleIds($today, 1, $s2Id);
+    $busyIdsTodayMorning = $allocationService->getBusyVehicleIds($today, '06:00:00', '09:00:00', $s2Id);
     assertCondition(in_array($testVehicleId, $busyIdsTodayMorning, true), "Vehicle {$testVehicleId} is listed in busy IDs for Today Morning");
 
-    echo "\n--- TEST CASE 2: Same Date + Different Time Slot (Re-usable / Non-overlapping) ---\n";
+    echo "\n--- TEST CASE 2: Same Date + Non-Overlapping Operating Hours (Re-usable) ---\n";
     // Attempt to assign the SAME vehicle to Safari 3 (Today Evening) -> MUST SUCCEED
     $res3 = $allocationService->assignToSafari($s3Id, $testVehicleId);
     assertCondition($res3['ok'] === true, "Assign same Vehicle {$testVehicleId} to Safari 3 (Today Evening)", $res3['message'] ?? '');
 
-    // When excluding s3Id, the vehicle is free for the evening slot
-    assertCondition(!in_array($testVehicleId, $allocationService->getBusyVehicleIds($today, 2, $s3Id), true), "Vehicle {$testVehicleId} is NOT busy for Evening slot when editing Safari 3");
+    // When excluding s3Id, the vehicle is free for the evening window
+    assertCondition(!in_array($testVehicleId, $allocationService->getBusyVehicleIds($today, '15:00:00', '18:00:00', $s3Id), true), "Vehicle {$testVehicleId} is NOT busy for Evening window when editing Safari 3");
 
-    echo "\n--- TEST CASE 3: Different Dates + Same Time Slot (Available) ---\n";
+    echo "\n--- TEST CASE 3: Different Dates + Same Operating Hours (Available) ---\n";
     // Attempt to assign the SAME vehicle to Safari 4 (Tomorrow Morning) -> MUST SUCCEED
     $res4 = $allocationService->assignToSafari($s4Id, $testVehicleId);
     assertCondition($res4['ok'] === true, "Assign same Vehicle {$testVehicleId} to Safari 4 (Tomorrow Morning)", $res4['message'] ?? '');
@@ -150,7 +148,6 @@ try {
     $s5Id = Safari::create([
         'booking_id' => $bookingId,
         'safari_package_id' => 1,
-        'time_slot_id' => 1,
         'safari_date' => '2026-09-10',
         'guest_count' => $testVehicleCapacity + 5,
         'status' => 'scheduled'
@@ -165,12 +162,11 @@ try {
     assertCondition($res2AfterCancel['ok'] === true, "After Safari 1 cancelled, Safari 2 can now be assigned Vehicle {$testVehicleId}", $res2AfterCancel['message'] ?? '');
 
     echo "\n--- TEST CASE 5: Full Day (06:00-18:00) vs Morning & Evening Overlaps ---\n";
-    // Safari 7: Full Day slot (Slot 3: 06:00 - 18:00) on a new date
+    // Safari 7: Full Day package (3: 06:00 - 18:00) on a new date
     $fullDayDate = '2026-09-15';
     $sFullDayId = Safari::create([
         'booking_id' => $bookingId,
         'safari_package_id' => 3,
-        'time_slot_id' => 3, // Full Day
         'safari_date' => $fullDayDate,
         'guest_count' => 2,
         'status' => 'scheduled'
@@ -178,11 +174,10 @@ try {
     $resFullDay = $allocationService->assignToSafari($sFullDayId, $testVehicleId);
     assertCondition($resFullDay['ok'] === true, "Assign Vehicle {$testVehicleId} to Full Day Safari (06:00-18:00)");
 
-    // Safari 8: Morning slot (06:00 - 09:00) on the same date -> MUST FAIL
+    // Safari 8: Morning package (06:00 - 09:00) on the same date -> MUST FAIL
     $sMorningOnFullDayId = Safari::create([
         'booking_id' => $bookingId,
         'safari_package_id' => 1,
-        'time_slot_id' => 1,
         'safari_date' => $fullDayDate,
         'guest_count' => 2,
         'status' => 'scheduled'
@@ -190,11 +185,10 @@ try {
     $resMorningOnFullDay = $allocationService->assignToSafari($sMorningOnFullDayId, $testVehicleId);
     assertCondition($resMorningOnFullDay['ok'] === false, "Reject assigning same Vehicle {$testVehicleId} to Morning Safari when Full Day is assigned", $resMorningOnFullDay['message'] ?? '');
 
-    // Safari 9: Evening slot (15:00 - 18:00) on the same date -> MUST FAIL
+    // Safari 9: Evening package (15:00 - 18:00) on the same date -> MUST FAIL
     $sEveningOnFullDayId = Safari::create([
         'booking_id' => $bookingId,
         'safari_package_id' => 2,
-        'time_slot_id' => 2,
         'safari_date' => $fullDayDate,
         'guest_count' => 2,
         'status' => 'scheduled'
@@ -202,11 +196,10 @@ try {
     $resEveningOnFullDay = $allocationService->assignToSafari($sEveningOnFullDayId, $testVehicleId);
     assertCondition($resEveningOnFullDay['ok'] === false, "Reject assigning same Vehicle {$testVehicleId} to Evening Safari when Full Day is assigned", $resEveningOnFullDay['message'] ?? '');
 
-    // Safari 10: Night slot (Slot 4: 19:00 - 21:00) on the same date -> MUST SUCCEED (starts after Full Day ends at 18:00)
+    // Safari 10: Night package (9: 19:00 - 21:00) on the same date -> MUST SUCCEED (starts after Full Day ends at 18:00)
     $sNightOnFullDayId = Safari::create([
         'booking_id' => $bookingId,
         'safari_package_id' => 9,
-        'time_slot_id' => 4, // Night
         'safari_date' => $fullDayDate,
         'guest_count' => 2,
         'status' => 'scheduled'
