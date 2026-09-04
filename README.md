@@ -60,8 +60,7 @@ A complete, production-ready web application built with **PHP (vanilla, no frame
    exit;
    mysql -u root -p yala_safari < database/yala_safari_FULL_IMPORT.sql
    ```
-   (Windows: use `Get-Content -Raw database\yala_safari_FULL_IMPORT.sql | mysql -u root yala_safari`, or import via phpMyAdmin.)
-   Alternatively import `database/schema.sql` followed by each `database/migration_*.sql` in order.
+   Alternatively import `database/schema.sql` directly.
 4. Configure the database connection: copy `.env.example` to `.env` and adjust:
    ```
    DB_HOST=127.0.0.1

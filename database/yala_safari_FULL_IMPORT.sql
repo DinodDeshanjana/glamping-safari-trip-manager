@@ -1,22 +1,4 @@
 -- =====================================================================
--- FULL IMPORT FILE - USE THIS ONE ONLY
--- Web-Based Glamping and Wildlife Safari Trip Management System
--- Sri Lanka Yala Safari
--- This file = schema.sql + all 6 migrations merged (complete DB)
--- Import this single file in phpMyAdmin or MySQL. No need to import the 6 migration files.
--- =====================================================================
--- How to import:
---   phpMyAdmin -> Select database yala_safari -> Import -> Choose this file -> Go
---   OR command line: mysql -u root -p < yala_safari_FULL_IMPORT.sql
--- Contains: roles, users, customers, guests, tent_types, tents, tent_type_images,
---           safari_packages, safari_package_images,
---           vehicles, meal_plans, bookings, guests, booking_guests, safaris, meal_plans,
---           booking_meals, bookings (with cancellation_reason), booking_guests,
---           payments, payment_evidence, invoices, promotions, seasonal_pricing,
---           system_settings, notifications, email_logs + seed data
--- =====================================================================
-
--- =====================================================================
 -- Web-Based Glamping and Wildlife Safari Trip Management System
 -- Sri Lanka Yala Safari
 -- MySQL 8+ | InnoDB | utf8mb4
@@ -179,6 +161,7 @@ CREATE TABLE `safaris` (
     PRIMARY KEY (`id`),
     KEY `idx_safaris_booking` (`booking_id`),
     KEY `idx_safaris_date` (`safari_date`),
+    KEY `idx_safaris_date_status` (`safari_date`, `status`),
     CONSTRAINT `fk_safaris_booking` FOREIGN KEY (`booking_id`) REFERENCES `bookings` (`id`) ON DELETE CASCADE,
     CONSTRAINT `fk_safaris_package` FOREIGN KEY (`safari_package_id`) REFERENCES `safari_packages` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -195,7 +178,8 @@ CREATE TABLE `vehicles` (
     `license_plate` VARCHAR(30) NULL,
     `driver_name` VARCHAR(100) NULL,
     `driver_phone` VARCHAR(30) NULL,
-    PRIMARY KEY (`id`)
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_vehicles_license_plate` (`license_plate`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
@@ -229,6 +213,18 @@ CREATE TABLE `meal_plans` (
     `base_price_per_person` DECIMAL(10,2) NOT NULL DEFAULT 0,
     `description` TEXT NULL,
     PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 14b. meal_plan_images (gallery images per meal plan)
+DROP TABLE IF EXISTS `meal_plan_images`;
+CREATE TABLE `meal_plan_images` (
+    `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `meal_plan_id` INT UNSIGNED NOT NULL,
+    `image_path` VARCHAR(255) NOT NULL,
+    `sort_order` INT NOT NULL DEFAULT 0,
+    PRIMARY KEY (`id`),
+    KEY `idx_mpi_plan` (`meal_plan_id`),
+    CONSTRAINT `fk_mpi_plan` FOREIGN KEY (`meal_plan_id`) REFERENCES `meal_plans` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
@@ -275,6 +271,8 @@ CREATE TABLE `bookings` (
     KEY `idx_bookings_tent` (`tent_id`),
     KEY `idx_bookings_dates_status` (`check_in`, `check_out`, `status`),
     KEY `idx_bookings_status_expires` (`status`, `expires_at`),
+    CONSTRAINT `chk_booking_dates` CHECK (`check_in` < `check_out`),
+    CONSTRAINT `chk_bookings_amounts` CHECK (`total_amount` >= 0 AND `deposit_amount` >= 0 AND `balance_amount` >= 0),
     CONSTRAINT `fk_bookings_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`),
     CONSTRAINT `fk_bookings_tent` FOREIGN KEY (`tent_id`) REFERENCES `tents` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -309,7 +307,9 @@ CREATE TABLE `payments` (
     PRIMARY KEY (`id`),
     KEY `idx_payments_booking` (`booking_id`),
     KEY `idx_payments_status` (`status`),
-    CONSTRAINT `fk_payments_booking` FOREIGN KEY (`booking_id`) REFERENCES `bookings` (`id`) ON DELETE CASCADE
+    KEY `idx_payments_date_status` (`payment_date`, `status`),
+    CONSTRAINT `chk_payments_amount` CHECK (`amount` > 0),
+    CONSTRAINT `fk_payments_booking` FOREIGN KEY (`booking_id`) REFERENCES `bookings` (`id`) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
@@ -338,11 +338,65 @@ CREATE TABLE `invoices` (
     `invoice_date` DATE NOT NULL,
     `total_amount` DECIMAL(10,2) NOT NULL DEFAULT 0,
     `tax_amount` DECIMAL(10,2) NOT NULL DEFAULT 0,
-    `status` ENUM('draft','issued') NOT NULL DEFAULT 'draft',
+    `status` ENUM('draft','issued','paid','cancelled') NOT NULL DEFAULT 'draft',
     PRIMARY KEY (`id`),
     UNIQUE KEY `uq_invoices_number` (`invoice_number`),
     KEY `idx_invoices_booking` (`booking_id`),
-    CONSTRAINT `fk_invoices_booking` FOREIGN KEY (`booking_id`) REFERENCES `bookings` (`id`) ON DELETE CASCADE
+    KEY `idx_invoices_invoice_date` (`invoice_date`),
+    CONSTRAINT `chk_invoices_amounts` CHECK (`total_amount` >= 0 AND `tax_amount` >= 0),
+    CONSTRAINT `fk_invoices_booking` FOREIGN KEY (`booking_id`) REFERENCES `bookings` (`id`) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 20b. invoice_sequences (atomic daily sequence numbering)
+DROP TABLE IF EXISTS `invoice_sequences`;
+CREATE TABLE `invoice_sequences` (
+    `sequence_date` DATE NOT NULL,
+    `last_number` INT UNSIGNED NOT NULL DEFAULT 0,
+    PRIMARY KEY (`sequence_date`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 20c. notifications (in-app notifications)
+DROP TABLE IF EXISTS `notifications`;
+CREATE TABLE `notifications` (
+    `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `user_id` INT UNSIGNED NOT NULL,
+    `type` VARCHAR(50) NOT NULL,
+    `message` VARCHAR(255) NOT NULL,
+    `booking_id` INT UNSIGNED NULL,
+    `is_read` TINYINT(1) NOT NULL DEFAULT 0,
+    `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    KEY `idx_notifications_user` (`user_id`),
+    KEY `idx_notifications_booking` (`booking_id`),
+    CONSTRAINT `fk_notifications_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+    CONSTRAINT `fk_notifications_booking` FOREIGN KEY (`booking_id`) REFERENCES `bookings` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 20d. email_logs (delivery and error tracking)
+DROP TABLE IF EXISTS `email_logs`;
+CREATE TABLE `email_logs` (
+    `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `booking_id` INT UNSIGNED NULL,
+    `recipient` VARCHAR(255) NOT NULL,
+    `email_type` VARCHAR(50) NOT NULL,
+    `subject` VARCHAR(255) NOT NULL,
+    `status` ENUM('sent','failed') NOT NULL DEFAULT 'sent',
+    `error_message` TEXT NULL,
+    `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    KEY `idx_email_logs_booking` (`booking_id`),
+    KEY `idx_email_logs_created` (`created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 20e. login_attempts (brute-force rate limiting)
+DROP TABLE IF EXISTS `login_attempts`;
+CREATE TABLE `login_attempts` (
+    `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `identifier` VARCHAR(191) NOT NULL,
+    `ip_address` VARCHAR(45) NOT NULL,
+    `attempted_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    KEY `idx_login_attempts_lookup` (`identifier`, `ip_address`, `attempted_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
@@ -372,7 +426,8 @@ CREATE TABLE `seasonal_pricing` (
     `end_date` DATE NOT NULL,
     `multiplier` DECIMAL(3,2) NOT NULL DEFAULT 1.00,
     PRIMARY KEY (`id`),
-    KEY `idx_seasonal_dates` (`start_date`, `end_date`)
+    KEY `idx_seasonal_dates` (`start_date`, `end_date`),
+    CONSTRAINT `chk_seasonal_dates` CHECK (`start_date` <= `end_date`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
@@ -558,43 +613,5 @@ INSERT INTO `system_settings` (`setting_key`, `setting_value`) VALUES
 ('tax_rate', '0'),
 ('extra_guest_fee', '5000'),
 ('currency', 'LKR');
-
-
--- ---------------------------------------------------------------------
--- 24. notifications (in-app notifications)
--- ---------------------------------------------------------------------
-DROP TABLE IF EXISTS `notifications`;
-CREATE TABLE `notifications` (
-    `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
-    `user_id` INT UNSIGNED NOT NULL,
-    `type` VARCHAR(50) NOT NULL,
-    `message` VARCHAR(255) NOT NULL,
-    `booking_id` INT UNSIGNED NULL,
-    `is_read` TINYINT(1) NOT NULL DEFAULT 0,
-    `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (`id`),
-    KEY `idx_notifications_user_read` (`user_id`, `is_read`),
-    CONSTRAINT `fk_notifications_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- ---------------------------------------------------------------------
--- 25. email_logs (transactional email audit)
--- ---------------------------------------------------------------------
-DROP TABLE IF EXISTS `email_logs`;
-CREATE TABLE `email_logs` (
-    `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
-    `booking_id` INT UNSIGNED NULL,
-    `recipient_email` VARCHAR(150) NOT NULL,
-    `email_type` VARCHAR(50) NOT NULL,
-    `subject` VARCHAR(255) NOT NULL,
-    `status` ENUM('sent','failed') NOT NULL DEFAULT 'sent',
-    `error_message` TEXT NULL,
-    `sent_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (`id`),
-    KEY `idx_email_logs_booking_type` (`booking_id`, `email_type`),
-    KEY `idx_email_logs_status` (`status`),
-    CONSTRAINT `fk_email_logs_booking` FOREIGN KEY (`booking_id`) REFERENCES `bookings` (`id`) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 SET FOREIGN_KEY_CHECKS = 1;
