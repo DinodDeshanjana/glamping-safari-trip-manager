@@ -33,82 +33,118 @@ $isStaffArea = $isStaffUser && !$isPublicGuestPage;
 </footer>
 <?php else: ?>
 <!-- Consumer / Guest Footer Component -->
-<footer class="bg-[#0B1A12] text-stone-300 pt-16 sm:pt-20 pb-10 border-t border-white/5">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 md:px-8">
+<footer class="bg-[#1C1917] text-stone-300 pt-16 sm:pt-20 pb-12 border-t border-stone-800 relative overflow-hidden">
+    <!-- Subtle Background Ambient Light Glow -->
+    <div class="absolute -top-40 right-1/4 w-96 h-96 bg-[#F68A1E]/10 rounded-full blur-3xl pointer-events-none"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 md:px-8 relative z-10">
+        <!-- Top Newsletter Subscription Card -->
+        <div class="bg-stone-900/90 backdrop-blur-md rounded-3xl p-8 sm:p-10 border border-stone-800 mb-16 shadow-2xl flex flex-col lg:flex-row items-center justify-between gap-8">
+            <div class="max-w-xl">
+                <span class="text-[11px] font-bold uppercase tracking-[0.2em] text-[#F68A1E] block mb-2">Wilderness Dispatch</span>
+                <h3 class="font-display text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Stay Connected to the Wild</h3>
+                <p class="text-stone-400 text-xs sm:text-sm mt-2 leading-relaxed">Subscribe for exclusive seasonal glamping rates, leopard tracking updates, and curated wilderness retreat packages.</p>
+            </div>
+            <form onsubmit="event.preventDefault(); alert('Thank you for subscribing to Yala Glamping Wilderness Dispatch!');" class="w-full lg:w-auto flex flex-col sm:flex-row gap-3 min-w-[320px] sm:min-w-[420px]">
+                <input type="email" required placeholder="Enter your email address..." class="w-full bg-stone-800/80 border border-stone-700 rounded-full px-5 py-3 text-white text-xs sm:text-sm placeholder:text-stone-400 focus:outline-none focus:border-[#F68A1E] focus:ring-1 focus:ring-[#F68A1E] transition-all" />
+                <button type="submit" class="bg-[#F68A1E] hover:bg-[#E57B10] text-white font-bold text-xs sm:text-sm px-7 py-3 rounded-full transition-all shadow-lg hover:shadow-orange-500/20 whitespace-nowrap flex items-center justify-center gap-2">
+                    <span>Subscribe</span>
+                    <span class="material-symbols-outlined text-base">send</span>
+                </button>
+            </form>
+        </div>
+
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-12 mb-16">
             
-            <!-- Column 1: Brand -->
+            <!-- Column 1: Brand & Bio -->
             <div class="flex flex-col gap-5">
-                <div class="text-xl sm:text-2xl font-extrabold text-white tracking-tight font-display flex items-center gap-2">
+                <div class="text-xl sm:text-2xl font-extrabold text-white tracking-tight font-display flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-full bg-[#F68A1E] flex items-center justify-center text-white text-sm font-bold shadow-md">Y</span>
                     <span>Yala Glamping</span>
                 </div>
-                <p class="text-xs sm:text-sm text-stone-400 leading-relaxed max-w-sm">
-                    Sri Lanka's premier luxury glamping and wildlife safari management service in Yala National Park.
+                <p class="text-xs sm:text-sm text-stone-400 leading-relaxed">
+                    Sri Lanka's premier luxury glamping sanctuary and eco-safari management resort in Yala National Park.
                 </p>
                 <div class="flex gap-2.5 pt-2">
-                    <a class="w-9 h-9 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-stone-300 hover:bg-[#F68A1E] hover:text-white hover:border-[#F68A1E] transition-all" href="#" aria-label="Facebook">
+                    <a class="w-9 h-9 rounded-full bg-stone-800 border border-stone-700 flex items-center justify-center text-stone-300 hover:bg-[#F68A1E] hover:text-white hover:border-[#F68A1E] transition-all shadow-sm" href="#" aria-label="Facebook">
                         <span class="material-symbols-outlined text-[18px]">facebook</span>
                     </a>
-                    <a class="w-9 h-9 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-stone-300 hover:bg-[#F68A1E] hover:text-white hover:border-[#F68A1E] transition-all" href="#" aria-label="Instagram">
+                    <a class="w-9 h-9 rounded-full bg-stone-800 border border-stone-700 flex items-center justify-center text-stone-300 hover:bg-[#F68A1E] hover:text-white hover:border-[#F68A1E] transition-all shadow-sm" href="#" aria-label="Instagram">
                         <span class="material-symbols-outlined text-[18px]">photo_camera</span>
                     </a>
-                    <a class="w-9 h-9 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-stone-300 hover:bg-[#F68A1E] hover:text-white hover:border-[#F68A1E] transition-all" href="#" aria-label="YouTube">
+                    <a class="w-9 h-9 rounded-full bg-stone-800 border border-stone-700 flex items-center justify-center text-stone-300 hover:bg-[#F68A1E] hover:text-white hover:border-[#F68A1E] transition-all shadow-sm" href="#" aria-label="YouTube">
                         <span class="material-symbols-outlined text-[18px]">play_circle</span>
                     </a>
-                    <a class="w-9 h-9 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-stone-300 hover:bg-[#F68A1E] hover:text-white hover:border-[#F68A1E] transition-all" href="#" aria-label="WhatsApp">
+                    <a class="w-9 h-9 rounded-full bg-stone-800 border border-stone-700 flex items-center justify-center text-stone-300 hover:bg-[#F68A1E] hover:text-white hover:border-[#F68A1E] transition-all shadow-sm" href="#" aria-label="WhatsApp">
                         <span class="material-symbols-outlined text-[18px]">chat</span>
                     </a>
                 </div>
             </div>
 
-            <!-- Column 2: Navigation -->
+            <!-- Column 2: Explore Navigation -->
             <div class="flex flex-col gap-4">
-                <h4 class="text-xs text-stone-400 uppercase tracking-[0.2em] font-bold">Navigation</h4>
+                <h4 class="text-xs text-stone-400 uppercase tracking-[0.2em] font-bold">Explore</h4>
                 <nav class="flex flex-col gap-2.5">
-                    <a class="text-xs sm:text-sm text-stone-300/80 hover:text-[#F68A1E] transition-colors" href="<?= url('/') ?>">Home</a>
-                    <a class="text-xs sm:text-sm text-stone-300/80 hover:text-[#F68A1E] transition-colors" href="<?= url('/#safari') ?>">Safari Tours</a>
-                    <a class="text-xs sm:text-sm text-stone-300/80 hover:text-[#F68A1E] transition-colors" href="<?= url('/#glamping') ?>">Glamping Tents</a>
-                    <a class="text-xs sm:text-sm text-stone-300/80 hover:text-[#F68A1E] transition-colors" href="<?= url('/#packages') ?>">Packages</a>
-                    <a class="text-xs sm:text-sm text-stone-300/80 hover:text-[#F68A1E] transition-colors" href="<?= url('/#about') ?>">About Us</a>
-                    <a class="text-xs sm:text-sm text-stone-300/80 hover:text-[#F68A1E] transition-colors" href="<?= url('/#contact') ?>">Contact</a>
+                    <a class="text-xs sm:text-sm text-stone-300/90 hover:text-[#F68A1E] transition-colors flex items-center gap-1.5" href="<?= url('/') ?>">Home</a>
+                    <a class="text-xs sm:text-sm text-stone-300/90 hover:text-[#F68A1E] transition-colors flex items-center gap-1.5" href="<?= url('/#philosophy') ?>">Our Philosophy</a>
+                    <a class="text-xs sm:text-sm text-stone-300/90 hover:text-[#F68A1E] transition-colors flex items-center gap-1.5" href="<?= url('/#glamping') ?>">Glamping Tents</a>
+                    <a class="text-xs sm:text-sm text-stone-300/90 hover:text-[#F68A1E] transition-colors flex items-center gap-1.5" href="<?= url('/#packages') ?>">Safari Packages</a>
+                    <a class="text-xs sm:text-sm text-stone-300/90 hover:text-[#F68A1E] transition-colors flex items-center gap-1.5" href="<?= url('/#safari') ?>">Wildlife Safaris</a>
+                    <a class="text-xs sm:text-sm text-stone-300/90 hover:text-[#F68A1E] transition-colors flex items-center gap-1.5" href="<?= url('/#about') ?>">About Conservation</a>
                 </nav>
             </div>
 
-            <!-- Column 3: Guest Portals -->
+            <!-- Column 3: Guest & Staff Portals -->
             <div class="flex flex-col gap-4">
-                <h4 class="text-xs text-stone-400 uppercase tracking-[0.2em] font-bold">Portals</h4>
+                <h4 class="text-xs text-stone-400 uppercase tracking-[0.2em] font-bold">Resort Portals</h4>
                 <nav class="flex flex-col gap-2.5">
-                    <a class="text-xs sm:text-sm text-stone-300/80 hover:text-[#F68A1E] transition-colors" href="<?= url('/search') ?>">Book a Stay</a>
-                    <a class="text-xs sm:text-sm text-stone-300/80 hover:text-[#F68A1E] transition-colors" href="<?= url('/dashboard') ?>">Guest Bookings</a>
-                    <a class="text-xs sm:text-sm text-stone-300/80 hover:text-[#F68A1E] transition-colors" href="<?= url('/profile') ?>">My Profile</a>
-                    <a class="text-xs sm:text-sm text-stone-300/80 hover:text-[#F68A1E] transition-colors" href="<?= url('/auth/login') ?>">Staff &amp; Guest Login</a>
+                    <a class="text-xs sm:text-sm text-stone-300/90 hover:text-[#F68A1E] transition-colors flex items-center gap-1.5" href="<?= url('/search') ?>">
+                        <span class="material-symbols-outlined text-sm text-[#F68A1E]">calendar_month</span> Book a Suite
+                    </a>
+                    <a class="text-xs sm:text-sm text-stone-300/90 hover:text-[#F68A1E] transition-colors flex items-center gap-1.5" href="<?= url('/dashboard') ?>">
+                        <span class="material-symbols-outlined text-sm text-[#F68A1E]">confirmation_number</span> Guest Bookings
+                    </a>
+                    <a class="text-xs sm:text-sm text-stone-300/90 hover:text-[#F68A1E] transition-colors flex items-center gap-1.5" href="<?= url('/profile') ?>">
+                        <span class="material-symbols-outlined text-sm text-[#F68A1E]">account_circle</span> Guest Profile
+                    </a>
+                    <a class="text-xs sm:text-sm text-stone-300/90 hover:text-[#F68A1E] transition-colors flex items-center gap-1.5" href="<?= url('/auth/login') ?>">
+                        <span class="material-symbols-outlined text-sm text-[#F68A1E]">lock</span> Staff &amp; Guest Portal
+                    </a>
                 </nav>
             </div>
 
-            <!-- Column 4: Contact -->
+            <!-- Column 4: Concierge & Contact -->
             <div class="flex flex-col gap-4">
-                <h4 class="text-xs text-stone-400 uppercase tracking-[0.2em] font-bold">Contact Resort</h4>
-                <div class="flex flex-col gap-3">
-                    <div class="flex items-center gap-2.5 text-stone-300/90 text-xs sm:text-sm">
-                        <span class="material-symbols-outlined text-[#F68A1E] text-lg">location_on</span>
-                        <span>Yala National Park, Sri Lanka</span>
+                <h4 class="text-xs text-stone-400 uppercase tracking-[0.2em] font-bold">Resort Concierge</h4>
+                <div class="flex flex-col gap-3.5">
+                    <div class="flex items-start gap-3 text-stone-300/90 text-xs sm:text-sm">
+                        <span class="material-symbols-outlined text-[#F68A1E] text-lg mt-0.5">location_on</span>
+                        <span>Yala National Park Buffer Zone, Palatupana, Sri Lanka</span>
                     </div>
-                    <div class="flex items-center gap-2.5 text-stone-300/90 text-xs sm:text-sm">
+                    <div class="flex items-center gap-3 text-stone-300/90 text-xs sm:text-sm">
                         <span class="material-symbols-outlined text-[#F68A1E] text-lg">call</span>
                         <a href="tel:+94771234567" class="hover:text-white transition-colors">+94 77 123 4567</a>
                     </div>
-                    <div class="flex items-center gap-2.5 text-stone-300/90 text-xs sm:text-sm">
+                    <div class="flex items-center gap-3 text-stone-300/90 text-xs sm:text-sm">
                         <span class="material-symbols-outlined text-[#F68A1E] text-lg">mail</span>
                         <a href="mailto:hello@yalaglamping.com" class="hover:text-white transition-colors">hello@yalaglamping.com</a>
+                    </div>
+                    <div class="flex items-center gap-3 text-stone-400 text-xs pt-1">
+                        <span class="material-symbols-outlined text-[#F68A1E] text-lg">schedule</span>
+                        <span>Concierge Desk: 8:00 AM – 8:00 PM Daily</span>
                     </div>
                 </div>
             </div>
         </div>
 
         <!-- Bottom Bar -->
-        <div class="pt-8 border-t border-white/10 flex flex-col sm:flex-row justify-between items-center gap-3">
-            <p class="text-xs text-stone-400">&copy; <?= date('Y') ?> Yala Glamping. All rights reserved.</p>
-            <div class="flex items-center gap-2 text-xs text-stone-400">
+        <div class="pt-8 border-t border-stone-800 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-stone-400">
+            <p>&copy; <?= date('Y') ?> Yala Glamping. All rights reserved.</p>
+            <div class="flex items-center gap-6">
+                <span class="inline-flex items-center gap-1.5 text-stone-400">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Eco-Certified Wilderness Lodge
+                </span>
+                <span class="text-stone-700">•</span>
                 <span>Designed for Adventure</span>
             </div>
         </div>
