@@ -7,7 +7,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 bg-white p-6 rounded-3xl shadow-[0_8px_30px_rgba(40,55,120,0.04)] border border-[#E2E8F0]">
             <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-2xl bg-[#FFF7ED] border border-[#FED7AA] flex items-center justify-center text-[#C2410C] shadow-sm">
-                    <span class="material-symbols-outlined text-[22px]">tent</span>
+                    <span class="material-symbols-outlined text-[22px]">camping</span>
                 </div>
                 <div>
                     <h1 class="text-xl sm:text-2xl font-black text-[#0F172A] font-display">Tent Categories</h1>

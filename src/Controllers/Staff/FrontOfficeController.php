@@ -26,17 +26,141 @@ class FrontOfficeController extends Controller
         $checkIns = Booking::checkedInToday();
         $checkOuts = Booking::checkedOutToday();
 
+        $startOfWeek = date('Y-m-d', strtotime('monday this week'));
+        $endOfWeek = date('Y-m-d', strtotime('sunday this week'));
+
+        $db = \App\Core\Database::instance();
+        $arrivalsDb = $db->fetchAll(
+            "SELECT check_in AS d, COUNT(*) AS count
+             FROM bookings
+             WHERE check_in BETWEEN ? AND ?
+               AND status IN ('confirmed', 'payment_verified', 'checked_in', 'checked_out')
+             GROUP BY check_in",
+            [$startOfWeek, $endOfWeek]
+        );
+        $arrMap = array_column($arrivalsDb, 'count', 'd');
+
+        $departuresDb = $db->fetchAll(
+            "SELECT check_out AS d, COUNT(*) AS count
+             FROM bookings
+             WHERE check_out BETWEEN ? AND ?
+               AND status IN ('confirmed', 'payment_verified', 'checked_in', 'checked_out', 'completed')
+             GROUP BY check_out",
+            [$startOfWeek, $endOfWeek]
+        );
+        $depMap = array_column($departuresDb, 'count', 'd');
+
+        $weeklyDays = [];
+        $weeklyArrivalsTotal = 0;
+        $weeklyDeparturesTotal = 0;
+
+        for ($i = 0; $i < 7; $i++) {
+            $ts = strtotime("+$i days", strtotime($startOfWeek));
+            $d = date('Y-m-d', $ts);
+            $arrCount = (int) ($arrMap[$d] ?? 0);
+            $depCount = (int) ($depMap[$d] ?? 0);
+            $weeklyArrivalsTotal += $arrCount;
+            $weeklyDeparturesTotal += $depCount;
+
+            $weeklyDays[] = [
+                'date' => $d,
+                'day' => date('D', $ts),
+                'shortDate' => date('j M', $ts),
+                'label' => date('D j', $ts),
+                'fullLabel' => date('l, M j, Y', $ts),
+                'isToday' => ($d === date('Y-m-d')),
+                'arrivals' => $arrCount,
+                'departures' => $depCount,
+            ];
+        }
+
+        $nextUpcoming = $db->fetchAll(
+            "SELECT b.booking_reference, b.check_in, b.check_out, b.status, u.full_name, t.tent_number, tt.name as tent_type_name
+             FROM bookings b
+             JOIN users u ON u.id = b.user_id
+             JOIN tents t ON t.id = b.tent_id
+             JOIN tent_types tt ON tt.id = t.tent_type_id
+             WHERE b.check_in >= CURDATE()
+             ORDER BY b.check_in ASC
+             LIMIT 5"
+        );
+
+        // 30-Day Rolling Horizon for Extended Analytics
+        $start30 = date('Y-m-d', strtotime('-29 days'));
+        $end30 = date('Y-m-d');
+
+        $arrivals30 = $db->fetchAll(
+            "SELECT check_in AS d, COUNT(*) AS count
+             FROM bookings
+             WHERE check_in BETWEEN ? AND ?
+               AND status IN ('confirmed', 'payment_verified', 'checked_in', 'checked_out')
+             GROUP BY check_in",
+            [$start30, $end30]
+        );
+        $arrMap30 = array_column($arrivals30, 'count', 'd');
+
+        $departures30 = $db->fetchAll(
+            "SELECT check_out AS d, COUNT(*) AS count
+             FROM bookings
+             WHERE check_out BETWEEN ? AND ?
+               AND status IN ('confirmed', 'payment_verified', 'checked_in', 'checked_out', 'completed')
+             GROUP BY check_out",
+            [$start30, $end30]
+        );
+        $depMap30 = array_column($departures30, 'count', 'd');
+
+        $past30Days = [];
+        $total30Arrivals = 0;
+        $total30Departures = 0;
+        for ($i = 29; $i >= 0; $i--) {
+            $d = date('Y-m-d', strtotime("-$i days"));
+            $ts = strtotime($d);
+            $arr = (int) ($arrMap30[$d] ?? 0);
+            $dep = (int) ($depMap30[$d] ?? 0);
+            $total30Arrivals += $arr;
+            $total30Departures += $dep;
+            $past30Days[] = [
+                'date' => $d,
+                'label' => date('j M', $ts),
+                'day' => date('D', $ts),
+                'fullLabel' => date('l, M j, Y', $ts),
+                'arrivals' => $arr,
+                'departures' => $dep,
+            ];
+        }
+
+        $tentStatusCounts = Tent::statusCounts();
+        $totalTents = Tent::count();
+        $occupiedTents = (int) ($tentStatusCounts['occupied'] ?? 0);
+        $reservedTents = (int) ($tentStatusCounts['reserved'] ?? 0);
+        $availableTents = (int) ($tentStatusCounts['available'] ?? max(0, $totalTents - $occupiedTents - $reservedTents));
+        $inHouseCount = count(Booking::inHouse());
+        $inHouseGuestsEstimate = max($inHouseCount * 2, ($occupiedTents * 2) + count($checkIns));
+
         $this->view('staff/front_office/dashboard', [
             'pageTitle' => 'Front Office Dashboard',
             'checkInsToday' => $checkIns,
             'checkOutsToday' => $checkOuts,
             'arrivalsCount' => count($checkIns),
             'departuresCount' => count($checkOuts),
-            'inHouseCount' => count(Booking::inHouse()),
-            'occupiedTents' => Tent::count('status', 'occupied'),
-            'totalTents' => Tent::count(),
+            'inHouseCount' => $inHouseCount,
+            'inHouseGuestsEstimate' => $inHouseGuestsEstimate,
+            'occupiedTents' => $occupiedTents,
+            'reservedTents' => $reservedTents,
+            'availableTents' => $availableTents,
+            'totalTents' => $totalTents,
+            'tentStatusCounts' => $tentStatusCounts,
             'safarisTodayCount' => count(Safari::scheduleForDate(date('Y-m-d'))),
             'today' => date('Y-m-d'),
+            'weeklyDays' => $weeklyDays,
+            'weeklyArrivalsTotal' => $weeklyArrivalsTotal,
+            'weeklyDeparturesTotal' => $weeklyDeparturesTotal,
+            'past30Days' => $past30Days,
+            'total30Arrivals' => $total30Arrivals,
+            'total30Departures' => $total30Departures,
+            'nextUpcoming' => $nextUpcoming,
+            'weekStartDate' => $startOfWeek,
+            'weekEndDate' => $endOfWeek,
         ]);
     }
 

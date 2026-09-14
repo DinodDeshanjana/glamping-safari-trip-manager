@@ -9,22 +9,29 @@
     ?>
 
     <!-- Header & Trip Context -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 sm:mb-8">
-        <div>
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF7ED] border border-[#FED7AA] text-[#C2410C] text-xs font-extrabold uppercase tracking-wider mb-2">
-                <span class="w-1.5 h-1.5 rounded-full bg-[#F68A1E] animate-pulse"></span> Step 5 of 7 &bull; Review &amp; Confirm
-            </span>
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-[#0F172A] font-display tracking-tight leading-tight">
-                Review Your Luxury Safari Reservation
-            </h1>
-            <p class="text-xs sm:text-sm text-stone-500 font-medium mt-1">
-                Please review your selected tent suite, safari expeditions, dining plans, and pricing breakdown.
-            </p>
-        </div>
+    <div class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/90 p-4 sm:p-6 mb-6 sm:mb-8 shadow-[0_4px_25px_rgba(15,23,42,0.02)]">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+                <div class="flex items-center gap-2 flex-wrap mb-1.5">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-50 border border-orange-200/80 text-[#C2410C] text-[11px] font-extrabold uppercase tracking-wider">
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#F68A1E] animate-pulse"></span> Step 5 of 7 &bull; Review &amp; Confirm
+                    </span>
+                    <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold">
+                        <span class="material-symbols-outlined text-[14px]">receipt_long</span> Pre-Reservation Summary
+                    </span>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-[#0F172A] font-display tracking-tight leading-tight">
+                    Review Your Luxury Safari Reservation
+                </h1>
+                <p class="text-xs sm:text-sm text-slate-500 font-medium mt-0.5">
+                    Please review your selected tent suite, safari expeditions, dining plans, and itemized billing breakdown.
+                </p>
+            </div>
 
-        <div class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-stone-100 border border-stone-200/80 text-stone-800 text-xs font-semibold shadow-sm shrink-0">
-            <span class="material-symbols-outlined text-[#F68A1E] text-[18px]">receipt_long</span>
-            <span>Ref: <strong class="font-mono"><?= e($booking['booking_reference']) ?></strong></span>
+            <div class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-[#F8FAFC] border border-slate-200 text-slate-800 text-xs font-semibold shadow-xs shrink-0">
+                <span class="material-symbols-outlined text-[#F68A1E] text-[18px]">receipt</span>
+                <span>Ref: <strong class="font-mono text-slate-900"><?= e($booking['booking_reference']) ?></strong></span>
+            </div>
         </div>
     </div>
 
@@ -240,18 +247,18 @@
     </div>
 
     <!-- Navigation Action Bar -->
-    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2 mb-8">
-        <a href="<?= url('/booking/step4') ?>" class="inline-flex items-center gap-2 text-stone-600 hover:text-stone-900 font-bold text-sm px-6 py-3 rounded-full hover:bg-stone-100 transition-colors">
+    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2 mb-8 border-t border-slate-200/80">
+        <a href="<?= url('/booking/step4') ?>" class="inline-flex items-center gap-2 text-slate-600 hover:text-slate-900 font-bold text-sm px-6 py-3 rounded-full hover:bg-slate-100 transition-colors">
             <span class="material-symbols-outlined text-[18px]">arrow_back</span>
-            <span>Back to Guests</span>
+            <span>Back to Guest Details</span>
         </a>
 
         <form method="post" action="<?= url('/booking/step5') ?>" class="w-full sm:w-auto">
             <?= csrf_field() ?>
             <input type="hidden" name="action" value="confirm">
-            <button type="submit" class="w-full sm:w-auto bg-[#F68A1E] hover:bg-[#E57B10] text-white font-bold text-sm sm:text-base px-10 py-4 rounded-full shadow-lg shadow-orange-500/25 hover:scale-[1.02] active:scale-95 transition-all duration-300 flex items-center justify-center gap-2 whitespace-nowrap">
+            <button type="submit" class="w-full sm:w-auto bg-gradient-to-r from-[#F68A1E] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] text-white font-extrabold text-sm sm:text-base px-9 py-4 rounded-full shadow-lg shadow-orange-500/25 hover:scale-[1.02] active:scale-95 transition-all duration-300 flex items-center justify-center gap-2 whitespace-nowrap">
                 <span>Confirm &amp; Proceed to Payment</span>
-                <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+                <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
             </button>
         </form>
     </div>

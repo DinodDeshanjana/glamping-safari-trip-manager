@@ -859,6 +859,112 @@ $staffActive = static function (string $prefix) use ($currentPath): bool {
         body.mobile-menu-open {
             overflow: hidden;
         }
+
+        /* Collapsible Left Navigation Bar for Admin Area */
+        #sidebarNav {
+            transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            will-change: width;
+        }
+        #sidebarNav.is-collapsed {
+            width: 5rem !important; /* 80px */
+        }
+        #sidebarNav.is-collapsed .sidebar-label,
+        #sidebarNav.is-collapsed .sidebar-brand-text,
+        #sidebarNav.is-collapsed .sidebar-badge,
+        #sidebarNav.is-collapsed .sidebar-section-header,
+        #sidebarNav.is-collapsed .sidebar-desk-arrow {
+            display: none !important;
+        }
+        #sidebarNav.is-collapsed .sidebar-collapsed-divider {
+            display: block !important;
+            margin: 0.5rem auto !important;
+            width: 2rem !important;
+            border-color: #E2E8F0 !important;
+        }
+        #sidebarNav.is-collapsed #sidebarHeaderRow {
+            flex-direction: column !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 0.625rem !important;
+            padding: 1rem 0.5rem !important;
+        }
+        #sidebarNav.is-collapsed #sidebarCollapseBtn {
+            transform: rotate(180deg);
+        }
+        #sidebarNav.is-collapsed .sidebar-scroll-area {
+            padding-left: 0.75rem !important;
+            padding-right: 0.75rem !important;
+        }
+        #sidebarNav.is-collapsed .sidebar-nav-link {
+            width: 2.75rem !important; /* 44px */
+            height: 2.75rem !important; /* 44px */
+            padding: 0 !important;
+            margin-left: auto !important;
+            margin-right: auto !important;
+            margin-top: 0.25rem !important;
+            margin-bottom: 0.25rem !important;
+            justify-content: center !important;
+            align-items: center !important;
+            display: flex !important;
+            border-radius: 1rem !important;
+        }
+        #sidebarNav.is-collapsed .sidebar-nav-link > div {
+            display: flex !important;
+            justify-content: center !important;
+            align-items: center !important;
+            width: 100% !important;
+            height: 100% !important;
+            gap: 0 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+        #sidebarNav.is-collapsed .sidebar-nav-link .material-symbols-outlined {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            width: 100% !important;
+            height: 100% !important;
+            text-align: center !important;
+            margin: 0 auto !important;
+            font-size: 20px !important;
+        }
+        #sidebarNav.is-collapsed .sidebar-desk-link {
+            width: 2.5rem !important;
+            height: 2.5rem !important;
+            padding: 0 !important;
+            margin-left: auto !important;
+            margin-right: auto !important;
+            margin-top: 0.25rem !important;
+            margin-bottom: 0.25rem !important;
+            justify-content: center !important;
+            align-items: center !important;
+            display: flex !important;
+            border-radius: 0.75rem !important;
+        }
+        #sidebarNav.is-collapsed .sidebar-desk-link > span:first-child {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            width: 100% !important;
+            height: 100% !important;
+            margin: 0 auto !important;
+        }
+        #sidebarNav.is-collapsed .sidebar-footer-container {
+            padding-left: 0.5rem !important;
+            padding-right: 0.5rem !important;
+        }
+        #sidebarNav.is-collapsed .sidebar-user-row {
+            justify-content: center !important;
+            padding: 0 !important;
+        }
+        #sidebarNav.is-collapsed .sidebar-logout-btn {
+            width: 2.25rem !important;
+            height: 2.25rem !important;
+            padding: 0 !important;
+            margin-left: auto !important;
+            margin-right: auto !important;
+            border-radius: 0.75rem !important;
+        }
     </style>
 </head>
 <body class="bg-[#F8FAFC] text-[#0F172A] font-body min-h-screen flex flex-col<?= $isHome ? ' is-landing' : '' ?><?= $isAdminArea ? ' admin-panel' : '' ?><?= ($isFrontOfficeArea || $isSafariArea || $isFinanceArea) ? ' staff-panel' : '' ?>">
@@ -976,413 +1082,161 @@ $renderUserMenu = function ($roleLabel = null) use ($user, $role) {
 };
 ?>
 
-<?php if ($isAdminArea): ?>
-<!-- 1. System Administrator Top Navigation Bar -->
-<?php
-$isOpsActive = $adminActive('/admin/bookings') || $adminActive('/admin/payments');
-$isInventoryActive = $adminActive('/admin/tents') || $adminActive('/admin/tent-types') || $adminActive('/admin/meal-plans') || $adminActive('/admin/safari-packages');
-$isBusinessActive = $adminActive('/admin/seasonal-pricing') || $adminActive('/admin/promotions');
-$isSystemActive = $adminActive('/admin/users') || $adminActive('/admin/settings');
-$isDashboard = $currentPath === '/admin' || $currentPath === '/admin/';
-?>
-<header class="bg-white/90 backdrop-blur-xl border-b border-[#E2E8F0] shadow-sm top-0 z-50 sticky transition-all duration-300" id="main-nav">
-    <div class="flex items-center justify-between w-full px-4 sm:px-6 lg:px-8 py-3 max-w-[1680px] mx-auto gap-4">
-        
-        <!-- Brand & Role Badge -->
-        <div class="flex items-center gap-3 shrink-0">
-            <a href="<?= url('/admin') ?>" class="flex items-center gap-2 font-display font-black text-lg sm:text-xl text-[#0F172A] tracking-tight hover:text-[#F68A1E] transition-colors">
-                <span>Yala Glamping</span>
-            </a>
-            <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]">
-                <span>Administrator</span>
-            </span>
-        </div>
+<?php if (!empty($hideAdminHeader) || !empty($hideRoleHeader)): ?>
+<!-- Dedicated Dashboard Layout: Standard Header Suppressed -->
+<?php elseif ($isAdminArea): ?>
+<!-- 1. System Administrator Left Sidebar Layout -->
+<div class="min-h-screen bg-[#F8FAFC] flex antialiased flex-1 w-full selection:bg-[#F68A1E] selection:text-white">
+    <?php include __DIR__ . '/../admin/_sidebar.php'; ?>
 
-        <!-- Center Nav Links & Dropdowns -->
-        <nav class="hidden md:flex items-center gap-1.5 text-sm font-semibold">
-            <!-- Dashboard -->
-            <a href="<?= url('/admin') ?>"
-               class="px-4 py-2 rounded-full text-[14px] font-bold transition-all <?= $isDashboard ? 'bg-[#F68A1E] text-white shadow-md shadow-orange-500/25' : 'text-[#64748B] hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
-                Dashboard
-            </a>
+    <div class="flex-1 min-w-0 flex flex-col min-h-screen">
+        <!-- Admin Top Navigation Bar -->
+        <header class="bg-white/90 backdrop-blur-xl border-b border-[#E2E8F0] sticky top-0 z-30 px-4 sm:px-6 lg:px-8 py-3.5" id="main-nav">
+            <div class="flex items-center justify-between gap-4 max-w-[1650px] mx-auto w-full">
+                <!-- Left: Mobile Drawer Toggle & Desktop Sidebar Toggle -->
+                <div class="flex items-center gap-3 flex-1 max-w-lg relative">
+                    <button type="button" id="mobileMenuOpenBtn" class="lg:hidden w-10 h-10 rounded-2xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-700 transition-colors shrink-0 cursor-pointer" title="Open Menu">
+                        <span class="material-symbols-outlined text-[22px]">menu</span>
+                    </button>
 
-            <!-- Operations Dropdown -->
-            <div class="relative group">
-                <button type="button"
-                        class="flex items-center gap-1.5 px-4 py-2 rounded-full text-[14px] font-bold whitespace-nowrap transition-all <?= $isOpsActive ? 'bg-[#F68A1E] text-white shadow-md shadow-orange-500/25' : 'text-[#64748B] hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
-                    <span class="material-symbols-outlined text-[18px]">event_note</span>
-                    <span>Operations</span>
-                    <span class="material-symbols-outlined text-[16px] opacity-70 group-hover:rotate-180 transition-transform">expand_more</span>
-                </button>
-                <div class="hidden group-hover:block group-focus-within:block absolute left-0 mt-1.5 w-56 bg-white border border-[#E2E8F0] rounded-2xl shadow-2xl py-2 z-50 text-sm">
-                    <a href="<?= url('/admin/bookings') ?>" class="flex items-center gap-2.5 px-4 py-2.5 font-semibold <?= $adminActive('/admin/bookings') ? 'text-[#C2410C] font-bold bg-[#FFF7ED]' : 'text-slate-700 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
-                        <span class="material-symbols-outlined text-[18px]">event_note</span>
-                        <span>All Bookings</span>
-                    </a>
-                    <a href="<?= url('/admin/payments') ?>" class="flex items-center gap-2.5 px-4 py-2.5 font-semibold <?= $adminActive('/admin/payments') ? 'text-[#C2410C] font-bold bg-[#FFF7ED]' : 'text-slate-700 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
-                        <span class="material-symbols-outlined text-[18px]">payments</span>
-                        <span>Payments Queue</span>
-                    </a>
+                    <button type="button" id="desktopSidebarToggleBtn" class="hidden lg:flex w-9 h-9 rounded-xl bg-[#F8FAFC] hover:bg-[#FFF7ED] border border-slate-200/90 hover:border-[#FED7AA] text-slate-600 hover:text-[#C2410C] items-center justify-center transition-all shadow-2xs shrink-0 cursor-pointer" title="Toggle Sidebar">
+                        <span class="material-symbols-outlined text-[20px]" id="desktopSidebarToggleIcon">menu_open</span>
+                    </button>
+
+                    <!-- Search Input -->
+                    <form action="<?= url('/admin/bookings') ?>" method="get" class="relative w-full flex items-center">
+                        <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-[18px]">search</span>
+                        <input type="text" name="q" placeholder="Search bookings, guests, tents... (Press Enter)"
+                               class="w-full pl-10 pr-4 py-2 rounded-full bg-[#F4F6FA] hover:bg-white focus:bg-white border border-[#E2E8F0] focus:border-[#F68A1E] focus:ring-2 focus:ring-orange-100 text-xs font-semibold text-[#0F172A] placeholder-slate-400 transition-all outline-none shadow-2xs">
+                    </form>
+                </div>
+
+                <!-- Right: Notifications & User Profile -->
+                <div class="flex items-center gap-3 shrink-0">
+                    <?= $renderNotificationBell() ?>
+                    <?= $renderUserMenu('System Administrator') ?>
                 </div>
             </div>
-
-            <!-- Inventory & Safaris Dropdown -->
-            <div class="relative group">
-                <button type="button"
-                        class="flex items-center gap-1.5 px-4 py-2 rounded-full text-[14px] font-bold whitespace-nowrap transition-all <?= $isInventoryActive ? 'bg-[#F68A1E] text-white shadow-md shadow-orange-500/25' : 'text-[#64748B] hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
-                    <span class="material-symbols-outlined text-[18px]">cottage</span>
-                    <span>Inventory &amp; Tours</span>
-                    <span class="material-symbols-outlined text-[16px] opacity-70 group-hover:rotate-180 transition-transform">expand_more</span>
-                </button>
-                <div class="hidden group-hover:block group-focus-within:block absolute left-0 mt-1.5 w-56 bg-white border border-[#E2E8F0] rounded-2xl shadow-2xl py-2 z-50 text-sm">
-                    <a href="<?= url('/admin/tents') ?>" class="flex items-center gap-2.5 px-4 py-2.5 font-semibold <?= $adminActive('/admin/tents') ? 'text-[#C2410C] font-bold bg-[#FFF7ED]' : 'text-slate-700 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
-                        <span class="material-symbols-outlined text-[18px]">cottage</span>
-                        <span>Tents Inventory</span>
-                    </a>
-                    <a href="<?= url('/admin/tent-types') ?>" class="flex items-center gap-2.5 px-4 py-2.5 font-semibold <?= $adminActive('/admin/tent-types') ? 'text-[#C2410C] font-bold bg-[#FFF7ED]' : 'text-slate-700 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
-                        <span class="material-symbols-outlined text-[18px]">tent</span>
-                        <span>Tent Types</span>
-                    </a>
-                    <a href="<?= url('/admin/safari-packages') ?>" class="flex items-center gap-2.5 px-4 py-2.5 font-semibold <?= $adminActive('/admin/safari-packages') ? 'text-[#C2410C] font-bold bg-[#FFF7ED]' : 'text-slate-700 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
-                        <span class="material-symbols-outlined text-[18px]">pets</span>
-                        <span>Safari Packages</span>
-                    </a>
-                    <a href="<?= url('/admin/meal-plans') ?>" class="flex items-center gap-2.5 px-4 py-2.5 font-semibold <?= $adminActive('/admin/meal-plans') ? 'text-[#C2410C] font-bold bg-[#FFF7ED]' : 'text-slate-700 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
-                        <span class="material-symbols-outlined text-[18px]">restaurant</span>
-                        <span>Meal Plans</span>
-                    </a>
-                </div>
-            </div>
-
-            <!-- Pricing & Settings Dropdown -->
-            <div class="relative group">
-                <button type="button"
-                        class="flex items-center gap-1.5 px-4 py-2 rounded-full text-[14px] font-bold whitespace-nowrap transition-all <?= ($isBusinessActive || $isSystemActive) ? 'bg-[#F68A1E] text-white shadow-md shadow-orange-500/25' : 'text-[#64748B] hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
-                    <span class="material-symbols-outlined text-[18px]">tune</span>
-                    <span>Settings &amp; Rates</span>
-                    <span class="material-symbols-outlined text-[16px] opacity-70 group-hover:rotate-180 transition-transform">expand_more</span>
-                </button>
-                <div class="hidden group-hover:block group-focus-within:block absolute right-0 mt-1.5 w-56 bg-white border border-[#E2E8F0] rounded-2xl shadow-2xl py-2 z-50 text-sm">
-                    <a href="<?= url('/admin/seasonal-pricing') ?>" class="flex items-center gap-2.5 px-4 py-2.5 font-semibold <?= $adminActive('/admin/seasonal-pricing') ? 'text-[#C2410C] font-bold bg-[#FFF7ED]' : 'text-slate-700 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
-                        <span class="material-symbols-outlined text-[18px]">event_repeat</span>
-                        <span>Seasonal Pricing</span>
-                    </a>
-                    <a href="<?= url('/admin/promotions') ?>" class="flex items-center gap-2.5 px-4 py-2.5 font-semibold <?= $adminActive('/admin/promotions') ? 'text-[#C2410C] font-bold bg-[#FFF7ED]' : 'text-slate-700 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
-                        <span class="material-symbols-outlined text-[18px]">local_offer</span>
-                        <span>Promotions</span>
-                    </a>
-                    <hr class="border-slate-100 my-1">
-                    <a href="<?= url('/admin/users') ?>" class="flex items-center gap-2.5 px-4 py-2.5 font-semibold <?= $adminActive('/admin/users') ? 'text-[#C2410C] font-bold bg-[#FFF7ED]' : 'text-slate-700 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
-                        <span class="material-symbols-outlined text-[18px]">group</span>
-                        <span>Users &amp; Roles</span>
-                    </a>
-                    <a href="<?= url('/admin/settings') ?>" class="flex items-center gap-2.5 px-4 py-2.5 font-semibold <?= $adminActive('/admin/settings') ? 'text-[#C2410C] font-bold bg-[#FFF7ED]' : 'text-slate-700 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
-                        <span class="material-symbols-outlined text-[18px]">settings</span>
-                        <span>System Settings</span>
-                    </a>
-                </div>
-            </div>
-        </nav>
-
-        <!-- Right: Search, Bell & User Profile -->
-        <div class="flex items-center gap-3 shrink-0">
-            <form action="<?= url('/admin/bookings') ?>" method="get" class="relative hidden lg:block w-40 xl:w-48">
-                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-[18px]">search</span>
-                <input type="text" name="q" placeholder="Search bookings..."
-                       class="w-full pl-9 pr-3 py-2 rounded-full bg-[#F8FAFC] hover:bg-[#FFF7ED]/60 focus:bg-white border border-[#E2E8F0] focus:border-[#F68A1E] text-xs text-[#0F172A] placeholder-slate-400 transition-all outline-none">
-            </form>
-
-            <?= $renderNotificationBell() ?>
-            <?= $renderUserMenu('System Administrator') ?>
-
-            <!-- Mobile Hamburger -->
-            <button type="button" data-mobile-toggle="admin" aria-label="Open menu" aria-expanded="false" class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl bg-[#FFF7ED] border border-[#FED7AA] text-[#C2410C] hover:bg-[#F68A1E] hover:text-white hover:border-[#F68A1E] transition-colors shrink-0">
-                <span class="material-symbols-outlined text-[22px] menu-icon">menu</span>
-                <span class="material-symbols-outlined text-[22px] close-icon hidden">close</span>
-            </button>
-        </div>
-    </div>
-
-    <!-- Mobile Drawer - Admin -->
-    <div data-mobile-panel="admin" class="hidden md:hidden border-t border-[#E2E8F0] bg-white absolute left-0 right-0 top-full shadow-xl z-40">
-        <div class="mobile-drawer px-4 py-4 space-y-4">
-            <form action="<?= url('/admin/bookings') ?>" method="get" class="relative">
-                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-[18px]">search</span>
-                <input type="text" name="q" placeholder="Search bookings..." class="w-full pl-10 pr-4 py-3 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] focus:border-[#F68A1E] focus:ring-2 focus:ring-orange-100 text-sm outline-none">
-            </form>
-            <nav class="space-y-1.5">
-                <a href="<?= url('/admin') ?>" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold <?= $isDashboard ? 'bg-[#F68A1E] text-white' : 'bg-[#F8FAFC] text-slate-700 border border-[#E2E8F0]' ?>">
-                    <span class="material-symbols-outlined text-[18px]">dashboard</span>
-                    <span>Dashboard</span>
-                </a>
-                <div class="pt-2">
-                    <p class="text-xs font-black uppercase tracking-wider text-slate-400 px-1 mb-1.5">Operations</p>
-                    <a href="<?= url('/admin/bookings') ?>" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold <?= $adminActive('/admin/bookings') ? 'bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]' : 'text-slate-700 hover:bg-[#F8FAFC]' ?>">
-                        <span class="material-symbols-outlined text-[18px]">event_note</span>
-                        <span>All Bookings</span>
-                    </a>
-                    <a href="<?= url('/admin/payments') ?>" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold <?= $adminActive('/admin/payments') ? 'bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]' : 'text-slate-700 hover:bg-[#F8FAFC]' ?>">
-                        <span class="material-symbols-outlined text-[18px]">payments</span>
-                        <span>Payments Overrides</span>
-                    </a>
-                </div>
-                <div class="pt-2">
-                    <p class="text-xs font-black uppercase tracking-wider text-slate-400 px-1 mb-1.5">Inventory &amp; Tours</p>
-                    <a href="<?= url('/admin/tents') ?>" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold <?= $adminActive('/admin/tents') ? 'bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]' : 'text-slate-700 hover:bg-[#F8FAFC]' ?>">
-                        <span class="material-symbols-outlined text-[18px]">cottage</span>
-                        <span>Tents Inventory</span>
-                    </a>
-                    <a href="<?= url('/admin/tent-types') ?>" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold <?= $adminActive('/admin/tent-types') ? 'bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]' : 'text-slate-700 hover:bg-[#F8FAFC]' ?>">
-                        <span class="material-symbols-outlined text-[18px]">tent</span>
-                        <span>Tent Types</span>
-                    </a>
-                    <a href="<?= url('/admin/safari-packages') ?>" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold <?= $adminActive('/admin/safari-packages') ? 'bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]' : 'text-slate-700 hover:bg-[#F8FAFC]' ?>">
-                        <span class="material-symbols-outlined text-[18px]">pets</span>
-                        <span>Safari Packages</span>
-                    </a>
-                    <a href="<?= url('/admin/meal-plans') ?>" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold <?= $adminActive('/admin/meal-plans') ? 'bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]' : 'text-slate-700 hover:bg-[#F8FAFC]' ?>">
-                        <span class="material-symbols-outlined text-[18px]">restaurant</span>
-                        <span>Meal Plans</span>
-                    </a>
-                </div>
-                <div class="pt-2">
-                    <p class="text-xs font-black uppercase tracking-wider text-slate-400 px-1 mb-1.5">Pricing &amp; Settings</p>
-                    <a href="<?= url('/admin/seasonal-pricing') ?>" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold <?= $adminActive('/admin/seasonal-pricing') ? 'bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]' : 'text-slate-700 hover:bg-[#F8FAFC]' ?>">
-                        <span class="material-symbols-outlined text-[18px]">event_repeat</span>
-                        <span>Seasonal Pricing</span>
-                    </a>
-                    <a href="<?= url('/admin/promotions') ?>" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold <?= $adminActive('/admin/promotions') ? 'bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]' : 'text-slate-700 hover:bg-[#F8FAFC]' ?>">
-                        <span class="material-symbols-outlined text-[18px]">local_offer</span>
-                        <span>Promotions</span>
-                    </a>
-                    <a href="<?= url('/admin/users') ?>" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold <?= $adminActive('/admin/users') ? 'bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]' : 'text-slate-700 hover:bg-[#F8FAFC]' ?>">
-                        <span class="material-symbols-outlined text-[18px]">group</span>
-                        <span>Users &amp; Roles</span>
-                    </a>
-                    <a href="<?= url('/admin/settings') ?>" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold <?= $adminActive('/admin/settings') ? 'bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]' : 'text-slate-700 hover:bg-[#F8FAFC]' ?>">
-                        <span class="material-symbols-outlined text-[18px]">settings</span>
-                        <span>System Settings</span>
-                    </a>
-                </div>
-            </nav>
-        </div>
-    </div>
-</header>
+        </header>
 
 <?php elseif ($isFrontOfficeArea): ?>
-<!-- 2. Front Office Staff Header -->
-<header class="bg-white/90 backdrop-blur-xl border-b border-[#E2E8F0] shadow-sm top-0 z-50 sticky transition-all duration-300" id="main-nav">
-    <div class="flex items-center justify-between w-full px-4 sm:px-6 lg:px-8 py-3 max-w-[1680px] mx-auto gap-3">
-        
-        <!-- Brand & Role Badge -->
-        <div class="flex items-center gap-2.5 shrink-0">
-            <a class="text-lg sm:text-xl font-black text-[#0F172A] tracking-tight font-display hover:opacity-90 flex items-center gap-2 whitespace-nowrap" href="<?= url('/staff/front_office') ?>">
-                <span>Yala Glamping</span>
-            </a>
-            <span class="px-2.5 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
-                Front Office
-            </span>
-        </div>
+<!-- 2. Front Office Staff Left Sidebar Layout -->
+<div class="min-h-screen bg-[#F8FAFC] flex antialiased flex-1 w-full selection:bg-[#F68A1E] selection:text-white">
+    <?php include __DIR__ . '/../staff/front_office/_sidebar.php'; ?>
 
-        <!-- Center Navigation -->
-        <nav class="hidden lg:flex items-center gap-1.5 xl:gap-2">
-            <a href="<?= url('/staff/front_office') ?>" class="flex items-center gap-1.5 px-3.5 py-2 rounded-full text-sm font-bold whitespace-nowrap <?= $staffActive('/staff/front_office') && $currentPath === '/staff/front_office' ? 'bg-[#F68A1E] text-white shadow-xs' : 'text-slate-600 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
-                <span class="material-symbols-outlined text-[18px]">desk</span>
-                <span>Dashboard</span>
-            </a>
-            <a href="<?= url('/staff/front_office/arrivals') ?>" class="flex items-center gap-1.5 px-3.5 py-2 rounded-full text-sm font-bold whitespace-nowrap <?= $staffActive('/staff/front_office/arrivals') ? 'bg-[#F68A1E] text-white shadow-xs' : 'text-slate-600 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
-                <span class="material-symbols-outlined text-[18px]">flight_land</span>
-                <span>Arrivals</span>
-            </a>
-            <a href="<?= url('/staff/front_office/departures') ?>" class="flex items-center gap-1.5 px-3.5 py-2 rounded-full text-sm font-bold whitespace-nowrap <?= $staffActive('/staff/front_office/departures') ? 'bg-[#F68A1E] text-white shadow-xs' : 'text-slate-600 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
-                <span class="material-symbols-outlined text-[18px]">flight_takeoff</span>
-                <span>Departures</span>
-            </a>
-            <a href="<?= url('/staff/front_office/in-house') ?>" class="flex items-center gap-1.5 px-3.5 py-2 rounded-full text-sm font-bold whitespace-nowrap <?= $staffActive('/staff/front_office/in-house') ? 'bg-[#F68A1E] text-white shadow-xs' : 'text-slate-600 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
-                <span class="material-symbols-outlined text-[18px]">bed</span>
-                <span>In-House</span>
-            </a>
-            <a href="<?= url('/staff/front_office/tent-status') ?>" class="flex items-center gap-1.5 px-3.5 py-2 rounded-full text-sm font-bold whitespace-nowrap <?= $staffActive('/staff/front_office/tent-status') ? 'bg-[#F68A1E] text-white shadow-xs' : 'text-slate-600 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
-                <span class="material-symbols-outlined text-[18px]">cottage</span>
-                <span>Tent PMS</span>
-            </a>
-            <a href="<?= url('/staff/front_office/safari-schedule') ?>" class="flex items-center gap-1.5 px-3.5 py-2 rounded-full text-sm font-bold whitespace-nowrap <?= $staffActive('/staff/front_office/safari-schedule') ? 'bg-[#F68A1E] text-white shadow-xs' : 'text-slate-600 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
-                <span class="material-symbols-outlined text-[18px]">pets</span>
-                <span>Safaris</span>
-            </a>
-            <a href="<?= url('/staff/front_office/reports') ?>" class="flex items-center gap-1.5 px-3.5 py-2 rounded-full text-sm font-bold whitespace-nowrap <?= $staffActive('/staff/front_office/reports') ? 'bg-[#F68A1E] text-white shadow-xs' : 'text-slate-600 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
-                <span class="material-symbols-outlined text-[18px]">monitoring</span>
-                <span>Reports</span>
-            </a>
-        </nav>
+    <div class="flex-1 min-w-0 flex flex-col min-h-screen">
+        <!-- Front Office Top Navigation Bar -->
+        <header class="bg-white/90 backdrop-blur-xl border-b border-[#E2E8F0] sticky top-0 z-30 px-4 sm:px-6 lg:px-8 py-3.5" id="main-nav">
+            <div class="flex items-center justify-between gap-4 max-w-[1650px] mx-auto w-full">
+                <!-- Left: Mobile Drawer Toggle & Desktop Sidebar Toggle -->
+                <div class="flex items-center gap-3 flex-1 max-w-lg relative">
+                    <button type="button" id="mobileMenuOpenBtn" class="lg:hidden w-10 h-10 rounded-2xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 flex items-center justify-center transition-colors shrink-0 cursor-pointer" title="Open Menu">
+                        <span class="material-symbols-outlined text-[22px]">menu</span>
+                    </button>
 
-        <!-- Right Actions -->
-        <div class="flex items-center gap-3 shrink-0">
-            <?= $renderNotificationBell() ?>
-            <?= $renderUserMenu('Front Office') ?>
-            <button type="button" data-mobile-toggle="front-office" aria-label="Open menu" aria-expanded="false" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-[#F68A1E] hover:text-white hover:border-[#F68A1E] transition-colors shrink-0">
-                <span class="material-symbols-outlined text-[22px] menu-icon">menu</span>
-                <span class="material-symbols-outlined text-[22px] close-icon hidden">close</span>
-            </button>
-        </div>
-    </div>
-    <div data-mobile-panel="front-office" class="hidden lg:hidden border-t border-[#E2E8F0] bg-white absolute left-0 right-0 top-full shadow-xl z-40">
-        <div class="mobile-drawer px-4 py-4 space-y-2">
-            <nav class="grid grid-cols-1 gap-2">
-                <a href="<?= url('/staff/front_office') ?>" class="flex items-center gap-2 px-3 py-3 rounded-2xl text-sm font-bold <?= $staffActive('/staff/front_office') && $currentPath === '/staff/front_office' ? 'bg-[#F68A1E] text-white' : 'bg-[#F8FAFC] border border-[#E2E8F0] text-slate-700' ?>"><span class="material-symbols-outlined text-[18px]">desk</span> Dashboard</a>
-                <a href="<?= url('/staff/front_office/arrivals') ?>" class="flex items-center gap-2 px-3 py-3 rounded-2xl text-sm font-bold <?= $staffActive('/staff/front_office/arrivals') ? 'bg-[#F68A1E] text-white' : 'bg-[#F8FAFC] border border-[#E2E8F0] text-slate-700' ?>"><span class="material-symbols-outlined text-[18px]">flight_land</span> Arrivals</a>
-                <a href="<?= url('/staff/front_office/departures') ?>" class="flex items-center gap-2 px-3 py-3 rounded-2xl text-sm font-bold <?= $staffActive('/staff/front_office/departures') ? 'bg-[#F68A1E] text-white' : 'bg-[#F8FAFC] border border-[#E2E8F0] text-slate-700' ?>"><span class="material-symbols-outlined text-[18px]">flight_takeoff</span> Departures</a>
-                <a href="<?= url('/staff/front_office/in-house') ?>" class="flex items-center gap-2 px-3 py-3 rounded-2xl text-sm font-bold <?= $staffActive('/staff/front_office/in-house') ? 'bg-[#F68A1E] text-white' : 'bg-[#F8FAFC] border border-[#E2E8F0] text-slate-700' ?>"><span class="material-symbols-outlined text-[18px]">bed</span> In-House</a>
-                <a href="<?= url('/staff/front_office/tent-status') ?>" class="flex items-center gap-2 px-3 py-3 rounded-2xl text-sm font-bold <?= $staffActive('/staff/front_office/tent-status') ? 'bg-[#F68A1E] text-white' : 'bg-[#F8FAFC] border border-[#E2E8F0] text-slate-700' ?>"><span class="material-symbols-outlined text-[18px]">cottage</span> Tent PMS</a>
-                <a href="<?= url('/staff/front_office/safari-schedule') ?>" class="flex items-center gap-2 px-3 py-3 rounded-2xl text-sm font-bold <?= $staffActive('/staff/front_office/safari-schedule') ? 'bg-[#F68A1E] text-white' : 'bg-[#F8FAFC] border border-[#E2E8F0] text-slate-700' ?>"><span class="material-symbols-outlined text-[18px]">pets</span> Safaris</a>
-                <a href="<?= url('/staff/front_office/reports') ?>" class="flex items-center gap-2 px-3 py-3 rounded-2xl text-sm font-bold <?= $staffActive('/staff/front_office/reports') ? 'bg-[#F68A1E] text-white' : 'bg-[#F8FAFC] border border-[#E2E8F0] text-slate-700' ?>"><span class="material-symbols-outlined text-[18px]">monitoring</span> Reports</a>
-            </nav>
-        </div>
-    </div>
-</header>
+                    <button type="button" id="desktopSidebarToggleBtn" class="hidden lg:flex w-9 h-9 rounded-xl bg-[#F8FAFC] hover:bg-[#FFF7ED] border border-slate-200/90 hover:border-[#FED7AA] text-slate-600 hover:text-[#C2410C] items-center justify-center transition-all shadow-2xs shrink-0 cursor-pointer" title="Toggle Sidebar">
+                        <span class="material-symbols-outlined text-[20px]" id="desktopSidebarToggleIcon">menu_open</span>
+                    </button>
 
-<?php elseif ($isSafariArea): ?>
-<!-- 3. Operations Coordinator Header (safaris + meals) -->
-<header class="bg-white/90 backdrop-blur-xl border-b border-[#E2E8F0] shadow-sm top-0 z-50 sticky transition-all duration-300" id="main-nav">
-    <div class="flex items-center justify-between w-full px-4 sm:px-6 lg:px-8 py-3 max-w-[1680px] mx-auto gap-4">
-        <div class="flex items-center gap-2.5 shrink-0">
-            <a class="text-lg sm:text-xl font-black text-[#0F172A] tracking-tight font-display hover:opacity-90 flex items-center gap-2 whitespace-nowrap" href="<?= url('/staff/operations_coordinator') ?>">
-                <span>Yala Glamping</span>
-            </a>
-            <span class="px-2.5 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap">
-                Ops Coordinator
-            </span>
-        </div>
+                    <!-- Search Input -->
+                    <form action="<?= url('/staff/front_office/search') ?>" method="get" class="relative w-full flex items-center">
+                        <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-[18px]">search</span>
+                        <input type="text" name="q" placeholder="Front Desk: Search guest name, booking ref, passport #..."
+                               class="w-full pl-10 pr-4 py-2 rounded-full bg-[#F4F6FA] hover:bg-white focus:bg-white border border-[#E2E8F0] focus:border-[#F68A1E] focus:ring-2 focus:ring-orange-100 text-xs font-semibold text-[#0F172A] placeholder-slate-400 transition-all outline-none shadow-2xs">
+                    </form>
+                </div>
 
-        <nav class="hidden lg:flex items-center gap-1.5 xl:gap-2">
-            <!-- Nav 1: Dispatch Center -->
-            <?php $isDispatchArea = in_array($currentPath, ['/staff/operations_coordinator', '/staff/operations_coordinator/assign'], true) || str_starts_with($currentPath, '/staff/operations_coordinator/assign/') || str_starts_with($currentPath, '/staff/front_office/safari-schedule'); ?>
-            <div class="relative group">
-                <a href="<?= url('/staff/operations_coordinator') ?>"
-                   class="flex items-center gap-1.5 px-3.5 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-all <?= $isDispatchArea ? 'bg-[#F68A1E] text-white shadow-md shadow-orange-500/25' : 'text-[#64748B] hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
-                    <span class="material-symbols-outlined text-[18px]">explore</span>
-                    <span>Safari Dispatch</span>
-                    <span class="material-symbols-outlined text-[16px] opacity-70 group-hover:rotate-180 transition-transform">expand_more</span>
-                </a>
-                <div class="hidden group-hover:block group-focus-within:block absolute left-0 mt-1.5 w-56 bg-white border border-[#E2E8F0] rounded-2xl shadow-2xl py-2 z-50 text-sm">
-                    <a href="<?= url('/staff/operations_coordinator') ?>" class="flex items-center gap-2.5 px-4 py-2.5 font-semibold <?= in_array($currentPath, ['/staff/operations_coordinator', '/staff/operations_coordinator/assign'], true) || str_starts_with($currentPath, '/staff/operations_coordinator/assign/') ? 'text-[#C2410C] font-bold bg-[#FFF7ED]' : 'text-slate-700 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
-                        <span class="material-symbols-outlined text-[18px]">dashboard</span>
-                        <span>Dispatch Dashboard</span>
+                <!-- Right: Quick Walk-In, Notifications & User Profile -->
+                <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
+                    <a href="<?= url('/staff/front_office/walkin') ?>" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA] hover:bg-[#F68A1E] hover:text-white transition-all text-xs font-bold shadow-2xs">
+                        <span class="material-symbols-outlined text-[16px]">add_circle</span>
+                        <span>Walk-In</span>
                     </a>
-                    <a href="<?= url('/staff/front_office/safari-schedule') ?>" class="flex items-center gap-2.5 px-4 py-2.5 font-semibold <?= str_starts_with($currentPath, '/staff/front_office/safari-schedule') ? 'text-[#C2410C] font-bold bg-[#FFF7ED]' : 'text-slate-700 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
-                        <span class="material-symbols-outlined text-[18px]">calendar_month</span>
-                        <span>Safari Schedule</span>
-                    </a>
+                    <?= $renderNotificationBell() ?>
+                    <?= $renderUserMenu('Front Office') ?>
                 </div>
             </div>
+        </header>
 
-            <!-- Nav 2: MEALS / Kitchen Preps -->
-            <?php $isMealsActive = str_starts_with($currentPath, '/staff/operations_coordinator/meals') || str_starts_with($currentPath, '/admin/meal-plans'); ?>
-            <div class="relative group">
-                <a href="<?= url('/staff/operations_coordinator/meals') ?>"
-                   class="flex items-center gap-1.5 px-3.5 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-all <?= $isMealsActive ? 'bg-[#F68A1E] text-white shadow-md shadow-orange-500/25' : 'text-[#64748B] hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
-                    <span class="material-symbols-outlined text-[18px]">restaurant</span>
-                    <span>Meal Operations</span>
-                    <span class="material-symbols-outlined text-[16px] opacity-70 group-hover:rotate-180 transition-transform">expand_more</span>
-                </a>
-                <div class="hidden group-hover:block group-focus-within:block absolute left-0 mt-1.5 w-56 bg-white border border-[#E2E8F0] rounded-2xl shadow-2xl py-2 z-50 text-sm">
-                    <a href="<?= url('/staff/operations_coordinator/meals') ?>" class="flex items-center gap-2.5 px-4 py-2.5 font-semibold <?= str_starts_with($currentPath, '/staff/operations_coordinator/meals') ? 'text-[#C2410C] font-bold bg-[#FFF7ED]' : 'text-slate-700 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
-                        <span class="material-symbols-outlined text-[18px]">restaurant</span>
-                        <span>Dining Bookings</span>
+<?php elseif ($isCoordinatorArea || $isSafariArea): ?>
+<!-- 3. Operations Coordinator / Safari Dispatch Left Sidebar Layout -->
+<div class="min-h-screen bg-[#F8FAFC] flex antialiased flex-1 w-full selection:bg-[#F68A1E] selection:text-white">
+    <?php include __DIR__ . '/../staff/operations_coordinator/_sidebar.php'; ?>
+
+    <div class="flex-1 min-w-0 flex flex-col min-h-screen">
+        <!-- Operations Coordinator Top Navigation Bar -->
+        <header class="bg-white/90 backdrop-blur-xl border-b border-[#E2E8F0] sticky top-0 z-30 px-4 sm:px-6 lg:px-8 py-3.5" id="main-nav">
+            <div class="flex items-center justify-between gap-4 max-w-[1650px] mx-auto w-full">
+                <!-- Left: Mobile Drawer Toggle & Desktop Sidebar Toggle -->
+                <div class="flex items-center gap-3 flex-1 max-w-lg relative">
+                    <button type="button" id="mobileMenuOpenBtn" class="lg:hidden w-10 h-10 rounded-2xl bg-amber-50 hover:bg-amber-100 text-amber-800 flex items-center justify-center transition-colors shrink-0 cursor-pointer" title="Open Menu">
+                        <span class="material-symbols-outlined text-[22px]">menu</span>
+                    </button>
+
+                    <button type="button" id="desktopSidebarToggleBtn" class="hidden lg:flex w-9 h-9 rounded-xl bg-[#F8FAFC] hover:bg-[#FFF7ED] border border-slate-200/90 hover:border-[#FED7AA] text-slate-600 hover:text-[#C2410C] items-center justify-center transition-all shadow-2xs shrink-0 cursor-pointer" title="Toggle Sidebar">
+                        <span class="material-symbols-outlined text-[20px]" id="desktopSidebarToggleIcon">menu_open</span>
+                    </button>
+
+                    <!-- Search Input -->
+                    <div class="relative w-full flex items-center">
+                        <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-[18px]">search</span>
+                        <input type="text" id="liveSearchInput" oninput="if(typeof handleLiveSearch === 'function') handleLiveSearch(this.value)" placeholder="Search game drives, jeeps, drivers, bookings..."
+                               class="w-full pl-10 pr-9 py-2 rounded-full bg-[#F4F6FA] hover:bg-white focus:bg-white border border-[#E2E8F0] focus:border-[#F68A1E] focus:ring-2 focus:ring-orange-100 text-xs font-semibold text-[#0F172A] placeholder-slate-400 transition-all outline-none shadow-2xs">
+                    </div>
+                </div>
+
+                <!-- Right: Quick Manifest Action, Notifications & User Profile -->
+                <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
+                    <a href="<?= url('/staff/operations_coordinator/daily-report') ?>" target="_blank" rel="noopener"
+                       class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA] hover:bg-[#F68A1E] hover:text-white transition-all text-xs font-bold shadow-2xs">
+                        <span class="material-symbols-outlined text-[16px]">picture_as_pdf</span>
+                        <span>Daily Manifest</span>
                     </a>
-                    <a href="<?= url('/admin/meal-plans') ?>" class="flex items-center gap-2.5 px-4 py-2.5 font-semibold <?= str_starts_with($currentPath, '/admin/meal-plans') ? 'text-[#C2410C] font-bold bg-[#FFF7ED]' : 'text-slate-700 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
-                        <span class="material-symbols-outlined text-[18px]">menu_book</span>
-                        <span>Meal Plans &amp; Menus</span>
-                    </a>
+                    <?= $renderNotificationBell() ?>
+                    <?= $renderUserMenu('Operations Coordinator') ?>
                 </div>
             </div>
+        </header>
 
-            <!-- Nav 3: 4x4 Fleet -->
-            <?php $isFleetActive = str_starts_with($currentPath, '/staff/operations_coordinator/vehicles'); ?>
-            <a href="<?= url('/staff/operations_coordinator/vehicles') ?>"
-               class="flex items-center gap-1.5 px-3.5 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-all <?= $isFleetActive ? 'bg-[#F68A1E] text-white shadow-md shadow-orange-500/25' : 'text-[#64748B] hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
-                <span class="material-symbols-outlined text-[18px]">directions_car</span>
-                <span>4x4 Fleet</span>
-            </a>
-
-            <!-- Nav 4: Daily Operations Manifest (PDF) -->
-            <?php $isReportActive = str_starts_with($currentPath, '/staff/operations_coordinator/daily-report'); ?>
-            <a href="<?= url('/staff/operations_coordinator/daily-report') ?>"
-               class="flex items-center gap-1.5 px-3.5 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-all <?= $isReportActive ? 'bg-[#F68A1E] text-white shadow-md shadow-orange-500/25' : 'text-[#64748B] hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>">
-                <span class="material-symbols-outlined text-[18px]">picture_as_pdf</span>
-                <span>Daily Manifest</span>
-            </a>
-        </nav>
-
-        <div class="flex items-center gap-3 shrink-0">
-            <?= $renderNotificationBell() ?>
-            <?= $renderUserMenu('Operations Coordinator') ?>
-            <button type="button" data-mobile-toggle="safari" aria-label="Open menu" aria-expanded="false" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 hover:bg-[#F68A1E] hover:text-white hover:border-[#F68A1E] transition-colors shrink-0">
-                <span class="material-symbols-outlined text-[22px] menu-icon">menu</span>
-                <span class="material-symbols-outlined text-[22px] close-icon hidden">close</span>
-            </button>
-        </div>
-    </div>
-    <div data-mobile-panel="safari" class="hidden lg:hidden border-t border-[#E2E8F0] bg-white absolute left-0 right-0 top-full shadow-xl z-40">
-        <div class="mobile-drawer px-4 py-4 space-y-4">
-            <nav class="space-y-3">
-                <a href="<?= url('/staff/operations_coordinator') ?>" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold <?= in_array($currentPath, ['/staff/operations_coordinator', '/staff/operations_coordinator/assign'], true) || str_starts_with($currentPath, '/staff/operations_coordinator/assign/') ? 'bg-[#F68A1E] text-white' : 'bg-[#F8FAFC] border border-[#E2E8F0] text-slate-700' ?>">
-                    <span class="material-symbols-outlined text-[18px]">explore</span> Safari Dispatch Center
-                </a>
-                <a href="<?= url('/staff/operations_coordinator/meals') ?>" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold <?= str_starts_with($currentPath, '/staff/operations_coordinator/meals') ? 'bg-[#F68A1E] text-white' : 'bg-[#F8FAFC] border border-[#E2E8F0] text-slate-700' ?>">
-                    <span class="material-symbols-outlined text-[18px]">restaurant</span> F&amp;B Meal Operations
-                </a>
-                <a href="<?= url('/staff/operations_coordinator/vehicles') ?>" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold <?= str_starts_with($currentPath, '/staff/operations_coordinator/vehicles') ? 'bg-[#F68A1E] text-white' : 'bg-[#F8FAFC] border border-[#E2E8F0] text-slate-700' ?>">
-                    <span class="material-symbols-outlined text-[18px]">directions_car</span> 4x4 Safari Fleet
-                </a>
-                <a href="<?= url('/staff/operations_coordinator/daily-report') ?>" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold <?= str_starts_with($currentPath, '/staff/operations_coordinator/daily-report') ? 'bg-[#F68A1E] text-white' : 'bg-[#F8FAFC] border border-[#E2E8F0] text-slate-700' ?>">
-                    <span class="material-symbols-outlined text-[18px]">picture_as_pdf</span> Daily Operations Manifest (PDF)
-                </a>
-            </nav>
-        </div>
-    </div>
-</header>
 
 <?php elseif ($isFinanceArea): ?>
-<!-- 4. Finance Desk Header -->
-<header class="bg-white/90 backdrop-blur-xl border-b border-[#E2E8F0] shadow-sm top-0 z-50 sticky transition-all duration-300" id="main-nav">
-    <div class="flex items-center justify-between w-full px-4 sm:px-6 lg:px-8 py-3 max-w-[1680px] mx-auto gap-4">
-        <div class="flex items-center gap-2.5 shrink-0">
-            <a class="text-lg sm:text-xl font-black text-[#0F172A] tracking-tight font-display hover:opacity-90 flex items-center gap-2 whitespace-nowrap" href="<?= url('/staff/finance') ?>">
-                <span>Yala Glamping</span>
-            </a>
-            <span class="px-2.5 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-sky-50 text-sky-700 border border-sky-200 whitespace-nowrap">
-                Finance Desk
-            </span>
-        </div>
+<!-- 4. Finance Desk Left Sidebar Layout -->
+<div class="min-h-screen bg-[#F8FAFC] flex antialiased flex-1 w-full selection:bg-[#F68A1E] selection:text-white">
+    <?php include __DIR__ . '/../staff/finance/_sidebar.php'; ?>
 
-        <nav class="hidden md:flex items-center gap-2">
-            <a href="<?= url('/staff/finance') ?>" class="flex items-center gap-1.5 px-4 py-2 rounded-full text-[15px] font-bold whitespace-nowrap <?= $staffActive('/staff/finance') && $currentPath === '/staff/finance' ? 'bg-[#F68A1E] text-white shadow-xs' : 'text-slate-600 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>"><span class="material-symbols-outlined text-[18px]">account_balance_wallet</span> Finance Dashboard</a>
-            <a href="<?= url('/staff/finance/pending') ?>" class="flex items-center gap-1.5 px-4 py-2 rounded-full text-[15px] font-bold whitespace-nowrap <?= $staffActive('/staff/finance/pending') ? 'bg-[#F68A1E] text-white shadow-xs' : 'text-slate-600 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>"><span class="material-symbols-outlined text-[18px]">receipt_long</span> Verify Slips</a>
-            <a href="<?= url('/staff/finance/payments') ?>" class="flex items-center gap-1.5 px-4 py-2 rounded-full text-[15px] font-bold whitespace-nowrap <?= $staffActive('/staff/finance/payments') ? 'bg-[#F68A1E] text-white shadow-xs' : 'text-slate-600 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>"><span class="material-symbols-outlined text-[18px]">history</span> Payment History</a>
-            <a href="<?= url('/staff/finance/reports') ?>" class="flex items-center gap-1.5 px-4 py-2 rounded-full text-[15px] font-bold whitespace-nowrap <?= $staffActive('/staff/finance/reports') ? 'bg-[#F68A1E] text-white shadow-xs' : 'text-slate-600 hover:text-[#C2410C] hover:bg-[#FFF7ED]' ?>"><span class="material-symbols-outlined text-[18px]">monitoring</span> Revenue Reports</a>
-        </nav>
+    <div class="flex-1 min-w-0 flex flex-col min-h-screen">
+        <!-- Finance Desk Top Navigation Bar -->
+        <header class="bg-white/90 backdrop-blur-xl border-b border-[#E2E8F0] sticky top-0 z-30 px-4 sm:px-6 lg:px-8 py-3.5" id="main-nav">
+            <div class="flex items-center justify-between gap-4 max-w-[1650px] mx-auto w-full">
+                <!-- Left: Mobile Drawer Toggle & Desktop Sidebar Toggle -->
+                <div class="flex items-center gap-3 flex-1 max-w-lg relative">
+                    <button type="button" id="mobileMenuOpenBtn" class="lg:hidden w-10 h-10 rounded-2xl bg-purple-50 hover:bg-purple-100 text-purple-700 flex items-center justify-center transition-colors shrink-0 cursor-pointer" title="Open Menu">
+                        <span class="material-symbols-outlined text-[22px]">menu</span>
+                    </button>
 
-        <div class="flex items-center gap-3 shrink-0">
-            <?= $renderNotificationBell() ?>
-            <?= $renderUserMenu('Finance Officer') ?>
-            <button type="button" data-mobile-toggle="finance" aria-label="Open menu" aria-expanded="false" class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl bg-sky-50 border border-sky-200 text-sky-700 hover:bg-[#F68A1E] hover:text-white hover:border-[#F68A1E] transition-colors shrink-0">
-                <span class="material-symbols-outlined text-[22px] menu-icon">menu</span>
-                <span class="material-symbols-outlined text-[22px] close-icon hidden">close</span>
-            </button>
-        </div>
-    </div>
-    <div data-mobile-panel="finance" class="hidden md:hidden border-t border-[#E2E8F0] bg-white absolute left-0 right-0 top-full shadow-xl z-40">
-        <div class="mobile-drawer px-4 py-4 space-y-2">
-            <nav class="grid grid-cols-1 gap-2">
-                <a href="<?= url('/staff/finance') ?>" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold <?= $staffActive('/staff/finance') && $currentPath === '/staff/finance' ? 'bg-[#F68A1E] text-white' : 'bg-[#F8FAFC] border border-[#E2E8F0] text-slate-700' ?>"><span class="material-symbols-outlined text-[18px]">account_balance_wallet</span> Finance Dashboard</a>
-                <a href="<?= url('/staff/finance/pending') ?>" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold <?= $staffActive('/staff/finance/pending') ? 'bg-[#F68A1E] text-white' : 'bg-[#F8FAFC] border border-[#E2E8F0] text-slate-700' ?>"><span class="material-symbols-outlined text-[18px]">receipt_long</span> Verify Slips</a>
-                <a href="<?= url('/staff/finance/payments') ?>" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold <?= $staffActive('/staff/finance/payments') ? 'bg-[#F68A1E] text-white' : 'bg-[#F8FAFC] border border-[#E2E8F0] text-slate-700' ?>"><span class="material-symbols-outlined text-[18px]">history</span> Payment History</a>
-                <a href="<?= url('/staff/finance/reports') ?>" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold <?= $staffActive('/staff/finance/reports') ? 'bg-[#F68A1E] text-white' : 'bg-[#F8FAFC] border border-[#E2E8F0] text-slate-700' ?>"><span class="material-symbols-outlined text-[18px]">monitoring</span> Revenue Reports</a>
-            </nav>
-        </div>
-    </div>
-</header>
+                    <button type="button" id="desktopSidebarToggleBtn" class="hidden lg:flex w-9 h-9 rounded-xl bg-[#F8FAFC] hover:bg-[#FFF7ED] border border-slate-200/90 hover:border-[#FED7AA] text-slate-600 hover:text-[#C2410C] items-center justify-center transition-all shadow-2xs shrink-0 cursor-pointer" title="Toggle Sidebar">
+                        <span class="material-symbols-outlined text-[20px]" id="desktopSidebarToggleIcon">menu_open</span>
+                    </button>
+
+                    <!-- Search Input -->
+                    <form action="<?= url('/staff/finance/payments') ?>" method="get" class="relative w-full flex items-center">
+                        <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-[18px]">search</span>
+                        <input type="text" name="q" placeholder="Finance: Search payment ref, guest name, slip #..."
+                               class="w-full pl-10 pr-4 py-2 rounded-full bg-[#F4F6FA] hover:bg-white focus:bg-white border border-[#E2E8F0] focus:border-[#F68A1E] focus:ring-2 focus:ring-orange-100 text-xs font-semibold text-[#0F172A] placeholder-slate-400 transition-all outline-none shadow-2xs">
+                    </form>
+                </div>
+
+                <!-- Right: Quick Verify, Notifications & User Profile -->
+                <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
+                    <a href="<?= url('/staff/finance/pending') ?>" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA] hover:bg-[#F68A1E] hover:text-white transition-all text-xs font-bold shadow-2xs">
+                        <span class="material-symbols-outlined text-[16px]">receipt_long</span>
+                        <span>Verify Slips</span>
+                    </a>
+                    <?= $renderNotificationBell() ?>
+                    <?= $renderUserMenu('Finance Officer') ?>
+                </div>
+            </div>
+        </header>
 
 <?php else: ?>
 <!-- 5. Customer & Public Visitor Header -->

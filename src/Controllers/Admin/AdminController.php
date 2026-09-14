@@ -73,6 +73,7 @@ class AdminController extends Controller
         ];
 
         $monthlyRevenue = Payment::monthlyVerifiedRevenue(6);
+        $monthlyBookings = Booking::monthlyBookingSeries(6);
 
         // Month-over-month trend calculation for revenue
         $numMonths = count($monthlyRevenue);
@@ -124,6 +125,7 @@ class AdminController extends Controller
             'unassignedSafarisList' => $unassignedSafarisList,
             'recentBookings' => $recentBookings,
             'monthlyRevenue' => $monthlyRevenue,
+            'monthlyBookings' => $monthlyBookings,
             'revenueSeries' => $monthlyRevenue,
             'currentMonthRevenue' => $currentMonthRevenue,
             'lastMonthRevenue' => $lastMonthRevenue,

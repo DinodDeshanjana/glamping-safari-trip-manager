@@ -40,6 +40,7 @@ class BookingController extends Controller
 
     public function dashboard(): void
     {
+        $userId = (int) auth_id();
         $filter = (string) ($_GET['filter'] ?? 'all');
         if (!in_array($filter, ['all', 'upcoming', 'past', 'cancelled'], true)) {
             $filter = 'all';
@@ -47,12 +48,33 @@ class BookingController extends Controller
 
         $perPage = 10;
         $page = max(1, (int) ($_GET['page'] ?? 1));
-        $total = Booking::countForUser((int) auth_id(), $filter);
+        $total = Booking::countForUser($userId, $filter);
         $totalPages = max(1, (int) ceil($total / $perPage));
         $page = min($page, $totalPages);
         $offset = ($page - 1) * $perPage;
 
-        $bookings = Booking::forUser((int) auth_id(), $perPage, $offset, $filter);
+        $bookings = Booking::forUser($userId, $perPage, $offset, $filter);
+        $summary = Booking::userSummaryStats($userId);
+        $monthlyActivity = Booking::userMonthlyActivity($userId, 6);
+
+        // Loyalty Tier Calculation
+        $completedStays = $summary['pastCount'];
+        if ($completedStays >= 5) {
+            $loyaltyTier = 'Gold Wilderness Patron';
+            $loyaltyProgress = 100;
+            $nextTierLabel = 'Max Tier Achieved';
+            $staysNeeded = 0;
+        } elseif ($completedStays >= 2) {
+            $loyaltyTier = 'Silver Trailblazer';
+            $loyaltyProgress = (int) round(($completedStays / 5) * 100);
+            $nextTierLabel = 'Gold Patron';
+            $staysNeeded = 5 - $completedStays;
+        } else {
+            $loyaltyTier = 'Bronze Safari Explorer';
+            $loyaltyProgress = (int) round(($completedStays / 2) * 100);
+            $nextTierLabel = 'Silver Trailblazer';
+            $staysNeeded = max(0, 2 - $completedStays);
+        }
 
         $this->view('customer/dashboard', [
             'pageTitle' => 'My Bookings',
@@ -61,6 +83,15 @@ class BookingController extends Controller
             'page' => $page,
             'totalPages' => $totalPages,
             'total' => $total,
+            'summary' => $summary,
+            'monthlyActivity' => $monthlyActivity,
+            'loyalty' => [
+                'tier' => $loyaltyTier,
+                'progress' => $loyaltyProgress,
+                'nextTier' => $nextTierLabel,
+                'staysNeeded' => $staysNeeded,
+                'completed' => $completedStays,
+            ],
         ]);
     }
 

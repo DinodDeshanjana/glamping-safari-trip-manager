@@ -9,22 +9,29 @@
     ?>
 
     <!-- Header & Trip Context -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 sm:mb-8">
-        <div>
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF7ED] border border-[#FED7AA] text-[#C2410C] text-xs font-extrabold uppercase tracking-wider mb-2">
-                <span class="w-1.5 h-1.5 rounded-full bg-[#F68A1E] animate-pulse"></span> Step 4 of 7 &bull; Guest Details
-            </span>
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-[#0F172A] font-display tracking-tight leading-tight">
-                Guest Identification &amp; Information
-            </h1>
-            <p class="text-xs sm:text-sm text-stone-500 font-medium mt-1">
-                Please provide registration details for all <strong><?= (int) $booking['number_of_guests'] ?></strong> guest(s) staying in the tent suite.
-            </p>
-        </div>
+    <div class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/90 p-4 sm:p-6 mb-6 sm:mb-8 shadow-[0_4px_25px_rgba(15,23,42,0.02)]">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+                <div class="flex items-center gap-2 flex-wrap mb-1.5">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-50 border border-orange-200/80 text-[#C2410C] text-[11px] font-extrabold uppercase tracking-wider">
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#F68A1E] animate-pulse"></span> Step 4 of 7 &bull; Guest Details
+                    </span>
+                    <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-sky-50 border border-sky-200 text-sky-800 text-[11px] font-bold">
+                        <span class="material-symbols-outlined text-[14px]">badge</span> Official Registration
+                    </span>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-[#0F172A] font-display tracking-tight leading-tight">
+                    Guest Identification &amp; Information
+                </h1>
+                <p class="text-xs sm:text-sm text-slate-500 font-medium mt-0.5">
+                    Please provide registration details for all <strong><?= (int) $booking['number_of_guests'] ?></strong> guest(s) staying in the tent suite.
+                </p>
+            </div>
 
-        <div class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-stone-100 border border-stone-200/80 text-stone-800 text-xs font-semibold shadow-sm shrink-0">
-            <span class="material-symbols-outlined text-[#F68A1E] text-[18px]">group</span>
-            <span><?= (int) $booking['number_of_guests'] ?> Guest<?= (int) $booking['number_of_guests'] > 1 ? 's' : '' ?> Registered</span>
+            <div class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-[#F8FAFC] border border-slate-200 text-slate-800 text-xs font-semibold shadow-xs shrink-0">
+                <span class="material-symbols-outlined text-[#F68A1E] text-[18px]">group</span>
+                <span><strong><?= (int) $booking['number_of_guests'] ?> Guest<?= (int) $booking['number_of_guests'] > 1 ? 's' : '' ?></strong> Registered</span>
+            </div>
         </div>
     </div>
 
@@ -34,6 +41,18 @@
         <?php for ($i = 0; $i < (int) $booking['number_of_guests']; $i++):
             $g = $existingGuests[$i] ?? null;
             $isPrimary = ($i === 0);
+            if ($isPrimary && (empty($g['full_name']))) {
+                $authUser = auth_user();
+                $cust = \App\Models\Customer::findByUserId((int) auth_id()) ?? [];
+                $g = [
+                    'full_name' => $authUser['full_name'] ?? '',
+                    'document_type' => 'Passport',
+                    'document_number' => $cust['passport_number'] ?? '',
+                    'nationality' => $cust['nationality'] ?? '',
+                    'date_of_birth' => '',
+                    'dietary_notes' => '',
+                ];
+            }
             ?>
             <div class="bg-white rounded-[28px] shadow-sm border border-stone-200/80 p-6 sm:p-8 relative overflow-hidden">
                 <!-- Top Accent -->
@@ -140,15 +159,15 @@
         <?php endfor; ?>
 
         <!-- Navigation Action Bar -->
-        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4">
-            <a href="<?= url('/booking/step3') ?>" class="inline-flex items-center gap-2 text-stone-600 hover:text-stone-900 font-bold text-sm px-6 py-3 rounded-full hover:bg-stone-100 transition-colors">
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-slate-200/80">
+            <a href="<?= url('/booking/step3') ?>" class="inline-flex items-center gap-2 text-slate-600 hover:text-slate-900 font-bold text-sm px-6 py-3 rounded-full hover:bg-slate-100 transition-colors">
                 <span class="material-symbols-outlined text-[18px]">arrow_back</span>
-                <span>Back to Meals</span>
+                <span>Back to Dining Plans</span>
             </a>
 
-            <button type="submit" class="w-full sm:w-auto bg-[#F68A1E] hover:bg-[#E57B10] text-white font-bold text-sm sm:text-base px-9 py-4 rounded-full shadow-lg shadow-orange-500/25 hover:scale-[1.02] active:scale-95 transition-all duration-300 flex items-center justify-center gap-2 whitespace-nowrap">
+            <button type="submit" class="w-full sm:w-auto bg-gradient-to-r from-[#F68A1E] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] text-white font-extrabold text-sm sm:text-base px-8 py-3.5 rounded-full shadow-lg shadow-orange-500/25 hover:scale-[1.02] active:scale-95 transition-all duration-300 flex items-center justify-center gap-2 whitespace-nowrap">
                 <span>Continue to Review &amp; Breakdown</span>
-                <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+                <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
             </button>
         </div>
     </form>

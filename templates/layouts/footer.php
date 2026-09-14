@@ -11,9 +11,407 @@ if ($basePath !== '' && str_starts_with($currentPath, $basePath)) {
 $isStaffUser = in_array($role, ['System Administrator', 'Front Office Officer', 'Operations Coordinator', 'Finance Officer'], true);
 $isPublicGuestPage = ($isHome ?? false) || $currentPath === '/' || $currentPath === '' || $currentPath === '/search' || str_starts_with($currentPath, '/booking/step');
 $isStaffArea = $isStaffUser && !$isPublicGuestPage;
+$isFrontOfficeArea = (($role === 'Front Office Officer') && !$isPublicGuestPage) || ($role === 'System Administrator' && str_starts_with($currentPath, '/staff/front_office'));
+$isCoordinatorArea = (($role === 'Operations Coordinator') && !$isPublicGuestPage) || ($role === 'System Administrator' && str_starts_with($currentPath, '/staff/operations_coordinator'));
+$isSafariArea = $isCoordinatorArea;
+$isFinanceArea = (($role === 'Finance Officer') && !$isPublicGuestPage) || ($role === 'System Administrator' && str_starts_with($currentPath, '/staff/finance'));
 ?>
 
-<?php if ($isStaffArea): ?>
+<?php if (!empty($hideAdminFooter) || !empty($hideRoleFooter)): ?>
+<!-- Dedicated Dashboard Layout: Standard Footer Suppressed -->
+<?php elseif ($role === 'System Administrator' && !$isPublicGuestPage && !str_starts_with($currentPath, '/staff/')): ?>
+<!-- Admin Area Workspace Footer & Layout Closing -->
+    <footer class="bg-white/90 backdrop-blur-md border-t border-[#E2E8F0] py-4 text-slate-500 text-xs px-4 sm:px-6 lg:px-8 mt-auto">
+        <div class="max-w-[1650px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+                <span class="font-bold text-[#0F172A]">Yala Glamping</span>
+                <span class="text-slate-300">&bull;</span>
+                <span>System Administrator Console</span>
+            </div>
+            <div class="flex items-center gap-4 text-[11px] text-slate-400">
+                <span>&copy; <?= date('Y') ?> All rights reserved</span>
+                <span class="text-slate-300">&bull;</span>
+                <a href="<?= url('/profile') ?>" class="hover:text-[#F68A1E] font-medium transition-colors">My Profile</a>
+                <span class="text-slate-300">&bull;</span>
+                <a href="<?= url('/') ?>" target="_blank" rel="noopener" class="hover:text-[#F68A1E] font-medium transition-colors">Live Website &rarr;</a>
+            </div>
+        </div>
+    </footer>
+</div> <!-- Close right workspace .flex-1 -->
+</div> <!-- Close outer .flex container -->
+
+<?php include __DIR__ . '/../admin/_mobile_drawer.php'; ?>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var sidebar = document.getElementById('sidebarNav');
+    var collapseBtn = document.getElementById('sidebarCollapseBtn');
+    var desktopToggleBtn = document.getElementById('desktopSidebarToggleBtn');
+    var desktopToggleIcon = document.getElementById('desktopSidebarToggleIcon');
+    var openBtn = document.getElementById('mobileMenuOpenBtn');
+    var closeBtn = document.getElementById('mobileMenuCloseBtn');
+    var drawer = document.getElementById('mobileSidebarDrawer');
+
+    function applySidebarState(isCollapsed) {
+        if (!sidebar) return;
+        if (isCollapsed) {
+            sidebar.classList.add('is-collapsed', 'w-20');
+            sidebar.classList.remove('w-64', 'xl:w-72');
+            if (collapseBtn) collapseBtn.setAttribute('title', 'Expand Sidebar');
+            if (desktopToggleIcon) desktopToggleIcon.textContent = 'menu';
+        } else {
+            sidebar.classList.remove('is-collapsed', 'w-20');
+            sidebar.classList.add('w-64', 'xl:w-72');
+            if (collapseBtn) collapseBtn.setAttribute('title', 'Collapse Sidebar');
+            if (desktopToggleIcon) desktopToggleIcon.textContent = 'menu_open';
+        }
+        try {
+            localStorage.setItem('admin_sidebar_collapsed', isCollapsed ? '1' : '0');
+        } catch (e) {}
+    }
+
+    try {
+        if (localStorage.getItem('admin_sidebar_collapsed') === '1') {
+            applySidebarState(true);
+        }
+    } catch (e) {}
+
+    function toggleDesktopSidebar() {
+        if (!sidebar) return;
+        var willCollapse = !sidebar.classList.contains('is-collapsed');
+        applySidebarState(willCollapse);
+    }
+
+    if (collapseBtn) {
+        collapseBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            toggleDesktopSidebar();
+        });
+    }
+
+    if (desktopToggleBtn) {
+        desktopToggleBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            toggleDesktopSidebar();
+        });
+    }
+
+    if (openBtn && drawer) {
+        openBtn.addEventListener('click', function () {
+            drawer.classList.remove('hidden');
+        });
+    }
+    if (closeBtn && drawer) {
+        closeBtn.addEventListener('click', function () {
+            drawer.classList.add('hidden');
+        });
+    }
+    if (drawer) {
+        drawer.addEventListener('click', function (e) {
+            if (e.target === drawer) {
+                drawer.classList.add('hidden');
+            }
+        });
+    }
+});
+</script>
+
+<?php elseif ($isFrontOfficeArea): ?>
+<!-- Front Office Area Workspace Footer & Layout Closing -->
+    <footer class="bg-white/90 backdrop-blur-md border-t border-[#E2E8F0] py-4 text-slate-500 text-xs px-4 sm:px-6 lg:px-8 mt-auto">
+        <div class="max-w-[1650px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+                <span class="font-bold text-[#0F172A]">Yala Glamping</span>
+                <span class="text-slate-300">&bull;</span>
+                <span>Front Office Reception Desk</span>
+            </div>
+            <div class="flex items-center gap-4 text-[11px] text-slate-400">
+                <span>&copy; <?= date('Y') ?> All rights reserved</span>
+                <span class="text-slate-300">&bull;</span>
+                <a href="<?= url('/profile') ?>" class="hover:text-[#F68A1E] font-medium transition-colors">My Profile</a>
+                <span class="text-slate-300">&bull;</span>
+                <a href="<?= url('/') ?>" target="_blank" rel="noopener" class="hover:text-[#F68A1E] font-medium transition-colors">Live Website &rarr;</a>
+            </div>
+        </div>
+    </footer>
+</div> <!-- Close right workspace .flex-1 -->
+</div> <!-- Close outer .flex container -->
+
+<?php include __DIR__ . '/../staff/front_office/_mobile_drawer.php'; ?>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var sidebar = document.getElementById('sidebarNav');
+    var collapseBtn = document.getElementById('sidebarCollapseBtn');
+    var desktopToggleBtn = document.getElementById('desktopSidebarToggleBtn');
+    var desktopToggleIcon = document.getElementById('desktopSidebarToggleIcon');
+    var openBtn = document.getElementById('mobileMenuOpenBtn');
+    var closeBtn = document.getElementById('mobileMenuCloseBtn');
+    var drawer = document.getElementById('mobileSidebarDrawer');
+
+    function applySidebarState(isCollapsed) {
+        if (!sidebar) return;
+        if (isCollapsed) {
+            sidebar.classList.add('is-collapsed', 'w-20');
+            sidebar.classList.remove('w-64', 'xl:w-72');
+            if (collapseBtn) collapseBtn.setAttribute('title', 'Expand Sidebar');
+            if (desktopToggleIcon) desktopToggleIcon.textContent = 'menu';
+        } else {
+            sidebar.classList.remove('is-collapsed', 'w-20');
+            sidebar.classList.add('w-64', 'xl:w-72');
+            if (collapseBtn) collapseBtn.setAttribute('title', 'Collapse Sidebar');
+            if (desktopToggleIcon) desktopToggleIcon.textContent = 'menu_open';
+        }
+        try {
+            localStorage.setItem('fo_sidebar_collapsed', isCollapsed ? '1' : '0');
+        } catch (e) {}
+    }
+
+    try {
+        if (localStorage.getItem('fo_sidebar_collapsed') === '1') {
+            applySidebarState(true);
+        }
+    } catch (e) {}
+
+    function toggleDesktopSidebar() {
+        if (!sidebar) return;
+        var willCollapse = !sidebar.classList.contains('is-collapsed');
+        applySidebarState(willCollapse);
+    }
+
+    if (collapseBtn) {
+        collapseBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            toggleDesktopSidebar();
+        });
+    }
+
+    if (desktopToggleBtn) {
+        desktopToggleBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            toggleDesktopSidebar();
+        });
+    }
+
+    if (openBtn && drawer) {
+        openBtn.addEventListener('click', function () {
+            drawer.classList.remove('hidden');
+        });
+    }
+    if (closeBtn && drawer) {
+        closeBtn.addEventListener('click', function () {
+            drawer.classList.add('hidden');
+        });
+    }
+    if (drawer) {
+        drawer.addEventListener('click', function (e) {
+            if (e.target === drawer) {
+                drawer.classList.add('hidden');
+            }
+        });
+    }
+});
+</script>
+
+<?php elseif ($isCoordinatorArea || $isSafariArea): ?>
+<!-- Operations Coordinator Area Workspace Footer & Layout Closing -->
+    <footer class="bg-white/90 backdrop-blur-md border-t border-[#E2E8F0] py-4 text-slate-500 text-xs px-4 sm:px-6 lg:px-8 mt-auto">
+        <div class="max-w-[1650px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+                <span class="font-bold text-[#0F172A]">Yala Glamping</span>
+                <span class="text-slate-300">&bull;</span>
+                <span>Safari Dispatch &amp; Logistics Hub</span>
+            </div>
+            <div class="flex items-center gap-4 text-[11px] text-slate-400">
+                <span>&copy; <?= date('Y') ?> All rights reserved</span>
+                <span class="text-slate-300">&bull;</span>
+                <a href="<?= url('/profile') ?>" class="hover:text-[#F68A1E] font-medium transition-colors">My Profile</a>
+                <span class="text-slate-300">&bull;</span>
+                <a href="<?= url('/') ?>" target="_blank" rel="noopener" class="hover:text-[#F68A1E] font-medium transition-colors">Live Website &rarr;</a>
+            </div>
+        </div>
+    </footer>
+</div> <!-- Close right workspace .flex-1 -->
+</div> <!-- Close outer .flex container -->
+
+<?php include __DIR__ . '/../staff/operations_coordinator/_mobile_drawer.php'; ?>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var sidebar = document.getElementById('sidebarNav');
+    var collapseBtn = document.getElementById('sidebarCollapseBtn');
+    var desktopToggleBtn = document.getElementById('desktopSidebarToggleBtn');
+    var desktopToggleIcon = document.getElementById('desktopSidebarToggleIcon');
+    var openBtn = document.getElementById('mobileMenuOpenBtn');
+    var closeBtn = document.getElementById('mobileMenuCloseBtn');
+    var drawer = document.getElementById('mobileSidebarDrawer');
+
+    function applySidebarState(isCollapsed) {
+        if (!sidebar) return;
+        if (isCollapsed) {
+            sidebar.classList.add('is-collapsed', 'w-20');
+            sidebar.classList.remove('w-64', 'xl:w-72');
+            if (collapseBtn) collapseBtn.setAttribute('title', 'Expand Sidebar');
+            if (desktopToggleIcon) desktopToggleIcon.textContent = 'menu';
+        } else {
+            sidebar.classList.remove('is-collapsed', 'w-20');
+            sidebar.classList.add('w-64', 'xl:w-72');
+            if (collapseBtn) collapseBtn.setAttribute('title', 'Collapse Sidebar');
+            if (desktopToggleIcon) desktopToggleIcon.textContent = 'menu_open';
+        }
+        try {
+            localStorage.setItem('coordinator_sidebar_collapsed', isCollapsed ? '1' : '0');
+        } catch (e) {}
+    }
+
+    try {
+        if (localStorage.getItem('coordinator_sidebar_collapsed') === '1') {
+            applySidebarState(true);
+        }
+    } catch (e) {}
+
+    function toggleDesktopSidebar() {
+        if (!sidebar) return;
+        var willCollapse = !sidebar.classList.contains('is-collapsed');
+        applySidebarState(willCollapse);
+    }
+
+    if (collapseBtn) {
+        collapseBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            toggleDesktopSidebar();
+        });
+    }
+
+    if (desktopToggleBtn) {
+        desktopToggleBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            toggleDesktopSidebar();
+        });
+    }
+
+    if (openBtn && drawer) {
+        openBtn.addEventListener('click', function () {
+            drawer.classList.remove('hidden');
+        });
+    }
+    if (closeBtn && drawer) {
+        closeBtn.addEventListener('click', function () {
+            drawer.classList.add('hidden');
+        });
+    }
+    if (drawer) {
+        drawer.addEventListener('click', function (e) {
+            if (e.target === drawer) {
+                drawer.classList.add('hidden');
+            }
+        });
+    }
+});
+</script>
+
+<?php elseif ($isFinanceArea): ?>
+<!-- Finance Area Workspace Footer & Layout Closing -->
+    <footer class="bg-white/90 backdrop-blur-md border-t border-[#E2E8F0] py-4 text-slate-500 text-xs px-4 sm:px-6 lg:px-8 mt-auto">
+        <div class="max-w-[1650px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+                <span class="font-bold text-[#0F172A]">Yala Glamping</span>
+                <span class="text-slate-300">&bull;</span>
+                <span>Finance &amp; Treasury Hub</span>
+            </div>
+            <div class="flex items-center gap-4 text-[11px] text-slate-400">
+                <span>&copy; <?= date('Y') ?> All rights reserved</span>
+                <span class="text-slate-300">&bull;</span>
+                <a href="<?= url('/profile') ?>" class="hover:text-[#F68A1E] font-medium transition-colors">My Profile</a>
+                <span class="text-slate-300">&bull;</span>
+                <a href="<?= url('/') ?>" target="_blank" rel="noopener" class="hover:text-[#F68A1E] font-medium transition-colors">Live Website &rarr;</a>
+            </div>
+        </div>
+    </footer>
+</div> <!-- Close right workspace .flex-1 -->
+</div> <!-- Close outer .flex container -->
+
+<?php include __DIR__ . '/../staff/finance/_mobile_drawer.php'; ?>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var sidebar = document.getElementById('sidebarNav');
+    var collapseBtn = document.getElementById('sidebarCollapseBtn');
+    var desktopToggleBtn = document.getElementById('desktopSidebarToggleBtn');
+    var desktopToggleIcon = document.getElementById('desktopSidebarToggleIcon');
+    var openBtn = document.getElementById('mobileMenuOpenBtn');
+    var closeBtn = document.getElementById('mobileMenuCloseBtn');
+    var drawer = document.getElementById('mobileSidebarDrawer');
+
+    function applySidebarState(isCollapsed) {
+        if (!sidebar) return;
+        if (isCollapsed) {
+            sidebar.classList.add('is-collapsed', 'w-20');
+            sidebar.classList.remove('w-64', 'xl:w-72');
+            if (collapseBtn) collapseBtn.setAttribute('title', 'Expand Sidebar');
+            if (desktopToggleIcon) desktopToggleIcon.textContent = 'menu';
+        } else {
+            sidebar.classList.remove('is-collapsed', 'w-20');
+            sidebar.classList.add('w-64', 'xl:w-72');
+            if (collapseBtn) collapseBtn.setAttribute('title', 'Collapse Sidebar');
+            if (desktopToggleIcon) desktopToggleIcon.textContent = 'menu_open';
+        }
+        try {
+            localStorage.setItem('finance_sidebar_collapsed', isCollapsed ? '1' : '0');
+        } catch (e) {}
+    }
+
+    try {
+        if (localStorage.getItem('finance_sidebar_collapsed') === '1') {
+            applySidebarState(true);
+        }
+    } catch (e) {}
+
+    function toggleDesktopSidebar() {
+        if (!sidebar) return;
+        var willCollapse = !sidebar.classList.contains('is-collapsed');
+        applySidebarState(willCollapse);
+    }
+
+    if (collapseBtn) {
+        collapseBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            toggleDesktopSidebar();
+        });
+    }
+
+    if (desktopToggleBtn) {
+        desktopToggleBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            toggleDesktopSidebar();
+        });
+    }
+
+    if (openBtn && drawer) {
+        openBtn.addEventListener('click', function () {
+            drawer.classList.remove('hidden');
+        });
+    }
+    if (closeBtn && drawer) {
+        closeBtn.addEventListener('click', function () {
+            drawer.classList.add('hidden');
+        });
+    }
+    if (drawer) {
+        drawer.addEventListener('click', function (e) {
+            if (e.target === drawer) {
+                drawer.classList.add('hidden');
+            }
+        });
+    }
+});
+</script>
+
+<?php elseif ($isStaffArea): ?>
 <!-- Clean Minimal Staff/Admin Footer -->
 <footer class="bg-white/90 backdrop-blur-md border-t border-[#E2E8F0] py-4 text-slate-500 text-xs">
     <div class="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2">

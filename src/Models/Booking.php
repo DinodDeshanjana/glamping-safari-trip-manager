@@ -93,8 +93,7 @@ class Booking extends Model
                 break;
 
             case 'past':
-                $sql .= " AND b.status IN ('checked_out', 'completed', 'cancelled')
-                          AND b.check_out < CURDATE()";
+                $sql .= " AND ((b.status IN ('checked_out', 'completed')) OR (b.status NOT IN ('cancelled', 'pre_booking') AND b.check_out < CURDATE()))";
                 break;
 
             case 'cancelled':
@@ -407,5 +406,154 @@ class Booking extends Model
         );
 
         return (int) ($row['c'] ?? 0);
+    }
+
+    /**
+     * Get monthly booking counts and stats for the last N months formatted chronologically.
+     *
+     * @return array<int, array{month: string, label: string, full_label: string, total_bookings: int, confirmed_bookings: int, total_guests: int}>
+     */
+    public static function monthlyBookingSeries(int $months = 6): array
+    {
+        $from = date('Y-m-01', strtotime('-' . ($months - 1) . ' months', strtotime(date('Y-m-01'))));
+        $to = date('Y-m-d 23:59:59');
+
+        $rows = static::db()->fetchAll(
+            "SELECT DATE_FORMAT(b.created_at, '%Y-%m') AS month,
+                    COUNT(*) AS total_bookings,
+                    COALESCE(SUM(CASE WHEN b.status IN ('confirmed','checked_in','checked_out','completed','payment_verified') THEN 1 ELSE 0 END), 0) AS confirmed_bookings,
+                    COALESCE(SUM(b.number_of_guests), 0) AS total_guests
+             FROM bookings b
+             WHERE b.created_at >= ? AND b.created_at <= ?
+             GROUP BY DATE_FORMAT(b.created_at, '%Y-%m')
+             ORDER BY month ASC",
+            [$from, $to]
+        );
+
+        $map = [];
+        foreach ($rows as $r) {
+            $map[$r['month']] = $r;
+        }
+
+        $series = [];
+        for ($i = $months - 1; $i >= 0; $i--) {
+            $mTime = strtotime('-' . $i . ' months', strtotime(date('Y-m-01')));
+            $mKey = date('Y-m', $mTime);
+            $series[] = [
+                'month' => $mKey,
+                'label' => date('M', $mTime),
+                'full_label' => date('M Y', $mTime),
+                'total_bookings' => (int) ($map[$mKey]['total_bookings'] ?? 0),
+                'confirmed_bookings' => (int) ($map[$mKey]['confirmed_bookings'] ?? 0),
+                'total_guests' => (int) ($map[$mKey]['total_guests'] ?? 0),
+            ];
+        }
+
+        return $series;
+    }
+
+    /**
+     * Get aggregate statistics for a specific customer user.
+     *
+     * @return array{allCount: int, upcomingCount: int, pastCount: int, cancelledCount: int, totalSafaris: int, totalSpent: float, totalNights: int, nextBooking: ?array}
+     */
+    public static function userSummaryStats(int $userId): array
+    {
+        $allCount = static::countForUser($userId, 'all');
+        $upcomingCount = static::countForUser($userId, 'upcoming');
+        $pastCount = static::countForUser($userId, 'past');
+        $cancelledCount = static::countForUser($userId, 'cancelled');
+
+        // Total safaris booked by this user across non-cancelled bookings
+        $safariRow = static::db()->fetch(
+            "SELECT COUNT(s.id) AS total_safaris
+             FROM safaris s
+             JOIN bookings b ON b.id = s.booking_id
+             WHERE b.user_id = ? AND b.status NOT IN ('cancelled')",
+            [$userId]
+        );
+        $totalSafaris = (int) ($safariRow['total_safaris'] ?? 0);
+
+        // Total spending and nights for confirmed / completed stays
+        $spendRow = static::db()->fetch(
+            "SELECT COALESCE(SUM(b.total_amount), 0) AS total_spent,
+                    COALESCE(SUM(DATEDIFF(b.check_out, b.check_in)), 0) AS total_nights
+             FROM bookings b
+             WHERE b.user_id = ? AND b.status NOT IN ('cancelled', 'pre_booking')",
+            [$userId]
+        );
+        $totalSpent = (float) ($spendRow['total_spent'] ?? 0.0);
+        $totalNights = (int) ($spendRow['total_nights'] ?? 0);
+
+        // Next upcoming booking if any
+        $nextBooking = static::db()->fetch(
+            "SELECT b.*, t.tent_number, tt.name AS tent_type_name
+             FROM bookings b
+             JOIN tents t ON t.id = b.tent_id
+             JOIN tent_types tt ON tt.id = t.tent_type_id
+             WHERE b.user_id = ?
+               AND b.status IN ('confirmed', 'checked_in', 'payment_verified', 'payment_slip_uploaded', 'payment_pending')
+               AND b.check_in >= CURDATE()
+             ORDER BY b.check_in ASC
+             LIMIT 1",
+            [$userId]
+        );
+
+        return [
+            'allCount' => $allCount,
+            'upcomingCount' => $upcomingCount,
+            'pastCount' => $pastCount,
+            'cancelledCount' => $cancelledCount,
+            'totalSafaris' => $totalSafaris,
+            'totalSpent' => $totalSpent,
+            'totalNights' => $totalNights,
+            'nextBooking' => $nextBooking ?: null,
+        ];
+    }
+
+    /**
+     * Get monthly stay nights and safari activities for a specific customer.
+     *
+     * @return array<int, array{month: string, label: string, full_label: string, stays: int, safaris: int, nights: int, spend: float}>
+     */
+    public static function userMonthlyActivity(int $userId, int $months = 6): array
+    {
+        $from = date('Y-m-01', strtotime('-' . ($months - 1) . ' months', strtotime(date('Y-m-01'))));
+        $to = date('Y-m-d 23:59:59');
+
+        $rows = static::db()->fetchAll(
+            "SELECT DATE_FORMAT(b.created_at, '%Y-%m') AS month,
+                    COUNT(b.id) AS stays,
+                    COALESCE(SUM(DATEDIFF(b.check_out, b.check_in)), 0) AS nights,
+                    COALESCE(SUM(CASE WHEN b.status NOT IN ('cancelled', 'pre_booking') THEN b.total_amount ELSE 0 END), 0) AS spend,
+                    (SELECT COUNT(s.id) FROM safaris s JOIN bookings b2 ON b2.id = s.booking_id WHERE b2.user_id = ? AND DATE_FORMAT(b2.created_at, '%Y-%m') = DATE_FORMAT(b.created_at, '%Y-%m')) AS safaris
+             FROM bookings b
+             WHERE b.user_id = ? AND b.created_at >= ? AND b.created_at <= ?
+             GROUP BY DATE_FORMAT(b.created_at, '%Y-%m')
+             ORDER BY month ASC",
+            [$userId, $userId, $from, $to]
+        );
+
+        $map = [];
+        foreach ($rows as $r) {
+            $map[$r['month']] = $r;
+        }
+
+        $series = [];
+        for ($i = $months - 1; $i >= 0; $i--) {
+            $mTime = strtotime('-' . $i . ' months', strtotime(date('Y-m-01')));
+            $mKey = date('Y-m', $mTime);
+            $series[] = [
+                'month' => $mKey,
+                'label' => date('M', $mTime),
+                'full_label' => date('M Y', $mTime),
+                'stays' => (int) ($map[$mKey]['stays'] ?? 0),
+                'safaris' => (int) ($map[$mKey]['safaris'] ?? 0),
+                'nights' => (int) ($map[$mKey]['nights'] ?? 0),
+                'spend' => (float) ($map[$mKey]['spend'] ?? 0.0),
+            ];
+        }
+
+        return $series;
     }
 }

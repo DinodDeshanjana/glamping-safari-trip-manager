@@ -25,6 +25,11 @@ class FinanceController extends Controller
     public function dashboard(): void
     {
         $recentVerified = Payment::allWithFilters(['status' => 'verified']);
+        $monthlyRevenue = Payment::monthlyVerifiedRevenue(6);
+        $dailyRevenue = Payment::dailyVerifiedRevenue(30);
+
+        $total6m = array_sum(array_column($monthlyRevenue, 'total'));
+        $total30d = array_sum(array_column($dailyRevenue, 'total'));
 
         $this->view('staff/finance/dashboard', [
             'pageTitle' => 'Finance Dashboard',
@@ -34,6 +39,10 @@ class FinanceController extends Controller
             'outstandingTotal' => Booking::outstandingBalanceTotal(),
             'pendingPayments' => Payment::pendingWithEvidence(10),
             'recentVerified' => array_slice($recentVerified, 0, 5),
+            'monthlyRevenue' => $monthlyRevenue,
+            'dailyRevenue' => $dailyRevenue,
+            'total6m' => $total6m,
+            'total30d' => $total30d,
         ]);
     }
 

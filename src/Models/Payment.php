@@ -320,6 +320,59 @@ class Payment extends Model
     }
 
     /**
+     * Get verified revenue for the last N days formatted chronologically.
+     *
+     * @return array<int, array{date: string, label: string, short_date: string, total: float, payment_count: int}>
+     */
+    public static function dailyVerifiedRevenue(int $days = 30): array
+    {
+        $from = date('Y-m-d', strtotime('-' . ($days - 1) . ' days'));
+        $to = date('Y-m-d');
+
+        $rows = static::db()->fetchAll(
+            "SELECT DATE(p.payment_date) AS pay_date,
+                    COUNT(CASE WHEN p.payment_type <> 'refund' THEN 1 END) AS payment_count,
+                    COALESCE(SUM(
+                        CASE 
+                            WHEN p.payment_type IN ('deposit', 'balance') THEN p.amount 
+                            WHEN p.payment_type = 'refund' THEN -p.amount 
+                            ELSE 0 
+                        END
+                    ), 0) AS total
+             FROM payments p
+             WHERE p.status = 'verified'
+               AND p.payment_date >= ?
+               AND p.payment_date <= ?
+             GROUP BY DATE(p.payment_date)
+             ORDER BY pay_date ASC",
+            [$from . ' 00:00:00', $to . ' 23:59:59']
+        );
+
+        $map = [];
+        foreach ($rows as $r) {
+            $map[$r['pay_date']] = [
+                'total' => (float) $r['total'],
+                'count' => (int) $r['payment_count'],
+            ];
+        }
+
+        $series = [];
+        for ($i = $days - 1; $i >= 0; $i--) {
+            $time = strtotime('-' . $i . ' days');
+            $dateKey = date('Y-m-d', $time);
+            $series[] = [
+                'date' => $dateKey,
+                'label' => date('M j', $time),
+                'short_date' => date('d/m', $time),
+                'total' => $map[$dateKey]['total'] ?? 0.0,
+                'payment_count' => $map[$dateKey]['count'] ?? 0,
+            ];
+        }
+
+        return $series;
+    }
+
+    /**
      * Count of pending payments older than the specified hours threshold.
      */
     public static function stalePendingCount(int $hours = 24): int

@@ -143,4 +143,92 @@ class Safari extends Model
 
         return (int) ($row['c'] ?? 0);
     }
+
+    /**
+     * Upcoming 7-day scheduled safari drives with session split.
+     */
+    public static function upcoming7DaysSchedule(?string $referenceDate = null): array
+    {
+        $ref = $referenceDate ? date('Y-m-d', strtotime($referenceDate)) : date('Y-m-d');
+        $end = date('Y-m-d', strtotime($ref . ' +6 days'));
+
+        $schedule = [];
+        for ($i = 0; $i < 7; $i++) {
+            $d = date('Y-m-d', strtotime($ref . " +$i days"));
+            $schedule[$d] = [
+                'date' => $d,
+                'label' => date('D, j M', strtotime($d)),
+                'short_label' => date('D', strtotime($d)),
+                'safaris' => 0,
+                'guests' => 0,
+                'morning' => 0,
+                'evening' => 0,
+            ];
+        }
+
+        $rows = static::db()->fetchAll(
+            "SELECT s.safari_date, sp.safari_type, COUNT(*) as safari_count, SUM(s.guest_count) as guest_count
+             FROM safaris s
+             JOIN safari_packages sp ON sp.id = s.safari_package_id
+             WHERE s.safari_date BETWEEN ? AND ?
+               AND s.status != 'cancelled'
+             GROUP BY s.safari_date, sp.safari_type",
+            [$ref, $end]
+        );
+
+        foreach ($rows as $r) {
+            $d = (string) $r['safari_date'];
+            if (isset($schedule[$d])) {
+                $schedule[$d]['safaris'] += (int) $r['safari_count'];
+                $schedule[$d]['guests'] += (int) ($r['guest_count'] ?? 0);
+                if (str_contains(strtolower((string) $r['safari_type']), 'morning')) {
+                    $schedule[$d]['morning'] += (int) $r['safari_count'];
+                } else {
+                    $schedule[$d]['evening'] += (int) $r['safari_count'];
+                }
+            }
+        }
+
+        return array_values($schedule);
+    }
+
+    /**
+     * Past 30-day recorded game drive dispatch activity and guest flow.
+     */
+    public static function past30DaysHistory(?string $referenceDate = null): array
+    {
+        $ref = $referenceDate ? date('Y-m-d', strtotime($referenceDate)) : date('Y-m-d');
+        $start = date('Y-m-d', strtotime($ref . ' -29 days'));
+
+        $history = [];
+        for ($i = 29; $i >= 0; $i--) {
+            $d = date('Y-m-d', strtotime($ref . " -$i days"));
+            $history[$d] = [
+                'date' => $d,
+                'label' => date('j M', strtotime($d)),
+                'short_date' => date('d/m', strtotime($d)),
+                'safaris' => 0,
+                'guests' => 0,
+            ];
+        }
+
+        $rows = static::db()->fetchAll(
+            "SELECT s.safari_date, COUNT(*) as safari_count, SUM(s.guest_count) as guest_count
+             FROM safaris s
+             WHERE s.safari_date BETWEEN ? AND ?
+               AND s.status != 'cancelled'
+             GROUP BY s.safari_date",
+            [$start, $ref]
+        );
+
+        foreach ($rows as $r) {
+            $d = (string) $r['safari_date'];
+            if (isset($history[$d])) {
+                $history[$d]['safaris'] += (int) $r['safari_count'];
+                $history[$d]['guests'] += (int) ($r['guest_count'] ?? 0);
+            }
+        }
+
+        return array_values($history);
+    }
 }

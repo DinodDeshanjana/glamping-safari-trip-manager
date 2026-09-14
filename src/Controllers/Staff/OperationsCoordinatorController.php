@@ -215,8 +215,12 @@ class OperationsCoordinatorController extends Controller
             }
         }
 
+        $safariVolume7Days = Safari::upcoming7DaysSchedule($today);
+        $safariVolume30Days = Safari::past30DaysHistory($today);
+
         $this->view('staff/operations_coordinator/dashboard', [
             'pageTitle' => 'Operations Coordinator Dashboard',
+            'safaris' => $safaris,
             'grouped' => $grouped,
             'vehicles' => $vehicles,
             'busyVehicles' => $busyVehicles,
@@ -245,6 +249,8 @@ class OperationsCoordinatorController extends Controller
                 'dinnerGuests' => $dinnerGuests,
             ],
             'mealsGrouped' => $mealsGrouped,
+            'safariVolume7Days' => $safariVolume7Days,
+            'safariVolume30Days' => $safariVolume30Days,
             'mode' => $mode,
             'viewDate' => $viewDate,
             'today' => $today,
