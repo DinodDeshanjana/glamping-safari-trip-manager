@@ -10,13 +10,6 @@
             <div class="hero-overlay absolute inset-0 bg-gradient-to-t from-black/45 via-black/10 to-black/20 z-[1]"></div>
         </div>
 
-        <!-- Premium top eyebrow / Hero Badge -->
-        <div class="relative z-10 w-full flex justify-center pt-1">
-            <span class="hero-badge inline-flex items-center gap-2 bg-white/10 backdrop-blur-xl border border-white/15 text-white/90 px-4 py-1.5 rounded-full text-[10px] sm:text-xs font-extrabold tracking-[0.18em] uppercase">
-                <span class="w-1.5 h-1.5 rounded-full bg-[#F68A1E] animate-pulse"></span>
-                Est. Yala National Park — Since 2018
-            </span>
-        </div>
 
         <!-- Center Hero Typography & Badges -->
         <div class="relative z-10 text-center px-4 my-auto pt-2 pb-1">
