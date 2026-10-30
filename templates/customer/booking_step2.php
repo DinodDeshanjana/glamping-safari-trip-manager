@@ -87,11 +87,16 @@
             </div>
             <div>
                 <h2 class="text-lg sm:text-xl font-bold text-[#0F172A] font-display">Select Safari Package</h2>
-                <p class="text-xs text-stone-500 font-medium">Choose an expedition style to customize expedition date and guests.</p>
+                <p class="text-xs text-stone-500 font-medium">Tap a card or <strong>Details</strong> for full tour information, then click <strong>Select</strong> to choose your date, guests and add it to your booking.</p>
             </div>
         </div>
 
-        <form method="post" action="<?= url('/booking/step2') ?>" class="space-y-6">
+        <form method="post" action="<?= url('/booking/step2') ?>" id="safariAddForm" class="space-y-6"
+              data-date-min="<?= e($booking['check_in']) ?>"
+              data-date-max="<?= e(date('Y-m-d', strtotime($booking['check_out'] . ' -1 day'))) ?>"
+              data-default-date="<?= e($booking['check_in']) ?>"
+              data-guests-max="<?= (int) $booking['number_of_guests'] ?>"
+              data-default-guests="<?= (int) $booking['number_of_guests'] ?>">
             <?= csrf_field() ?>
             <input type="hidden" name="action" value="add_safari">
 
@@ -156,6 +161,13 @@
                                 <span class="material-symbols-outlined text-[18px]">check_circle</span>
                             </span>
 
+                            <!-- Hover Cue -->
+                            <div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                                <span class="bg-white/95 backdrop-blur text-stone-900 text-xs font-extrabold px-3.5 py-2 rounded-full shadow-lg flex items-center gap-1.5">
+                                    <span class="material-symbols-outlined text-[16px] text-[#F68A1E]">visibility</span> View Details
+                                </span>
+                            </div>
+
                             <div class="absolute bottom-3 left-4 right-4 text-white">
                                 <span class="inline-block text-[10px] font-extrabold uppercase tracking-widest text-[#F6DE95]"><?= e($safariType) ?> &bull; <?= e($durationText) ?></span>
                                 <h3 class="font-bold text-base leading-tight mt-0.5"><?= e($pkg['name']) ?></h3>
@@ -185,65 +197,16 @@
                                         <span>Details</span>
                                         <span class="material-symbols-outlined text-[14px]">open_in_full</span>
                                     </button>
-                                    <span class="text-xs font-bold text-[#F68A1E] group-hover:translate-x-0.5 transition-transform flex items-center gap-0.5">
-                                        Select &rarr;
-                                    </span>
+                                    <button type="button"
+                                            class="safari-select-btn px-2.5 py-1 rounded-xl bg-[#F68A1E] hover:bg-[#E57B10] text-white font-bold text-xs shadow-sm transition-colors inline-flex items-center gap-1 cursor-pointer">
+                                        <span>Select</span>
+                                        <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+                                    </button>
                                 </div>
                             </div>
                         </div>
                     </label>
                 <?php endforeach; ?>
-            </div>
-
-            <!-- Configuration Box (Revealed when a package is chosen) -->
-            <div id="pkgDetails" class="hidden bg-[#F8FAFC] border border-slate-200 rounded-3xl p-6 sm:p-7 space-y-5 transition-all">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-200">
-                    <div>
-                        <span class="text-[10px] font-extrabold uppercase tracking-widest text-[#F68A1E]">Customizing Expedition</span>
-                        <h3 class="text-lg font-black text-[#0F172A] font-display" id="pkgName">-</h3>
-                        <p class="text-xs text-slate-500" id="pkgDesc">-</p>
-                    </div>
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-slate-200 text-xs font-bold text-slate-700 shadow-sm" id="pkgDuration">
-                        -
-                    </span>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <div>
-                        <label for="safari_date" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Expedition Date *</label>
-                        <input type="date" id="safari_date" name="safari_date" required
-                               min="<?= e($booking['check_in']) ?>" max="<?= e(date('Y-m-d', strtotime($booking['check_out'] . ' -1 day'))) ?>"
-                               value="<?= e($booking['check_in']) ?>"
-                               class="w-full bg-white border border-slate-200 rounded-2xl px-3.5 py-2.5 text-sm font-semibold outline-none focus:border-[#F68A1E] focus:ring-4 focus:ring-orange-500/10">
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Schedule & Operating Window</label>
-                        <div class="bg-white border border-slate-200 rounded-2xl px-3.5 py-2.5 text-sm font-bold text-[#C2410C] flex items-center gap-1.5" id="pkgTimingBox">
-                            <span class="material-symbols-outlined text-[16px]">schedule</span>
-                            <span id="pkgTimingText">-</span>
-                        </div>
-                    </div>
-
-                    <div>
-                        <label for="safari_guests" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Guests Included *</label>
-                        <input type="number" id="safari_guests" name="safari_guests" min="1" max="<?= (int) $booking['number_of_guests'] ?>"
-                               value="<?= (int) $booking['number_of_guests'] ?>"
-                               class="w-full bg-white border border-slate-200 rounded-2xl px-3.5 py-2.5 text-sm font-semibold outline-none focus:border-[#F68A1E] focus:ring-4 focus:ring-orange-500/10">
-                    </div>
-                </div>
-
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 border-t border-slate-200">
-                    <div>
-                        <span class="text-[10px] uppercase font-bold text-slate-400 block">Safari Subtotal</span>
-                        <span id="pkgTotal" class="text-xl font-black text-[#0F172A] font-display">-</span>
-                    </div>
-
-                    <button type="submit" class="bg-[#0F172A] hover:bg-[#F68A1E] text-white font-bold px-7 py-3 rounded-full transition-all shadow-md text-sm flex items-center justify-center gap-2 whitespace-nowrap">
-                        <span class="material-symbols-outlined text-[18px]">add_circle</span>
-                        <span>Add To Booking</span>
-                    </button>
-                </div>
             </div>
         </form>
     </div>
@@ -265,83 +228,101 @@
 
 <script>
 (function () {
-    const cards = document.querySelectorAll('.safari-pkg-card');
-    const details = document.getElementById('pkgDetails');
-    const pkgName = document.getElementById('pkgName');
-    const pkgDesc = document.getElementById('pkgDesc');
-    const pkgDuration = document.getElementById('pkgDuration');
-    const pkgTimingText = document.getElementById('pkgTimingText');
-    const pkgTotal = document.getElementById('pkgTotal');
-    const guestsInput = document.getElementById('safari_guests');
+    var form = document.getElementById('safariAddForm');
+    var cards = document.querySelectorAll('.safari-pkg-card');
 
-    function fmt(n) {
-        const v = Math.round(Number(n));
-        return 'LKR ' + v.toLocaleString('en-US') + '.00';
+    if (!form || !cards.length) { return; }
+
+    function highlightCard(card) {
+        cards.forEach(function (c) {
+            c.classList.remove('border-[#F68A1E]', 'bg-[#FFF7ED]/30', 'ring-2', 'ring-[#F68A1E]/20');
+            var chk = c.querySelector('.pkg-check');
+            if (chk) {
+                chk.classList.remove('text-[#F68A1E]', 'bg-[#FFF7ED]');
+                chk.classList.add('text-stone-300');
+            }
+        });
+        if (!card) { return; }
+        card.classList.add('border-[#F68A1E]', 'bg-[#FFF7ED]/30', 'ring-2', 'ring-[#F68A1E]/20');
+        var chk = card.querySelector('.pkg-check');
+        if (chk) {
+            chk.classList.remove('text-stone-300');
+            chk.classList.add('text-[#F68A1E]', 'bg-[#FFF7ED]');
+        }
     }
 
-    function refresh() {
-        const checked = document.querySelector('.pkg-radio:checked');
-        if (!checked) {
-            details.classList.add('hidden');
-            return;
+    function openSafariModal(btn, mode) {
+        if (!btn) { return; }
+
+        var images = [];
+        try {
+            images = JSON.parse(btn.getAttribute('data-pkg-images') || '[]');
+        } catch (err) {
+            images = [];
         }
-        details.classList.remove('hidden');
-        pkgName.textContent = checked.dataset.name;
-        pkgDesc.textContent = checked.dataset.desc;
-        pkgDuration.textContent = '⏱ ' + checked.dataset.duration;
-        pkgTimingText.textContent = checked.dataset.slotLabel || (checked.dataset.safariType + ' (' + checked.dataset.timeRange + ')');
-        const gCount = parseInt(guestsInput.value, 10) || 1;
-        const pRate = parseFloat(checked.dataset.price) || 0;
-        pkgTotal.textContent = fmt(pRate * gCount) + ' (' + fmt(pRate) + ' × ' + gCount + ')';
+
+        var pkgId = btn.getAttribute('data-pkg-id');
+
+        // Only mark the package as selected when opening the selection flow
+        if (mode === 'select') {
+            var radio = form.querySelector('.pkg-radio[value="' + pkgId + '"]');
+            if (radio) {
+                radio.checked = true;
+                highlightCard(radio.closest('.safari-pkg-card'));
+            }
+        }
+
+        var data = {
+            id: pkgId,
+            mode: mode,
+            name: btn.getAttribute('data-pkg-name'),
+            description: btn.getAttribute('data-pkg-desc'),
+            duration: btn.getAttribute('data-pkg-duration'),
+            price: btn.getAttribute('data-pkg-price'),
+            priceRaw: btn.getAttribute('data-pkg-price'),
+            formattedPrice: btn.getAttribute('data-pkg-formatted-price'),
+            slotLabel: btn.getAttribute('data-pkg-slot-label'),
+            images: images,
+            booking: {
+                formId: form.id,
+                dateMin: form.dataset.dateMin,
+                dateMax: form.dataset.dateMax,
+                defaultDate: form.dataset.defaultDate,
+                guestsMax: parseInt(form.dataset.guestsMax, 10) || 1,
+                defaultGuests: parseInt(form.dataset.defaultGuests, 10) || 1
+            }
+        };
+
+        if (typeof window.openSafariDetailsModal === 'function') {
+            window.openSafariDetailsModal(data);
+        }
     }
 
     cards.forEach(function (card) {
-        const radio = card.querySelector('.pkg-radio');
-        card.addEventListener('click', function () {
-            radio.checked = true;
-            cards.forEach(function (c) {
-                c.classList.remove('border-[#F68A1E]', 'bg-[#FFF7ED]/30', 'ring-2', 'ring-[#F68A1E]/20');
-                const chk = c.querySelector('.pkg-check');
-                chk.classList.remove('text-[#F68A1E]', 'bg-[#FFF7ED]');
-                chk.classList.add('text-stone-300');
-            });
-            card.classList.add('border-[#F68A1E]', 'bg-[#FFF7ED]/30', 'ring-2', 'ring-[#F68A1E]/20');
-            const chk = card.querySelector('.pkg-check');
-            chk.classList.remove('text-stone-300');
-            chk.classList.add('text-[#F68A1E]', 'bg-[#FFF7ED]');
-            refresh();
+        var detailsBtn = card.querySelector('.open-safari-details-btn');
+        card.addEventListener('click', function (e) {
+            e.preventDefault();
+            openSafariModal(detailsBtn, 'details');
         });
     });
 
-    // Details Modal Triggers
     document.querySelectorAll('.open-safari-details-btn').forEach(function (btn) {
         btn.addEventListener('click', function (e) {
-            e.stopPropagation();
             e.preventDefault();
-            var images = [];
-            try {
-                images = JSON.parse(btn.getAttribute('data-pkg-images') || '[]');
-            } catch(err) {
-                images = [];
-            }
-            var data = {
-                id: btn.getAttribute('data-pkg-id'),
-                name: btn.getAttribute('data-pkg-name'),
-                description: btn.getAttribute('data-pkg-desc'),
-                duration: btn.getAttribute('data-pkg-duration'),
-                price: btn.getAttribute('data-pkg-price'),
-                formattedPrice: btn.getAttribute('data-pkg-formatted-price'),
-                slotLabel: btn.getAttribute('data-pkg-slot-label'),
-                images: images
-            };
-            if (typeof window.openSafariDetailsModal === 'function') {
-                window.openSafariDetailsModal(data);
-            }
+            e.stopPropagation();
+            openSafariModal(btn, 'details');
         });
     });
 
-    guestsInput.addEventListener('input', refresh);
-    refresh();
+    document.querySelectorAll('.safari-select-btn').forEach(function (btn) {
+        btn.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            var card = btn.closest('.safari-pkg-card');
+            var detailsBtn = card ? card.querySelector('.open-safari-details-btn') : null;
+            openSafariModal(detailsBtn, 'select');
+        });
+    });
 })();
 </script>
 

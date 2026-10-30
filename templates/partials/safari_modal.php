@@ -72,11 +72,40 @@
                     </div>
                 </div>
 
+                <!-- Booking Configuration (shown only inside the booking flow) -->
+                <div id="safariModalBooking" class="hidden mt-3 sm:mt-4 bg-white rounded-2xl border border-stone-200 p-3.5 sm:p-4">
+                    <div class="flex items-center gap-2 mb-3">
+                        <span class="material-symbols-outlined text-[18px] text-[#F68A1E]">tune</span>
+                        <h4 class="text-[11px] font-extrabold tracking-widest uppercase text-stone-900">Configure Your Expedition</h4>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div>
+                            <label for="safariModalDate" class="block text-[10px] font-bold uppercase tracking-wider text-stone-500 mb-1">Expedition Date <span class="text-[#F68A1E]">*</span></label>
+                            <input type="date" id="safariModalDate" name="safari_date" required
+                                   class="w-full bg-[#F8FAFC] border border-stone-200 rounded-xl px-3 py-2 text-xs font-semibold outline-none focus:border-[#F68A1E] focus:bg-white focus:ring-2 focus:ring-orange-500/10">
+                        </div>
+                        <div>
+                            <label for="safariModalGuests" class="block text-[10px] font-bold uppercase tracking-wider text-stone-500 mb-1">Guests Included <span class="text-[#F68A1E]">*</span></label>
+                            <input type="number" id="safariModalGuests" name="safari_guests" min="1" required
+                                   class="w-full bg-[#F8FAFC] border border-stone-200 rounded-xl px-3 py-2 text-xs font-semibold outline-none focus:border-[#F68A1E] focus:bg-white focus:ring-2 focus:ring-orange-500/10">
+                        </div>
+                    </div>
+
+                    <div class="mt-3 flex items-center justify-between gap-3 bg-[#FFFBF5] border border-stone-200 rounded-xl px-3.5 py-2.5">
+                        <div>
+                            <span class="block text-[10px] uppercase font-bold tracking-wider text-stone-400">Safari Subtotal</span>
+                            <span id="safariModalTotal" class="font-display text-lg font-black text-stone-900">—</span>
+                        </div>
+                        <span id="safariModalPerGuest" class="text-[11px] font-bold text-stone-500 text-right"></span>
+                    </div>
+                </div>
+
                 <!-- Description -->
                 <p id="safariModalDesc" class="text-xs sm:text-sm text-stone-600 leading-relaxed mt-3 sm:mt-4"></p>
 
                 <!-- Amenities & Highlights -->
-                <div class="mt-3 sm:mt-4">
+                <div id="safariModalInfo" class="mt-3 sm:mt-4">
                     <h4 class="text-[11px] font-extrabold tracking-widest uppercase text-stone-900 mb-2">Amenities &amp; Features</h4>
                     <div class="flex flex-wrap gap-1.5">
                         <span class="inline-flex items-center gap-1 bg-white border border-stone-200 text-stone-700 text-xs font-semibold px-2.5 py-1 rounded-xl">
@@ -146,6 +175,12 @@
     var nextBtn = document.getElementById('safariModalNext');
     var closeBtn = document.getElementById('safariModalClose');
     var closeBtn2 = document.getElementById('safariModalClose2');
+    var bookingPanel = document.getElementById('safariModalBooking');
+    var bookingDate = document.getElementById('safariModalDate');
+    var bookingGuests = document.getElementById('safariModalGuests');
+    var bookingTotal = document.getElementById('safariModalTotal');
+    var bookingPerGuest = document.getElementById('safariModalPerGuest');
+    var infoEl = document.getElementById('safariModalInfo');
 
     if (!modal || !panel) { return; }
 
@@ -157,6 +192,29 @@
     var currentImages = [];
     var currentIdx = 0;
     var activePkgId = null;
+    var activeBookingFormId = null;
+    var pricePerGuest = 0;
+
+    function money(n) {
+        return 'LKR ' + Math.round(Number(n) || 0).toLocaleString('en-US') + '.00';
+    }
+
+    function refreshBookingTotal() {
+        if (!bookingGuests) { return; }
+
+        var max = parseInt(bookingGuests.max, 10) || 1;
+        var count = parseInt(bookingGuests.value, 10) || 1;
+
+        if (count > max) { count = max; bookingGuests.value = max; }
+        if (count < 1) { count = 1; bookingGuests.value = 1; }
+
+        if (bookingTotal) {
+            bookingTotal.textContent = money(pricePerGuest * count);
+        }
+        if (bookingPerGuest) {
+            bookingPerGuest.textContent = money(pricePerGuest) + ' × ' + count + ' guest' + (count > 1 ? 's' : '');
+        }
+    }
 
     function renderImage(idx) {
         if (!currentImages.length) {
@@ -242,6 +300,11 @@
         }
 
         activePkgId = data.id;
+        activeBookingFormId = data.booking && data.booking.formId ? data.booking.formId : null;
+        pricePerGuest = parseFloat(data.priceRaw != null ? data.priceRaw : data.price) || 0;
+
+        var isSelectMode = !!(activeBookingFormId && data.mode !== 'details');
+
         if (titleEl) { titleEl.textContent = data.name || 'Safari Expedition'; }
         if (capEl) {
             var parts = [];
@@ -252,11 +315,52 @@
         if (priceEl) { priceEl.textContent = data.formattedPrice || '—'; }
         if (descEl) { descEl.textContent = data.description || 'Experience expert-guided wildlife viewing in Yala National Park.'; }
 
-        if (selectBtn) {
-            var hasRadio = document.querySelector('.pkg-radio');
-            selectBtn.innerHTML = hasRadio 
-                ? '<span>Select This Package</span> <span class="material-symbols-outlined text-[16px]">arrow_forward</span>' 
-                : '<span>Book This Adventure</span> <span class="material-symbols-outlined text-[16px]">arrow_forward</span>';
+        if (isSelectMode && bookingPanel) {
+            // Selection mode: show only the configuration panel to avoid clutter
+            bookingPanel.classList.remove('hidden');
+            if (descEl) { descEl.classList.add('hidden'); }
+            if (infoEl) { infoEl.classList.add('hidden'); }
+            if (closeBtn2) { closeBtn2.classList.remove('flex-1'); }
+
+            if (bookingDate) {
+                bookingDate.setAttribute('form', activeBookingFormId);
+                bookingDate.min = data.booking.dateMin || '';
+                bookingDate.max = data.booking.dateMax || '';
+                bookingDate.value = data.booking.defaultDate || data.booking.dateMin || '';
+                bookingDate.required = true;
+            }
+
+            if (bookingGuests) {
+                bookingGuests.setAttribute('form', activeBookingFormId);
+                bookingGuests.min = '1';
+                bookingGuests.max = String(data.booking.guestsMax || 1);
+                bookingGuests.value = String(data.booking.defaultGuests || data.booking.guestsMax || 1);
+                bookingGuests.required = true;
+            }
+
+            refreshBookingTotal();
+
+            if (selectBtn) {
+                selectBtn.classList.remove('hidden');
+                selectBtn.innerHTML = '<span>Add To Booking</span> <span class="material-symbols-outlined text-[16px]">add_circle</span>';
+            }
+        } else {
+            // Information mode: full details, no booking configuration
+            if (bookingPanel) { bookingPanel.classList.add('hidden'); }
+            if (descEl) { descEl.classList.remove('hidden'); }
+            if (infoEl) { infoEl.classList.remove('hidden'); }
+
+            if (selectBtn) {
+                if (activeBookingFormId) {
+                    // Read-only details view: hide the primary CTA so the popup stays purely informational
+                    selectBtn.classList.add('hidden');
+                    if (closeBtn2) { closeBtn2.classList.add('flex-1'); }
+                } else {
+                    // Non-booking context (e.g. Home): only show details, no booking button
+                    selectBtn.classList.add('hidden');
+                    if (closeBtn2) { closeBtn2.classList.add('flex-1'); }
+                }
+            }
         }
 
         currentImages = Array.isArray(data.images) && data.images.length ? data.images : [];
@@ -315,21 +419,35 @@
     if (closeBtn2) { closeBtn2.addEventListener('click', window.closeSafariDetailsModal); }
     if (backdrop) { backdrop.addEventListener('click', window.closeSafariDetailsModal); }
 
+    if (bookingGuests) {
+        bookingGuests.addEventListener('input', refreshBookingTotal);
+        bookingGuests.addEventListener('change', refreshBookingTotal);
+    }
+
     if (selectBtn) {
         selectBtn.addEventListener('click', function(){
+            // Booking flow: submit the underlying booking form from inside the modal
+            if (activeBookingFormId) {
+                var bookingForm = document.getElementById(activeBookingFormId);
+                if (bookingForm) {
+                    var pkgRadio = bookingForm.querySelector('.pkg-radio[value="' + activePkgId + '"]');
+                    if (pkgRadio) { pkgRadio.checked = true; }
+
+                    if (typeof bookingForm.requestSubmit === 'function') {
+                        bookingForm.requestSubmit();
+                    } else {
+                        bookingForm.submit();
+                    }
+                    return;
+                }
+            }
+
             if (activePkgId) {
                 var radio = document.querySelector('.pkg-radio[value="' + activePkgId + '"]');
                 if (radio) {
                     var card = radio.closest('.safari-pkg-card');
                     if (card) { card.click(); }
                     window.closeSafariDetailsModal();
-
-                    setTimeout(function(){
-                        var pkgDetails = document.getElementById('pkgDetails');
-                        if (pkgDetails && !pkgDetails.classList.contains('hidden')) {
-                            pkgDetails.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                        }
-                    }, 300);
                     return;
                 }
             }

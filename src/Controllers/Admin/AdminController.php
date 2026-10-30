@@ -392,6 +392,25 @@ class AdminController extends Controller
             $this->redirect('/admin/payments');
         }
 
+        $reason = trim((string) ($_POST['rejection_reason'] ?? ($_POST['reason'] ?? '')));
+        $note = $reason !== ''
+            ? 'Rejected by administrator: ' . $reason
+            : 'Rejected by administrator override.';
+
+        $evidence = \App\Models\PaymentEvidence::firstWhere('payment_id', $id);
+        if ($evidence) {
+            $existing = trim((string) ($evidence['notes'] ?? ''));
+            \App\Models\PaymentEvidence::update((int) $evidence['id'], [
+                'notes' => $existing === '' ? $note : $existing . "\n" . $note,
+            ]);
+        } else {
+            \App\Models\PaymentEvidence::create([
+                'payment_id' => $id,
+                'file_path' => null,
+                'notes' => $note,
+            ]);
+        }
+
         Payment::update($id, ['status' => 'rejected']);
 
         $booking = Booking::find((int) $payment['booking_id']);
@@ -404,7 +423,7 @@ class AdminController extends Controller
             (int) $booking['id']
         );
 
-        EmailService::sendPaymentRejected((int) $booking['id'], 'Payment rejected by administrator override.');
+        EmailService::sendPaymentRejected((int) $booking['id'], $reason !== '' ? $reason : 'Payment rejected by administrator override.');
 
         set_flash('success', 'Payment rejected. The customer can upload a new slip.');
         $this->redirect('/admin/payments');

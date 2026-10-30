@@ -199,7 +199,7 @@ class FinanceController extends Controller
             $this->redirect('/staff/finance/pending');
         }
 
-        $reason = trim((string) ($_POST['reason'] ?? ''));
+        $reason = trim((string) ($_POST['reason'] ?? ($_POST['notes'] ?? ($_POST['rejection_reason'] ?? ''))));
         $note = $reason !== ''
             ? 'Rejected: ' . $reason
             : 'Rejected by finance officer (no reason stated).';

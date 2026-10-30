@@ -2,6 +2,14 @@
 
 <?php
 $plans = $mealPlans ?? $plans ?? [];
+$seasonalPricing = [];
+if (class_exists('\\App\\Models\\SeasonalPricing')) {
+    try {
+        $seasonalPricing = \App\Models\SeasonalPricing::all();
+    } catch (\Throwable $e) {
+        $seasonalPricing = [];
+    }
+}
 ?>
 
 <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
@@ -101,11 +109,18 @@ $plans = $mealPlans ?? $plans ?? [];
             </div>
             <div>
                 <h2 class="text-lg sm:text-xl font-bold text-[#0F172A] font-display">Add Meal Plan or Bush BBQ</h2>
-                <p class="text-xs text-stone-500 font-medium">Choose between daily recurring packages or single-evening experiences.</p>
+                <p class="text-xs text-stone-500 font-medium">Tap a card or <strong>Details</strong> for full dining information, then click <strong>Select</strong> to configure guests and add it to your booking.</p>
             </div>
         </div>
 
-        <form method="post" action="<?= url('/booking/step3') ?>" class="space-y-6">
+        <form method="post" action="<?= url('/booking/step3') ?>" id="mealAddForm" class="space-y-6"
+              data-date-min="<?= e($booking['check_in']) ?>"
+              data-date-max="<?= e(date('Y-m-d', strtotime($booking['check_out'] . ' -1 day'))) ?>"
+              data-default-date="<?= e($booking['check_in']) ?>"
+              data-guests-max="<?= (int) $booking['number_of_guests'] ?>"
+              data-default-guests="<?= (int) $booking['number_of_guests'] ?>"
+              data-nights="<?= max(1, nights_between($booking['check_in'], $booking['check_out'])) ?>"
+              data-seasonal='<?= json_encode($seasonalPricing, JSON_HEX_APOS | JSON_HEX_QUOT) ?>'>
             <?= csrf_field() ?>
             <input type="hidden" name="action" value="add_meal">
 
@@ -144,6 +159,29 @@ $plans = $mealPlans ?? $plans ?? [];
                             <?php endif; ?>
                             <div class="absolute inset-0 bg-gradient-to-t from-stone-900/80 via-transparent to-transparent"></div>
 
+                            <!-- Details Button on Image -->
+                            <button type="button"
+                                    class="open-meal-details-btn absolute top-3.5 left-3.5 z-10 px-3 py-1 rounded-full bg-black/60 hover:bg-black/85 text-white backdrop-blur-md border border-white/20 shadow-sm text-[11px] font-bold inline-flex items-center gap-1 transition-all cursor-pointer hover:scale-105"
+                                    data-meal-id="<?= (int) $plan['id'] ?>"
+                                    data-meal-name="<?= e($plan['name']) ?>"
+                                    data-meal-desc="<?= e($plan['description'] ?? '') ?>"
+                                    data-meal-price="<?= $planPrice ?>"
+                                    data-meal-formatted-price="<?= e(lkr($planPrice)) ?>"
+                                    data-meal-type="<?= e($plan['plan_type'] ?? 'recurring') ?>"
+                                    data-meal-label="<?= e($mtLabel) ?>"
+                                    data-meal-images='<?= json_encode($imgs, JSON_HEX_APOS | JSON_HEX_QUOT) ?>'
+                                    title="View dining photo gallery & meal details">
+                                <span class="material-symbols-outlined text-[14px]">visibility</span>
+                                <span>Details</span>
+                            </button>
+
+                            <!-- Hover Cue -->
+                            <div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                                <span class="bg-white/95 backdrop-blur text-stone-900 text-xs font-extrabold px-3.5 py-2 rounded-full shadow-lg flex items-center gap-1.5">
+                                    <span class="material-symbols-outlined text-[16px] text-[#F68A1E]">visibility</span> View Details
+                                </span>
+                            </div>
+
                             <span class="absolute top-3.5 right-3.5 meal-check w-7 h-7 rounded-full bg-white/90 backdrop-blur border border-white/60 flex items-center justify-center text-stone-300 shadow-sm transition-colors">
                                 <span class="material-symbols-outlined text-[18px]">check_circle</span>
                             </span>
@@ -158,61 +196,35 @@ $plans = $mealPlans ?? $plans ?? [];
                         <div class="p-5 flex-1 flex flex-col justify-between">
                             <p class="text-xs text-stone-600 line-clamp-2 leading-relaxed mb-2"><?= e($plan['description'] ?? '') ?></p>
 
-                            <div class="pt-3 border-t border-stone-100 flex items-end justify-between">
+                            <div class="pt-3 border-t border-stone-100 flex items-center justify-between gap-2">
                                 <div>
                                     <span class="text-[10px] uppercase font-bold text-stone-400 block">Rate / Guest</span>
-                                    <span class="text-lg font-black text-[#0F172A] font-display"><?= lkr($planPrice) ?></span>
+                                    <span class="text-base sm:text-lg font-black text-[#0F172A] font-display"><?= lkr($planPrice) ?></span>
                                 </div>
-                                <span class="text-xs font-bold text-[#F68A1E] group-hover:translate-x-0.5 transition-transform flex items-center gap-0.5">
-                                    Select &rarr;
-                                </span>
+                                <div class="flex items-center gap-2">
+                                    <button type="button"
+                                            class="open-meal-details-btn px-2.5 py-1 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold text-xs transition-colors inline-flex items-center gap-1 cursor-pointer"
+                                            data-meal-id="<?= (int) $plan['id'] ?>"
+                                            data-meal-name="<?= e($plan['name']) ?>"
+                                            data-meal-desc="<?= e($plan['description'] ?? '') ?>"
+                                            data-meal-price="<?= $planPrice ?>"
+                                            data-meal-formatted-price="<?= e(lkr($planPrice)) ?>"
+                                            data-meal-type="<?= e($plan['plan_type'] ?? 'recurring') ?>"
+                                            data-meal-label="<?= e($mtLabel) ?>"
+                                            data-meal-images='<?= json_encode($imgs, JSON_HEX_APOS | JSON_HEX_QUOT) ?>'>
+                                        <span>Details</span>
+                                        <span class="material-symbols-outlined text-[14px]">open_in_full</span>
+                                    </button>
+                                    <button type="button"
+                                            class="meal-select-btn px-2.5 py-1 rounded-xl bg-[#F68A1E] hover:bg-[#E57B10] text-white font-bold text-xs shadow-sm transition-colors inline-flex items-center gap-1 cursor-pointer">
+                                        <span>Select</span>
+                                        <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     </label>
                 <?php endforeach; ?>
-            </div>
-
-            <!-- Configuration Box (Revealed when a meal plan is chosen) -->
-            <div id="mealConfig" class="hidden bg-[#F8FAFC] border border-slate-200 rounded-3xl p-6 sm:p-7 space-y-5 transition-all">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-200">
-                    <div>
-                        <span class="text-[10px] font-extrabold uppercase tracking-widest text-[#F68A1E]">Configuring Meal</span>
-                        <h3 class="text-lg font-black text-[#0F172A] font-display" id="cfgMealName">-</h3>
-                        <p class="text-xs text-slate-500" id="cfgMealDesc">-</p>
-                    </div>
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-slate-200 text-xs font-bold text-slate-700 shadow-sm" id="cfgMealType">
-                        -
-                    </span>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div id="cfgDateField">
-                        <label for="meal_date" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Expedition / Event Date *</label>
-                        <input type="date" id="meal_date" name="meal_date"
-                               min="<?= e($booking['check_in']) ?>" max="<?= e(date('Y-m-d', strtotime($booking['check_out'] . ' -1 day'))) ?>"
-                               value="<?= e($booking['check_in']) ?>"
-                               class="w-full bg-white border border-slate-200 rounded-2xl px-3.5 py-2.5 text-sm font-semibold outline-none focus:border-[#F68A1E] focus:ring-4 focus:ring-orange-500/10">
-                    </div>
-
-                    <div>
-                        <label for="meal_guests" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Guests Included *</label>
-                        <input type="number" id="meal_guests" name="meal_guests" min="1" max="<?= (int) $booking['number_of_guests'] ?>"
-                               value="<?= (int) $booking['number_of_guests'] ?>"
-                               class="w-full bg-white border border-slate-200 rounded-2xl px-3.5 py-2.5 text-sm font-semibold outline-none focus:border-[#F68A1E] focus:ring-4 focus:ring-orange-500/10">
-                    </div>
-                </div>
-
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 border-t border-slate-200">
-                    <div>
-                        <span class="text-[10px] uppercase font-bold text-slate-400 block">Meal Plan Total</span>
-                        <span id="cfgMealTotal" class="text-xl font-black text-[#0F172A] font-display">-</span>
-                    </div>
-
-                    <button type="submit" class="bg-[#0F172A] hover:bg-[#F68A1E] text-white font-bold px-7 py-3 rounded-full transition-all shadow-md text-sm flex items-center justify-center gap-2 whitespace-nowrap">
-                        <span class="material-symbols-outlined text-[18px]">add_circle</span>
-                        <span>Add To Dining Plan</span>
-                    </button>
-                </div>
             </div>
         </form>
     </div>
@@ -234,69 +246,105 @@ $plans = $mealPlans ?? $plans ?? [];
 
 <script>
 (function(){
-    const cards = document.querySelectorAll('.meal-plan-card');
-    const config = document.getElementById('mealConfig');
-    const nameEl = document.getElementById('cfgMealName');
-    const descEl = document.getElementById('cfgMealDesc');
-    const typeEl = document.getElementById('cfgMealType');
-    const totalEl = document.getElementById('cfgMealTotal');
-    const guestsInput = document.getElementById('meal_guests');
-    const dateField = document.getElementById('cfgDateField');
-    const dateInput = document.getElementById('meal_date');
-    const nights = <?= max(1, nights_between($booking['check_in'], $booking['check_out'])) ?>;
+    var form = document.getElementById('mealAddForm');
+    var cards = document.querySelectorAll('.meal-plan-card');
 
-    function fmt(n) {
-        const v = Math.round(Number(n));
-        return 'LKR ' + v.toLocaleString('en-US') + '.00';
-    }
+    if (!form || !cards.length) { return; }
 
-    function refresh() {
-        const checked = document.querySelector('.meal-radio:checked');
-        if (!checked) {
-            config.classList.add('hidden');
-            return;
-        }
-        config.classList.remove('hidden');
-        nameEl.textContent = checked.dataset.name;
-        descEl.textContent = checked.dataset.desc;
-        const isRec = checked.dataset.type === 'recurring';
-        typeEl.textContent = isRec ? 'All Nights (' + nights + ' Nights)' : 'Single Event';
-
-        const gCount = parseInt(guestsInput.value, 10) || 1;
-        const pRate = parseFloat(checked.dataset.price) || 0;
-        const multiplier = isRec ? (nights * gCount) : gCount;
-        totalEl.textContent = fmt(pRate * multiplier) + (isRec ? ' (' + fmt(pRate) + ' × ' + gCount + ' guests × ' + nights + ' nights)' : ' (' + fmt(pRate) + ' × ' + gCount + ' guests)');
-
-        if (isRec) {
-            dateField.classList.add('hidden');
-            if (dateInput) dateInput.required = false;
-        } else {
-            dateField.classList.remove('hidden');
-            if (dateInput) dateInput.required = true;
-        }
-    }
-
-    cards.forEach(function(card){
-        const radio = card.querySelector('.meal-radio');
-        card.addEventListener('click', function(){
-            radio.checked = true;
-            cards.forEach(function(c){
-                c.classList.remove('border-[#F68A1E]', 'bg-[#FFF7ED]/30', 'ring-2', 'ring-[#F68A1E]/20');
-                const chk = c.querySelector('.meal-check');
+    function highlightCard(card) {
+        cards.forEach(function (c) {
+            c.classList.remove('border-[#F68A1E]', 'bg-[#FFF7ED]/30', 'ring-2', 'ring-[#F68A1E]/20');
+            var chk = c.querySelector('.meal-check');
+            if (chk) {
                 chk.classList.remove('text-[#F68A1E]', 'bg-[#FFF7ED]');
                 chk.classList.add('text-stone-300');
-            });
-            card.classList.add('border-[#F68A1E]', 'bg-[#FFF7ED]/30', 'ring-2', 'ring-[#F68A1E]/20');
-            const chk = card.querySelector('.meal-check');
+            }
+        });
+        if (!card) { return; }
+        card.classList.add('border-[#F68A1E]', 'bg-[#FFF7ED]/30', 'ring-2', 'ring-[#F68A1E]/20');
+        var chk = card.querySelector('.meal-check');
+        if (chk) {
             chk.classList.remove('text-stone-300');
             chk.classList.add('text-[#F68A1E]', 'bg-[#FFF7ED]');
-            refresh();
+        }
+    }
+
+    function openMealModal(btn, mode) {
+        if (!btn) { return; }
+
+        var images = [];
+        try {
+            images = JSON.parse(btn.getAttribute('data-meal-images') || '[]');
+        } catch (err) {
+            images = [];
+        }
+
+        var mealId = btn.getAttribute('data-meal-id');
+
+        // Only mark the meal plan as selected when opening the selection flow
+        if (mode === 'select') {
+            var radio = form.querySelector('.meal-radio[value="' + mealId + '"]');
+            if (radio) {
+                radio.checked = true;
+                highlightCard(radio.closest('.meal-plan-card'));
+            }
+        }
+
+        var data = {
+            id: mealId,
+            mode: mode,
+            name: btn.getAttribute('data-meal-name'),
+            description: btn.getAttribute('data-meal-desc'),
+            type: btn.getAttribute('data-meal-type'),
+            mealLabel: btn.getAttribute('data-meal-label'),
+            price: btn.getAttribute('data-meal-price'),
+            priceRaw: btn.getAttribute('data-meal-price'),
+            formattedPrice: btn.getAttribute('data-meal-formatted-price'),
+            images: images,
+            booking: {
+                formId: form.id,
+                dateMin: form.dataset.dateMin,
+                dateMax: form.dataset.dateMax,
+                defaultDate: form.dataset.defaultDate,
+                guestsMax: parseInt(form.dataset.guestsMax, 10) || 1,
+                defaultGuests: parseInt(form.dataset.defaultGuests, 10) || 1,
+                nights: parseInt(form.dataset.nights, 10) || 1
+            }
+        };
+
+        if (typeof window.openMealDetailsModal === 'function') {
+            window.openMealDetailsModal(data);
+        }
+    }
+
+    cards.forEach(function (card) {
+        var detailsBtn = card.querySelector('.open-meal-details-btn');
+        card.addEventListener('click', function (e) {
+            e.preventDefault();
+            openMealModal(detailsBtn, 'details');
         });
     });
 
-    guestsInput.addEventListener('input', refresh);
-    refresh();
+    document.querySelectorAll('.open-meal-details-btn').forEach(function (btn) {
+        btn.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            openMealModal(btn, 'details');
+        });
+    });
+
+    document.querySelectorAll('.meal-select-btn').forEach(function (btn) {
+        btn.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            var card = btn.closest('.meal-plan-card');
+            var detailsBtn = card ? card.querySelector('.open-meal-details-btn') : null;
+            openMealModal(detailsBtn, 'select');
+        });
+    });
 })();
 </script>
+
+<?php include __DIR__ . '/../partials/meal_modal.php'; ?>
 
 <?php include __DIR__ . '/../layouts/footer.php'; ?>

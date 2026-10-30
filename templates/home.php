@@ -555,15 +555,10 @@
                             <?php if (!empty($durationText)): ?><span class="inline-flex items-center gap-1 bg-white border border-stone-200 text-stone-700 text-[10px] font-bold px-2.5 py-1 rounded-full"><span class="material-symbols-outlined text-[13px]">schedule</span> <?= e($durationText) ?></span><?php endif; ?>
                             <?php if ($slotLabel !== ''): ?><span class="inline-flex items-center gap-1 bg-white border border-stone-200 text-stone-700 text-[10px] font-bold px-2.5 py-1 rounded-full"><span class="material-symbols-outlined text-[13px] text-[#F68A1E]">wb_twilight</span> <?= e($slotLabel) ?></span><?php endif; ?>
                         </div>
-                        <div class="flex items-center justify-end pt-4 border-t border-stone-200/80 mt-auto gap-2">
-                            <div class="flex items-center gap-2">
-                                <button type="button" class="pkg-details-btn inline-flex items-center gap-1 text-xs font-bold bg-white border border-stone-200 text-stone-900 px-4 py-2 rounded-full hover:bg-stone-900 hover:text-white hover:border-stone-900 transition-colors">
-                                    Details <span class="material-symbols-outlined text-[16px]">open_in_new</span>
-                                </button>
-                                <a href="<?= url('/search') ?>" onclick="event.stopPropagation()" class="inline-flex items-center gap-1 text-xs font-bold bg-[#F68A1E] text-white px-4 py-2 rounded-full hover:bg-[#E57B10] transition-colors shadow-sm">
-                                    Book <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
-                                </a>
-                            </div>
+                        <div class="flex items-center justify-end pt-4 border-t border-stone-200/80 mt-auto">
+                            <button type="button" class="pkg-details-btn inline-flex items-center gap-1 text-xs font-bold bg-white border border-stone-200 text-stone-900 px-4 py-2 rounded-full hover:bg-stone-900 hover:text-white hover:border-stone-900 transition-colors">
+                                Details <span class="material-symbols-outlined text-[16px]">open_in_new</span>
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -605,15 +600,10 @@
                     <div class="p-6 sm:p-7 flex flex-col flex-grow">
                         <h3 class="font-display text-xl font-bold text-stone-900 mb-2"><?= e($name) ?></h3>
                         <p class="text-stone-500 text-xs sm:text-sm leading-relaxed mb-6 line-clamp-2"><?= e($desc) ?></p>
-                        <div class="flex items-center justify-end pt-4 border-t border-stone-200/80 mt-auto gap-2">
-                            <div class="flex items-center gap-2">
-                                <button type="button" class="pkg-details-btn inline-flex items-center gap-1 text-xs font-bold bg-white border border-stone-200 text-stone-900 px-4 py-2 rounded-full hover:bg-stone-900 hover:text-white hover:border-stone-900 transition-colors">
-                                    Details <span class="material-symbols-outlined text-[16px]">open_in_new</span>
-                                </button>
-                                <a href="<?= url('/search') ?>" onclick="event.stopPropagation()" class="inline-flex items-center gap-1 text-xs font-bold bg-stone-900 text-white px-4 py-2 rounded-full hover:bg-[#F68A1E] transition-colors">
-                                    Book <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
-                                </a>
-                            </div>
+                        <div class="flex items-center justify-end pt-4 border-t border-stone-200/80 mt-auto">
+                            <button type="button" class="pkg-details-btn inline-flex items-center gap-1 text-xs font-bold bg-white border border-stone-200 text-stone-900 px-4 py-2 rounded-full hover:bg-stone-900 hover:text-white hover:border-stone-900 transition-colors">
+                                Details <span class="material-symbols-outlined text-[16px]">open_in_new</span>
+                            </button>
                         </div>
                     </div>
                 </div>
