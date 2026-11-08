@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Core\Model;
+use App\Services\EmailService;
+use App\Services\NotificationService;
 
 class Booking extends Model
 {
@@ -17,20 +19,63 @@ class Booking extends Model
 
     public static function cleanupExpiredPreBookings(): int
     {
-        // Both the wizard hold (pre_booking) and the post-confirmation payment
-        // window (payment_pending) are time-boxed. A hold without an expiry is
-        // stale legacy data and must never block a tent forever, so it is
-        // released as well.
-        $stmt = static::db()->pdo()->prepare(
-            "UPDATE bookings
-             SET status = 'cancelled',
-                 cancellation_reason = 'Reservation hold expired — deposit slip was not uploaded before the deadline'
-             WHERE status IN ('pre_booking', 'payment_pending')
-               AND (expires_at IS NULL OR expires_at < NOW())"
-        );
-        $stmt->execute();
+        $db = static::db();
+        $pdo = $db->pdo();
+        $ownsTransaction = !$pdo->inTransaction();
 
-        return $stmt->rowCount();
+        if ($ownsTransaction) {
+            $pdo->beginTransaction();
+        }
+
+        try {
+            $expiredPaymentBookings = $db->fetchAll(
+                "SELECT id, user_id, booking_reference
+                 FROM bookings
+                 WHERE status = 'payment_pending'
+                   AND (expires_at IS NULL OR expires_at < NOW())
+                 FOR UPDATE"
+            );
+
+            $stmt = $pdo->prepare(
+                "UPDATE bookings
+                 SET status = 'cancelled',
+                     cancellation_reason = 'Reservation hold expired — deposit slip was not uploaded before the deadline',
+                     expires_at = NULL
+                 WHERE status IN ('pre_booking', 'payment_pending')
+                   AND (expires_at IS NULL OR expires_at < NOW())"
+            );
+            $stmt->execute();
+            $cancelledCount = $stmt->rowCount();
+
+            if ($ownsTransaction) {
+                $pdo->commit();
+            }
+        } catch (\Throwable $e) {
+            if ($ownsTransaction && $pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $e;
+        }
+
+        foreach ($expiredPaymentBookings as $booking) {
+            $bookingId = (int) $booking['id'];
+            $reason = 'The deposit payment slip was not uploaded within the 20-minute deadline.';
+
+            try {
+                NotificationService::notifyUser(
+                    (int) $booking['user_id'],
+                    'booking_cancelled',
+                    'Your booking ' . $booking['booking_reference'] . ' was cancelled because the payment slip deadline expired.',
+                    $bookingId
+                );
+            } catch (\Throwable $e) {
+                error_log('Could not create expiry notification for booking ' . $bookingId . ': ' . $e->getMessage());
+            }
+
+            EmailService::sendBookingCancelled($bookingId, $reason);
+        }
+
+        return $cancelledCount;
     }
 
     /**

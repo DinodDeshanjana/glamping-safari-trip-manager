@@ -29,7 +29,7 @@
                 <label for="check_in" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-600 mb-1.5 cursor-pointer">Check-in</label>
                 <div class="relative group cursor-pointer" id="searchCheckInContainer">
                     <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-[18px] group-focus-within:text-[#F68A1E] transition-colors pointer-events-none">calendar_today</span>
-                    <input type="text" id="check_in" name="check_in" required readonly value="<?= e($checkIn) ?>"
+                    <input type="text" id="check_in" name="check_in" required readonly placeholder="Select date" value="<?= e($checkIn) ?>"
                            class="w-full bg-[#F8FAFC] border border-slate-200 group-hover:border-slate-300 group-hover:shadow-sm focus:border-[#F68A1E] focus:bg-white focus:ring-4 focus:ring-orange-500/10 rounded-2xl pl-10 pr-3.5 py-3 text-sm font-semibold text-[#0F172A] outline-none transition-all shadow-sm cursor-pointer">
                 </div>
             </div>
@@ -37,7 +37,7 @@
                 <label for="check_out" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-600 mb-1.5 cursor-pointer">Check-out</label>
                 <div class="relative group cursor-pointer" id="searchCheckOutContainer">
                     <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-[18px] group-focus-within:text-[#F68A1E] transition-colors pointer-events-none">calendar_month</span>
-                    <input type="text" id="check_out" name="check_out" required readonly value="<?= e($checkOut) ?>"
+                    <input type="text" id="check_out" name="check_out" required readonly placeholder="Select date" value="<?= e($checkOut) ?>"
                            class="w-full bg-[#F8FAFC] border border-slate-200 group-hover:border-slate-300 group-hover:shadow-sm focus:border-[#F68A1E] focus:bg-white focus:ring-4 focus:ring-orange-500/10 rounded-2xl pl-10 pr-3.5 py-3 text-sm font-semibold text-[#0F172A] outline-none transition-all shadow-sm cursor-pointer">
                 </div>
             </div>
@@ -47,7 +47,7 @@
                     <button type="button" id="guestBtn" aria-haspopup="listbox" aria-expanded="false" class="w-full bg-[#F8FAFC] border border-slate-200 hover:border-slate-300 hover:shadow-sm focus:border-[#F68A1E] focus:bg-white focus:ring-4 focus:ring-orange-500/10 rounded-2xl pl-10 pr-10 py-3 text-sm font-semibold text-[#0F172A] outline-none transition-all flex items-center justify-between text-left shadow-sm">
                         <span class="flex items-center gap-2">
                             <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-[18px] pointer-events-none">group</span>
-                            <span id="guestLabel" class="ml-6"><?= (int)$guests ?> Adult<?= (int)$guests > 1 ? 's' : '' ?></span>
+                            <span id="guestLabel" class="ml-6 <?= (int) $guests > 0 ? '' : 'text-slate-400 font-medium' ?>"><?= (int) $guests > 0 ? (int) $guests . ' Adult' . ((int) $guests > 1 ? 's' : '') : 'Select guests' ?></span>
                         </span>
                         <span class="material-symbols-outlined text-slate-400 text-[18px] transition-transform duration-200" id="guestChevron">expand_more</span>
                     </button>
@@ -66,6 +66,7 @@
                     </div>
                     <!-- Hidden native select for form submission -->
                     <select id="guests" name="guests" class="hidden" aria-hidden="true" tabindex="-1">
+                        <option value="" <?= (int) $guests > 0 ? '' : 'selected' ?> disabled>Select guests</option>
                         <?php for ($g = 1; $g <= 6; $g++): ?>
                             <option value="<?= $g ?>" <?= $g === (int)$guests ? 'selected' : '' ?>><?= $g ?> Adult<?= $g > 1 ? 's' : '' ?></option>
                         <?php endfor; ?>
@@ -79,6 +80,7 @@
                     Searching...
                 </span>
             </button>
+            <p id="searchFormError" class="hidden col-span-full text-xs font-semibold text-rose-600" role="alert"></p>
         </form>
 
         <!-- Smooth Loading Overlay -->
@@ -95,8 +97,8 @@
         <div data-reveal class="bg-amber-50/80 backdrop-blur border border-amber-200 text-amber-900 px-5 py-4 rounded-2xl flex items-center gap-3">
             <span class="w-9 h-9 rounded-xl bg-amber-100 border border-amber-200 flex items-center justify-center text-amber-700 shrink-0"><span class="material-symbols-outlined text-[20px]">info</span></span>
             <div>
-                <p class="font-bold text-sm">Select valid dates</p>
-                <p class="text-xs text-amber-800/80">Please enter valid dates to see live availability.</p>
+                <p class="font-bold text-sm">Choose dates and guests</p>
+                <p class="text-xs text-amber-800/80">Please select check-in, check-out, and guest count to see live availability.</p>
             </div>
         </div>
     <?php elseif ($types === []): ?>
@@ -219,6 +221,28 @@
     var gLabel = document.getElementById('guestLabel');
     var gChevron = document.getElementById('guestChevron');
     var gSelect = document.getElementById('guests');
+    var checkInInput = document.getElementById('check_in');
+    var checkOutInput = document.getElementById('check_out');
+    var formError = document.getElementById('searchFormError');
+    var sCheckIn;
+
+    function searchValidationMessage(){
+        if (!checkInInput.value) return 'Please select a check-in date.';
+        if (!checkOutInput.value) return 'Please select a check-out date.';
+        if (checkOutInput.value <= checkInInput.value) return 'Check-out must be after check-in.';
+        if (!gSelect.value) return 'Please select the number of guests.';
+        return '';
+    }
+
+    function refreshSearchError(){
+        if (!formError) return;
+        var message = searchValidationMessage();
+        formError.textContent = message;
+        formError.classList.toggle('hidden', !message);
+    }
+
+    checkInInput.addEventListener('change', refreshSearchError);
+    checkOutInput.addEventListener('change', refreshSearchError);
     function toggleGuest(open){
         var isOpen = open !== undefined ? open : gMenu.classList.contains('hidden');
         if (isOpen) {
@@ -242,6 +266,7 @@
                 var label = opt.getAttribute('data-label');
                 if (gSelect) { gSelect.value = val; gSelect.dispatchEvent(new Event('change')); }
                 if (gLabel) gLabel.textContent = label;
+                refreshSearchError();
                 document.querySelectorAll('.guest-option').forEach(function(o){
                     o.classList.remove('bg-[#FFF7ED]','text-[#C2410C]');
                     o.classList.add('text-slate-700');
@@ -270,9 +295,23 @@
     if (!form || !btn) return;
     var btnText = btn.querySelector('.btn-text');
     var btnLoader = btn.querySelector('.btn-loader');
-    form.addEventListener('submit', function(){
-        // Basic client validation - let browser handle required first
-        if (!form.checkValidity()) return;
+    form.addEventListener('submit', function(e){
+        var validationMessage = searchValidationMessage();
+        if (validationMessage || !form.checkValidity()) {
+            e.preventDefault();
+            refreshSearchError();
+            if (!checkInInput.value) {
+                checkInInput.focus();
+                if (sCheckIn) sCheckIn.open();
+            } else if (!checkOutInput.value || checkOutInput.value <= checkInInput.value) {
+                checkOutInput.focus();
+                if (sCheckOut) sCheckOut.open();
+            } else if (!gSelect.value) {
+                toggleGuest(true);
+                if (gBtn) gBtn.focus();
+            }
+            return;
+        }
         btn.disabled = true;
         btn.classList.add('opacity-90', 'cursor-not-allowed');
         if (btnText) btnText.classList.add('hidden');
@@ -303,7 +342,7 @@
             disableMobile: true
         });
 
-        var sCheckIn = flatpickr("#check_in", {
+        sCheckIn = flatpickr("#check_in", {
             dateFormat: "Y-m-d",
             minDate: "today",
             defaultDate: "<?= e($checkIn) ?>",

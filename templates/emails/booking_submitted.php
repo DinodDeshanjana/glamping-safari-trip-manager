@@ -6,6 +6,7 @@
  * - $safaris (array)
  * - $meals (array)
  * - $baseUrl (string)
+ * - $paymentSlipWindowMinutes (int)
  */
 $nights = (int) (max(1, (strtotime($booking['check_out']) - strtotime($booking['check_in'])) / 86400));
 ?>
@@ -18,6 +19,9 @@ $nights = (int) (max(1, (strtotime($booking['check_out']) - strtotime($booking['
     </p>
     <p style="font-size: 13px; line-height: 20px; color: #64748B; margin: 0;">
         Please note that your tent reservation is tentatively held. Your booking will be <strong>fully confirmed</strong> once your deposit payment slip is uploaded and verified by our finance team.
+    </p>
+    <p style="font-size: 13px; line-height: 20px; color: #9A3412; background-color: #FFF7ED; border: 1px solid #FED7AA; border-radius: 8px; padding: 12px 14px; margin: 14px 0 0;">
+        <strong>Time-sensitive:</strong> Please upload your deposit payment slip within <?= (int) $paymentSlipWindowMinutes ?> minutes to keep your reservation. The reservation hold will be released if the deadline passes.
     </p>
 </div>
 

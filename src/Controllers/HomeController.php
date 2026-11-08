@@ -26,16 +26,20 @@ class HomeController extends Controller
     {
         $checkIn = (string) ($_POST['check_in'] ?? '');
         $checkOut = (string) ($_POST['check_out'] ?? '');
-        $guests = max(1, (int) ($_POST['guests'] ?? 1));
+        $guests = filter_var($_POST['guests'] ?? null, FILTER_VALIDATE_INT);
 
         $errors = [];
 
-        if ($checkIn === '' || $checkOut === '') {
-            $errors[] = 'Please choose check-in and check-out dates.';
+        if (!$this->isValidSearchDate($checkIn) || !$this->isValidSearchDate($checkOut)) {
+            $errors[] = 'Please choose valid check-in and check-out dates.';
         } elseif ($checkIn >= $checkOut) {
             $errors[] = 'Check-out date must be after the check-in date.';
         } elseif ($checkIn < date('Y-m-d')) {
             $errors[] = 'Check-in date cannot be in the past.';
+        }
+
+        if ($guests === false || $guests < 1 || $guests > 6) {
+            $errors[] = 'Please select between 1 and 6 guests.';
         }
 
         if ($errors !== []) {
@@ -53,22 +57,13 @@ class HomeController extends Controller
     {
         $checkIn = (string) ($_GET['check_in'] ?? '');
         $checkOut = (string) ($_GET['check_out'] ?? '');
-
-        // Pre-populate with default stay dates (today and tomorrow + 1 day) if empty
-        if ($checkIn === '') {
-            $checkIn = date('Y-m-d');
-        }
-        if ($checkOut === '') {
-            $checkOut = date('Y-m-d', strtotime($checkIn . ' +2 days'));
-        }
-
-        $guests = max(1, (int) ($_GET['guests'] ?? 1));
+        $guests = max(0, (int) ($_GET['guests'] ?? 0));
 
         $types = [];
         $nights = 0;
         $valid = false;
 
-        if ($checkIn !== '' && $checkOut !== '' && $checkIn < $checkOut) {
+        if ($checkIn !== '' && $checkOut !== '' && $checkIn < $checkOut && $guests > 0) {
             $types = (new AvailabilityEngine())->getAvailableTentTypes($checkIn, $checkOut, $guests);
             $nights = nights_between($checkIn, $checkOut);
             $valid = true;
@@ -83,5 +78,15 @@ class HomeController extends Controller
             'valid' => $valid,
             'types' => $types,
         ]);
+    }
+
+    private function isValidSearchDate(string $date): bool
+    {
+        $parsedDate = \DateTimeImmutable::createFromFormat('!Y-m-d', $date);
+        $dateErrors = \DateTimeImmutable::getLastErrors();
+
+        return $parsedDate !== false
+            && ($dateErrors === false || ($dateErrors['warning_count'] === 0 && $dateErrors['error_count'] === 0))
+            && $parsedDate->format('Y-m-d') === $date;
     }
 }

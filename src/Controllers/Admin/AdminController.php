@@ -770,7 +770,7 @@ class AdminController extends Controller
         if ($booking && !in_array((string) $booking['status'], ['cancelled', 'completed'], true)) {
             Booking::update((int) $booking['id'], [
                 'status' => 'payment_pending',
-                'expires_at' => date('Y-m-d H:i:s', time() + BookingService::PAYMENT_SLIP_WINDOW_HOURS * 3600),
+                'expires_at' => date('Y-m-d H:i:s', time() + BookingService::PAYMENT_SLIP_WINDOW_MINUTES * 60),
             ]);
         }
 

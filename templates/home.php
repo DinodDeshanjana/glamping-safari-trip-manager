@@ -64,7 +64,6 @@
                             <span id="heroGuestLabel" class="text-stone-400 font-semibold">Select guests</span>
                             <span class="material-symbols-outlined text-stone-400 text-[16px] transition-transform duration-200" id="heroGuestChevron">expand_more</span>
                         </button>
-                        <p id="heroGuestError" class="hidden text-[10px] font-bold text-rose-500 mt-0.5">Please select guests</p>
                     </div>
 
                     <!-- Floating Dropdown Menu (Opens upwards above the search bar, matching date picker) -->
@@ -95,6 +94,9 @@
                     </button>
                 </div>
             </form>
+            <p id="heroAvailabilityError" class="hidden w-fit max-w-full mx-auto mt-2 rounded-full border border-rose-200/80 bg-white/95 px-3.5 py-1.5 text-center text-[11px] font-bold text-rose-700 shadow-sm" role="alert" aria-live="polite">
+                <span id="heroAvailabilityErrorText"></span>
+            </p>
             <p class="hero-trust relative z-10 text-center text-white/70 text-[11px] font-medium mt-2.5 hidden sm:block">Free cancellation • Instant confirmation • Best rate guarantee</p>
         </div>
 
@@ -945,7 +947,17 @@
     var chev = document.getElementById('heroGuestChevron');
     var select = document.getElementById('guests');
     var dropdown = document.getElementById('heroGuestDropdown');
-    var guestError = document.getElementById('heroGuestError');
+    var availabilityError = document.getElementById('heroAvailabilityError');
+    var availabilityErrorText = document.getElementById('heroAvailabilityErrorText');
+
+    function showAvailabilityError(message){
+        if (availabilityErrorText) availabilityErrorText.textContent = message;
+        if (availabilityError) availabilityError.classList.remove('hidden');
+    }
+
+    function clearAvailabilityError(){
+        if (availabilityError) availabilityError.classList.add('hidden');
+    }
 
     function toggle(open){
         if (!menu) return;
@@ -990,7 +1002,7 @@
                     label.textContent = l;
                     label.classList.remove('text-stone-400','font-semibold');
                 }
-                if (guestError) guestError.classList.add('hidden');
+                clearAvailabilityError();
                 document.querySelectorAll('.hero-guest-option').forEach(function(o){
                     o.classList.remove('bg-[#FFF7ED]','text-[#C2410C]');
                     o.classList.add('text-stone-700');
@@ -1019,10 +1031,28 @@
         var heroForm = document.getElementById('heroAvailabilityForm');
         if (heroForm) {
             heroForm.addEventListener('submit', function(e){
+                var checkIn = document.getElementById('check_in');
+                var checkOut = document.getElementById('check_out');
+                clearAvailabilityError();
+
+                if (!checkIn || !checkIn.value) {
+                    e.preventDefault();
+                    showAvailabilityError('Please select a check-in date first.');
+                    if (fpCheckIn) fpCheckIn.open();
+                    return;
+                }
+
+                if (!checkOut || !checkOut.value || checkOut.value <= checkIn.value) {
+                    e.preventDefault();
+                    showAvailabilityError(checkOut && checkOut.value ? 'Check-out must be after check-in.' : 'Please select a check-out date.');
+                    if (fpCheckOut) fpCheckOut.open();
+                    return;
+                }
+
                 if (select && !select.value) {
                     e.preventDefault();
                     toggle(true);
-                    if (guestError) guestError.classList.remove('hidden');
+                    showAvailabilityError('Please select the number of guests.');
                 }
             });
         }
@@ -1033,7 +1063,7 @@
         var fpCheckOut = flatpickr("#check_out", {
             dateFormat: "Y-m-d",
             minDate: "<?= date('Y-m-d', strtotime('+1 day')) ?>",
-            position: "auto above",
+            position: "auto below",
             monthSelectorType: "dropdown",
             disableMobile: true
         });
@@ -1041,10 +1071,11 @@
         var fpCheckIn = flatpickr("#check_in", {
             dateFormat: "Y-m-d",
             minDate: "today",
-            position: "auto above",
+            position: "auto below",
             monthSelectorType: "dropdown",
             disableMobile: true,
             onChange: function(selectedDates, dateStr) {
+                clearAvailabilityError();
                 if (selectedDates.length > 0) {
                     var nextDay = new Date(selectedDates[0]);
                     nextDay.setDate(nextDay.getDate() + 1);
@@ -1062,6 +1093,9 @@
         var outBox = document.getElementById('heroCheckOutBox');
         if (inBox && fpCheckIn) inBox.addEventListener('click', function(){ fpCheckIn.open(); });
         if (outBox && fpCheckOut) outBox.addEventListener('click', function(){ fpCheckOut.open(); });
+        fpCheckOut.config.onChange.push(function(){
+            clearAvailabilityError();
+        });
     }
 })();
 </script>

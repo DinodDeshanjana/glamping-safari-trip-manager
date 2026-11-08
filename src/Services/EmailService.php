@@ -41,6 +41,7 @@ class EmailService
             'safaris' => $safaris,
             'meals' => $meals,
             'baseUrl' => $baseUrl,
+            'paymentSlipWindowMinutes' => BookingService::PAYMENT_SLIP_WINDOW_MINUTES,
         ]);
 
         return self::dispatch(

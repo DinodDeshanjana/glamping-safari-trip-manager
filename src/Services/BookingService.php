@@ -27,8 +27,8 @@ class BookingService
     /** Minutes a wizard reservation is held before it is released. */
     public const PRE_BOOKING_HOLD_MINUTES = 20;
 
-    /** Hours the customer has to upload the deposit slip after step 5. */
-    public const PAYMENT_SLIP_WINDOW_HOURS = 24;
+    /** Minutes the customer has to upload the deposit slip after step 5. */
+    public const PAYMENT_SLIP_WINDOW_MINUTES = 20;
 
     private PricingEngine $pricing;
 
@@ -408,7 +408,7 @@ class BookingService
 
             Booking::update($bookingId, [
                 'status' => 'payment_pending',
-                'expires_at' => date('Y-m-d H:i:s', time() + self::PAYMENT_SLIP_WINDOW_HOURS * 3600),
+                'expires_at' => date('Y-m-d H:i:s', time() + self::PAYMENT_SLIP_WINDOW_MINUTES * 60),
             ]);
 
             if ($ownsTransaction) {
