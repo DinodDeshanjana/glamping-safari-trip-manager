@@ -17,6 +17,7 @@ $collectionHealthRate = ($totalFinancialVolume > 0) ? round(((float) $revenueThi
 ?>
 
 <div class="p-4 sm:p-6 lg:p-8 space-y-6 max-w-[1650px] mx-auto w-full flex-1">
+    <?php include __DIR__ . '/_flash.php'; ?>
     
     <!-- Page Title & Financial Subheader -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">

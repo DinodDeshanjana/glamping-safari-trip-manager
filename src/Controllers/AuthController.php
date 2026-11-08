@@ -41,6 +41,11 @@ class AuthController extends Controller
             $this->redirect('/auth/login');
         }
 
+        if (!User::isActive($user)) {
+            set_flash('error', 'This account has been deactivated. Please contact the administrator.');
+            $this->redirect('/auth/login');
+        }
+
         $this->clearLoginAttempts($email, $ip);
 
         $user = User::withRole((int) $user['id']);

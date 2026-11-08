@@ -24,6 +24,12 @@ use App\Models\User;
  */
 class BookingService
 {
+    /** Minutes a wizard reservation is held before it is released. */
+    public const PRE_BOOKING_HOLD_MINUTES = 20;
+
+    /** Hours the customer has to upload the deposit slip after step 5. */
+    public const PAYMENT_SLIP_WINDOW_HOURS = 24;
+
     private PricingEngine $pricing;
 
     private AvailabilityEngine $availability;
@@ -91,7 +97,7 @@ class BookingService
                 'check_out' => $checkOut,
                 'number_of_guests' => $guests,
                 'status' => 'pre_booking',
-                'expires_at' => date('Y-m-d H:i:s', time() + 20 * 60),
+                'expires_at' => date('Y-m-d H:i:s', time() + self::PRE_BOOKING_HOLD_MINUTES * 60),
             ]);
 
             if ($ownsTransaction) {
@@ -158,7 +164,7 @@ class BookingService
                 'check_in' => $checkIn,
                 'check_out' => $checkOut,
                 'number_of_guests' => $guests,
-                'expires_at' => date('Y-m-d H:i:s', time() + 20 * 60),
+                'expires_at' => date('Y-m-d H:i:s', time() + self::PRE_BOOKING_HOLD_MINUTES * 60),
             ]);
 
             if ($ownsTransaction) {
@@ -402,7 +408,7 @@ class BookingService
 
             Booking::update($bookingId, [
                 'status' => 'payment_pending',
-                'expires_at' => null,
+                'expires_at' => date('Y-m-d H:i:s', time() + self::PAYMENT_SLIP_WINDOW_HOURS * 3600),
             ]);
 
             if ($ownsTransaction) {
@@ -438,6 +444,16 @@ class BookingService
 
         if (!$booking) {
             throw new \DomainException('Booking not found.');
+        }
+
+        if (!in_array((string) $booking['status'], ['payment_pending', 'payment_slip_uploaded'], true)) {
+            throw new \DomainException('This booking is not waiting for a payment slip.');
+        }
+
+        // The deposit slip must arrive before the payment deadline. Without
+        // this guard an expired hold could still be revived by a late upload.
+        if (!empty($booking['expires_at']) && strtotime((string) $booking['expires_at']) < time()) {
+            throw new \DomainException('Your reservation hold has expired. Please start a new booking.');
         }
 
         if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
@@ -487,7 +503,12 @@ class BookingService
             'notes' => 'Deposit slip upload for booking ' . $booking['booking_reference'],
         ]);
 
-        Booking::update($bookingId, ['status' => 'payment_slip_uploaded']);
+        Booking::update($bookingId, [
+            'status' => 'payment_slip_uploaded',
+            // The customer has met the deadline; the booking is no longer a
+            // time-boxed hold. A rejection will start a fresh window.
+            'expires_at' => null,
+        ]);
 
         NotificationService::notifyRole('Finance Officer', 'payment_uploaded', 'New payment slip uploaded for booking ' . $booking['booking_reference'] . '.', $bookingId);
         NotificationService::notifyUser((int) $booking['user_id'], 'payment_uploaded', 'Your payment slip has been uploaded and is awaiting verification.', $bookingId);

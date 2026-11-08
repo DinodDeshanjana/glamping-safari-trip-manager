@@ -23,6 +23,16 @@ final class AuthMiddleware
 
             redirect_to('/auth/login');
         }
+
+        // A deactivated account must lose access immediately, even if its
+        // session was created before the administrator disabled it.
+        $user = auth_user();
+
+        if ($user !== null && !\App\Models\User::isActive($user)) {
+            logout_user();
+            set_flash('error', 'Your account has been deactivated. Please contact the administrator.');
+            redirect_to('/auth/login');
+        }
     }
 
     public static function requireGuest(): void

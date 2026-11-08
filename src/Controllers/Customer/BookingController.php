@@ -602,7 +602,7 @@ class BookingController extends Controller
             }
 
             $this->bookingService->confirmBooking((int) $booking['id'], $promo);
-            set_flash('success', 'Booking confirmed. Please upload your deposit payment slip.');
+            set_flash('success', 'Booking confirmed. Please upload your deposit payment slip within ' . BookingService::PAYMENT_SLIP_WINDOW_HOURS . ' hours to keep your reservation.');
             $this->redirect('/booking/step6');
         } catch (\DomainException $e) {
             set_flash('error', $e->getMessage());

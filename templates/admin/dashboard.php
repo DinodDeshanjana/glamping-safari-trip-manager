@@ -30,7 +30,7 @@ $occupiedTents = (int) ($tentStatusCounts['occupied'] ?? 0);
 $reservedTents = (int) ($tentStatusCounts['reserved'] ?? 0);
 $maintenanceTents = (int) ($tentStatusCounts['maintenance'] ?? 0);
 
-$totalRevenueVal = (float) ($stats['revenue'] ?? ($stats['total_revenue'] ?? 0));
+$totalRevenueVal = (float) ($totalVerifiedRevenue ?? ($stats['revenue'] ?? ($stats['total_revenue'] ?? 0)));
 $currentMonthRevVal = (float) ($currentMonthRevenue ?? ($monthlyRevenue[0]['total'] ?? $totalRevenueVal));
 $confirmedBookingsCount = (int) ($stats['confirmed'] ?? ($stats['confirmed_bookings'] ?? 0));
 $totalBookingsCount = (int) ($stats['total_bookings'] ?? 0);
@@ -40,7 +40,7 @@ $arrivalsCount = is_array($arrivalsToday ?? null) ? count($arrivalsToday) : (int
 $departuresCount = is_array($departuresToday ?? null) ? count($departuresToday) : (int) ($todayDepartures ?? 0);
 $unassignedCount = is_array($unassignedSafarisList ?? null) ? count($unassignedSafarisList) : (int) ($unassignedSafaris ?? 0);
 $pendingSlipsCount = is_array($pendingSlips ?? null) ? count($pendingSlips) : 0;
-$inHouseGuestsEstimate = ($occupiedTents * 2) + $arrivalsCount;
+$inHouseGuestsEstimate = (int) ($inHouseGuestCount ?? 0);
 
 $monthlyRevenue = $monthlyRevenue ?? [];
 $monthlyBookings = $monthlyBookings ?? [];
@@ -48,6 +48,7 @@ $sixMonthTotalRevenue = (float) array_sum(array_column($monthlyRevenue, 'total')
 $sixMonthTotalBookings = (int) array_sum(array_column($monthlyBookings, 'total_bookings'));
 $sixMonthConfirmedBookings = (int) array_sum(array_column($monthlyBookings, 'confirmed_bookings'));
 $sixMonthAvgRevenue = count($monthlyRevenue) > 0 ? ($sixMonthTotalRevenue / count($monthlyRevenue)) : 0.0;
+$isNewRevenueThisMonth = (float) ($lastMonthRevenue ?? 0) <= 0.0 && $currentMonthRevVal > 0;
 
 $peakRevenueMonth = null;
 $peakRevenueVal = 0.0;
@@ -298,10 +299,10 @@ $sixMonthAvgBookings = count($monthlyBookings) > 0 ? round($sixMonthTotalBooking
                     </div>
 
                     <!-- Verified Revenue Balance Pill -->
-                    <div class="hidden sm:flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FAF5FF] border border-purple-200 shadow-2xs shrink-0 whitespace-nowrap">
+                    <a href="<?= url('/admin/revenue') ?>" class="hidden sm:flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FAF5FF] hover:bg-purple-100 border border-purple-200 shadow-2xs shrink-0 whitespace-nowrap transition-colors" title="Open the verified revenue report">
                         <span class="text-[10px] font-black uppercase text-purple-600 tracking-wider">Revenue</span>
                         <span class="text-xs font-black font-mono text-purple-800"><?= lkr($totalRevenueVal) ?></span>
-                    </div>
+                    </a>
 
                     <!-- User Profile Dropdown -->
                     <div class="relative user-menu-wrapper shrink-0">
@@ -333,7 +334,7 @@ $sixMonthAvgBookings = count($monthlyBookings) > 0 ? round($sixMonthTotalBooking
                     </div>
 
                     <!-- "+ New Walk-In" Primary Action Button -->
-                    <a href="<?= url('/staff/front_office/walkin') ?>"
+                    <a href="<?= url('/staff/front_office/walkin') ?>" target="_blank" rel="noopener"
                        class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#F68A1E] hover:bg-[#EA580C] text-white font-black text-xs shadow-md shadow-orange-500/25 hover:shadow-lg hover:shadow-orange-500/35 hover:scale-[1.02] active:scale-95 transition-all">
                         <span class="material-symbols-outlined text-[18px]">add</span>
                         <span class="hidden sm:inline">New Walk-In</span>
@@ -368,18 +369,18 @@ $sixMonthAvgBookings = count($monthlyBookings) > 0 ? round($sixMonthTotalBooking
                     </div>
                 </div>
 
-                <!-- Right Action Controls: Time Selector & Download Report Button -->
+                <!-- Right Action Controls: Report Preview & Download -->
                 <div class="flex items-center gap-2.5">
-                    <!-- Period Filter Pill -->
-                    <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-white border border-[#E2E8F0] shadow-2xs text-xs font-bold text-slate-700">
-                        <span class="material-symbols-outlined text-[16px] text-slate-400">calendar_today</span>
-                        <span>This Month</span>
-                        <span class="material-symbols-outlined text-[16px] text-slate-400">expand_more</span>
-                    </div>
-
+                    <a href="<?= url('/admin/reports') ?>"
+                       class="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-white hover:bg-slate-50 text-[#0F172A] border border-[#E2E8F0] font-bold text-xs transition-all"
+                       title="Preview the operational report">
+                        <span class="material-symbols-outlined text-[18px] text-slate-500">visibility</span>
+                        <span class="hidden sm:inline">View Report</span>
+                    </a>
                     <!-- Download Report Pill (Green Glowing Button from Reference Image) -->
-                    <a href="<?= url('/admin/bookings') ?>"
-                       class="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-black text-xs shadow-lg shadow-emerald-500/25 hover:shadow-emerald-500/35 hover:scale-[1.02] active:scale-95 transition-all">
+                    <a href="<?= url('/admin/reports/export') ?>"
+                       class="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-black text-xs shadow-lg shadow-emerald-500/25 hover:shadow-emerald-500/35 hover:scale-[1.02] active:scale-95 transition-all"
+                       title="Download the operational report as CSV">
                         <span class="material-symbols-outlined text-[18px]">cloud_download</span>
                         <span>Download Report</span>
                     </a>
@@ -392,18 +393,25 @@ $sixMonthAvgBookings = count($monthlyBookings) > 0 ? round($sixMonthTotalBooking
             <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
                 
                 <!-- Card 1: Total Verified Revenue -->
-                <a href="<?= url('/admin/payments') ?>" class="group bg-white rounded-3xl p-5 border border-[#E2E8F0] shadow-[0_8px_30px_rgba(15,23,42,0.02)] flex items-center justify-between gap-3 hover:shadow-md hover:border-orange-200 transition-all cursor-pointer block">
+                <a href="<?= url('/admin/revenue') ?>" class="group bg-white rounded-3xl p-5 border border-[#E2E8F0] shadow-[0_8px_30px_rgba(15,23,42,0.02)] flex items-center justify-between gap-3 hover:shadow-md hover:border-orange-200 transition-all cursor-pointer block" title="View verified revenue report">
                     <div class="min-w-0">
-                        <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Total Revenue</span>
+                        <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Total Verified Revenue</span>
                         <h3 class="text-xl sm:text-2xl font-black text-[#0F172A] font-display mt-1 truncate" title="<?= lkr($totalRevenueVal) ?>">
                             <?= lkr($totalRevenueVal) ?>
                         </h3>
                         <?php if ($revenueGrowthPercent !== null): ?>
                             <?php if ($revenueGrowthPercent > 0): ?>
-                                <div class="mt-2.5 inline-flex items-center gap-1 text-[11px] font-black text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                                    <span>&uarr;</span>
-                                    <span>+<?= $revenueGrowthPercent ?>% MoM</span>
-                                </div>
+                                <?php if ($isNewRevenueThisMonth): ?>
+                                    <div class="mt-2.5 inline-flex items-center gap-1 text-[11px] font-black text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                                        <span class="material-symbols-outlined text-[13px]">fiber_new</span>
+                                        <span>New this month</span>
+                                    </div>
+                                <?php else: ?>
+                                    <div class="mt-2.5 inline-flex items-center gap-1 text-[11px] font-black text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                                        <span>&uarr;</span>
+                                        <span>+<?= $revenueGrowthPercent ?>% MoM</span>
+                                    </div>
+                                <?php endif; ?>
                             <?php elseif ($revenueGrowthPercent < 0): ?>
                                 <div class="mt-2.5 inline-flex items-center gap-1 text-[11px] font-black text-rose-600 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200">
                                     <span>&darr;</span>
@@ -426,7 +434,7 @@ $sixMonthAvgBookings = count($monthlyBookings) > 0 ? round($sixMonthTotalBooking
                 </a>
 
                 <!-- Card 2: Today's Guest Flow & In-House -->
-                <a href="<?= url('/staff/front_office') ?>" class="group bg-white rounded-3xl p-5 border border-[#E2E8F0] shadow-[0_8px_30px_rgba(15,23,42,0.02)] flex items-center justify-between gap-3 hover:shadow-md hover:border-indigo-200 transition-all cursor-pointer block">
+                <a href="<?= url('/admin/in-house') ?>" class="group bg-white rounded-3xl p-5 border border-[#E2E8F0] shadow-[0_8px_30px_rgba(15,23,42,0.02)] flex items-center justify-between gap-3 hover:shadow-md hover:border-indigo-200 transition-all cursor-pointer block">
                     <div class="min-w-0">
                         <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">In-House Guests</span>
                         <h3 class="text-xl sm:text-2xl font-black text-[#0F172A] font-display mt-1">
@@ -596,7 +604,7 @@ $sixMonthAvgBookings = count($monthlyBookings) > 0 ? round($sixMonthTotalBooking
                             <p class="text-xs text-slate-400 leading-relaxed">
                                 <?= $unassignedCount > 0 ? $unassignedCount . ' safaris need driver assignment.' : 'All safari tours are assigned and on schedule.' ?>
                             </p>
-                            <a href="<?= url('/staff/operations_coordinator') ?>"
+                            <a href="<?= url('/admin/dispatch') ?>"
                                class="inline-block px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-black text-xs shadow-md shadow-amber-400/25 transition-all">
                                 Open Dispatch &rarr;
                             </a>
@@ -717,7 +725,7 @@ $sixMonthAvgBookings = count($monthlyBookings) > 0 ? round($sixMonthTotalBooking
                                                 <p class="text-[11px] text-slate-500 font-medium">Suite <?= e($arr['tent_number']) ?> &bull; <?= e($arr['booking_reference']) ?></p>
                                             </div>
                                         </div>
-                                        <a href="<?= url('/staff/front_office/check_in/' . (int) $arr['id']) ?>"
+                                        <a href="<?= url('/staff/front_office/check_in/' . (int) $arr['id']) ?>" target="_blank" rel="noopener"
                                            class="px-3 py-1.5 rounded-xl bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-bold transition-all shrink-0">
                                             Check In
                                         </a>
@@ -734,7 +742,7 @@ $sixMonthAvgBookings = count($monthlyBookings) > 0 ? round($sixMonthTotalBooking
                                                 <p class="text-[11px] text-slate-500 font-medium">Suite <?= e($dep['tent_number']) ?> &bull; <?= e($dep['booking_reference']) ?></p>
                                             </div>
                                         </div>
-                                        <a href="<?= url('/staff/front_office/check_out/' . (int) $dep['id']) ?>"
+                                        <a href="<?= url('/staff/front_office/check_out/' . (int) $dep['id']) ?>" target="_blank" rel="noopener"
                                            class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition-all shrink-0">
                                             Check Out
                                         </a>
@@ -745,7 +753,7 @@ $sixMonthAvgBookings = count($monthlyBookings) > 0 ? round($sixMonthTotalBooking
                     </div>
 
                     <div class="pt-4 mt-4 border-t border-slate-100">
-                        <a href="<?= url('/staff/front_office') ?>" class="text-xs font-bold text-[#C2410C] hover:text-[#EA580C] inline-flex items-center gap-1.5 hover:underline">
+                        <a href="<?= url('/staff/front_office') ?>" target="_blank" rel="noopener" class="text-xs font-bold text-[#C2410C] hover:text-[#EA580C] inline-flex items-center gap-1.5 hover:underline">
                             <span>Open Front Office Operations</span>
                             <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
                         </a>
@@ -786,7 +794,7 @@ $sixMonthAvgBookings = count($monthlyBookings) > 0 ? round($sixMonthTotalBooking
                                                 <?= e($slip['booking_reference']) ?> &bull; <?= lkr((float) $slip['amount']) ?>
                                             </p>
                                         </div>
-                                        <a href="<?= url('/staff/finance/booking/' . (int) $slip['booking_id']) ?>"
+                                        <a href="<?= url('/staff/finance/booking/' . (int) $slip['booking_id']) ?>" target="_blank" rel="noopener"
                                            class="px-3 py-1.5 rounded-xl bg-[#F68A1E] hover:bg-[#E57B10] text-white text-xs font-bold transition-all shrink-0 shadow-2xs">
                                             Review
                                         </a>
@@ -797,7 +805,7 @@ $sixMonthAvgBookings = count($monthlyBookings) > 0 ? round($sixMonthTotalBooking
                     </div>
 
                     <div class="pt-4 mt-4 border-t border-slate-100">
-                        <a href="<?= url('/staff/finance/pending') ?>" class="text-xs font-bold text-[#C2410C] hover:text-[#EA580C] inline-flex items-center gap-1.5 hover:underline">
+                        <a href="<?= url('/staff/finance/pending') ?>" target="_blank" rel="noopener" class="text-xs font-bold text-[#C2410C] hover:text-[#EA580C] inline-flex items-center gap-1.5 hover:underline">
                             <span>Open Finance Desk</span>
                             <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
                         </a>
@@ -841,7 +849,7 @@ $sixMonthAvgBookings = count($monthlyBookings) > 0 ? round($sixMonthTotalBooking
                                         <div class="text-[11px] text-slate-500 font-medium">
                                             <?= e(format_date($saf['safari_date'])) ?> &bull; <?= e($saf['slot_name']) ?>
                                         </div>
-                                        <a href="<?= url('/staff/operations_coordinator/assign/' . (int) $saf['booking_id']) ?>"
+                                        <a href="<?= url('/admin/dispatch/assign/' . (int) $saf['booking_id']) ?>"
                                            class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all shadow-2xs">
                                             <span>Assign Jeep &amp; Guide</span>
                                         </a>
@@ -852,7 +860,7 @@ $sixMonthAvgBookings = count($monthlyBookings) > 0 ? round($sixMonthTotalBooking
                     </div>
 
                     <div class="pt-4 mt-4 border-t border-slate-100">
-                        <a href="<?= url('/staff/operations_coordinator') ?>" class="text-xs font-bold text-emerald-700 hover:text-emerald-800 inline-flex items-center gap-1.5 hover:underline">
+                        <a href="<?= url('/admin/dispatch') ?>" class="text-xs font-bold text-emerald-700 hover:text-emerald-800 inline-flex items-center gap-1.5 hover:underline">
                             <span>Open Safari Dispatch Center</span>
                             <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
                         </a>
@@ -907,10 +915,12 @@ $sixMonthAvgBookings = count($monthlyBookings) > 0 ? round($sixMonthTotalBooking
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="tentCardsContainer">
                     <?php foreach ($physicalTents as $tent): ?>
                         <?php
+                        // Match the summary card: live stays define occupancy, the
+                        // stored tents.status value is only used for maintenance.
                         $isActiveOccupied = !empty($tent['active_booking_id']);
-                        $isOccupied = ($tent['status'] ?? '') === 'occupied' || $isActiveOccupied;
-                        $isReserved = !$isOccupied && !empty($tent['next_booking_id']);
-                        $isMaintenance = ($tent['status'] ?? '') === 'maintenance';
+                        $isOccupied = $isActiveOccupied;
+                        $isMaintenance = !$isOccupied && ($tent['status'] ?? '') === 'maintenance';
+                        $isReserved = !$isOccupied && !$isMaintenance && !empty($tent['next_booking_id']);
                         $isAvailable = !$isOccupied && !$isReserved && !$isMaintenance;
                         $cardFilterType = $isOccupied ? 'occupied' : ($isReserved ? 'reserved' : ($isMaintenance ? 'maintenance' : 'available'));
                         ?>
@@ -996,7 +1006,7 @@ $sixMonthAvgBookings = count($monthlyBookings) > 0 ? round($sixMonthTotalBooking
                                         <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
                                         <span class="truncate">Ready for check-in</span>
                                     </div>
-                                    <a href="<?= url('/staff/front_office/walkin') ?>"
+                                    <a href="<?= url('/staff/front_office/walkin') ?>" target="_blank" rel="noopener"
                                        class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition-all shadow-2xs shrink-0">
                                         Assign
                                     </a>

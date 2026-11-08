@@ -58,7 +58,7 @@ $mealChipColors = [
                 </span>
                 <a href="<?= url('/staff/operations_coordinator') ?>" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#F8FAFC] hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] border border-[#E2E8F0] hover:border-[#FED7AA] font-bold text-sm transition-all shadow-xs">
                     <span class="material-symbols-outlined text-[16px]">arrow_back</span>
-                    <span>Back to Dispatch</span>
+                    <span>Operations Center</span>
                 </a>
                 <form method="post" action="<?= url('/staff/operations_coordinator/assign/booking') ?>" class="inline">
                     <?= csrf_field() ?>

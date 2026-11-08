@@ -35,6 +35,16 @@
         </div>
     </div>
 
+    <?php if (!empty($booking['expires_at']) && $booking['status'] === 'payment_pending'): ?>
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 mb-6 flex items-start gap-3 text-amber-900">
+            <span class="material-symbols-outlined text-amber-700 text-[20px] shrink-0">timer</span>
+            <p class="text-xs sm:text-sm font-semibold leading-relaxed">
+                Your reservation is held until <strong><?= e(format_datetime($booking['expires_at'])) ?></strong>.
+                Please upload your deposit slip before then — the hold is released automatically after the deadline.
+            </p>
+        </div>
+    <?php endif; ?>
+
     <!-- Luxury Bank Details Card -->
     <div class="bg-white rounded-[32px] shadow-[0_10px_40px_rgba(15,23,42,0.06)] border border-stone-200/80 overflow-hidden mb-8">
         <div class="bg-[#0F172A] text-white p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-3">

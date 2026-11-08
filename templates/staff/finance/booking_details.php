@@ -25,6 +25,8 @@ $slipIsImage = function (array $p): bool {
 <div class="min-h-screen bg-[#F8FAFC] pb-16 pt-8 text-[#0F172A]">
     <div class="max-w-[1650px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
+        <?php include __DIR__ . '/_flash.php'; ?>
+
         <!-- Header Strip -->
         <div data-reveal class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-3xl shadow-[0_8px_30px_rgba(15,23,42,0.03)] border border-[#E2E8F0]">
             <div>
@@ -50,9 +52,16 @@ $slipIsImage = function (array $p): bool {
                 <a href="<?= url('/staff/finance/payments') ?>" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#F8FAFC] hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] border border-[#E2E8F0] hover:border-[#FED7AA] font-bold text-sm">
                     <span class="material-symbols-outlined text-[18px]">history</span> Payment History
                 </a>
-                <a href="<?= url('/staff/finance/refund/' . (int)$booking['id']) ?>" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-amber-500 hover:bg-amber-400 text-white font-bold text-sm shadow-sm">
-                    <span class="material-symbols-outlined text-[18px]">currency_exchange</span> Issue Refund
-                </a>
+                <?php if (in_array($booking['status'], ['cancelled', 'checked_out', 'completed'], true) && (float) ($refundable ?? 0) > 0): ?>
+                    <a href="<?= url('/staff/finance/refund/' . (int)$booking['id']) ?>" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-amber-500 hover:bg-amber-400 text-white font-bold text-sm shadow-sm">
+                        <span class="material-symbols-outlined text-[18px]">currency_exchange</span> Issue Refund
+                        <span class="px-2 py-0.5 rounded-full bg-white/20 text-[11px] font-black"><?= lkr((float) ($refundable ?? 0)) ?></span>
+                    </a>
+                <?php elseif (in_array($booking['status'], ['cancelled', 'checked_out', 'completed'], true)): ?>
+                    <span class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-slate-100 text-slate-500 border border-slate-200 font-bold text-sm cursor-not-allowed" title="No verified payments remain to refund">
+                        <span class="material-symbols-outlined text-[18px]">currency_exchange</span> No refundable balance
+                    </span>
+                <?php endif; ?>
             </div>
         </div>
 
@@ -94,6 +103,8 @@ $slipIsImage = function (array $p): bool {
                     <div class="flex justify-between gap-2"><dt class="text-slate-500">Total</dt><dd class="font-black text-right text-[#0F172A]"><?= lkr($booking['total_amount']) ?></dd></div>
                     <div class="flex justify-between gap-2"><dt class="text-slate-500">Deposit (30%)</dt><dd class="text-right"><?= lkr($booking['deposit_amount']) ?></dd></div>
                     <div class="flex justify-between gap-2"><dt class="text-slate-500">Balance</dt><dd class="font-bold text-right <?= (float)$booking['balance_amount']>0?'text-rose-600':'' ?>"><?= lkr($booking['balance_amount']) ?></dd></div>
+                    <div class="flex justify-between gap-2 pt-2 mt-1 border-t border-slate-100"><dt class="text-slate-500">Verified paid</dt><dd class="font-bold text-right text-emerald-700"><?= lkr((float) ($paid ?? 0)) ?></dd></div>
+                    <div class="flex justify-between gap-2"><dt class="text-slate-500">Refundable</dt><dd class="font-black text-right <?= (float) ($refundable ?? 0) > 0 ? 'text-amber-600' : 'text-slate-400' ?>"><?= lkr((float) ($refundable ?? 0)) ?></dd></div>
                     <?php if((float)$booking['discount_amount']>0): ?>
                         <div class="flex justify-between gap-2 text-emerald-700"><dt>Discount (<?= e($booking['promo_code']) ?>)</dt><dd class="text-right font-bold">-<?= lkr($booking['discount_amount']) ?></dd></div>
                     <?php else: ?>
@@ -192,7 +203,7 @@ $slipIsImage = function (array $p): bool {
                 <div class="overflow-x-auto">
                     <table class="w-full text-sm">
                         <thead class="bg-[#F8FAFC] text-slate-400 text-xs font-bold uppercase tracking-wider border-b border-slate-100">
-                            <tr><th class="px-4 py-3 text-left">Type</th><th class="px-4 py-3 text-left">Method</th><th class="px-4 py-3 text-right">Amount</th><th class="px-4 py-3 text-left">Status</th><th class="px-4 py-3 text-left">Date</th><th class="px-4 py-3 text-left">Evidence</th></tr>
+                            <tr><th class="px-4 py-3 text-left">Type</th><th class="px-4 py-3 text-left">Method</th><th class="px-4 py-3 text-right">Amount</th><th class="px-4 py-3 text-left">Status</th><th class="px-4 py-3 text-left">Date</th><th class="px-4 py-3 text-left">Evidence</th><th class="px-4 py-3 text-left">Details</th></tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100 text-slate-700">
                             <?php foreach($payments as $p): ?>
@@ -203,6 +214,16 @@ $slipIsImage = function (array $p): bool {
                                 <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-bold border <?= $paymentStatusBadges[$p['status']]??'bg-stone-100' ?>"><?= e($p['status']) ?></span></td>
                                 <td class="px-4 py-3"><?= $p['payment_date']?e(format_date($p['payment_date'])):'-' ?></td>
                                 <td class="px-4 py-3"><?php if($p['evidence_path']): ?><a href="<?= url('/staff/finance/slip/'.(int)$p['id']) ?>" target="_blank" data-slip-modal data-slip-type="<?= $slipIsImage($p)?'image':'pdf' ?>" class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#0F172A] text-white text-xs font-bold hover:bg-black"><span class="material-symbols-outlined text-[14px]">visibility</span> View</a><?php else: ?><span class="text-slate-400 text-xs">-</span><?php endif; ?></td>
+                                <td class="px-4 py-3 max-w-[280px]">
+                                    <?php if ($p['payment_type'] === 'refund'): ?>
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-black uppercase tracking-wider">Refund</span>
+                                    <?php endif; ?>
+                                    <?php if (trim((string) ($p['evidence_notes'] ?? '')) !== ''): ?>
+                                        <span class="block text-xs text-slate-500 mt-1" title="<?= e($p['evidence_notes']) ?>"><?= e($p['evidence_notes']) ?></span>
+                                    <?php elseif ($p['payment_type'] !== 'refund'): ?>
+                                        <span class="text-slate-300 text-xs font-mono">-</span>
+                                    <?php endif; ?>
+                                </td>
                             </tr>
                             <?php endforeach; ?>
                         </tbody>

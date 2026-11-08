@@ -2,6 +2,8 @@
 .env
 storage/uploads/payment_slips/*
 !storage/uploads/payment_slips/.gitkeep
+storage/cache/*
+!storage/cache/.gitkeep
 *.log
 .DS_Store
 Thumbs.db

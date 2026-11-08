@@ -19,7 +19,9 @@ $slipIsImage = static function (array $p): bool {
 
 <div class="min-h-screen bg-[#F8FAFC] pb-16 pt-8 text-[#0F172A]">
     <div class="max-w-[1650px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-        
+
+        <?php include __DIR__ . '/_flash.php'; ?>
+
         <!-- Header Strip -->
         <div data-reveal class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 sm:p-6 rounded-3xl shadow-[0_8px_30px_rgba(15,23,42,0.03)] border border-[#E2E8F0] hover:shadow-md transition-shadow">
             <div class="flex items-center gap-3.5">
@@ -111,13 +113,14 @@ $slipIsImage = static function (array $p): bool {
                                 <th class="px-3 py-3.5 text-center">Status</th>
                                 <th class="px-3 py-3.5 text-left">Date</th>
                                 <th class="px-4 py-3.5 text-right">Bank Slip</th>
+                                <th class="px-4 py-3.5 text-left">Details</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100 text-slate-700">
                             <?php foreach ($payments as $p): ?>
                                 <tr class="hover:bg-[#FFFBF5]/60 transition-colors">
                                     <td class="px-4 py-3.5 font-mono font-bold text-[#C2410C]">
-                                        <a href="<?= url('/booking/' . (int) $p['booking_id']) ?>" class="hover:underline">
+                                        <a href="<?= url('/staff/finance/booking/' . (int) $p['booking_id']) ?>" class="hover:underline">
                                             <?= e($p['booking_reference']) ?>
                                         </a>
                                     </td>
@@ -141,6 +144,13 @@ $slipIsImage = static function (array $p): bool {
                                                 <span class="material-symbols-outlined text-[14px]">attachment</span>
                                                 <span>View Slip</span>
                                             </a>
+                                        <?php else: ?>
+                                            <span class="text-slate-300 font-mono">-</span>
+                                        <?php endif; ?>
+                                    </td>
+                                    <td class="px-4 py-3.5 text-slate-500 max-w-[240px]">
+                                        <?php if (trim((string) ($p['evidence_notes'] ?? '')) !== ''): ?>
+                                            <span class="line-clamp-2" title="<?= e($p['evidence_notes']) ?>"><?= e($p['evidence_notes']) ?></span>
                                         <?php else: ?>
                                             <span class="text-slate-300 font-mono">-</span>
                                         <?php endif; ?>

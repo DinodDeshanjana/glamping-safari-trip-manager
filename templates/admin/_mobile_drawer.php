@@ -61,6 +61,34 @@ $unassignedCount = $unassignedCount ?? (class_exists(\App\Models\Safari::class) 
                     <?php endif; ?>
                 </a>
 
+                <!-- In-House Guests -->
+                <?php $mActiveInHouse = $isSidebarActive('/admin/in-house'); ?>
+                <a href="<?= url('/admin/in-house') ?>" class="flex items-center justify-between px-4 py-2 rounded-xl font-bold text-sm <?= $mActiveInHouse ? 'bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]' : 'text-slate-700 hover:bg-slate-100' ?>">
+                    <div class="flex items-center gap-3">
+                        <span class="material-symbols-outlined text-[20px] text-slate-400">bed</span>
+                        <span>In-House Guests</span>
+                    </div>
+                    <?php if ((int) ($inHouseGuestCount ?? 0) > 0): ?>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-sky-100 text-sky-700">
+                            <?= (int) $inHouseGuestCount ?>
+                        </span>
+                    <?php endif; ?>
+                </a>
+
+                <!-- Safari Dispatch -->
+                <?php $mActiveDispatch = $isSidebarActive('/admin/dispatch'); ?>
+                <a href="<?= url('/admin/dispatch') ?>" class="flex items-center justify-between px-4 py-2 rounded-xl font-bold text-sm <?= $mActiveDispatch ? 'bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]' : 'text-slate-700 hover:bg-slate-100' ?>">
+                    <div class="flex items-center gap-3">
+                        <span class="material-symbols-outlined text-[20px] text-slate-400">explore</span>
+                        <span>Safari Dispatch</span>
+                    </div>
+                    <?php if ($unassignedCount > 0): ?>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-500 text-white">
+                            <?= $unassignedCount ?>
+                        </span>
+                    <?php endif; ?>
+                </a>
+
                 <!-- Payments Queue -->
                 <?php $mActivePayments = $isSidebarActive('/admin/payments'); ?>
                 <a href="<?= url('/admin/payments') ?>" class="flex items-center justify-between px-4 py-2 rounded-xl font-bold text-sm <?= $mActivePayments ? 'bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]' : 'text-slate-700 hover:bg-slate-100' ?>">
@@ -73,6 +101,24 @@ $unassignedCount = $unassignedCount ?? (class_exists(\App\Models\Safari::class) 
                             <?= $pendingSlipsCount ?>
                         </span>
                     <?php endif; ?>
+                </a>
+
+                <!-- Revenue Report -->
+                <?php $mActiveRevenue = $isSidebarActive('/admin/revenue'); ?>
+                <a href="<?= url('/admin/revenue') ?>" class="flex items-center justify-between px-4 py-2 rounded-xl font-bold text-sm <?= $mActiveRevenue ? 'bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]' : 'text-slate-700 hover:bg-slate-100' ?>">
+                    <div class="flex items-center gap-3">
+                        <span class="material-symbols-outlined text-[20px] text-slate-400">monitoring</span>
+                        <span>Revenue</span>
+                    </div>
+                </a>
+
+                <!-- Operational Reports -->
+                <?php $mActiveReports = $isSidebarActive('/admin/reports'); ?>
+                <a href="<?= url('/admin/reports') ?>" class="flex items-center justify-between px-4 py-2 rounded-xl font-bold text-sm <?= $mActiveReports ? 'bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]' : 'text-slate-700 hover:bg-slate-100' ?>">
+                    <div class="flex items-center gap-3">
+                        <span class="material-symbols-outlined text-[20px] text-slate-400">summarize</span>
+                        <span>Reports</span>
+                    </div>
                 </a>
 
                 <div class="pt-2 text-[10px] font-black tracking-wider text-slate-400 uppercase px-2">
@@ -162,7 +208,7 @@ $unassignedCount = $unassignedCount ?? (class_exists(\App\Models\Safari::class) 
                 </div>
 
                 <!-- Front Office Desk -->
-                <a href="<?= url('/staff/front_office') ?>" class="flex items-center justify-between px-4 py-2 rounded-xl text-slate-700 font-bold text-xs hover:bg-emerald-50 hover:text-emerald-700">
+                <a href="<?= url('/staff/front_office') ?>" target="_blank" rel="noopener" class="flex items-center justify-between px-4 py-2 rounded-xl text-slate-700 font-bold text-xs hover:bg-emerald-50 hover:text-emerald-700">
                     <span class="flex items-center gap-2.5">
                         <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
                         <span>Front Office Desk</span>
@@ -170,11 +216,11 @@ $unassignedCount = $unassignedCount ?? (class_exists(\App\Models\Safari::class) 
                     <span class="material-symbols-outlined text-[16px] text-slate-400">arrow_forward</span>
                 </a>
 
-                <!-- Safari Dispatch -->
-                <a href="<?= url('/staff/operations_coordinator') ?>" class="flex items-center justify-between px-4 py-2 rounded-xl text-slate-700 font-bold text-xs hover:bg-orange-50 hover:text-[#C2410C]">
+                <!-- Operations Coordinator Desk -->
+                <a href="<?= url('/staff/operations_coordinator') ?>" target="_blank" rel="noopener" class="flex items-center justify-between px-4 py-2 rounded-xl text-slate-700 font-bold text-xs hover:bg-orange-50 hover:text-[#C2410C]">
                     <span class="flex items-center gap-2.5">
                         <span class="w-2.5 h-2.5 rounded-full bg-[#F68A1E] shrink-0"></span>
-                        <span>Safari Dispatch</span>
+                        <span>Operations Desk</span>
                     </span>
                     <?php if ($unassignedCount > 0): ?>
                         <span class="px-1.5 py-0.5 rounded-full text-[10px] font-black bg-rose-500 text-white">
@@ -186,7 +232,7 @@ $unassignedCount = $unassignedCount ?? (class_exists(\App\Models\Safari::class) 
                 </a>
 
                 <!-- Finance Ledger -->
-                <a href="<?= url('/staff/finance') ?>" class="flex items-center justify-between px-4 py-2 rounded-xl text-slate-700 font-bold text-xs hover:bg-sky-50 hover:text-sky-700">
+                <a href="<?= url('/staff/finance') ?>" target="_blank" rel="noopener" class="flex items-center justify-between px-4 py-2 rounded-xl text-slate-700 font-bold text-xs hover:bg-sky-50 hover:text-sky-700">
                     <span class="flex items-center gap-2.5">
                         <span class="w-2.5 h-2.5 rounded-full bg-sky-500 shrink-0"></span>
                         <span>Finance Ledger</span>

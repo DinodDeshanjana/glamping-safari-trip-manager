@@ -34,7 +34,7 @@
 
         <!-- Bottom Floating Search Bar -->
         <div id="availability" class="hero-bar relative z-30 w-full max-w-3xl mx-auto mb-1.5 sm:mb-2">
-            <form method="post" action="<?= url('/search') ?>" class="relative z-40 bg-white/95 backdrop-blur-2xl rounded-3xl sm:rounded-full p-2 sm:p-2.5 shadow-[0_20px_50px_rgba(0,0,0,0.22)] border border-stone-200/80 flex flex-col md:flex-row items-center gap-2 md:gap-0 md:divide-x divide-stone-200/80">
+            <form id="heroAvailabilityForm" method="post" action="<?= url('/search') ?>" class="relative z-40 bg-white/95 backdrop-blur-2xl rounded-3xl sm:rounded-full p-2 sm:p-2.5 shadow-[0_20px_50px_rgba(0,0,0,0.22)] border border-stone-200/80 flex flex-col md:flex-row items-center gap-2 md:gap-0 md:divide-x divide-stone-200/80">
                 <?= csrf_field() ?>
                 
                 <!-- Check-in -->
@@ -42,7 +42,7 @@
                     <span class="material-symbols-outlined text-stone-500 text-xl flex-shrink-0 pointer-events-none">calendar_today</span>
                     <div class="w-full min-w-0">
                         <label for="check_in" class="block text-[11px] font-bold text-stone-500 mb-0.5 cursor-pointer">Check-in</label>
-                        <input type="text" id="check_in" name="check_in" required readonly value="<?= e($today) ?>" class="bg-transparent text-stone-900 font-bold text-xs sm:text-sm block w-full outline-none border-none p-0 focus:ring-0 cursor-pointer">
+                        <input type="text" id="check_in" name="check_in" required readonly placeholder="Select date" value="" class="bg-transparent text-stone-900 font-bold text-xs sm:text-sm block w-full outline-none border-none p-0 focus:ring-0 cursor-pointer placeholder:text-stone-400 placeholder:font-semibold">
                     </div>
                 </div>
 
@@ -51,7 +51,7 @@
                     <span class="material-symbols-outlined text-stone-500 text-xl flex-shrink-0 pointer-events-none">calendar_month</span>
                     <div class="w-full min-w-0">
                         <label for="check_out" class="block text-[11px] font-bold text-stone-500 mb-0.5 cursor-pointer">Check-out</label>
-                        <input type="text" id="check_out" name="check_out" required readonly value="<?= date('Y-m-d', strtotime('+2 days')) ?>" class="bg-transparent text-stone-900 font-bold text-xs sm:text-sm block w-full outline-none border-none p-0 focus:ring-0 cursor-pointer">
+                        <input type="text" id="check_out" name="check_out" required readonly placeholder="Select date" value="" class="bg-transparent text-stone-900 font-bold text-xs sm:text-sm block w-full outline-none border-none p-0 focus:ring-0 cursor-pointer placeholder:text-stone-400 placeholder:font-semibold">
                     </div>
                 </div>
 
@@ -61,28 +61,29 @@
                     <div class="w-full min-w-0">
                         <label for="heroGuestBtn" class="block text-[11px] font-bold text-stone-500 mb-0.5 cursor-pointer">Guests</label>
                         <button type="button" id="heroGuestBtn" aria-haspopup="listbox" aria-expanded="false" class="bg-transparent text-stone-900 font-bold text-xs sm:text-sm block w-full text-left outline-none border-none p-0 pr-2 focus:ring-0 cursor-pointer flex items-center justify-between">
-                            <span id="heroGuestLabel">2 Adults</span>
+                            <span id="heroGuestLabel" class="text-stone-400 font-semibold">Select guests</span>
                             <span class="material-symbols-outlined text-stone-400 text-[16px] transition-transform duration-200" id="heroGuestChevron">expand_more</span>
                         </button>
+                        <p id="heroGuestError" class="hidden text-[10px] font-bold text-rose-500 mt-0.5">Please select guests</p>
                     </div>
 
                     <!-- Floating Dropdown Menu (Opens upwards above the search bar, matching date picker) -->
                     <div id="heroGuestMenu" class="hidden absolute left-0 right-0 sm:left-auto sm:right-0 md:left-0 md:right-auto bottom-[calc(100%+14px)] bg-white border border-stone-200 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.25)] z-[100] overflow-hidden min-w-[210px] w-full" style="background-color:#ffffff !important;">
                         <div class="max-h-60 overflow-y-auto py-1.5 no-scrollbar" role="listbox" style="background-color:#ffffff !important;">
                             <?php for ($g = 1; $g <= 6; $g++): ?>
-                                <button type="button" role="option" data-value="<?= $g ?>" data-label="<?= $g ?> Adult<?= $g > 1 ? 's' : '' ?>" class="hero-guest-option w-full text-left px-4 py-2.5 text-sm font-semibold flex items-center justify-between hover:bg-[#FFF7ED] hover:text-[#C2410C] transition-colors <?= $g === 2 ? 'bg-[#FFF7ED] text-[#C2410C]' : 'text-stone-700' ?>">
+                                <button type="button" role="option" data-value="<?= $g ?>" data-label="<?= $g ?> Adult<?= $g > 1 ? 's' : '' ?>" class="hero-guest-option w-full text-left px-4 py-2.5 text-sm font-semibold flex items-center justify-between hover:bg-[#FFF7ED] hover:text-[#C2410C] transition-colors text-stone-700">
                                     <span class="flex items-center gap-2.5">
                                         <span class="material-symbols-outlined text-[17px] opacity-60">person</span>
                                         <span><?= $g ?> Adult<?= $g > 1 ? 's' : '' ?></span>
                                     </span>
-                                    <?php if ($g === 2): ?><span class="material-symbols-outlined text-[#F68A1E] text-[16px]">check</span><?php endif; ?>
                                 </button>
                             <?php endfor; ?>
                         </div>
                     </div>
                     <select id="guests" name="guests" class="hidden" aria-hidden="true" tabindex="-1">
+                        <option value="" selected disabled>Select guests</option>
                         <?php for ($g = 1; $g <= 6; $g++): ?>
-                            <option value="<?= $g ?>" <?= $g === 2 ? 'selected' : '' ?>><?= $g ?> Adult<?= $g > 1 ? 's' : '' ?></option>
+                            <option value="<?= $g ?>"><?= $g ?> Adult<?= $g > 1 ? 's' : '' ?></option>
                         <?php endfor; ?>
                     </select>
                 </div>
@@ -944,6 +945,7 @@
     var chev = document.getElementById('heroGuestChevron');
     var select = document.getElementById('guests');
     var dropdown = document.getElementById('heroGuestDropdown');
+    var guestError = document.getElementById('heroGuestError');
 
     function toggle(open){
         if (!menu) return;
@@ -984,7 +986,11 @@
                     select.value = v;
                     select.dispatchEvent(new Event('change'));
                 }
-                if (label) label.textContent = l;
+                if (label) {
+                    label.textContent = l;
+                    label.classList.remove('text-stone-400','font-semibold');
+                }
+                if (guestError) guestError.classList.add('hidden');
                 document.querySelectorAll('.hero-guest-option').forEach(function(o){
                     o.classList.remove('bg-[#FFF7ED]','text-[#C2410C]');
                     o.classList.add('text-stone-700');
@@ -1009,6 +1015,17 @@
         document.addEventListener('keydown', function(e){
             if(e.key === 'Escape') toggle(false);
         });
+
+        var heroForm = document.getElementById('heroAvailabilityForm');
+        if (heroForm) {
+            heroForm.addEventListener('submit', function(e){
+                if (select && !select.value) {
+                    e.preventDefault();
+                    toggle(true);
+                    if (guestError) guestError.classList.remove('hidden');
+                }
+            });
+        }
     }
 
     // Flatpickr Custom Luxury Datepicker Initialization
@@ -1016,7 +1033,6 @@
         var fpCheckOut = flatpickr("#check_out", {
             dateFormat: "Y-m-d",
             minDate: "<?= date('Y-m-d', strtotime('+1 day')) ?>",
-            defaultDate: "<?= date('Y-m-d', strtotime('+2 days')) ?>",
             position: "auto above",
             monthSelectorType: "dropdown",
             disableMobile: true
@@ -1025,7 +1041,6 @@
         var fpCheckIn = flatpickr("#check_in", {
             dateFormat: "Y-m-d",
             minDate: "today",
-            defaultDate: "<?= e($today) ?>",
             position: "auto above",
             monthSelectorType: "dropdown",
             disableMobile: true,
@@ -1035,10 +1050,8 @@
                     nextDay.setDate(nextDay.getDate() + 1);
                     if (fpCheckOut) {
                         fpCheckOut.set("minDate", nextDay);
-                        if (fpCheckOut.selectedDates.length === 0 || fpCheckOut.selectedDates[0] <= selectedDates[0]) {
-                            var twoDays = new Date(selectedDates[0]);
-                            twoDays.setDate(twoDays.getDate() + 2);
-                            fpCheckOut.setDate(twoDays, true);
+                        if (fpCheckOut.selectedDates.length > 0 && fpCheckOut.selectedDates[0] <= selectedDates[0]) {
+                            fpCheckOut.clear();
                         }
                     }
                 }

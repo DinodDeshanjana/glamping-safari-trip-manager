@@ -75,274 +75,330 @@ $slotDesignConfig = [
     ],
 ];
 
-$activeDrivesCount = (int) ($stats['ready'] ?? 0) + (int) ($stats['inProgress'] ?? 0);
 $availVehiclesCount = max(0, (int) ($stats['vehicles'] ?? 0) - (int) ($stats['vehiclesBusy'] ?? 0));
-$fleetUtilization = ((int) ($stats['vehicles'] ?? 0) > 0) ? round(((int) ($stats['vehiclesBusy'] ?? 0) / (int) $stats['vehicles']) * 100, 1) : 0;
+
+$todaySafaris = $todaySafaris ?? [];
+$mealSlots = $mealSlots ?? [];
+$attentionItems = $attentionItems ?? [];
+$smartDefault = $smartDefault ?? false;
+
+$nextDepartures = array_slice(array_values(array_filter($todaySafaris, static function ($s): bool {
+    return !in_array((string) ($s['status'] ?? ''), ['completed', 'cancelled'], true);
+})), 0, 4);
+$nextDeparture = $nextDepartures[0] ?? null;
+
+$mealSlotMeta = [
+    'Breakfast' => ['icon' => 'free_breakfast', 'chip' => 'bg-amber-50 text-amber-800 border-amber-200', 'bar' => 'bg-amber-400', 'label' => 'Breakfast'],
+    'Lunch' => ['icon' => 'lunch_dining', 'chip' => 'bg-sky-50 text-sky-700 border-sky-200', 'bar' => 'bg-sky-400', 'label' => 'Lunch'],
+    'Dinner' => ['icon' => 'dinner_dining', 'chip' => 'bg-indigo-50 text-indigo-700 border-indigo-200', 'bar' => 'bg-indigo-400', 'label' => 'Dinner'],
+];
+$mealSlotMaxCovers = 1;
+foreach ($mealSlots as $slot) {
+    $mealSlotMaxCovers = max($mealSlotMaxCovers, (int) ($slot['guests'] ?? 0));
+}
+
+$scopeLabel = match ($mode) {
+    'pending' => 'Pending pairing',
+    'tomorrow' => 'Tomorrow',
+    'upcoming' => 'All upcoming',
+    'all' => 'All drives',
+    'date' => format_date((string) $viewDate),
+    default => 'Today',
+};
 ?>
 
 <div class="p-4 sm:p-6 lg:p-8 space-y-6 max-w-[1650px] mx-auto w-full flex-1">
     
-    <!-- Page Title & Dispatch Subheader -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+    <!-- Page Header -->
+    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div>
-            <h1 class="text-xl sm:text-2xl font-black text-[#0F172A] font-display tracking-tight">Game Drive Dispatch Center</h1>
-            <p class="text-xs font-semibold text-slate-400 mt-0.5">
-                Assign 4x4 Jeeps to upcoming game drives, manage driver pairing, and monitor live safari fleet status
+            <div class="flex items-center gap-2.5 flex-wrap">
+                <h1 class="text-xl sm:text-2xl font-black text-[#0F172A] font-display tracking-tight">Operations Center</h1>
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]">Safari + Dining</span>
+            </div>
+            <p class="text-xs font-semibold text-slate-400 mt-1">
+                <?= e(format_date($today)) ?> &middot; Today's safari dispatch and meal service at a glance
             </p>
         </div>
-        <div class="flex items-center gap-2">
-            <span class="px-3 py-1 rounded-full text-xs font-black bg-white border border-[#E2E8F0] shadow-2xs text-slate-600 flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                <span>Park Dispatch: Active</span>
-            </span>
+        <div class="flex flex-wrap items-center gap-2">
+            <a href="<?= url('/staff/operations_coordinator/daily-report?date=today') ?>" target="_blank" rel="noopener"
+               class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-white hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] border border-[#E2E8F0] hover:border-[#FED7AA] text-xs font-black transition-all shadow-2xs">
+                <span class="material-symbols-outlined text-[16px] text-[#F68A1E]">picture_as_pdf</span>
+                <span>Daily Manifest</span>
+            </a>
+            <a href="<?= url('/staff/operations_coordinator/vehicles') ?>"
+               class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-white hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 border border-[#E2E8F0] hover:border-emerald-200 text-xs font-black transition-all shadow-2xs">
+                <span class="material-symbols-outlined text-[16px] text-emerald-600">directions_car</span>
+                <span>4x4 Fleet</span>
+            </a>
+            <a href="<?= url('/staff/operations_coordinator/meals?date=today') ?>"
+               class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-[#0F172A] hover:bg-slate-800 text-white text-xs font-black transition-all shadow-md">
+                <span class="material-symbols-outlined text-[16px]">restaurant</span>
+                <span>Meal Operations</span>
+            </a>
         </div>
     </div>
 
-    <!-- 4 Top Operations KPI Cards (Tablet Layout matching Admin, FO & Finance) -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-        
-        <!-- Card 1: Pending Pairing -->
-        <a href="<?= url('/staff/operations_coordinator?date=pending') ?>"
-           class="group bg-white rounded-3xl p-5 border border-[#E2E8F0] shadow-[0_8px_30px_rgba(15,23,42,0.02)] flex items-center justify-between gap-3 hover:shadow-md hover:border-orange-200 transition-all cursor-pointer block <?= $mode === 'pending' ? 'ring-2 ring-[#F68A1E]' : '' ?>">
-            <div class="min-w-0">
-                <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Pending Pairing</span>
-                <h3 class="text-xl sm:text-2xl font-black text-[#0F172A] font-display mt-1">
-                    <?= (int) ($stats['globalPending'] ?? 0) ?> <span class="text-xs font-bold text-slate-400">Drives</span>
-                </h3>
-                <div class="mt-2.5 inline-flex items-center gap-1 text-[11px] font-black <?= (int) ($stats['globalPending'] ?? 0) > 0 ? 'text-[#C2410C] bg-[#FFF7ED] border border-[#FED7AA]' : 'text-emerald-700 bg-emerald-50 border border-emerald-200' ?> px-2 py-0.5 rounded-full">
-                    <span><?= (int) ($stats['globalPending'] ?? 0) > 0 ? 'Action Required &bull; Pair Jeeps' : 'All Drives Paired' ?></span>
-                </div>
-            </div>
-            <div class="w-12 h-12 rounded-2xl bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]/60 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 group-hover:bg-[#F68A1E] group-hover:text-white transition-all">
-                <span class="material-symbols-outlined text-[24px]">pending_actions</span>
-            </div>
-        </a>
+    <!-- Two primary workstreams: Safari Operations + Meal Operations -->
+    <div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
 
-        <!-- Card 2: Today's Safaris -->
-        <a href="<?= url('/staff/operations_coordinator?date=today') ?>"
-           class="group bg-white rounded-3xl p-5 border border-[#E2E8F0] shadow-[0_8px_30px_rgba(15,23,42,0.02)] flex items-center justify-between gap-3 hover:shadow-md hover:border-amber-200 transition-all cursor-pointer block <?= $mode === 'today' ? 'ring-2 ring-[#F68A1E]' : '' ?>">
-            <div class="min-w-0">
-                <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Today's Safaris</span>
-                <h3 class="text-xl sm:text-2xl font-black text-[#0F172A] font-display mt-1">
-                    <?= (int) ($stats['todayTotal'] ?? 0) ?> <span class="text-xs font-bold text-slate-400">Drives</span>
-                </h3>
-                <div class="mt-2.5 inline-flex items-center gap-1 text-[11px] font-black text-amber-800 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
-                    <span><?= (int) ($stats['activeDrivesToday'] ?? 0) ?> Active Live Drives</span>
-                </div>
-            </div>
-            <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-700 border border-amber-200/60 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 group-hover:bg-[#F68A1E] group-hover:text-white transition-all">
-                <span class="material-symbols-outlined text-[24px]">explore</span>
-            </div>
-        </a>
-
-        <!-- Card 3: Tomorrow's Safaris -->
-        <a href="<?= url('/staff/operations_coordinator?date=tomorrow') ?>"
-           class="group bg-white rounded-3xl p-5 border border-[#E2E8F0] shadow-[0_8px_30px_rgba(15,23,42,0.02)] flex items-center justify-between gap-3 hover:shadow-md hover:border-sky-200 transition-all cursor-pointer block <?= $mode === 'tomorrow' ? 'ring-2 ring-sky-500' : '' ?>">
-            <div class="min-w-0">
-                <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Tomorrow's Safaris</span>
-                <h3 class="text-xl sm:text-2xl font-black text-[#0F172A] font-display mt-1">
-                    <?= (int) ($stats['tomorrowTotal'] ?? 0) ?> <span class="text-xs font-bold text-slate-400">Scheduled</span>
-                </h3>
-                <div class="mt-2.5 inline-flex items-center gap-1 text-[11px] font-black text-sky-700 bg-sky-50 px-2 py-0.5 rounded-full border border-sky-200">
-                    <span>Next Day Prep &bull; <?= (int) ($stats['upcomingTotal'] ?? 0) ?> Upcoming</span>
-                </div>
-            </div>
-            <div class="w-12 h-12 rounded-2xl bg-sky-50 text-sky-600 border border-sky-200/60 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 group-hover:bg-sky-600 group-hover:text-white transition-all">
-                <span class="material-symbols-outlined text-[24px]">wb_sunny</span>
-            </div>
-        </a>
-
-        <!-- Card 4: 4x4 Fleet Status -->
-        <a href="<?= url('/staff/operations_coordinator/vehicles') ?>"
-           class="group bg-white rounded-3xl p-5 border border-[#E2E8F0] shadow-[0_8px_30px_rgba(15,23,42,0.02)] flex items-center justify-between gap-3 hover:shadow-md hover:border-emerald-200 transition-all cursor-pointer block">
-            <div class="min-w-0">
-                <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">4x4 Fleet Readiness</span>
-                <h3 class="text-xl sm:text-2xl font-black text-emerald-600 font-display mt-1">
-                    <?= $availVehiclesCount ?> <span class="text-xs font-bold text-slate-400">/ <?= (int) ($stats['vehicles'] ?? 0) ?> Free</span>
-                </h3>
-                <div class="mt-2.5 inline-flex items-center gap-1 text-[11px] font-black text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                    <span><?= (int) ($stats['vehiclesBusy'] ?? 0) ?> In Service &bull; Fleet Ready</span>
-                </div>
-            </div>
-            <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 border border-emerald-200/60 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 group-hover:bg-emerald-600 group-hover:text-white transition-all">
-                <span class="material-symbols-outlined text-[24px]">directions_car</span>
-            </div>
-        </a>
-
-    </div>
-
-    <!-- Middle Bento Grid (Game Drive Demand Spline Chart + 4x4 Fleet Gauge) -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        
-        <!-- Left 8-Cols: Real Safari Activity & Demand Spline Wave Chart -->
-        <div class="lg:col-span-8 bg-white rounded-3xl p-5 sm:p-6 border border-[#E2E8F0] shadow-[0_8px_30px_rgba(15,23,42,0.02)] space-y-4">
-            
-            <!-- Chart Header with Interactive Range Toggle & Legend -->
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
-                <div>
-                    <div class="flex items-center gap-2">
-                        <span class="w-2.5 h-2.5 rounded-full bg-[#F68A1E]" id="safariChartDot"></span>
-                        <h3 class="font-black text-sm text-[#0F172A] font-display uppercase tracking-wider" id="safariChartTitle">Game Drive Dispatch &amp; Demand Flow</h3>
+        <!-- Safari Operations -->
+        <section class="bg-white rounded-3xl border border-[#E2E8F0] shadow-[0_8px_30px_rgba(15,23,42,0.02)] overflow-hidden flex flex-col">
+            <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between gap-3 bg-gradient-to-r from-[#FFF7ED]/70 to-white">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-10 h-10 rounded-2xl bg-[#FFF7ED] text-[#F68A1E] border border-[#FED7AA]/70 flex items-center justify-center shrink-0">
+                        <span class="material-symbols-outlined text-[22px]">explore</span>
                     </div>
-                    <p class="text-xs font-medium text-slate-400 mt-0.5" id="safariChartSubtitle">
-                        7-day operational schedule &bull; Morning vs Evening game drives
-                    </p>
-                </div>
-                
-                <!-- Toggle Buttons & Legend Badges -->
-                <div class="flex items-center gap-2.5 flex-wrap">
-                    <!-- Toggle Pills -->
-                    <div class="inline-flex items-center p-1 rounded-2xl bg-slate-100 border border-slate-200/80 gap-1">
-                        <button type="button" id="btnMode7Days"
-                                class="px-3.5 py-1 rounded-xl text-xs font-extrabold transition-all bg-[#0F172A] text-white shadow-xs cursor-pointer">
-                            Upcoming 7 Days
-                        </button>
-                        <button type="button" id="btnMode30Days"
-                                class="px-3.5 py-1 rounded-xl text-xs font-bold transition-all text-slate-600 hover:text-[#0F172A] cursor-pointer">
-                            Past 30 Days
-                        </button>
+                    <div class="min-w-0">
+                        <h2 class="font-black text-sm text-[#0F172A] font-display tracking-tight">Safari Operations</h2>
+                        <p class="text-[11px] font-semibold text-slate-400">
+                            Today &middot; <?= (int) ($stats['todayTotal'] ?? 0) ?> <?= (int) ($stats['todayTotal'] ?? 0) === 1 ? 'drive' : 'drives' ?> scheduled
+                        </p>
                     </div>
+                </div>
+                <a href="<?= url('/staff/operations_coordinator?date=today#dispatch-queue') ?>"
+                   class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#F68A1E] hover:bg-[#EA580C] text-white text-xs font-black transition-colors shadow-xs shrink-0">
+                    <span>Dispatch queue</span>
+                    <span class="material-symbols-outlined text-[15px]">arrow_forward</span>
+                </a>
+            </div>
 
-                    <!-- Legend Badges -->
-                    <div class="hidden sm:flex items-center gap-1.5 text-xs font-bold bg-[#F4F6FA] p-1 rounded-full border border-slate-200/80 shrink-0">
-                        <span class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 text-[11px] font-black border border-amber-200" id="legendBadge1">
-                            &bull; Morning Safari
+            <div class="p-4 sm:p-5 space-y-4 flex-1">
+                <!-- Three action-focused numbers -->
+                <div class="grid grid-cols-3 gap-2.5">
+                    <a href="<?= url('/staff/operations_coordinator?date=today') ?>"
+                       class="rounded-2xl p-3 border <?= (int) ($stats['unassignedToday'] ?? 0) > 0 ? 'bg-[#FFF7ED] border-[#FED7AA] hover:border-[#F68A1E]' : 'bg-emerald-50/60 border-emerald-200 hover:border-emerald-300' ?> transition-colors">
+                        <span class="text-[10px] font-black uppercase tracking-wider <?= (int) ($stats['unassignedToday'] ?? 0) > 0 ? 'text-[#C2410C]' : 'text-emerald-700' ?> block">Unassigned</span>
+                        <span class="text-xl font-black font-display <?= (int) ($stats['unassignedToday'] ?? 0) > 0 ? 'text-[#C2410C]' : 'text-emerald-700' ?> mt-0.5 block"><?= (int) ($stats['unassignedToday'] ?? 0) ?></span>
+                        <span class="text-[10px] font-bold text-slate-400 block mt-0.5"><?= (int) ($stats['assignedToday'] ?? 0) ?>/<?= (int) ($stats['todayTotal'] ?? 0) ?> paired</span>
+                    </a>
+                    <div class="rounded-2xl p-3 border bg-slate-50/80 border-slate-200">
+                        <span class="text-[10px] font-black uppercase tracking-wider text-slate-500 block">Drives today</span>
+                        <span class="text-xl font-black font-display text-[#0F172A] mt-0.5 block"><?= (int) ($stats['todayTotal'] ?? 0) ?></span>
+                        <span class="text-[10px] font-bold text-slate-400 block mt-0.5"><?= (int) ($stats['activeDrivesToday'] ?? 0) ?> active now</span>
+                    </div>
+                    <div class="rounded-2xl p-3 border bg-sky-50/60 border-sky-200">
+                        <span class="text-[10px] font-black uppercase tracking-wider text-sky-700 block">Next departure</span>
+                        <span class="text-xl font-black font-display text-sky-800 mt-0.5 block">
+                            <?= $nextDeparture ? e(substr((string) $nextDeparture['start_time'], 0, 5)) : '&mdash;' ?>
                         </span>
-                        <span class="px-2.5 py-0.5 rounded-full bg-orange-50 text-[#C2410C] text-[11px] font-black border border-orange-200" id="legendBadge2">
-                            &bull; Evening Safari
+                        <span class="text-[10px] font-bold text-slate-400 block mt-0.5 truncate">
+                            <?= $nextDeparture ? e((string) $nextDeparture['package_name']) : 'No drives today' ?>
                         </span>
                     </div>
                 </div>
-            </div>
 
-            <!-- Real-Time Metrics Strip -->
-            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 p-3 rounded-2xl bg-[#F8FAFC] border border-slate-100 text-xs">
-                <div>
-                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block" id="summaryDrivesLabel">Period Game Drives</span>
-                    <span class="text-base sm:text-lg font-black text-[#F68A1E] font-display" id="summaryDrivesValue">
-                        <?= array_sum(array_column($safariVolume7Days ?? [], 'safaris')) ?> Drives
-                    </span>
-                </div>
-                <div>
-                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block" id="summaryGuestsLabel">Guest Seats Dispatched</span>
-                    <span class="text-base sm:text-lg font-black text-[#0F172A] font-display" id="summaryGuestsValue">
-                        <?= array_sum(array_column($safariVolume7Days ?? [], 'guests')) ?> Guests
-                    </span>
-                </div>
-                <div class="col-span-2 sm:col-span-1">
-                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block" id="summaryFleetLabel">Fleet In Service</span>
-                    <span class="text-base sm:text-lg font-black text-emerald-600 font-display" id="summaryFleetValue">
-                        <?= (int) ($stats['vehiclesBusy'] ?? 0) ?> / <?= (int) ($stats['vehicles'] ?? 0) ?> Jeeps
-                    </span>
-                </div>
-            </div>
-
-            <!-- Chart Canvas -->
-            <div class="relative h-64 sm:h-72 w-full">
-                <canvas id="safariDispatchChart"></canvas>
-            </div>
-        </div>
-
-        <!-- Right 4-Cols: Fleet Utilization Arc & Meal Operations Card -->
-        <div class="lg:col-span-4 space-y-5 flex flex-col justify-between">
-            
-            <!-- Fleet Utilization 180° Semi-Circular Gauge (Matching Admin, FO & Finance) -->
-            <div class="bg-white rounded-3xl p-6 border border-[#E2E8F0] shadow-[0_8px_30px_rgba(15,23,42,0.02)]">
-                <div class="flex items-center justify-between mb-2">
-                    <h3 class="font-black text-xs text-slate-400 uppercase tracking-wider">4x4 Fleet Utilization</h3>
-                    <span class="text-xs font-bold text-slate-500">Today's Dispatch</span>
-                </div>
-                
-                <!-- Semi-Circular Radial Doughnut Gauge -->
-                <div class="relative w-48 h-28 mx-auto my-3 flex items-center justify-center">
-                    <canvas id="fleetUtilizationGaugeChart"></canvas>
-                    <div class="absolute bottom-2 text-center">
-                        <span class="text-2xl font-black text-[#0F172A] font-display"><?= $fleetUtilization ?>%</span>
-                        <span class="block text-[10px] font-bold text-slate-400 uppercase tracking-wide">In Service</span>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-2 gap-2 pt-3 border-t border-slate-100 text-center text-xs">
-                    <div class="bg-orange-50/60 rounded-xl p-2.5 border border-orange-100">
-                        <span class="block text-[10px] font-black text-[#C2410C] uppercase">In Service</span>
-                        <span class="text-xs font-black text-[#C2410C] truncate block mt-0.5">
-                            <?= (int) ($stats['vehiclesBusy'] ?? 0) ?> Jeeps
-                        </span>
-                    </div>
-                    <div class="bg-emerald-50/60 rounded-xl p-2.5 border border-emerald-100">
-                        <span class="block text-[10px] font-black text-emerald-800 uppercase">Available</span>
-                        <span class="text-xs font-black text-emerald-700 truncate block mt-0.5">
-                            <?= $availVehiclesCount ?> Free
-                        </span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- F&B Meal Operations Callout Card -->
-            <div class="bg-gradient-to-br from-[#0F172A] to-slate-800 text-white rounded-3xl p-5 shadow-lg relative overflow-hidden flex flex-col justify-between">
-                <div class="absolute top-0 right-0 w-32 h-32 bg-[#F68A1E]/10 rounded-full blur-2xl pointer-events-none"></div>
+                <!-- Next departures -->
                 <div>
                     <div class="flex items-center justify-between mb-2">
-                        <span class="text-[10px] font-black uppercase tracking-wider text-[#F68A1E]">Dining &amp; Kitchen</span>
-                        <span class="material-symbols-outlined text-[#F68A1E] text-[20px]">restaurant</span>
+                        <h3 class="text-[10px] font-black uppercase tracking-wider text-slate-400">Next departures</h3>
+                        <span class="text-[10px] font-bold text-slate-400"><?= count($nextDepartures) ?> shown</span>
                     </div>
-                    <h4 class="text-base font-black font-display">F&amp;B Meal Operations</h4>
-                    <p class="text-xs text-slate-300 mt-1 leading-relaxed">
-                        <?= (int) ($stats['meals'] ?? 0) ?> meal servings scheduled today across <?= (int) ($stats['mealGuests'] ?? 0) ?> resident guests.
-                    </p>
-                    <div class="flex items-center gap-2 mt-2.5 text-[11px] text-slate-400">
-                        <span>B'fast: <strong class="text-white"><?= (int) ($stats['breakfastCount'] ?? 0) ?></strong></span>
-                        <span>&bull;</span>
-                        <span>Lunch: <strong class="text-white"><?= (int) ($stats['lunchCount'] ?? 0) ?></strong></span>
-                        <span>&bull;</span>
-                        <span>Dinner: <strong class="text-white"><?= (int) ($stats['dinnerCount'] ?? 0) ?></strong></span>
-                    </div>
-                </div>
-                <div class="mt-4 flex items-center gap-2">
-                    <a href="<?= url('/staff/operations_coordinator/meals') ?>"
-                       class="flex-1 inline-flex items-center justify-center gap-1 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold backdrop-blur-sm transition-colors">
-                        <span>Open Meal Operations</span>
-                        <span class="material-symbols-outlined text-[15px]">arrow_forward</span>
-                    </a>
+
+                    <?php if (empty($nextDepartures)): ?>
+                        <div class="rounded-2xl border border-dashed border-slate-200 bg-slate-50/60 p-5 text-center">
+                            <p class="text-xs font-bold text-slate-500">No game drives left to dispatch today.</p>
+                            <a href="<?= url('/staff/operations_coordinator?date=tomorrow') ?>" class="inline-flex items-center gap-1 mt-2 text-[11px] font-black text-[#C2410C] hover:underline">
+                                <span>Prepare tomorrow's drives</span>
+                                <span class="material-symbols-outlined text-[13px]">arrow_forward</span>
+                            </a>
+                        </div>
+                    <?php else: ?>
+                        <div class="divide-y divide-slate-100 rounded-2xl border border-slate-200/80 overflow-hidden">
+                            <?php foreach ($nextDepartures as $dep): ?>
+                                <?php
+                                    $depAssigned = ($dep['assignment_status'] ?? '') === 'assigned' && !empty($dep['vehicle_id']);
+                                ?>
+                                <a href="<?= url('/staff/operations_coordinator/assign/' . (int) $dep['booking_id']) ?>"
+                                   class="flex items-center justify-between gap-3 p-3 hover:bg-[#FFFBF5] transition-colors">
+                                    <div class="flex items-center gap-3 min-w-0">
+                                        <span class="w-12 shrink-0 text-center px-2 py-1 rounded-lg bg-slate-100 text-slate-700 font-mono font-black text-[11px]">
+                                            <?= e(substr((string) $dep['start_time'], 0, 5)) ?>
+                                        </span>
+                                        <div class="min-w-0">
+                                            <div class="text-xs font-black text-[#0F172A] truncate"><?= e((string) $dep['package_name']) ?></div>
+                                            <div class="text-[11px] text-slate-500 font-semibold truncate">
+                                                <?= e((string) ($dep['customer_name'] ?? 'Guest')) ?> &middot; <?= (int) ($dep['guest_count'] ?? 1) ?> <?= (int) ($dep['guest_count'] ?? 1) === 1 ? 'guest' : 'guests' ?>
+                                                <?php if (!empty($dep['tent_number'])): ?> &middot; Tent <?= e((string) $dep['tent_number']) ?><?php endif; ?>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <?php if ($depAssigned): ?>
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
+                                            <span class="material-symbols-outlined text-[13px]">verified</span>
+                                            <span><?= e((string) ($dep['vehicle_name'] ?? 'Assigned')) ?></span>
+                                        </span>
+                                    <?php else: ?>
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black bg-amber-50 text-amber-800 border border-amber-200 shrink-0">
+                                            <span class="material-symbols-outlined text-[13px]">pending_actions</span>
+                                            <span>Needs jeep</span>
+                                        </span>
+                                    <?php endif; ?>
+                                </a>
+                            <?php endforeach; ?>
+                        </div>
+                    <?php endif; ?>
                 </div>
             </div>
 
-        </div>
+            <div class="px-4 sm:px-5 py-3 border-t border-slate-100 bg-slate-50/50 flex items-center justify-between gap-2">
+                <span class="text-[11px] font-semibold text-slate-400">
+                    <?= (int) ($stats['globalPending'] ?? 0) ?> unassigned across all upcoming dates
+                </span>
+                <a href="<?= url('/staff/operations_coordinator?date=pending') ?>" class="text-[11px] font-black text-[#C2410C] hover:underline inline-flex items-center gap-1">
+                    <span>View all unassigned</span>
+                    <span class="material-symbols-outlined text-[13px]">arrow_forward</span>
+                </a>
+            </div>
+        </section>
+
+        <!-- Meal Operations -->
+        <section class="bg-white rounded-3xl border border-[#E2E8F0] shadow-[0_8px_30px_rgba(15,23,42,0.02)] overflow-hidden flex flex-col">
+            <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between gap-3 bg-gradient-to-r from-rose-50/60 to-white">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-10 h-10 rounded-2xl bg-rose-50 text-rose-600 border border-rose-200/70 flex items-center justify-center shrink-0">
+                        <span class="material-symbols-outlined text-[22px]">restaurant</span>
+                    </div>
+                    <div class="min-w-0">
+                        <h2 class="font-black text-sm text-[#0F172A] font-display tracking-tight">Meal Operations</h2>
+                        <p class="text-[11px] font-semibold text-slate-400">
+                            Today &middot; <?= (int) ($stats['todayMealCovers'] ?? 0) ?> covers across <?= (int) ($stats['todayMealServings'] ?? 0) ?> servings
+                        </p>
+                    </div>
+                </div>
+                <a href="<?= url('/staff/operations_coordinator/meals?date=today') ?>"
+                   class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white text-xs font-black transition-colors shadow-xs shrink-0">
+                    <span>Meal operations</span>
+                    <span class="material-symbols-outlined text-[15px]">arrow_forward</span>
+                </a>
+            </div>
+
+            <div class="p-4 sm:p-5 space-y-4 flex-1">
+                <!-- Three action-focused numbers -->
+                <div class="grid grid-cols-3 gap-2.5">
+                    <div class="rounded-2xl p-3 border bg-rose-50/60 border-rose-200">
+                        <span class="text-[10px] font-black uppercase tracking-wider text-rose-700 block">Covers today</span>
+                        <span class="text-xl font-black font-display text-rose-800 mt-0.5 block"><?= (int) ($stats['todayMealCovers'] ?? 0) ?></span>
+                        <span class="text-[10px] font-bold text-slate-400 block mt-0.5">resident guests</span>
+                    </div>
+                    <div class="rounded-2xl p-3 border bg-slate-50/80 border-slate-200">
+                        <span class="text-[10px] font-black uppercase tracking-wider text-slate-500 block">Servings</span>
+                        <span class="text-xl font-black font-display text-[#0F172A] mt-0.5 block"><?= (int) ($stats['todayMealServings'] ?? 0) ?></span>
+                        <span class="text-[10px] font-bold text-slate-400 block mt-0.5">B / L / D today</span>
+                    </div>
+                    <div class="rounded-2xl p-3 border <?= (int) ($stats['dietaryNotesToday'] ?? 0) > 0 ? 'bg-rose-50 border-rose-300' : 'bg-emerald-50/60 border-emerald-200' ?>">
+                        <span class="text-[10px] font-black uppercase tracking-wider <?= (int) ($stats['dietaryNotesToday'] ?? 0) > 0 ? 'text-rose-700' : 'text-emerald-700' ?> block">Dietary notes</span>
+                        <span class="text-xl font-black font-display <?= (int) ($stats['dietaryNotesToday'] ?? 0) > 0 ? 'text-rose-700' : 'text-emerald-700' ?> mt-0.5 block"><?= (int) ($stats['dietaryNotesToday'] ?? 0) ?></span>
+                        <span class="text-[10px] font-bold text-slate-400 block mt-0.5"><?= (int) ($stats['dietaryNotesToday'] ?? 0) > 0 ? 'kitchen action' : 'no alerts' ?></span>
+                    </div>
+                </div>
+
+                <!-- Meal service timeline -->
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-[10px] font-black uppercase tracking-wider text-slate-400">Today's service timeline</h3>
+                        <a href="<?= url('/staff/operations_coordinator/meals?date=today') ?>" class="text-[10px] font-black text-rose-600 hover:underline">Full meal list</a>
+                    </div>
+                    <div class="rounded-2xl border border-slate-200/80 divide-y divide-slate-100 overflow-hidden">
+                        <?php foreach ($mealSlotMeta as $slotName => $slotMeta): ?>
+                            <?php
+                                $slot = $mealSlots[$slotName] ?? ['servings' => 0, 'guests' => 0, 'start' => null, 'end' => null];
+                                $slotGuests = (int) ($slot['guests'] ?? 0);
+                                $slotServings = (int) ($slot['servings'] ?? 0);
+                                $slotPct = $slotGuests > 0 ? max(4, (int) round(($slotGuests / $mealSlotMaxCovers) * 100)) : 0;
+                                $slotTime = !empty($slot['start'])
+                                    ? ($slot['start'] . (!empty($slot['end']) ? ' – ' . $slot['end'] : ''))
+                                    : null;
+                            ?>
+                            <div class="flex items-center gap-3 p-3">
+                                <div class="w-8 h-8 rounded-xl <?= $slotMeta['chip'] ?> border flex items-center justify-center shrink-0">
+                                    <span class="material-symbols-outlined text-[17px]"><?= $slotMeta['icon'] ?></span>
+                                </div>
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-xs font-black text-[#0F172A]"><?= e($slotMeta['label']) ?></span>
+                                        <span class="text-[11px] font-bold text-slate-500">
+                                            <?php if ($slotTime): ?>
+                                                <span class="font-mono"><?= e($slotTime) ?></span>
+                                            <?php endif; ?>
+                                        </span>
+                                    </div>
+                                    <div class="flex items-center justify-between gap-2 mt-0.5">
+                                        <span class="text-[11px] font-semibold text-slate-500">
+                                            <?php if ($slotGuests > 0): ?>
+                                                <?= $slotGuests ?> <?= $slotGuests === 1 ? 'guest' : 'guests' ?> &middot; <?= $slotServings ?> <?= $slotServings === 1 ? 'serving' : 'servings' ?>
+                                            <?php else: ?>
+                                                No servings scheduled
+                                            <?php endif; ?>
+                                        </span>
+                                    </div>
+                                    <div class="h-1.5 rounded-full bg-slate-100 mt-1.5 overflow-hidden">
+                                        <div class="h-full rounded-full <?= $slotMeta['bar'] ?>" style="width: <?= $slotPct ?>%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+            </div>
+
+            <div class="px-4 sm:px-5 py-3 border-t border-slate-100 bg-slate-50/50 flex items-center justify-between gap-2">
+                <span class="text-[11px] font-semibold text-slate-400">
+                    <?= (int) ($stats['dietaryNotesToday'] ?? 0) > 0 ? 'Dietary notes need kitchen review' : 'No dietary alerts for today' ?>
+                </span>
+                <a href="<?= url('/staff/operations_coordinator/meals?date=tomorrow') ?>" class="text-[11px] font-black text-rose-600 hover:underline inline-flex items-center gap-1">
+                    <span>Prep tomorrow</span>
+                    <span class="material-symbols-outlined text-[13px]">arrow_forward</span>
+                </a>
+            </div>
+        </section>
 
     </div>
 
-    <!-- Scope Navigation Pills & Toolbar -->
-    <div class="bg-white p-4 sm:p-5 rounded-3xl shadow-[0_8px_30px_rgba(15,23,42,0.02)] border border-[#E2E8F0] space-y-4">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-slate-100">
-            <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
-                <a href="<?= url('/staff/operations_coordinator?date=pending') ?>"
-                   class="px-4 py-2 rounded-2xl text-xs font-black transition-all whitespace-nowrap flex items-center gap-1.5 <?= $mode === 'pending' ? 'bg-[#F68A1E] text-white shadow-xs' : 'bg-slate-50 text-slate-600 hover:bg-[#FFF7ED] hover:text-[#C2410C]' ?>">
-                    <span class="material-symbols-outlined text-[16px]">pending_actions</span>
-                    <span>Pending Pairing (<?= (int) ($stats['globalPending'] ?? 0) ?>)</span>
-                </a>
-                <a href="<?= url('/staff/operations_coordinator?date=today') ?>"
-                   class="px-4 py-2 rounded-2xl text-xs font-black transition-all whitespace-nowrap flex items-center gap-1.5 <?= $mode === 'today' ? 'bg-[#F68A1E] text-white shadow-xs' : 'bg-slate-50 text-slate-600 hover:bg-[#FFF7ED] hover:text-[#C2410C]' ?>">
-                    <span class="material-symbols-outlined text-[16px]">today</span>
-                    <span>Today (<?= (int) ($stats['todayTotal'] ?? 0) ?>)</span>
-                </a>
-                <a href="<?= url('/staff/operations_coordinator?date=tomorrow') ?>"
-                   class="px-4 py-2 rounded-2xl text-xs font-black transition-all whitespace-nowrap flex items-center gap-1.5 <?= $mode === 'tomorrow' ? 'bg-[#F68A1E] text-white shadow-xs' : 'bg-slate-50 text-slate-600 hover:bg-[#FFF7ED] hover:text-[#C2410C]' ?>">
-                    <span class="material-symbols-outlined text-[16px]">wb_sunny</span>
-                    <span>Tomorrow (<?= (int) ($stats['tomorrowTotal'] ?? 0) ?>)</span>
-                </a>
-                <a href="<?= url('/staff/operations_coordinator?date=upcoming') ?>"
-                   class="px-4 py-2 rounded-2xl text-xs font-black transition-all whitespace-nowrap flex items-center gap-1.5 <?= $mode === 'upcoming' ? 'bg-[#F68A1E] text-white shadow-xs' : 'bg-slate-50 text-slate-600 hover:bg-[#FFF7ED] hover:text-[#C2410C]' ?>">
-                    <span class="material-symbols-outlined text-[16px]">event_upcoming</span>
-                    <span>Upcoming (<?= (int) ($stats['upcomingTotal'] ?? 0) ?>)</span>
-                </a>
-                <a href="<?= url('/staff/operations_coordinator?date=all') ?>"
-                   class="px-4 py-2 rounded-2xl text-xs font-black transition-all whitespace-nowrap flex items-center gap-1.5 <?= $mode === 'all' ? 'bg-[#F68A1E] text-white shadow-xs' : 'bg-slate-50 text-slate-600 hover:bg-[#FFF7ED] hover:text-[#C2410C]' ?>">
-                    <span class="material-symbols-outlined text-[16px]">all_inclusive</span>
-                    <span>All Scheduled Drives</span>
-                </a>
+    <!-- Action Required (only when something needs doing) -->
+    <?php if (!empty($attentionItems)): ?>
+        <div class="bg-white rounded-3xl border border-[#E2E8F0] shadow-[0_8px_30px_rgba(15,23,42,0.02)] overflow-hidden">
+            <div class="px-4 sm:px-5 py-3 border-b border-slate-100 flex items-center gap-2 bg-gradient-to-r from-amber-50/70 to-white">
+                <span class="material-symbols-outlined text-[18px] text-[#F68A1E]">bolt</span>
+                <h2 class="font-black text-sm text-[#0F172A] font-display">Action required</h2>
+                <span class="px-2 py-0.5 rounded-full bg-[#F68A1E] text-white text-[10px] font-black"><?= count($attentionItems) ?></span>
             </div>
+            <div class="divide-y divide-slate-100">
+                <?php foreach ($attentionItems as $item): ?>
+                    <?php
+                        $itemColors = match ($item['severity'] ?? 'info') {
+                            'urgent' => 'bg-rose-50 text-rose-700 border-rose-200',
+                            'warning' => 'bg-amber-50 text-amber-800 border-amber-200',
+                            default => 'bg-sky-50 text-sky-700 border-sky-200',
+                        };
+                    ?>
+                    <a href="<?= url((string) $item['url']) ?>" class="flex items-center justify-between gap-3 px-4 sm:px-5 py-3 hover:bg-[#FFFBF5] transition-colors">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-8 h-8 rounded-xl border <?= $itemColors ?> flex items-center justify-center shrink-0">
+                                <span class="material-symbols-outlined text-[17px]"><?= e((string) ($item['icon'] ?? 'priority_high')) ?></span>
+                            </span>
+                            <span class="text-xs font-bold text-[#0F172A] truncate"><?= e((string) $item['label']) ?></span>
+                        </div>
+                        <span class="inline-flex items-center gap-1 text-[11px] font-black text-slate-500 shrink-0">
+                            <span>Resolve</span>
+                            <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+                        </span>
+                    </a>
+                <?php endforeach; ?>
+            </div>
+        </div>
+    <?php endif; ?>
 
-            <!-- Custom Date Picker Form -->
+    <!-- Dispatch Queue Toolbar -->
+    <div id="dispatch-queue" class="bg-white p-4 sm:p-5 rounded-3xl shadow-[0_8px_30px_rgba(15,23,42,0.02)] border border-[#E2E8F0] space-y-4 scroll-mt-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+            <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                    <h2 class="font-black text-sm text-[#0F172A] font-display">Dispatch Queue</h2>
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-slate-100 text-slate-600 border border-slate-200"><?= e($scopeLabel) ?></span>
+                </div>
+                <p class="text-[11px] font-semibold text-slate-400 mt-0.5">Pair jeeps, manage driver assignment, and move drives through their lifecycle</p>
+            </div>
             <form method="get" action="<?= url('/staff/operations_coordinator') ?>" class="flex items-center gap-2">
                 <input type="date" name="date" value="<?= e($viewDate ?? $today) ?>"
                        class="bg-slate-50 hover:bg-white text-slate-700 border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-bold outline-none focus:border-[#F68A1E] transition-all">
@@ -352,29 +408,65 @@ $fleetUtilization = ((int) ($stats['vehicles'] ?? 0) > 0) ? round(((int) ($stats
             </form>
         </div>
 
-        <!-- Instant Sub-filter buttons -->
-        <div class="flex flex-wrap items-center justify-between gap-3 pt-1 text-xs">
-            <div class="flex items-center gap-2">
-                <span class="text-[11px] font-black uppercase tracking-wider text-slate-400">Quick Filter:</span>
+        <?php if ($smartDefault): ?>
+            <div class="flex items-start gap-2 rounded-2xl border border-sky-200 bg-sky-50/70 px-3.5 py-2.5 text-[11px] font-semibold text-sky-800">
+                <span class="material-symbols-outlined text-[16px] text-sky-600 shrink-0">info</span>
+                <span>No game drives are scheduled today, so the queue is showing the next active scope (<?= e($scopeLabel) ?>).</span>
+            </div>
+        <?php endif; ?>
+
+        <!-- Scope tabs -->
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
+            <a href="<?= url('/staff/operations_coordinator?date=pending') ?>"
+               class="px-3.5 py-1.5 rounded-2xl text-xs font-black transition-all whitespace-nowrap flex items-center gap-1.5 <?= $mode === 'pending' ? 'bg-[#F68A1E] text-white shadow-xs' : 'bg-slate-50 text-slate-600 hover:bg-[#FFF7ED] hover:text-[#C2410C]' ?>">
+                <span class="material-symbols-outlined text-[15px]">pending_actions</span>
+                <span>Pending (<?= (int) ($stats['globalPending'] ?? 0) ?>)</span>
+            </a>
+            <a href="<?= url('/staff/operations_coordinator?date=today') ?>"
+               class="px-3.5 py-1.5 rounded-2xl text-xs font-black transition-all whitespace-nowrap flex items-center gap-1.5 <?= $mode === 'today' ? 'bg-[#F68A1E] text-white shadow-xs' : 'bg-slate-50 text-slate-600 hover:bg-[#FFF7ED] hover:text-[#C2410C]' ?>">
+                <span class="material-symbols-outlined text-[15px]">today</span>
+                <span>Today (<?= (int) ($stats['todayTotal'] ?? 0) ?>)</span>
+            </a>
+            <a href="<?= url('/staff/operations_coordinator?date=tomorrow') ?>"
+               class="px-3.5 py-1.5 rounded-2xl text-xs font-black transition-all whitespace-nowrap flex items-center gap-1.5 <?= $mode === 'tomorrow' ? 'bg-[#F68A1E] text-white shadow-xs' : 'bg-slate-50 text-slate-600 hover:bg-[#FFF7ED] hover:text-[#C2410C]' ?>">
+                <span class="material-symbols-outlined text-[15px]">wb_sunny</span>
+                <span>Tomorrow (<?= (int) ($stats['tomorrowTotal'] ?? 0) ?>)</span>
+            </a>
+            <a href="<?= url('/staff/operations_coordinator?date=upcoming') ?>"
+               class="px-3.5 py-1.5 rounded-2xl text-xs font-black transition-all whitespace-nowrap flex items-center gap-1.5 <?= $mode === 'upcoming' ? 'bg-[#F68A1E] text-white shadow-xs' : 'bg-slate-50 text-slate-600 hover:bg-[#FFF7ED] hover:text-[#C2410C]' ?>">
+                <span class="material-symbols-outlined text-[15px]">event_upcoming</span>
+                <span>Upcoming (<?= (int) ($stats['upcomingTotal'] ?? 0) ?>)</span>
+            </a>
+            <a href="<?= url('/staff/operations_coordinator?date=all') ?>"
+               class="px-3.5 py-1.5 rounded-2xl text-xs font-black transition-all whitespace-nowrap flex items-center gap-1.5 <?= $mode === 'all' ? 'bg-[#F68A1E] text-white shadow-xs' : 'bg-slate-50 text-slate-600 hover:bg-[#FFF7ED] hover:text-[#C2410C]' ?>">
+                <span class="material-symbols-outlined text-[15px]">all_inclusive</span>
+                <span>All drives</span>
+            </a>
+        </div>
+
+        <!-- Quick filter + search -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-[11px] font-black uppercase tracking-wider text-slate-400">Show:</span>
                 <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200/80">
                     <button type="button" onclick="applyDispatchFilter('all', this)" class="dispatch-filter-btn px-3 py-1 rounded-lg text-xs font-black transition-all bg-white text-[#0F172A] shadow-2xs">
-                        All Drives
+                        All
                     </button>
                     <button type="button" onclick="applyDispatchFilter('pending', this)" class="dispatch-filter-btn px-3 py-1 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-[#C2410C]">
-                        Unpaired Only
-                    </button>
-                    <button type="button" onclick="applyDispatchFilter('assigned', this)" class="dispatch-filter-btn px-3 py-1 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-emerald-700">
-                        Paired Jeeps
-                    </button>
-                    <button type="button" onclick="applyDispatchFilter('active', this)" class="dispatch-filter-btn px-3 py-1 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-sky-700">
-                        Active Live
+                        Unassigned only
                     </button>
                 </div>
             </div>
-
-            <span class="text-slate-400 font-semibold text-[11px]">
-                Showing <strong class="text-[#0F172A] font-black"><?= count($safaris) ?></strong> drives in view
-            </span>
+            <div class="flex items-center gap-2 w-full sm:w-auto">
+                <div class="relative flex-1 sm:flex-none">
+                    <span class="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-[16px]">search</span>
+                    <input type="search" id="dispatchSearch" oninput="handleLiveSearch(this.value)" placeholder="Search booking, guest, jeep, driver…"
+                           class="w-full sm:w-72 bg-slate-50 border border-slate-200 rounded-xl pl-8 pr-3 py-1.5 text-xs font-semibold text-[#0F172A] outline-none focus:border-[#F68A1E] focus:bg-white transition-all">
+                </div>
+                <span class="text-slate-400 font-semibold text-[11px] whitespace-nowrap">
+                    <strong class="text-[#0F172A] font-black"><?= count($safaris) ?></strong> in view
+                </span>
+            </div>
         </div>
     </div>
 
@@ -679,59 +771,109 @@ $fleetUtilization = ((int) ($stats['vehicles'] ?? 0) > 0) ? round(((int) ($stats
         </div>
     <?php endif; ?>
 
-    <!-- Fleet Roster Summary Box -->
-    <div class="bg-white rounded-3xl shadow-[0_8px_30px_rgba(15,23,42,0.02)] border border-[#E2E8F0] overflow-hidden">
-        <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-emerald-50/40 to-white">
-            <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                    <span class="material-symbols-outlined text-[18px]">directions_car</span>
-                </div>
-                <div>
-                    <h3 class="font-black text-sm text-[#0F172A] font-display">4x4 Safari Fleet Status (<?= (int) ($stats['vehicles'] ?? 0) ?>)</h3>
-                    <p class="text-[11px] text-slate-400 font-semibold"><?= (int) ($stats['vehiclesBusy'] ?? 0) ?> in service today &middot; <?= $availVehiclesCount ?> ready</p>
-                </div>
+    <!-- Fleet summary -->
+    <div class="bg-white rounded-3xl border border-[#E2E8F0] shadow-[0_8px_30px_rgba(15,23,42,0.02)] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 border border-emerald-200/70 flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[22px]">directions_car</span>
             </div>
-            <a href="<?= url('/staff/operations_coordinator/vehicles') ?>" class="text-xs font-bold text-emerald-700 hover:underline flex items-center gap-1">
-                <span>Manage Fleet</span>
+            <div class="min-w-0">
+                <h2 class="font-black text-sm text-[#0F172A] font-display">4x4 Safari Fleet</h2>
+                <p class="text-[11px] font-semibold text-slate-400">
+                    <?= (int) ($stats['vehiclesBusy'] ?? 0) ?> on drive today &middot; <?= (int) $availVehiclesCount ?> available &middot; <?= (int) ($stats['vehicles'] ?? 0) ?> total
+                </p>
+            </div>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+            <span class="px-3 py-1.5 rounded-xl text-[11px] font-black bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]">
+                <?= (int) ($stats['vehiclesBusy'] ?? 0) ?> in service
+            </span>
+            <span class="px-3 py-1.5 rounded-xl text-[11px] font-black bg-emerald-50 text-emerald-700 border border-emerald-200">
+                <?= (int) $availVehiclesCount ?> available
+            </span>
+            <a href="<?= url('/staff/operations_coordinator/vehicles') ?>" class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-white hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 border border-slate-200 hover:border-emerald-200 text-[11px] font-black transition-colors">
+                <span>Manage fleet</span>
                 <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
             </a>
         </div>
+    </div>
 
-        <div class="divide-y divide-slate-100 text-xs max-h-[300px] overflow-y-auto">
-            <?php if (empty($vehicles)): ?>
-                <p class="p-8 text-center text-slate-400">No vehicles registered yet.</p>
-            <?php else: ?>
-                <?php foreach ($vehicles as $vehicle): ?>
-                    <?php $busyToday = in_array((int) $vehicle['id'], $busyVehicleIdsToday ?? [], true); ?>
-                    <div class="p-3.5 flex items-center justify-between gap-3 hover:bg-[#FFFBF5]/60 transition-colors">
-                        <div class="flex items-center gap-3">
-                            <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 font-bold flex items-center justify-center text-xs border border-emerald-200 shadow-2xs shrink-0">
-                                <span class="material-symbols-outlined text-[16px]">directions_car</span>
-                            </div>
-                            <div>
-                                <div class="font-bold text-[#0F172A] text-xs flex items-center gap-1.5">
-                                    <span><?= e($vehicle['name']) ?></span>
-                                    <?php if (!empty($vehicle['license_plate'])): ?>
-                                        <span class="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded bg-slate-100 text-slate-700 border border-slate-200"><?= e($vehicle['license_plate']) ?></span>
-                                    <?php endif; ?>
-                                </div>
-                                <div class="text-[11px] text-slate-500">
-                                    <?= e($vehicle['type']) ?> &middot; <?= (int) $vehicle['capacity'] ?> Seats
-                                    <?php if (!empty($vehicle['driver_name'])): ?>
-                                        &middot; <strong class="text-slate-700">Driver: <?= e($vehicle['driver_name']) ?></strong><?php if (!empty($vehicle['driver_phone'])): ?> <span class="font-mono text-[10px] text-slate-600">(<?= e($vehicle['driver_phone']) ?>)</span><?php endif; ?>
-                                    <?php endif; ?>
-                                </div>
-                            </div>
-                        </div>
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold border <?= $busyToday ? 'bg-[#FFF7ED] text-[#C2410C] border-[#FED7AA]' : 'bg-emerald-50 text-emerald-700 border-emerald-200' ?>">
-                            <span class="material-symbols-outlined text-[13px]"><?= $busyToday ? 'sync' : 'check_circle' ?></span>
-                            <span><?= $busyToday ? 'On Drive' : 'Available' ?></span>
+    <!-- Insights (collapsed by default; analytics must not compete with the work queue) -->
+    <details class="group bg-white rounded-3xl border border-[#E2E8F0] shadow-[0_8px_30px_rgba(15,23,42,0.02)] overflow-hidden">
+        <summary class="cursor-pointer list-none p-4 sm:p-5 flex items-center justify-between gap-3 hover:bg-slate-50/60 transition-colors">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-2xl bg-slate-100 text-slate-500 border border-slate-200 flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-[22px]">monitoring</span>
+                </div>
+                <div class="min-w-0">
+                    <h2 class="font-black text-sm text-[#0F172A] font-display">Operations insights</h2>
+                    <p class="text-[11px] font-semibold text-slate-400">7-day demand and 30-day safari history &middot; click to expand</p>
+                </div>
+            </div>
+            <span class="material-symbols-outlined text-slate-400 group-open:rotate-180 transition-transform shrink-0">expand_more</span>
+        </summary>
+
+        <div class="border-t border-slate-100 p-4 sm:p-6 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-[#F68A1E]" id="safariChartDot"></span>
+                        <h3 class="font-black text-sm text-[#0F172A] font-display uppercase tracking-wider" id="safariChartTitle">Game Drive Dispatch &amp; Demand Flow</h3>
+                    </div>
+                    <p class="text-xs font-medium text-slate-400 mt-0.5" id="safariChartSubtitle">
+                        7-day operational schedule &bull; Morning vs Evening game drives
+                    </p>
+                </div>
+
+                <div class="flex items-center gap-2.5 flex-wrap">
+                    <div class="inline-flex items-center p-1 rounded-2xl bg-slate-100 border border-slate-200/80 gap-1">
+                        <button type="button" id="btnMode7Days"
+                                class="px-3.5 py-1 rounded-xl text-xs font-extrabold transition-all bg-[#0F172A] text-white shadow-xs cursor-pointer">
+                            Upcoming 7 Days
+                        </button>
+                        <button type="button" id="btnMode30Days"
+                                class="px-3.5 py-1 rounded-xl text-xs font-bold transition-all text-slate-600 hover:text-[#0F172A] cursor-pointer">
+                            Past 30 Days
+                        </button>
+                    </div>
+
+                    <div class="hidden sm:flex items-center gap-1.5 text-xs font-bold bg-[#F4F6FA] p-1 rounded-full border border-slate-200/80 shrink-0">
+                        <span class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 text-[11px] font-black border border-amber-200" id="legendBadge1">
+                            &bull; Morning Safari
+                        </span>
+                        <span class="px-2.5 py-0.5 rounded-full bg-orange-50 text-[#C2410C] text-[11px] font-black border border-orange-200" id="legendBadge2">
+                            &bull; Evening Safari
                         </span>
                     </div>
-                <?php endforeach; ?>
-            <?php endif; ?>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 p-3 rounded-2xl bg-[#F8FAFC] border border-slate-100 text-xs">
+                <div>
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block" id="summaryDrivesLabel">Period Game Drives</span>
+                    <span class="text-base sm:text-lg font-black text-[#F68A1E] font-display" id="summaryDrivesValue">
+                        <?= array_sum(array_column($safariVolume7Days ?? [], 'safaris')) ?> Drives
+                    </span>
+                </div>
+                <div>
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block" id="summaryGuestsLabel">Guest Seats Dispatched</span>
+                    <span class="text-base sm:text-lg font-black text-[#0F172A] font-display" id="summaryGuestsValue">
+                        <?= array_sum(array_column($safariVolume7Days ?? [], 'guests')) ?> Guests
+                    </span>
+                </div>
+                <div class="col-span-2 sm:col-span-1">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block" id="summaryFleetLabel">Fleet In Service</span>
+                    <span class="text-base sm:text-lg font-black text-emerald-600 font-display" id="summaryFleetValue">
+                        <?= (int) ($stats['vehiclesBusy'] ?? 0) ?> / <?= (int) ($stats['vehicles'] ?? 0) ?> Jeeps
+                    </span>
+                </div>
+            </div>
+
+            <div class="relative h-64 sm:h-72 w-full">
+                <canvas id="safariDispatchChart"></canvas>
+            </div>
         </div>
-    </div>
+    </details>
 
 </div>
 
@@ -947,35 +1089,14 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
-    // 4. Fleet Utilization 180° Semi-Circular Gauge (Matching Admin, FO & Finance)
-    var gaugeElem = document.getElementById('fleetUtilizationGaugeChart');
-    if (gaugeElem) {
-        var utilPct = <?= (float) $fleetUtilization ?>;
-        var remainingPct = Math.max(0, 100 - utilPct);
-
-        new Chart(gaugeElem, {
-            type: 'doughnut',
-            data: {
-                datasets: [{
-                    data: [utilPct, remainingPct],
-                    backgroundColor: ['#F68A1E', '#F1F5F9'],
-                    borderWidth: 0,
-                    circumference: 180,
-                    rotation: -90,
-                    borderRadius: [12, 12]
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                cutout: '76%',
-                plugins: {
-                    legend: { display: false },
-                    tooltip: { enabled: false }
-                }
+    // 4. Keep charts correctly sized when the collapsed Insights panel opens
+    document.querySelectorAll('details').forEach(function (d) {
+        d.addEventListener('toggle', function () {
+            if (d.open) {
+                window.dispatchEvent(new Event('resize'));
             }
         });
-    }
+    });
 
     // 5. Client-side Dispatch Filters
     window.applyDispatchFilter = function(filter, activeBtn){

@@ -77,7 +77,13 @@ class BookingMeal extends Model
                         u.email AS customer_email,
                         u.phone AS customer_phone,
                         t.tent_number,
-                        tt.name AS tent_type_name
+                        tt.name AS tent_type_name,
+                        (SELECT GROUP_CONCAT(DISTINCT g.dietary_notes SEPARATOR '; ')
+                         FROM booking_guests bg
+                         JOIN guests g ON g.id = bg.guest_id
+                         WHERE bg.booking_id = b.id
+                           AND g.dietary_notes IS NOT NULL
+                           AND g.dietary_notes <> '') AS special_requests
                  FROM booking_meals bm
                  JOIN meal_plans mp ON mp.id = bm.meal_plan_id
                  JOIN bookings b ON b.id = bm.booking_id

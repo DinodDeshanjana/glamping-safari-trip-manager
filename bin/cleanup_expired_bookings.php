@@ -3,7 +3,8 @@
 declare(strict_types=1);
 
 /**
- * CLI Command: Clean up expired pre-booking holds (20-minute TTL)
+ * CLI Command: Clean up expired reservation holds
+ * (20-minute wizard hold + 24-hour deposit-slip payment window)
  * Usage: php bin/cleanup_expired_bookings.php
  */
 
@@ -21,6 +22,6 @@ echo "========================================================\n";
 
 $count = Booking::cleanupExpiredPreBookings();
 
-echo "Cancelled {$count} expired pre-booking reservation(s).\n";
+echo "Cancelled {$count} expired reservation hold(s).\n";
 echo "========================================================\n";
 exit(0);

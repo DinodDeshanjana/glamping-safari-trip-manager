@@ -8,7 +8,7 @@ namespace App\Services;
  * Real-world hotel/glamping cancellation and refund eligibility policy engine.
  *
  * Configurable thresholds:
- * - FREE_CANCELLATION_HOURS (default 48h): Full deposit refund eligible
+ * - FREE_CANCELLATION_HOURS (default 48h): Full deposit refund when more than 48h before check-in
  * - PARTIAL_CANCELLATION_HOURS (default 24h): 50% partial deposit refund eligible
  * - CUTOFF_HOURS (<24h): Late cancellation (non-refundable deposit)
  * - CHECKIN_TIME: 14:00 (Standard resort check-in time)
@@ -96,7 +96,7 @@ class CancellationPolicyService
                 ];
             }
 
-            if ($hours >= self::FREE_CANCELLATION_HOURS) {
+            if ($hours > self::FREE_CANCELLATION_HOURS) {
                 return [
                     'allowed' => true,
                     'reason' => '',

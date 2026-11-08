@@ -81,7 +81,7 @@ $formattedDate = date('l, d F Y', strtotime($selectedDate));
                 <a href="<?= url('/staff/operations_coordinator') ?>" 
                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-all">
                     <span class="material-symbols-outlined text-[16px]">arrow_back</span>
-                    <span>Dashboard</span>
+                    <span>Operations Center</span>
                 </a>
                 <div class="h-6 w-px bg-slate-200 hidden sm:block"></div>
                 <div>

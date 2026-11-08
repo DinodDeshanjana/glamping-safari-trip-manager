@@ -252,9 +252,9 @@ $stats = $operationalStats ?? ['total' => count($bookings), 'pending_assignment'
                                     </a>
 
                                     <?php if ($unassignedSafaris > 0 && !$isCancelled && !$isFinished): ?>
-                                        <a href="<?= url('/staff/operations_coordinator?date=all') ?>" 
+                                        <a href="<?= url('/admin/dispatch/assign/' . (int) $b['id']) ?>"
                                            class="px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs shadow-2xs transition-colors inline-flex items-center gap-1"
-                                           title="Assign 4x4 Jeep in Operations Coordinator Dispatch">
+                                           title="Assign 4x4 Jeep in Safari Dispatch">
                                             <span class="material-symbols-outlined text-[13px]">explore</span>
                                             <span>Dispatch</span>
                                         </a>

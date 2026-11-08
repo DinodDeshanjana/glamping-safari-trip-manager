@@ -149,7 +149,7 @@ $statusBadge = $statusBadgeMap[$booking['status']] ?? 'bg-slate-100 text-slate-7
                 <span>Safari Game Drives (<?= count($safaris) ?>)</span>
             </div>
             <?php if (!empty($safaris)): ?>
-                <a href="<?= url('/staff/operations_coordinator?date=all') ?>" class="text-[11px] font-bold text-[#F68A1E] hover:underline flex items-center gap-1">
+                <a href="<?= url('/admin/dispatch/assign/' . (int) $booking['id']) ?>" class="text-[11px] font-bold text-[#F68A1E] hover:underline flex items-center gap-1">
                     <span>Dispatch Center</span>
                     <span class="material-symbols-outlined text-[13px]">arrow_forward</span>
                 </a>

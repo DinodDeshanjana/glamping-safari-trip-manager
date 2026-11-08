@@ -129,13 +129,47 @@ class FrontOfficeController extends Controller
             ];
         }
 
-        $tentStatusCounts = Tent::statusCounts();
-        $totalTents = Tent::count();
-        $occupiedTents = (int) ($tentStatusCounts['occupied'] ?? 0);
-        $reservedTents = (int) ($tentStatusCounts['reserved'] ?? 0);
-        $availableTents = (int) ($tentStatusCounts['available'] ?? max(0, $totalTents - $occupiedTents - $reservedTents));
-        $inHouseCount = count(Booking::inHouse());
-        $inHouseGuestsEstimate = max($inHouseCount * 2, ($occupiedTents * 2) + count($checkIns));
+        $physicalTents = Tent::allWithTypeAndActiveBooking();
+        $totalTents = count($physicalTents);
+        if ($totalTents === 0) {
+            $totalTents = Tent::count();
+        }
+
+        // Live occupancy comes from stays covering today; the cached tents.status
+        // flag is only used for maintenance, so stale values cannot inflate the rate.
+        $occupiedTents = 0;
+        $reservedTents = 0;
+        $availableTents = 0;
+        $maintenanceTents = 0;
+        foreach ($physicalTents as $t) {
+            $isOccupied = !empty($t['active_booking_id']);
+            $isMaintenance = !$isOccupied && ($t['status'] ?? '') === 'maintenance';
+            $isReserved = !$isOccupied && !$isMaintenance && !empty($t['next_booking_id']);
+
+            if ($isOccupied) {
+                $occupiedTents++;
+            } elseif ($isMaintenance) {
+                $maintenanceTents++;
+            } elseif ($isReserved) {
+                $reservedTents++;
+            } else {
+                $availableTents++;
+            }
+        }
+        $tentStatusCounts = [
+            'available' => $availableTents,
+            'occupied' => $occupiedTents,
+            'reserved' => $reservedTents,
+            'maintenance' => $maintenanceTents,
+        ];
+
+        $inHouseBookings = Booking::inHouse();
+        $inHouseCount = count($inHouseBookings);
+        $inHouseGuestCount = array_sum(array_map(
+            static fn ($b) => (int) ($b['number_of_guests'] ?? 1),
+            $inHouseBookings
+        ));
+        $inHouseGuestsEstimate = $inHouseGuestCount;
 
         $this->view('staff/front_office/dashboard', [
             'pageTitle' => 'Front Office Dashboard',
@@ -234,49 +268,61 @@ class FrontOfficeController extends Controller
         $method = (string) ($_POST['payment_method'] ?? 'cash');
         $method = in_array($method, ['cash', 'card'], true) ? $method : 'cash';
 
-        // Settle-first policy (standard PMS): the outstanding folio balance is
-        // collected at the desk before the tent is released.
-        if ($balanceDue > 0 && !$departWithBalance) {
-            Payment::create([
-                'booking_id' => $id,
-                'payment_type' => 'balance',
-                'amount' => $balanceDue,
-                'payment_method' => $method,
-                'payment_date' => date('Y-m-d'),
-                'status' => 'verified',
-            ]);
-            Booking::update($id, ['balance_amount' => 0]);
-            set_flash('success', 'Final settlement of ' . lkr($balanceDue) . ' received (' . $method . ').');
-            $balanceDue = 0.0;
+        $db = \App\Core\Database::instance();
+        $db->beginTransaction();
+
+        try {
+            // Settle-first policy (standard PMS): the outstanding folio balance
+            // is collected at the desk before the tent is released.
+            if ($balanceDue > 0 && !$departWithBalance) {
+                Payment::create([
+                    'booking_id' => $id,
+                    'payment_type' => 'balance',
+                    'amount' => $balanceDue,
+                    'payment_method' => $method,
+                    'payment_date' => date('Y-m-d'),
+                    'status' => 'verified',
+                ]);
+                Booking::update($id, ['balance_amount' => 0]);
+                $balanceDue = 0.0;
+            }
+
+            $taxRate = (float) settings('tax_rate', 0);
+            $tax = round((float) $booking['total_amount'] * $taxRate / 100, 2);
+
+            $isZeroBalance = $balanceDue <= 0;
+            $invoiceStatus = $isZeroBalance ? 'paid' : 'issued';
+
+            $existingInvoice = Invoice::forBooking($id);
+
+            if (!$existingInvoice) {
+                // Only consume a daily sequence number when an invoice is
+                // actually created; re-visiting checkout must not burn numbers.
+                $invoiceNumber = Invoice::nextNumberForDate(date('Y-m-d'));
+                Invoice::create([
+                    'booking_id' => $id,
+                    'invoice_number' => $invoiceNumber,
+                    'invoice_date' => date('Y-m-d'),
+                    'total_amount' => (float) $booking['total_amount'],
+                    'tax_amount' => $tax,
+                    'status' => $invoiceStatus,
+                ]);
+            } else {
+                Invoice::update((int) $existingInvoice['id'], [
+                    'status' => $invoiceStatus,
+                ]);
+            }
+
+            $newBookingStatus = $isZeroBalance ? 'completed' : 'checked_out';
+            Booking::update($id, ['status' => $newBookingStatus]);
+            Tent::update((int) $booking['tent_id'], ['status' => 'available']);
+
+            $db->commit();
+        } catch (\Throwable $e) {
+            $db->rollBack();
+            set_flash('error', 'Could not complete check-out: ' . $e->getMessage());
+            $this->redirect('/staff/front_office/check_out/' . $id);
         }
-
-        $taxRate = (float) settings('tax_rate', 0);
-        $tax = round((float) $booking['total_amount'] * $taxRate / 100, 2);
-        $invoiceNumber = Invoice::nextNumberForDate(date('Y-m-d'));
-
-        $isZeroBalance = $balanceDue <= 0;
-        $invoiceStatus = $isZeroBalance ? 'paid' : 'issued';
-
-        $existingInvoice = Invoice::forBooking($id);
-
-        if (!$existingInvoice) {
-            Invoice::create([
-                'booking_id' => $id,
-                'invoice_number' => $invoiceNumber,
-                'invoice_date' => date('Y-m-d'),
-                'total_amount' => (float) $booking['total_amount'],
-                'tax_amount' => $tax,
-                'status' => $invoiceStatus,
-            ]);
-        } else {
-            Invoice::update((int) $existingInvoice['id'], [
-                'status' => $invoiceStatus,
-            ]);
-        }
-
-        $newBookingStatus = $isZeroBalance ? 'completed' : 'checked_out';
-        Booking::update($id, ['status' => $newBookingStatus]);
-        Tent::update((int) $booking['tent_id'], ['status' => 'available']);
 
         NotificationService::notifyUser(
             (int) $booking['user_id'],
@@ -284,6 +330,17 @@ class FrontOfficeController extends Controller
             'You have been checked out from Tent ' . ($booking['tent_number'] ?? '') . '. Thank you for staying with us.',
             $id
         );
+
+        // Departing with a balance is an explicit exception. Make sure Finance
+        // receives a follow-up task instead of relying on a transient flash.
+        if ($departWithBalance) {
+            NotificationService::notifyRole(
+                'Finance Officer',
+                'outstanding_balance',
+                'Booking ' . $booking['booking_reference'] . ' checked out with an outstanding balance of ' . lkr($balanceDue) . '. Please follow up.',
+                $id
+            );
+        }
 
         if ($newBookingStatus === 'completed') {
             set_flash('success', 'Guest checked out. Paid in Full Tax Invoice generated.');

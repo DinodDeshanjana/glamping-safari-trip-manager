@@ -104,31 +104,13 @@ $pendingCount = $pendingCount ?? (class_exists(\App\Models\Payment::class) ? (in
             </a>
         </nav>
 
-        <!-- Other Resort Desks -->
-        <div class="pt-3 border-t border-slate-100 space-y-1">
-            <span class="text-[10px] font-black tracking-wider text-slate-400 uppercase block px-3 sidebar-label">
-                Other Desks
-            </span>
-            
-            <a href="<?= url('/staff/front_office') ?>"
-               class="sidebar-desk-link flex items-center justify-between px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 transition-colors" title="Front Office Desk">
-                <span class="flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
-                    <span class="sidebar-label truncate">Front Office Desk</span>
+        <?php if (($user['role'] ?? '') === 'System Administrator'): ?>
+            <!-- Other Resort Desks -->
+            <div class="pt-3 border-t border-slate-100 space-y-1">
+                <span class="text-[10px] font-black tracking-wider text-slate-400 uppercase block px-3 sidebar-label">
+                    Other Desks
                 </span>
-                <span class="material-symbols-outlined text-[15px] text-slate-400 sidebar-desk-arrow">arrow_forward</span>
-            </a>
 
-            <a href="<?= url('/staff/operations_coordinator') ?>"
-               class="sidebar-desk-link flex items-center justify-between px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-[#C2410C] hover:bg-[#FFF7ED] transition-colors" title="Safari Dispatch">
-                <span class="flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-[#F68A1E]"></span>
-                    <span class="sidebar-label truncate">Safari Dispatch</span>
-                </span>
-                <span class="material-symbols-outlined text-[15px] text-slate-400 sidebar-desk-arrow">arrow_forward</span>
-            </a>
-
-            <?php if (($user['role'] ?? '') === 'System Administrator'): ?>
                 <a href="<?= url('/admin') ?>"
                    class="sidebar-desk-link flex items-center justify-between px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition-colors" title="Admin Console">
                     <span class="flex items-center gap-2">
@@ -137,8 +119,8 @@ $pendingCount = $pendingCount ?? (class_exists(\App\Models\Payment::class) ? (in
                     </span>
                     <span class="material-symbols-outlined text-[15px] text-slate-400 sidebar-desk-arrow">arrow_forward</span>
                 </a>
-            <?php endif; ?>
-        </div>
+            </div>
+        <?php endif; ?>
     </div>
 
     <!-- Sidebar Footer: Pinned Profile & Logout (Shrink-0) -->

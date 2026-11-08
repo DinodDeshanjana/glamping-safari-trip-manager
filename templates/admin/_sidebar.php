@@ -84,6 +84,36 @@ $unassignedCount = $unassignedCount ?? (class_exists(\App\Models\Safari::class) 
                 <?php endif; ?>
             </a>
 
+            <!-- In-House Guests -->
+            <?php $activeInHouse = $isSidebarActive('/admin/in-house'); ?>
+            <a href="<?= url('/admin/in-house') ?>"
+               class="sidebar-nav-link flex items-center justify-between px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm transition-colors group <?= $activeInHouse ? 'text-white shadow-[0_8px_18px_-4px_rgba(246,138,30,0.45)] bg-gradient-to-r from-[#F68A1E] to-[#EA580C]' : 'text-slate-600 hover:text-[#0F172A] hover:bg-slate-50' ?>" title="In-House Guests">
+                <div class="flex items-center gap-3 min-w-0">
+                    <span class="material-symbols-outlined text-[19px] shrink-0 <?= $activeInHouse ? 'text-white' : 'text-slate-400 group-hover:text-[#F68A1E]' ?>">bed</span>
+                    <span class="sidebar-label truncate">In-House Guests</span>
+                </div>
+                <?php if ((int) ($inHouseGuestCount ?? 0) > 0): ?>
+                    <span class="sidebar-badge px-2 py-0.5 rounded-full text-[10px] font-black <?= $activeInHouse ? 'bg-white/25 text-white' : 'bg-sky-100 text-sky-700 group-hover:bg-sky-100' ?> transition-colors">
+                        <?= (int) $inHouseGuestCount ?>
+                    </span>
+                <?php endif; ?>
+            </a>
+
+            <!-- Safari Dispatch -->
+            <?php $activeDispatch = $isSidebarActive('/admin/dispatch'); ?>
+            <a href="<?= url('/admin/dispatch') ?>"
+               class="sidebar-nav-link flex items-center justify-between px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm transition-colors group <?= $activeDispatch ? 'text-white shadow-[0_8px_18px_-4px_rgba(246,138,30,0.45)] bg-gradient-to-r from-[#F68A1E] to-[#EA580C]' : 'text-slate-600 hover:text-[#0F172A] hover:bg-slate-50' ?>" title="Safari Dispatch">
+                <div class="flex items-center gap-3 min-w-0">
+                    <span class="material-symbols-outlined text-[19px] shrink-0 <?= $activeDispatch ? 'text-white' : 'text-slate-400 group-hover:text-[#F68A1E]' ?>">explore</span>
+                    <span class="sidebar-label truncate">Safari Dispatch</span>
+                </div>
+                <?php if ($unassignedCount > 0): ?>
+                    <span class="sidebar-badge px-2 py-0.5 rounded-full text-[10px] font-black <?= $activeDispatch ? 'bg-white/25 text-white' : 'bg-rose-500 text-white' ?> shadow-xs">
+                        <?= $unassignedCount ?>
+                    </span>
+                <?php endif; ?>
+            </a>
+
             <!-- Payments Queue -->
             <?php $activePayments = $isSidebarActive('/admin/payments'); ?>
             <a href="<?= url('/admin/payments') ?>"
@@ -97,6 +127,26 @@ $unassignedCount = $unassignedCount ?? (class_exists(\App\Models\Safari::class) 
                         <?= $pendingSlipsCount ?>
                     </span>
                 <?php endif; ?>
+            </a>
+
+            <!-- Revenue Report -->
+            <?php $activeRevenue = $isSidebarActive('/admin/revenue'); ?>
+            <a href="<?= url('/admin/revenue') ?>"
+               class="sidebar-nav-link flex items-center gap-3 px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm transition-colors group <?= $activeRevenue ? 'text-white shadow-[0_8px_18px_-4px_rgba(246,138,30,0.45)] bg-gradient-to-r from-[#F68A1E] to-[#EA580C]' : 'text-slate-600 hover:text-[#0F172A] hover:bg-slate-50' ?>" title="Revenue">
+                <div class="flex items-center gap-3 min-w-0">
+                    <span class="material-symbols-outlined text-[19px] shrink-0 <?= $activeRevenue ? 'text-white' : 'text-slate-400 group-hover:text-[#F68A1E]' ?>">monitoring</span>
+                    <span class="sidebar-label truncate">Revenue</span>
+                </div>
+            </a>
+
+            <!-- Operational Reports -->
+            <?php $activeReports = $isSidebarActive('/admin/reports'); ?>
+            <a href="<?= url('/admin/reports') ?>"
+               class="sidebar-nav-link flex items-center gap-3 px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm transition-colors group <?= $activeReports ? 'text-white shadow-[0_8px_18px_-4px_rgba(246,138,30,0.45)] bg-gradient-to-r from-[#F68A1E] to-[#EA580C]' : 'text-slate-600 hover:text-[#0F172A] hover:bg-slate-50' ?>" title="Reports">
+                <div class="flex items-center gap-3 min-w-0">
+                    <span class="material-symbols-outlined text-[19px] shrink-0 <?= $activeReports ? 'text-white' : 'text-slate-400 group-hover:text-[#F68A1E]' ?>">summarize</span>
+                    <span class="sidebar-label truncate">Reports</span>
+                </div>
             </a>
 
             <hr class="border-slate-100 my-1 hidden sidebar-collapsed-divider">
@@ -211,8 +261,8 @@ $unassignedCount = $unassignedCount ?? (class_exists(\App\Models\Safari::class) 
                 Resort Desks
             </span>
             
-            <a href="<?= url('/staff/front_office') ?>"
-               class="sidebar-desk-link flex items-center justify-between px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 transition-colors" title="Front Office Desk">
+            <a href="<?= url('/staff/front_office') ?>" target="_blank" rel="noopener"
+               class="sidebar-desk-link flex items-center justify-between px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 transition-colors" title="Front Office Desk (opens in new tab)">
                 <span class="flex items-center gap-2">
                     <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
                     <span class="sidebar-label truncate">Front Office Desk</span>
@@ -220,11 +270,11 @@ $unassignedCount = $unassignedCount ?? (class_exists(\App\Models\Safari::class) 
                 <span class="material-symbols-outlined text-[15px] text-slate-400 sidebar-desk-arrow">arrow_forward</span>
             </a>
 
-            <a href="<?= url('/staff/operations_coordinator') ?>"
-               class="sidebar-desk-link flex items-center justify-between px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-[#C2410C] hover:bg-[#FFF7ED] transition-colors" title="Safari Dispatch">
+            <a href="<?= url('/staff/operations_coordinator') ?>" target="_blank" rel="noopener"
+               class="sidebar-desk-link flex items-center justify-between px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-[#C2410C] hover:bg-[#FFF7ED] transition-colors" title="Operations Coordinator Desk (opens in new tab)">
                 <span class="flex items-center gap-2">
                     <span class="w-2.5 h-2.5 rounded-full bg-[#F68A1E] shrink-0"></span>
-                    <span class="sidebar-label truncate">Safari Dispatch</span>
+                    <span class="sidebar-label truncate">Operations Desk</span>
                 </span>
                 <?php if ($unassignedCount > 0): ?>
                     <span class="sidebar-badge px-1.5 py-0.5 rounded-full text-[10px] font-black bg-rose-500 text-white">
@@ -235,8 +285,8 @@ $unassignedCount = $unassignedCount ?? (class_exists(\App\Models\Safari::class) 
                 <?php endif; ?>
             </a>
 
-            <a href="<?= url('/staff/finance') ?>"
-               class="sidebar-desk-link flex items-center justify-between px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-sky-700 hover:bg-sky-50 transition-colors" title="Finance Ledger">
+            <a href="<?= url('/staff/finance') ?>" target="_blank" rel="noopener"
+               class="sidebar-desk-link flex items-center justify-between px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-sky-700 hover:bg-sky-50 transition-colors" title="Finance Ledger (opens in new tab)">
                 <span class="flex items-center gap-2">
                     <span class="w-2.5 h-2.5 rounded-full bg-sky-500 shrink-0"></span>
                     <span class="sidebar-label truncate">Finance Ledger</span>

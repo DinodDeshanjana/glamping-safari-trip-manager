@@ -9,6 +9,27 @@ include __DIR__ . '/../layouts/header.php';
 
 <div class="px-4 sm:px-6 lg:px-8 py-6 space-y-6 bg-[#F8FAFC]">
     <div class="max-w-5xl mx-auto space-y-6">
+
+        <?php
+        $flashStyles = [
+            'success' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+            'error' => 'bg-rose-50 text-rose-700 border-rose-200',
+            'warning' => 'bg-amber-50 text-amber-700 border-amber-200',
+            'info' => 'bg-sky-50 text-sky-700 border-sky-200',
+        ];
+        ?>
+        <?php foreach (['success', 'error', 'warning', 'info'] as $flashType): ?>
+            <?php if (has_flash($flashType)): ?>
+                <div class="rounded-2xl border px-4 py-3 text-xs font-semibold space-y-1 <?= $flashStyles[$flashType] ?>">
+                    <?php foreach (flash($flashType) as $flashMessage): ?>
+                        <p class="flex items-start gap-2">
+                            <span class="material-symbols-outlined text-[16px]"><?= $flashType === 'success' ? 'check_circle' : ($flashType === 'error' ? 'error' : 'info') ?></span>
+                            <span><?= e($flashMessage) ?></span>
+                        </p>
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
+        <?php endforeach; ?>
         
         <!-- Header Strip -->
         <div class="bg-white p-6 rounded-3xl shadow-[0_8px_30px_rgba(15,23,42,0.03)] border border-[#E2E8F0] flex items-center justify-between gap-4">
@@ -17,8 +38,8 @@ include __DIR__ . '/../layouts/header.php';
                     <span class="material-symbols-outlined text-[22px]">payments</span>
                 </div>
                 <div>
-                    <h1 class="text-xl sm:text-2xl font-black text-[#0F172A] font-display">Payment Overrides</h1>
-                    <p class="text-xs text-slate-500 font-medium">Verify customer bank slips and overrides when pending >24 hours</p>
+                    <h1 class="text-xl sm:text-2xl font-black text-[#0F172A] font-display">Payment Verification</h1>
+                    <p class="text-xs text-slate-500 font-medium">Verify customer bank slips. Finance verifies normally — admin can verify or reject any pending payment.</p>
                 </div>
             </div>
         </div>
@@ -35,7 +56,7 @@ include __DIR__ . '/../layouts/header.php';
             <?php if ($payments === []): ?>
                 <div class="p-12 text-center text-slate-400">
                     <span class="material-symbols-outlined text-4xl text-slate-300 mb-2">check_circle</span>
-                    <p class="text-sm font-semibold">No pending payment overrides required.</p>
+                    <p class="text-sm font-semibold">No pending payments to verify.</p>
                 </div>
             <?php else: ?>
                 <div class="divide-y divide-slate-100">
@@ -53,32 +74,41 @@ include __DIR__ . '/../layouts/header.php';
                                         <?= e($p['full_name']) ?> &middot; <?= e($p['payment_method']) ?> &middot;
                                         paid <?= e(format_date($p['payment_date'])) ?>
                                     </p>
+                                    <p class="text-xs text-slate-500 mt-1">
+                                        <span class="font-semibold text-slate-600">Booking status:</span>
+                                        <?= e(ucfirst(str_replace('_', ' ', (string) ($p['booking_status'] ?? '')))) ?>
+                                        &middot; <?= e(format_date($p['check_in'] ?? null)) ?> &rarr; <?= e(format_date($p['check_out'] ?? null)) ?>
+                                        &middot; <?= (int) ($p['number_of_guests'] ?? 0) ?> guest(s)
+                                    </p>
+                                    <?php if (($p['booking_status'] ?? '') === 'cancelled'): ?>
+                                        <p class="mt-2 text-[11px] font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">
+                                            Cancelled booking — verifying records the payment but leaves the booking cancelled.
+                                        </p>
+                                    <?php endif; ?>
                                     <div class="mt-2.5">
                                         <?php if ($p['stale']): ?>
                                             <span class="inline-flex items-center gap-1.5 bg-rose-50 text-rose-700 border border-rose-200 px-3 py-1 rounded-full text-xs font-bold">
                                                 <span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span>
-                                                Pending <?= $p['age_hours'] ?> hours (Override Available)
+                                                Pending <?= $p['age_hours'] ?> hours &middot; Finance overdue
                                             </span>
                                         <?php else: ?>
                                             <span class="inline-flex items-center bg-slate-100 text-slate-600 px-3 py-1 rounded-full text-xs font-semibold">
-                                                Pending <?= $p['age_hours'] ?> hour(s)
+                                                Pending <?= $p['age_hours'] ?> hour(s) &middot; awaiting Finance
                                             </span>
                                         <?php endif; ?>
                                     </div>
                                 </div>
                                 <div class="flex flex-wrap items-center gap-2">
                                     <?php if (!empty($p['evidence_path']) || !empty($p['slip_url'] ?? null)): ?>
-                                        <a href="<?= url('/staff/finance/slip/' . (int)$p['id']) ?>" target="_blank"
+                                        <a href="<?= url('/admin/payments/slip/' . (int)$p['id']) ?>" target="_blank"
                                            class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors">View slip</a>
                                     <?php endif; ?>
-                                    <?php if ($p['stale']): ?>
-                                        <form method="post" action="<?= url('/admin/payments/' . (int) $p['id'] . '/verify') ?>" class="inline">
-                                            <?= csrf_field() ?>
-                                            <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition-colors shadow-xs">Verify Override</button>
-                                        </form>
-                                        <button type="button" data-reject-id="<?= (int) $p['id'] ?>"
-                                                class="px-3.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs transition-colors">Reject Override</button>
-                                    <?php endif; ?>
+                                    <form method="post" action="<?= url('/admin/payments/verify/' . (int) $p['id']) ?>" class="inline">
+                                        <?= csrf_field() ?>
+                                        <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition-colors shadow-xs"><?= $p['stale'] ? 'Verify Override' : 'Verify Payment' ?></button>
+                                    </form>
+                                    <button type="button" data-reject-id="<?= (int) $p['id'] ?>"
+                                            class="px-3.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs transition-colors"><?= $p['stale'] ? 'Reject Override' : 'Reject' ?></button>
                                 </div>
                             </div>
                         </div>
@@ -117,7 +147,7 @@ include __DIR__ . '/../layouts/header.php';
     document.querySelectorAll('[data-reject-id]').forEach(function (btn) {
         btn.addEventListener('click', function () {
             var id = btn.getAttribute('data-reject-id');
-            form.action = '<?= url('/admin/payments/') ?>' + id + '/reject';
+            form.action = '<?= url('/admin/payments/reject/') ?>' + id;
             modal.classList.remove('hidden');
         });
     });

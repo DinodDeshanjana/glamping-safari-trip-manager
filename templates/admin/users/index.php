@@ -9,6 +9,8 @@ include __DIR__ . '/../../layouts/header.php';
 
 <div class="px-4 sm:px-6 lg:px-8 py-6 space-y-6 bg-[#F8FAFC]">
     <div class="max-w-[1650px] mx-auto space-y-6">
+
+        <?php include __DIR__ . '/../_flash.php'; ?>
         
         <!-- Header Strip -->
         <div data-reveal class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-3xl shadow-[0_8px_30px_rgba(15,23,42,0.03)] border border-[#E2E8F0] hover:shadow-md transition-shadow">
@@ -66,6 +68,7 @@ include __DIR__ . '/../../layouts/header.php';
                         <th class="px-4 py-4 text-left">Email Address</th>
                         <th class="px-4 py-4 text-left">Contact</th>
                         <th class="px-4 py-4 text-left">Role Access</th>
+                        <th class="px-4 py-4 text-left">Status</th>
                         <th class="px-4 py-4 text-left">Created Date</th>
                         <th class="px-5 py-4 text-right">Actions</th>
                     </tr>
@@ -73,13 +76,14 @@ include __DIR__ . '/../../layouts/header.php';
                     <tbody class="divide-y divide-slate-100 text-slate-700">
                     <?php if ($items === []): ?>
                         <tr>
-                            <td colspan="6" class="px-5 py-12 text-center text-slate-400">
+                            <td colspan="7" class="px-5 py-12 text-center text-slate-400">
                                 No users found<?= $currentQ !== '' || $currentRole !== null ? ' matching your search query' : '' ?>.
                             </td>
                         </tr>
                     <?php endif; ?>
                     <?php foreach ($items as $item): ?>
-                        <tr class="hover:bg-[#FFFBF5]/60 transition-colors">
+                        <?php $isActive = (int) ($item['is_active'] ?? 1) === 1; ?>
+                        <tr class="hover:bg-[#FFFBF5]/60 transition-colors <?= $isActive ? '' : 'bg-slate-50/70 opacity-70' ?>">
                             <td class="px-5 py-4 font-bold text-[#0F172A]">
                                 <?= e($item['full_name']) ?>
                                 <?php if ((int) $item['id'] === (int) auth_id()): ?>
@@ -96,15 +100,33 @@ include __DIR__ . '/../../layouts/header.php';
                                     <?= e($item['role_name']) ?>
                                 </span>
                             </td>
+                            <td class="px-4 py-4">
+                                <?php if ($isActive): ?>
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Active
+                                    </span>
+                                <?php else: ?>
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-500 border border-slate-200">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span> Inactive
+                                    </span>
+                                <?php endif; ?>
+                            </td>
                             <td class="px-4 py-4 text-xs text-slate-500"><?= e(format_date($item['created_at'])) ?></td>
                             <td class="px-5 py-4 text-right whitespace-nowrap">
                                 <a href="<?= url('/admin/users/' . (int) $item['id'] . '/edit') ?>" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] border border-slate-200 hover:border-[#FED7AA] font-bold text-xs transition-colors inline-block">Edit</a>
                                 <?php if ((int) $item['id'] !== (int) auth_id()): ?>
-                                    <form method="post" action="<?= url('/admin/users/' . (int) $item['id'] . '/delete') ?>" class="inline"
-                                          onsubmit="return confirm('Delete this user?');">
-                                        <?= csrf_field() ?>
-                                        <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs transition-colors ml-1.5">Delete</button>
-                                    </form>
+                                    <?php if ($isActive): ?>
+                                        <form method="post" action="<?= url('/admin/users/' . (int) $item['id'] . '/deactivate') ?>" class="inline"
+                                              onsubmit="return confirm('Deactivate this account? The user will no longer be able to sign in. Bookings and payment history are kept.');">
+                                            <?= csrf_field() ?>
+                                            <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs transition-colors ml-1.5">Deactivate</button>
+                                        </form>
+                                    <?php else: ?>
+                                        <form method="post" action="<?= url('/admin/users/' . (int) $item['id'] . '/activate') ?>" class="inline">
+                                            <?= csrf_field() ?>
+                                            <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-xs transition-colors ml-1.5">Activate</button>
+                                        </form>
+                                    <?php endif; ?>
                                 <?php endif; ?>
                             </td>
                         </tr>

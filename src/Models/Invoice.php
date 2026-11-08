@@ -27,31 +27,33 @@ class Invoice extends Model
         }
 
         try {
+            // Ensure the daily row exists without a first-writer race. Two
+            // concurrent checkouts both insert; one inserts, the other no-ops,
+            // then both serialize on SELECT ... FOR UPDATE below.
+            $existingMax = $db->fetch(
+                "SELECT MAX(CAST(SUBSTRING_INDEX(invoice_number, '-', -1) AS UNSIGNED)) AS max_seq
+                 FROM invoices
+                 WHERE invoice_date = ?",
+                [$date]
+            );
+            $base = (int) ($existingMax['max_seq'] ?? 0);
+
+            $db->execute(
+                'INSERT INTO invoice_sequences (sequence_date, last_number) VALUES (?, ?)
+                 ON DUPLICATE KEY UPDATE last_number = GREATEST(last_number, ?)',
+                [$date, $base, $base]
+            );
+
             $row = $db->fetch(
                 'SELECT last_number FROM invoice_sequences WHERE sequence_date = ? FOR UPDATE',
                 [$date]
             );
 
-            if ($row) {
-                $seq = (int) $row['last_number'] + 1;
-                $db->execute(
-                    'UPDATE invoice_sequences SET last_number = ? WHERE sequence_date = ?',
-                    [$seq, $date]
-                );
-            } else {
-                $existingMax = $db->fetch(
-                    "SELECT MAX(CAST(SUBSTRING_INDEX(invoice_number, '-', -1) AS UNSIGNED)) AS max_seq 
-                     FROM invoices 
-                     WHERE invoice_date = ?",
-                    [$date]
-                );
-                $maxNum = (int) ($existingMax['max_seq'] ?? 0);
-                $seq = $maxNum + 1;
-                $db->execute(
-                    'INSERT INTO invoice_sequences (sequence_date, last_number) VALUES (?, ?)',
-                    [$date, $seq]
-                );
-            }
+            $seq = (int) ($row['last_number'] ?? $base) + 1;
+            $db->execute(
+                'UPDATE invoice_sequences SET last_number = ? WHERE sequence_date = ?',
+                [$seq, $date]
+            );
 
             if ($ownsTransaction) {
                 $db->commit();

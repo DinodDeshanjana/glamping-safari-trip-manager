@@ -20,6 +20,14 @@ $isOpActive = static function (string $target) use ($currentPath): bool {
 };
 
 $globalPendingCount = $stats['globalPending'] ?? (class_exists(\App\Models\Safari::class) ? \App\Models\Safari::unassignedCount() : 0);
+$mealCoversBadge = (int) ($stats['todayMealCovers'] ?? $stats['todayCoversTotal'] ?? 0);
+
+$activeHome = false;
+if ($currentPath === '/staff/operations_coordinator' || $currentPath === '/staff/operations_coordinator/') {
+    $activeHome = (string) ($_GET['date'] ?? '') !== 'pending';
+} elseif (str_starts_with($currentPath, '/staff/operations_coordinator/assign/')) {
+    $activeHome = true;
+}
 ?>
 
 <aside id="sidebarNav" class="hidden lg:flex flex-col h-screen overflow-hidden w-64 xl:w-72 bg-white border-r border-[#E2E8F0] shrink-0 sticky top-0 z-40 select-none">
@@ -35,7 +43,7 @@ $globalPendingCount = $stats['globalPending'] ?? (class_exists(\App\Models\Safar
                         Yala Glamping
                     </div>
                     <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200/80 inline-block mt-1">
-                        Safari Dispatch
+                        Operations Center
                     </span>
                 </div>
             </a>
@@ -52,16 +60,15 @@ $globalPendingCount = $stats['globalPending'] ?? (class_exists(\App\Models\Safar
         <!-- Primary Navigation Links -->
         <nav class="space-y-1 text-sm font-semibold">
             <div class="sidebar-label text-[10px] font-black tracking-wider text-slate-400 uppercase block px-3 mb-1">
-                Dispatch &amp; Operations
+                Daily Operations
             </div>
 
-            <!-- Home / Game Drive Dispatch Center -->
-            <?php $activeHome = $isOpActive('/staff/operations_coordinator') && !isset($_GET['date']); ?>
+            <!-- Home / Operations Center -->
             <a href="<?= url('/staff/operations_coordinator') ?>"
-               class="sidebar-nav-link group relative flex items-center justify-between px-3.5 py-2.5 rounded-2xl font-black text-xs sm:text-sm transition-all duration-200 <?= $activeHome ? 'text-white shadow-[0_8px_18px_-4px_rgba(246,138,30,0.45)] bg-gradient-to-r from-[#F68A1E] to-[#EA580C]' : 'text-slate-600 hover:text-[#0F172A] hover:bg-slate-50' ?>" title="Safari Dispatch Center">
+               class="sidebar-nav-link group relative flex items-center justify-between px-3.5 py-2.5 rounded-2xl font-black text-xs sm:text-sm transition-all duration-200 <?= $activeHome ? 'text-white shadow-[0_8px_18px_-4px_rgba(246,138,30,0.45)] bg-gradient-to-r from-[#F68A1E] to-[#EA580C]' : 'text-slate-600 hover:text-[#0F172A] hover:bg-slate-50' ?>" title="Operations Center">
                 <div class="flex items-center gap-3 min-w-0">
-                    <span class="material-symbols-outlined text-[19px] shrink-0 <?= $activeHome ? 'text-white' : 'text-slate-400 group-hover:text-[#F68A1E]' ?>">explore</span>
-                    <span class="tracking-wide sidebar-label">HOME</span>
+                    <span class="material-symbols-outlined text-[19px] shrink-0 <?= $activeHome ? 'text-white' : 'text-slate-400 group-hover:text-[#F68A1E]' ?>">dashboard</span>
+                    <span class="tracking-wide sidebar-label">Operations Center</span>
                 </div>
                 <?php if ($activeHome): ?>
                     <span class="sidebar-badge ml-auto w-2 h-2 rounded-full bg-white animate-pulse"></span>
@@ -91,7 +98,16 @@ $globalPendingCount = $stats['globalPending'] ?? (class_exists(\App\Models\Safar
                     <span class="material-symbols-outlined text-[19px] shrink-0 <?= $activeMeals ? 'text-white' : 'text-slate-400 group-hover:text-[#F68A1E]' ?>">restaurant</span>
                     <span class="sidebar-label truncate">Meal Operations</span>
                 </div>
+                <?php if ($mealCoversBadge > 0): ?>
+                    <span class="sidebar-badge px-2 py-0.5 rounded-full text-[10px] font-black <?= $activeMeals ? 'bg-white/25 text-white' : 'bg-rose-50 text-rose-700 border border-rose-200' ?>">
+                        <?= $mealCoversBadge ?>
+                    </span>
+                <?php endif; ?>
             </a>
+
+            <div class="sidebar-label text-[10px] font-black tracking-wider text-slate-400 uppercase block px-3 pt-3 mb-1">
+                Fleet &amp; Reports
+            </div>
 
             <!-- 4x4 Safari Fleet -->
             <?php $activeFleet = $isOpActive('/staff/operations_coordinator/vehicles'); ?>
@@ -117,31 +133,13 @@ $globalPendingCount = $stats['globalPending'] ?? (class_exists(\App\Models\Safar
             </a>
         </nav>
 
-        <!-- Other Resort Desks -->
-        <div class="pt-3 border-t border-slate-100 space-y-1">
-            <span class="text-[10px] font-black tracking-wider text-slate-400 uppercase block px-3 sidebar-label">
-                Other Desks
-            </span>
-            
-            <a href="<?= url('/staff/front_office') ?>"
-               class="sidebar-desk-link flex items-center justify-between px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 transition-colors" title="Front Office Desk">
-                <span class="flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
-                    <span class="sidebar-label truncate">Front Office Desk</span>
+        <?php if (($user['role'] ?? '') === 'System Administrator'): ?>
+            <!-- Other Resort Desks -->
+            <div class="pt-3 border-t border-slate-100 space-y-1">
+                <span class="text-[10px] font-black tracking-wider text-slate-400 uppercase block px-3 sidebar-label">
+                    Other Desks
                 </span>
-                <span class="material-symbols-outlined text-[15px] text-slate-400 sidebar-desk-arrow">arrow_forward</span>
-            </a>
 
-            <a href="<?= url('/staff/finance') ?>"
-               class="sidebar-desk-link flex items-center justify-between px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition-colors" title="Finance Desk">
-                <span class="flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-purple-500 shrink-0"></span>
-                    <span class="sidebar-label truncate">Finance Desk</span>
-                </span>
-                <span class="material-symbols-outlined text-[15px] text-slate-400 sidebar-desk-arrow">arrow_forward</span>
-            </a>
-
-            <?php if (($user['role'] ?? '') === 'System Administrator'): ?>
                 <a href="<?= url('/admin') ?>"
                    class="sidebar-desk-link flex items-center justify-between px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition-colors" title="Admin Console">
                     <span class="flex items-center gap-2">
@@ -150,8 +148,8 @@ $globalPendingCount = $stats['globalPending'] ?? (class_exists(\App\Models\Safar
                     </span>
                     <span class="material-symbols-outlined text-[15px] text-slate-400 sidebar-desk-arrow">arrow_forward</span>
                 </a>
-            <?php endif; ?>
-        </div>
+            </div>
+        <?php endif; ?>
     </div>
 
     <!-- Sidebar Footer: Pinned Profile & Logout (Shrink-0) -->

@@ -44,8 +44,8 @@ $mealChipColors = [
             <div class="flex items-center gap-2.5">
                 <a href="<?= url('/staff/operations_coordinator') ?>"
                    class="inline-flex items-center gap-2 bg-slate-50 hover:bg-white text-slate-700 hover:text-[#C2410C] border border-slate-200 hover:border-[#FED7AA] px-4 py-2.5 rounded-2xl text-xs font-black transition-all shadow-2xs hover:shadow-xs cursor-pointer">
-                    <span class="material-symbols-outlined text-[17px] text-[#F68A1E]">explore</span>
-                    <span>Safari Dispatch</span>
+                    <span class="material-symbols-outlined text-[17px] text-[#F68A1E]">dashboard</span>
+                    <span>Operations Center</span>
                 </a>
 
                 <a href="<?= url('/staff/operations_coordinator/daily-report?date=' . urlencode($mode === 'tomorrow' ? 'tomorrow' : ($mode === 'date' ? (string)$viewDate : 'today'))) ?>"
@@ -62,7 +62,7 @@ $mealChipColors = [
             <a href="<?= url('/staff/operations_coordinator') ?>" 
                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl font-black text-xs transition-all bg-white text-slate-700 hover:bg-[#FFF7ED] hover:text-[#C2410C] border border-slate-200/80 shadow-2xs hover:shadow-xs">
                 <span class="material-symbols-outlined text-[17px] text-[#F68A1E]">explore</span>
-                <span>Safari Dispatch Center</span>
+                <span>Operations Center</span>
             </a>
             <a href="<?= url('/staff/operations_coordinator/meals') ?>" 
                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl font-black text-xs transition-all bg-[#F68A1E] text-white shadow-md shadow-orange-500/20">
@@ -157,7 +157,7 @@ $mealChipColors = [
                     <div class="text-3xl font-black text-rose-700 font-display mt-2"><?= (int) ($stats['dietaryNotesTotal'] ?? 0) ?></div>
                 </div>
                 <div class="text-xs font-bold text-rose-600 mt-3 pt-2.5 border-t border-rose-100 flex items-center justify-between">
-                    <span>Allergies &amp; Custom Requests</span>
+                    <span>Reservations with allergies / requests</span>
                     <span class="material-symbols-outlined text-[16px]">priority_high</span>
                 </div>
             </div>
@@ -183,13 +183,19 @@ $mealChipColors = [
                     <a href="<?= url('/staff/operations_coordinator/meals?date=upcoming') ?>"
                        class="px-4 py-2 rounded-2xl text-xs font-black transition-all whitespace-nowrap flex items-center gap-1.5 <?= $mode === 'upcoming' ? 'bg-[#F68A1E] text-white shadow-xs' : 'bg-slate-50 text-slate-600 hover:bg-[#FFF7ED] hover:text-[#C2410C]' ?>">
                         <span class="material-symbols-outlined text-[16px]">date_range</span>
-                        <span>All Upcoming (<?= (int) ($stats['globalUpcomingOrders'] ?? 0) ?>)</span>
+                        <span>All Upcoming (<?= (int) ($stats['globalUpcomingCovers'] ?? 0) ?>)</span>
                     </a>
                     <a href="<?= url('/staff/operations_coordinator/meals?date=all') ?>"
                        class="px-4 py-2 rounded-2xl text-xs font-black transition-all whitespace-nowrap flex items-center gap-1.5 <?= $mode === 'all' ? 'bg-[#F68A1E] text-white shadow-xs' : 'bg-slate-50 text-slate-600 hover:bg-[#FFF7ED] hover:text-[#C2410C]' ?>">
                         <span class="material-symbols-outlined text-[16px]">history</span>
                         <span>All Time</span>
                     </a>
+                    <?php if ($mode === 'date'): ?>
+                        <span class="px-4 py-2 rounded-2xl text-xs font-black whitespace-nowrap flex items-center gap-1.5 bg-[#F68A1E] text-white shadow-xs">
+                            <span class="material-symbols-outlined text-[16px]">event</span>
+                            <span><?= e(format_date((string) $viewDate)) ?></span>
+                        </span>
+                    <?php endif; ?>
                 </div>
 
                 <!-- Custom Date Picker Form -->
@@ -241,7 +247,7 @@ $mealChipColors = [
                 <!-- Right: Instant Live Search -->
                 <div class="relative min-w-[260px] xl:w-72">
                     <span class="material-symbols-outlined text-[18px] text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
-                    <input type="text" id="liveSearchInput" onkeyup="handleLiveSearch(this.value)" placeholder="Search guest, booking ID, tent, plan..."
+                    <input type="text" id="liveSearchInput" onkeyup="handleLiveSearch(this.value)" placeholder="Search guest, booking ID, tent, plan, dietary..."
                            class="w-full bg-[#F8FAFC] border border-[#E2E8F0] focus:border-[#F68A1E] focus:bg-white focus:ring-2 focus:ring-orange-100 rounded-2xl pl-10 pr-8 py-2 text-xs font-bold text-[#0F172A] outline-none transition-all placeholder:text-slate-400">
                     <button type="button" onclick="clearLiveSearch()" id="clearSearchBtn" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer">
                         <span class="material-symbols-outlined text-[16px]">cancel</span>
@@ -268,13 +274,23 @@ $mealChipColors = [
                     </div>
                     <h3 class="font-bold text-base text-[#0F172A]">No Meal Bookings For This Date Range</h3>
                     <p class="text-xs text-slate-400 mt-1 max-w-md mx-auto">
-                        <?= $mode === 'all' ? 'No guests have added meal plans to their reservations yet.' : 'There are no dining meal plans scheduled for this view. Try "Tomorrow", "Upcoming", or "All Time".' ?>
+                        <?= $mode === 'all' ? 'No guests have added meal plans to their reservations yet.' : 'There are no dining meal plans scheduled for this view. Try another date, "All Upcoming", or "All Time".' ?>
                     </p>
                 </div>
             <?php else: ?>
                 <?php $bIdx = 0; foreach ($mealsByBooking as $bookingId => $b): ?>
                     <?php 
-                        $searchableBooking = strtolower($b['booking_reference'] . ' ' . $b['customer_name'] . ' ' . $b['plan_name'] . ' ' . ($b['tent_number'] ? 'tent ' . $b['tent_number'] : '') . ' ' . ($b['customer_phone'] ?? ''));
+                        $bookingNotes = trim((string) ($b['special_requests'] ?? ''));
+                        $searchableBooking = strtolower($b['booking_reference'] . ' ' . $b['customer_name'] . ' ' . $b['plan_name'] . ' ' . ($b['tent_number'] ? 'tent ' . $b['tent_number'] : '') . ' ' . ($b['customer_phone'] ?? '') . ' ' . $bookingNotes);
+                        $bookingSlots = [];
+                        foreach ($b['schedule_days'] as $slotMeals) {
+                            foreach ($slotMeals as $slotMeal) {
+                                $slotName = (string) ($slotMeal['meal_name'] ?? '');
+                                if ($slotName !== '') {
+                                    $bookingSlots[$slotName] = true;
+                                }
+                            }
+                        }
                         $nights = 1;
                         if (!empty($b['check_in']) && !empty($b['check_out'])) {
                             $nights = max(1, (int) round((strtotime((string) $b['check_out']) - strtotime((string) $b['check_in'])) / 86400));
@@ -282,6 +298,7 @@ $mealChipColors = [
                     ?>
                     <div data-reveal data-reveal-delay="<?= ($bIdx++ * 70) ?>" 
                          data-booking-card 
+                         data-meal-slots="<?= e(implode(' ', array_keys($bookingSlots))) ?>"
                          data-search="<?= e($searchableBooking) ?>"
                          class="booking-meal-card bg-white rounded-3xl shadow-[0_8px_30px_rgba(15,23,42,0.03)] border border-[#E2E8F0] overflow-hidden hover:shadow-md transition-shadow">
                         
@@ -325,7 +342,7 @@ $mealChipColors = [
                                 </span>
                                 <span class="inline-flex items-center gap-1.5 bg-slate-100 text-slate-700 border border-slate-200 px-3.5 py-1.5 rounded-2xl font-bold text-xs">
                                     <span class="material-symbols-outlined text-[15px]">restaurant</span>
-                                    <span><?= (int) $b['total_servings'] ?> Total Servings</span>
+                                    <span><?= (int) $b['total_servings'] ?> <?= (int) $b['total_servings'] === 1 ? 'Serving' : 'Servings' ?> in view</span>
                                 </span>
                                 <a href="<?= url('/staff/operations_coordinator/assign/' . (int) $b['booking_id']) ?>" 
                                    class="inline-flex items-center gap-1.5 bg-white hover:bg-sky-50 text-sky-700 hover:text-sky-800 border border-sky-200 px-3.5 py-1.5 rounded-2xl font-bold text-xs transition-colors shadow-2xs">
@@ -350,9 +367,19 @@ $mealChipColors = [
                                     </span>
                                 </div>
                                 <span class="text-xs font-semibold text-slate-500">
-                                    Scheduled across <?= count($b['schedule_days']) ?> <?= count($b['schedule_days']) === 1 ? 'service day' : 'service days' ?>
+                                    <?= count($b['schedule_days']) ?> <?= count($b['schedule_days']) === 1 ? 'service day' : 'service days' ?> in view
                                 </span>
                             </div>
+
+                            <?php if ($bookingNotes !== ''): ?>
+                                <div class="flex items-start gap-2.5 rounded-2xl border border-rose-200 bg-rose-50/70 px-3.5 py-2.5">
+                                    <span class="material-symbols-outlined text-[17px] text-rose-600 shrink-0">warning</span>
+                                    <div class="min-w-0 text-xs">
+                                        <span class="font-black text-rose-700">Dietary / special request:</span>
+                                        <span class="font-semibold text-rose-800"><?= e($bookingNotes) ?></span>
+                                    </div>
+                                </div>
+                            <?php endif; ?>
 
                             <!-- Day-by-Day Service Breakdown Cards -->
                             <div>
@@ -404,7 +431,7 @@ $mealChipColors = [
                     </div>
                     <h3 class="font-bold text-base text-[#0F172A]">No Meal Bookings For This Date Range</h3>
                     <p class="text-xs text-slate-400 mt-1 max-w-md mx-auto">
-                        <?= $mode === 'all' ? 'No guests have added meal plans to their bookings yet.' : 'There are no dining meal plans scheduled for this view. Try "Tomorrow", "Upcoming", or "All Time".' ?>
+                        <?= $mode === 'all' ? 'No guests have added meal plans to their bookings yet.' : 'There are no dining meal plans scheduled for this view. Try another date, "All Upcoming", or "All Time".' ?>
                     </p>
                 </div>
             <?php else: ?>
@@ -433,7 +460,8 @@ $mealChipColors = [
                             <?php foreach ($meals as $m): ?>
                                 <?php 
                                     $mealSlot = (string) ($m['meal_name'] ?? 'Flexible');
-                                    $searchableMeal = strtolower($m['booking_reference'] . ' ' . ($m['customer_name'] ?? '') . ' ' . $m['plan_name'] . ' ' . $mealSlot . ' ' . ($m['tent_number'] ? 'tent ' . $m['tent_number'] : ''));
+                                    $mealNotes = trim((string) ($m['special_requests'] ?? ''));
+                                    $searchableMeal = strtolower($m['booking_reference'] . ' ' . ($m['customer_name'] ?? '') . ' ' . $m['plan_name'] . ' ' . $mealSlot . ' ' . ($m['tent_number'] ? 'tent ' . $m['tent_number'] : '') . ' ' . $mealNotes);
                                 ?>
                                 <div data-meal-item 
                                      data-meal-slot="<?= e($mealSlot) ?>" 
@@ -476,6 +504,13 @@ $mealChipColors = [
                                                     <span class="bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-md font-bold">&middot; Tent <?= e($m['tent_number']) ?></span>
                                                 <?php endif; ?>
                                             </div>
+
+                                            <?php if ($mealNotes !== ''): ?>
+                                                <div class="inline-flex items-start gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-2.5 py-1 text-[11px] font-bold text-rose-700">
+                                                    <span class="material-symbols-outlined text-[14px] shrink-0">warning</span>
+                                                    <span>Dietary: <?= e($mealNotes) ?></span>
+                                                </div>
+                                            <?php endif; ?>
                                         </div>
 
                                         <!-- Right: Guest Count, Booking Status & Detail Action -->
@@ -510,6 +545,63 @@ $mealChipColors = [
 
 <script>
 (function(){
+    var activeSlot = 'all';
+    var activeQuery = '';
+
+    function updateFilterPills(slot){
+        document.querySelectorAll('.meal-filter-btn').forEach(function(btn){
+            if (btn.getAttribute('data-meal-filter') === slot) {
+                btn.classList.add('active', 'bg-[#0F172A]', 'text-white');
+                btn.classList.remove('bg-slate-100', 'text-slate-600');
+            } else {
+                btn.classList.remove('active', 'bg-[#0F172A]', 'text-white');
+                btn.classList.add('bg-slate-100', 'text-slate-600');
+            }
+        });
+    }
+
+    // Slot + search are combined so one filter never cancels the other.
+    function applyMealFilters(){
+        var slot = activeSlot || 'all';
+        var q = (activeQuery || '').toLowerCase().trim();
+        var bookingView = document.getElementById('meal-view-booking');
+        var bookingActive = bookingView ? !bookingView.classList.contains('hidden') : true;
+
+        var bookingVisible = 0;
+        document.querySelectorAll('.booking-meal-card').forEach(function(card){
+            var text = (card.getAttribute('data-search') || '').toLowerCase();
+            var slots = (card.getAttribute('data-meal-slots') || '').toLowerCase().split(/\s+/);
+            var matchQuery = (q === '' || text.indexOf(q) !== -1);
+            var matchSlot = (slot === 'all' || slots.indexOf(slot.toLowerCase()) !== -1);
+            var show = matchQuery && matchSlot;
+            card.style.display = show ? '' : 'none';
+            if (show) bookingVisible++;
+        });
+
+        var mealVisible = 0;
+        document.querySelectorAll('.meal-item').forEach(function(item){
+            var text = (item.getAttribute('data-search') || '').toLowerCase();
+            var itemSlot = (item.getAttribute('data-meal-slot') || '').toLowerCase();
+            var matchQuery = (q === '' || text.indexOf(q) !== -1);
+            var matchSlot = (slot === 'all' || itemSlot === slot.toLowerCase());
+            var show = matchQuery && matchSlot;
+            item.style.display = show ? '' : 'none';
+            if (show) mealVisible++;
+        });
+
+        document.querySelectorAll('.meal-group').forEach(function(group){
+            var visible = group.querySelectorAll('.meal-item:not([style*="display: none"])').length;
+            group.style.display = visible > 0 ? '' : 'none';
+        });
+
+        var emptyMsg = document.getElementById('mealEmptyFiltered');
+        if (emptyMsg) {
+            var isFiltering = (slot !== 'all' || q !== '');
+            var activeVisible = bookingActive ? bookingVisible : mealVisible;
+            emptyMsg.classList.toggle('hidden', !(isFiltering && activeVisible === 0));
+        }
+    }
+
     // View Mode Toggle (Booking vs Date)
     window.switchMealViewMode = function(mode){
         var bookingView = document.getElementById('meal-view-booking');
@@ -536,88 +628,35 @@ $mealChipColors = [
                 btnBooking.className = 'px-4 py-2 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 text-slate-600 hover:text-[#C2410C] hover:bg-white cursor-pointer';
             }
         }
+
+        applyMealFilters();
     };
 
     window.filterMealRoster = function(slot){
-        var items = document.querySelectorAll('.meal-item');
-        var groups = document.querySelectorAll('.meal-group');
-        var emptyMsg = document.getElementById('mealEmptyFiltered');
-        var visibleCount = 0;
-
-        document.querySelectorAll('.meal-filter-btn').forEach(function(btn){
-            if (btn.getAttribute('data-meal-filter') === slot) {
-                btn.classList.add('active', 'bg-[#0F172A]', 'text-white');
-                btn.classList.remove('bg-slate-100', 'text-slate-600', 'bg-rose-500');
-            } else {
-                btn.classList.remove('active', 'bg-[#0F172A]', 'bg-rose-500', 'text-white');
-                btn.classList.add('bg-slate-100', 'text-slate-600');
-            }
-        });
-
-        items.forEach(function(el){
-            var mealSlot = el.getAttribute('data-meal-slot');
-            var show = (slot === 'all' || mealSlot === slot);
-            el.style.display = show ? '' : 'none';
-            if (show) visibleCount++;
-        });
-
-        groups.forEach(function(g){
-            var visibleInGroup = g.querySelectorAll('.meal-item:not([style*="display: none"])').length;
-            g.style.display = visibleInGroup > 0 ? '' : 'none';
-        });
-
-        if (emptyMsg) {
-            emptyMsg.classList.toggle('hidden', visibleCount > 0);
-        }
+        activeSlot = slot || 'all';
+        updateFilterPills(activeSlot);
+        applyMealFilters();
     };
 
     window.handleLiveSearch = function(query){
-        var q = (query || '').toLowerCase().trim();
+        activeQuery = query || '';
         var clearBtn = document.getElementById('clearSearchBtn');
         if (clearBtn) {
-            clearBtn.classList.toggle('hidden', q === '');
+            clearBtn.classList.toggle('hidden', activeQuery.trim() === '');
         }
-
-        // Filter Booking-mode cards
-        var bookingCards = document.querySelectorAll('.booking-meal-card');
-        var bookingVisible = 0;
-        bookingCards.forEach(function(c){
-            var text = c.getAttribute('data-search') || '';
-            var match = (q === '' || text.indexOf(q) !== -1);
-            c.style.display = match ? '' : 'none';
-            if (match) bookingVisible++;
-        });
-
-        // Filter Date-mode items
-        var mealItems = document.querySelectorAll('.meal-item');
-        var mealGroups = document.querySelectorAll('.meal-group');
-        var mealVisible = 0;
-
-        mealItems.forEach(function(el){
-            var text = el.getAttribute('data-search') || '';
-            var match = (q === '' || text.indexOf(q) !== -1);
-            el.style.display = match ? '' : 'none';
-            if (match) mealVisible++;
-        });
-
-        mealGroups.forEach(function(g){
-            var visible = g.querySelectorAll('.meal-item:not([style*="display: none"])').length;
-            g.style.display = visible > 0 ? '' : 'none';
-        });
-
-        var emptyMsg = document.getElementById('mealEmptyFiltered');
-        if (emptyMsg) {
-            emptyMsg.classList.toggle('hidden', (bookingVisible > 0 || mealVisible > 0 || q === ''));
-        }
+        applyMealFilters();
     };
 
     window.clearLiveSearch = function(){
         var input = document.getElementById('liveSearchInput');
         if (input) {
             input.value = '';
-            handleLiveSearch('');
         }
+        window.handleLiveSearch('');
     };
+
+    updateFilterPills(activeSlot);
+    applyMealFilters();
 })();
 </script>
 

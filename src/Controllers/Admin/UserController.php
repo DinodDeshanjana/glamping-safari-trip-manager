@@ -121,6 +121,17 @@ class UserController extends Controller
             $this->redirect('/admin/users/' . $id . '/edit');
         }
 
+        // Never leave the system without an active administrator.
+        $adminRoleId = User::roleIdByName('System Administrator');
+        if ($adminRoleId > 0
+            && (int) $user['role_id'] === $adminRoleId
+            && $roleId !== $adminRoleId
+            && User::activeCountForRole($adminRoleId, $id) === 0
+        ) {
+            set_flash('error', 'The last active System Administrator cannot be moved to another role.');
+            $this->redirect('/admin/users/' . $id . '/edit');
+        }
+
         $data = [
             'full_name' => $name,
             'email' => $email,
@@ -146,7 +157,7 @@ class UserController extends Controller
         $this->requireCsrf();
 
         if ($id === (int) auth_id()) {
-            set_flash('error', 'You cannot delete your own account.');
+            set_flash('error', 'You cannot deactivate your own account.');
             $this->redirect('/admin/users');
         }
 
@@ -157,19 +168,46 @@ class UserController extends Controller
             $this->redirect('/admin/users');
         }
 
-        $bookingCount = User::db()->fetch('SELECT COUNT(*) AS c FROM bookings WHERE user_id = ?', [$id]);
-
-        if ((int) ($bookingCount['c'] ?? 0) > 0) {
-            set_flash('error', 'This user has bookings and cannot be deleted.');
+        if (!User::isActive($user)) {
+            set_flash('info', 'This account is already deactivated.');
             $this->redirect('/admin/users');
         }
 
-        try {
-            User::delete($id);
-            set_flash('success', 'User deleted.');
-        } catch (\PDOException $e) {
-            set_flash('error', 'Cannot delete: this user is referenced by other data.');
+        // Never leave the system without an active administrator.
+        $adminRoleId = User::roleIdByName('System Administrator');
+        if ($adminRoleId > 0
+            && (int) $user['role_id'] === $adminRoleId
+            && User::activeCountForRole($adminRoleId, $id) === 0
+        ) {
+            set_flash('error', 'The last active System Administrator cannot be deactivated.');
+            $this->redirect('/admin/users');
         }
+
+        // Soft delete: the account can no longer sign in, but bookings,
+        // payments and invoices stay intact for reporting and audits.
+        User::update($id, ['is_active' => 0]);
+        set_flash('success', 'User account deactivated. Their bookings and payment history are preserved.');
+        $this->redirect('/admin/users');
+    }
+
+    public function activate(int $id): void
+    {
+        $this->requireCsrf();
+
+        $user = User::find($id);
+
+        if (!$user) {
+            set_flash('error', 'User not found.');
+            $this->redirect('/admin/users');
+        }
+
+        if (User::isActive($user)) {
+            set_flash('info', 'This account is already active.');
+            $this->redirect('/admin/users');
+        }
+
+        User::update($id, ['is_active' => 1]);
+        set_flash('success', 'User account reactivated.');
         $this->redirect('/admin/users');
     }
 }

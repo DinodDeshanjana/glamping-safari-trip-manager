@@ -15,6 +15,8 @@ use App\Models\Payment;
 use App\Models\PaymentEvidence;
 use App\Models\Safari;
 use App\Models\Tent;
+use App\Services\AvailabilityEngine;
+use App\Services\BookingService;
 use App\Services\EmailService;
 use App\Services\NotificationService;
 
@@ -109,30 +111,65 @@ class FinanceController extends Controller
         $db->beginTransaction();
 
         try {
-            Payment::update($id, ['status' => 'verified']);
+            $bookingId = (int) $payment['booking_id'];
+            $booking = $db->fetch(
+                'SELECT * FROM bookings WHERE id = ? FOR UPDATE',
+                [$bookingId]
+            );
 
-            $booking = Booking::find((int) $payment['booking_id']);
-            $bookingId = (int) $booking['id'];
-            $nextStatus = $booking['status'];
+            if (!$booking) {
+                throw new \DomainException('Associated booking not found.');
+            }
 
-            if ($payment['payment_type'] === 'deposit') {
-                $nextStatus = in_array($booking['status'], ['pre_booking', 'payment_pending', 'payment_slip_uploaded', 'payment_verified'], true)
-                    ? 'confirmed'
-                    : $booking['status'];
-            } elseif ($payment['payment_type'] === 'balance') {
-                $newBalance = max(0.0, (float) $booking['balance_amount'] - (float) $payment['amount']);
-                Booking::update($bookingId, ['balance_amount' => $newBalance]);
+            $bookingStatus = (string) $booking['status'];
+            $paymentType = (string) $payment['payment_type'];
+            $isCancelled = $bookingStatus === 'cancelled';
 
-                if ($booking['status'] === 'checked_out') {
-                    $nextStatus = 'completed';
+            // Mirror the admin verification path: a deposit must not be
+            // confirmed if the tent has since been taken by another guest.
+            // Expired holds stop blocking availability, so this re-check is
+            // what prevents a stale slip from creating a double-booking.
+            if (!$isCancelled
+                && $paymentType === 'deposit'
+                && !in_array($bookingStatus, ['confirmed', 'checked_in', 'checked_out', 'completed'], true)
+            ) {
+                $availabilityEngine = new AvailabilityEngine();
+                if (!$availabilityEngine->isTentAvailable(
+                    (int) $booking['tent_id'],
+                    (string) $booking['check_in'],
+                    (string) $booking['check_out'],
+                    $bookingId
+                )) {
+                    throw new \DomainException('The assigned tent is no longer available for these dates. The reservation hold may have expired — please contact the customer.');
                 }
             }
 
-            Booking::update($bookingId, ['status' => $nextStatus]);
+            Payment::update($id, ['status' => 'verified']);
 
-            $today = date('Y-m-d');
-            if (!in_array($booking['status'], ['cancelled'], true) && (string) $booking['check_in'] <= $today && (string) $booking['check_out'] > $today) {
-                Tent::update((int) $booking['tent_id'], ['status' => 'occupied']);
+            $nextStatus = $bookingStatus;
+
+            if (!$isCancelled) {
+                if ($paymentType === 'deposit') {
+                    $nextStatus = in_array($bookingStatus, ['pre_booking', 'payment_pending', 'payment_slip_uploaded', 'payment_verified'], true)
+                        ? 'confirmed'
+                        : $bookingStatus;
+                } elseif ($paymentType === 'balance') {
+                    $newBalance = max(0.0, (float) $booking['balance_amount'] - (float) $payment['amount']);
+                    Booking::update($bookingId, ['balance_amount' => $newBalance]);
+
+                    if ($bookingStatus === 'checked_out') {
+                        $nextStatus = 'completed';
+                    }
+                }
+
+                if ($nextStatus !== $bookingStatus) {
+                    Booking::update($bookingId, ['status' => $nextStatus]);
+                }
+
+                $today = date('Y-m-d');
+                if ((string) $booking['check_in'] <= $today && (string) $booking['check_out'] > $today) {
+                    Tent::update((int) $booking['tent_id'], ['status' => 'occupied']);
+                }
             }
 
             $db->commit();
@@ -220,17 +257,28 @@ class FinanceController extends Controller
         }
 
         Payment::update($id, ['status' => 'rejected']);
-        Booking::update((int) $payment['booking_id'], ['status' => 'payment_pending']);
 
         $booking = Booking::find((int) $payment['booking_id']);
-        NotificationService::notifyUser(
-            (int) $booking['user_id'],
-            'payment_rejected',
-            'Your payment for booking ' . $booking['booking_reference'] . ' was rejected. Please upload a new slip.',
-            (int) $booking['id']
-        );
 
-        EmailService::sendPaymentRejected((int) $booking['id'], $reason !== '' ? $reason : 'Payment slip could not be verified by finance officer.');
+        // Reopen the payment window so a rejected slip can be replaced, but
+        // never resurrect a cancelled/completed booking.
+        if ($booking && !in_array((string) $booking['status'], ['cancelled', 'completed'], true)) {
+            Booking::update((int) $booking['id'], [
+                'status' => 'payment_pending',
+                'expires_at' => date('Y-m-d H:i:s', time() + BookingService::PAYMENT_SLIP_WINDOW_HOURS * 3600),
+            ]);
+        }
+
+        if ($booking) {
+            NotificationService::notifyUser(
+                (int) $booking['user_id'],
+                'payment_rejected',
+                'Your payment for booking ' . $booking['booking_reference'] . ' was rejected. Please upload a new slip.',
+                (int) $booking['id']
+            );
+
+            EmailService::sendPaymentRejected((int) $booking['id'], $reason !== '' ? $reason : 'Payment slip could not be verified by finance officer.');
+        }
 
         set_flash('success', 'Payment rejected. The customer can upload a new slip.');
         $this->redirect('/staff/finance/pending');
@@ -283,6 +331,10 @@ class FinanceController extends Controller
             $this->redirect('/staff/finance/dashboard');
         }
 
+        $paid = Payment::verifiedPaidForBooking($id);
+        $base = $booking['status'] === 'cancelled' ? 0.0 : (float) $booking['total_amount'];
+        $refundable = max(0.0, $paid - $base);
+
         $this->view('staff/finance/booking_details', [
             'pageTitle' => 'Booking ' . $booking['booking_reference'],
             'booking' => $booking,
@@ -292,6 +344,8 @@ class FinanceController extends Controller
             'guests' => BookingGuest::allForBooking($id),
             'payments' => Payment::allForBooking($id),
             'invoice' => Invoice::forBooking($id),
+            'paid' => $paid,
+            'refundable' => $refundable,
         ]);
     }
 
@@ -419,8 +473,11 @@ class FinanceController extends Controller
                 ]);
             }
 
-            $newBalance = min((float) $booking['total_amount'], (float) $booking['balance_amount'] + $amount);
-            Booking::update($bookingId, ['balance_amount' => $newBalance]);
+            // A cancelled booking no longer carries an outstanding balance.
+            if ($booking['status'] !== 'cancelled') {
+                $newBalance = min((float) $booking['total_amount'], (float) $booking['balance_amount'] + $amount);
+                Booking::update($bookingId, ['balance_amount' => $newBalance]);
+            }
 
             $db->commit();
 
@@ -430,7 +487,7 @@ class FinanceController extends Controller
             set_flash('error', 'Could not issue refund: ' . $e->getMessage());
         }
 
-        $this->redirect('/staff/finance/payments');
+        $this->redirect('/staff/finance/booking/' . $bookingId);
     }
 
     private function validDateParam(string $key): ?string

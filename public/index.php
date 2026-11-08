@@ -57,6 +57,9 @@ Config::load();
 /* Session (started here; helpers guarantee idempotency) */
 start_session();
 
+/* Release expired reservation holds (throttled to once per minute). */
+\App\Models\Booking::cleanupExpiredHoldsThrottled();
+
 /* Routes */
 $router = make_router();
 
@@ -152,9 +155,19 @@ $router->post('/staff/finance/refund', [FinanceController::class, 'refund'], [[R
 /* Admin */
 $router->get('/admin', [AdminController::class, 'dashboard'], [[RoleMiddleware::class, 'requireAdmin']]);
 $router->get('/admin/bookings', [AdminController::class, 'bookings'], [[RoleMiddleware::class, 'requireAdmin']]);
+$router->get('/admin/in-house', [AdminController::class, 'inHouse'], [[RoleMiddleware::class, 'requireAdmin']]);
 $router->get('/admin/bookings/{id}/quick-view', [AdminController::class, 'quickView'], [[RoleMiddleware::class, 'requireAdmin']]);
 $router->post('/admin/bookings/cancel', [AdminController::class, 'cancelBooking'], [[RoleMiddleware::class, 'requireAdmin']]);
+$router->get('/admin/dispatch', [AdminController::class, 'dispatch'], [[RoleMiddleware::class, 'requireAdmin']]);
+$router->get('/admin/dispatch/assign/{id}', [AdminController::class, 'showDispatchAssign'], [[RoleMiddleware::class, 'requireAdmin']]);
+$router->post('/admin/dispatch/assign/safari', [AdminController::class, 'assignSafari'], [[RoleMiddleware::class, 'requireAdmin']]);
+$router->post('/admin/dispatch/assign/booking', [AdminController::class, 'assignBooking'], [[RoleMiddleware::class, 'requireAdmin']]);
+$router->post('/admin/dispatch/update-status', [AdminController::class, 'updateSafariStatus'], [[RoleMiddleware::class, 'requireAdmin']]);
+$router->get('/admin/revenue', [AdminController::class, 'revenue'], [[RoleMiddleware::class, 'requireAdmin']]);
+$router->get('/admin/reports', [AdminController::class, 'reports'], [[RoleMiddleware::class, 'requireAdmin']]);
+$router->get('/admin/reports/export', [AdminController::class, 'exportReport'], [[RoleMiddleware::class, 'requireAdmin']]);
 $router->get('/admin/payments', [AdminController::class, 'payments'], [[RoleMiddleware::class, 'requireAdmin']]);
+$router->get('/admin/payments/slip/{id}', [AdminController::class, 'viewPaymentSlip'], [[RoleMiddleware::class, 'requireAdmin']]);
 $router->post('/admin/payments/verify/{id}', [AdminController::class, 'verifyPayment'], [[RoleMiddleware::class, 'requireAdmin']]);
 $router->post('/admin/payments/reject/{id}', [AdminController::class, 'rejectPayment'], [[RoleMiddleware::class, 'requireAdmin']]);
 $router->get('/admin/settings', [AdminController::class, 'settings'], [[RoleMiddleware::class, 'requireAdmin']]);
@@ -212,6 +225,8 @@ $router->post('/admin/users/store', [UserController::class, 'store'], [[RoleMidd
 $router->get('/admin/users/{id}/edit', [UserController::class, 'edit'], [[RoleMiddleware::class, 'requireAdmin']]);
 $router->post('/admin/users/{id}/update', [UserController::class, 'update'], [[RoleMiddleware::class, 'requireAdmin']]);
 $router->post('/admin/users/{id}/delete', [UserController::class, 'destroy'], [[RoleMiddleware::class, 'requireAdmin']]);
+$router->post('/admin/users/{id}/deactivate', [UserController::class, 'destroy'], [[RoleMiddleware::class, 'requireAdmin']]);
+$router->post('/admin/users/{id}/activate', [UserController::class, 'activate'], [[RoleMiddleware::class, 'requireAdmin']]);
 
 /* Dispatch */
 $router->dispatch($_SERVER['REQUEST_METHOD'] ?? 'GET', $_SERVER['REQUEST_URI'] ?? '/');

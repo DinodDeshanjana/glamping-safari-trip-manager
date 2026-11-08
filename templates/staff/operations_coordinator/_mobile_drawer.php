@@ -17,6 +17,14 @@ $isOpActive = static function (string $target) use ($currentPath): bool {
 };
 
 $globalPendingCount = $stats['globalPending'] ?? (class_exists(\App\Models\Safari::class) ? \App\Models\Safari::unassignedCount() : 0);
+$mealCoversBadge = (int) ($stats['todayMealCovers'] ?? $stats['todayCoversTotal'] ?? 0);
+
+$activeHome = false;
+if ($currentPath === '/staff/operations_coordinator' || $currentPath === '/staff/operations_coordinator/') {
+    $activeHome = (string) ($_GET['date'] ?? '') !== 'pending';
+} elseif (str_starts_with($currentPath, '/staff/operations_coordinator/assign/')) {
+    $activeHome = true;
+}
 ?>
 
 <div id="mobileSidebarDrawer" class="hidden fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Mobile Navigation Drawer">
@@ -34,7 +42,7 @@ $globalPendingCount = $stats['globalPending'] ?? (class_exists(\App\Models\Safar
                 <div>
                     <span class="font-display font-black text-sm text-[#0F172A] block leading-tight">Yala Glamping</span>
                     <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
-                        Safari Dispatch
+                        Operations Center
                     </span>
                 </div>
             </div>
@@ -47,13 +55,13 @@ $globalPendingCount = $stats['globalPending'] ?? (class_exists(\App\Models\Safar
         <div class="flex-1 overflow-y-auto p-3.5 space-y-3">
             <nav class="space-y-1 text-sm font-semibold">
                 <div class="text-[10px] font-black tracking-wider text-slate-400 uppercase px-3 mb-1">
-                    Dispatch Hub
+                    Daily Operations
                 </div>
 
                 <a href="<?= url('/staff/operations_coordinator') ?>"
-                   class="flex items-center gap-3 px-3.5 py-2.5 rounded-2xl font-bold text-xs <?= $isOpActive('/staff/operations_coordinator') && !isset($_GET['date']) ? 'text-white bg-gradient-to-r from-[#F68A1E] to-[#EA580C] shadow-sm' : 'text-slate-700 hover:bg-slate-50' ?>">
-                    <span class="material-symbols-outlined text-[18px]">explore</span>
-                    <span>HOME / Dispatch Center</span>
+                   class="flex items-center gap-3 px-3.5 py-2.5 rounded-2xl font-bold text-xs <?= $activeHome ? 'text-white bg-gradient-to-r from-[#F68A1E] to-[#EA580C] shadow-sm' : 'text-slate-700 hover:bg-slate-50' ?>">
+                    <span class="material-symbols-outlined text-[18px]">dashboard</span>
+                    <span>Operations Center</span>
                 </a>
 
                 <a href="<?= url('/staff/operations_coordinator?date=pending') ?>"
@@ -70,9 +78,16 @@ $globalPendingCount = $stats['globalPending'] ?? (class_exists(\App\Models\Safar
                 </a>
 
                 <a href="<?= url('/staff/operations_coordinator/meals') ?>"
-                   class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-bold text-xs <?= $isOpActive('/staff/operations_coordinator/meals') ? 'text-white bg-gradient-to-r from-[#F68A1E] to-[#EA580C] shadow-sm' : 'text-slate-700 hover:bg-slate-50' ?>">
-                    <span class="material-symbols-outlined text-[18px]">restaurant</span>
-                    <span>Meal Operations</span>
+                   class="flex items-center justify-between px-3.5 py-2.5 rounded-xl font-bold text-xs <?= $isOpActive('/staff/operations_coordinator/meals') ? 'text-white bg-gradient-to-r from-[#F68A1E] to-[#EA580C] shadow-sm' : 'text-slate-700 hover:bg-slate-50' ?>">
+                    <span class="flex items-center gap-3">
+                        <span class="material-symbols-outlined text-[18px]">restaurant</span>
+                        <span>Meal Operations</span>
+                    </span>
+                    <?php if ($mealCoversBadge > 0): ?>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-black <?= $isOpActive('/staff/operations_coordinator/meals') ? 'bg-white/25 text-white' : 'bg-rose-50 text-rose-700 border border-rose-200' ?>">
+                            <?= $mealCoversBadge ?>
+                        </span>
+                    <?php endif; ?>
                 </a>
 
                 <a href="<?= url('/staff/operations_coordinator/vehicles') ?>"
@@ -91,19 +106,17 @@ $globalPendingCount = $stats['globalPending'] ?? (class_exists(\App\Models\Safar
                 </a>
             </nav>
 
-            <div class="pt-3 border-t border-slate-100 space-y-1">
-                <span class="text-[10px] font-black tracking-wider text-slate-400 uppercase px-3 block">
-                    Other Desks
-                </span>
-                <a href="<?= url('/staff/front_office') ?>" class="flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-emerald-50">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                    <span>Front Office Desk</span>
-                </a>
-                <a href="<?= url('/staff/finance') ?>" class="flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-purple-50">
-                    <span class="w-2 h-2 rounded-full bg-purple-500"></span>
-                    <span>Finance Desk</span>
-                </a>
-            </div>
+            <?php if (($user['role'] ?? '') === 'System Administrator'): ?>
+                <div class="pt-3 border-t border-slate-100 space-y-1">
+                    <span class="text-[10px] font-black tracking-wider text-slate-400 uppercase px-3 block">
+                        Other Desks
+                    </span>
+                    <a href="<?= url('/admin') ?>" class="flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-purple-50">
+                        <span class="w-2 h-2 rounded-full bg-purple-500"></span>
+                        <span>Admin Console</span>
+                    </a>
+                </div>
+            <?php endif; ?>
         </div>
 
         <!-- Drawer Footer -->

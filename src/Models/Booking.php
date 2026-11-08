@@ -17,16 +17,49 @@ class Booking extends Model
 
     public static function cleanupExpiredPreBookings(): int
     {
+        // Both the wizard hold (pre_booking) and the post-confirmation payment
+        // window (payment_pending) are time-boxed. A hold without an expiry is
+        // stale legacy data and must never block a tent forever, so it is
+        // released as well.
         $stmt = static::db()->pdo()->prepare(
             "UPDATE bookings
-             SET status = 'cancelled', cancellation_reason = 'Pre-booking reservation expired (20-minute limit exceeded)'
-             WHERE status = 'pre_booking'
-               AND expires_at IS NOT NULL
-               AND expires_at < NOW()"
+             SET status = 'cancelled',
+                 cancellation_reason = 'Reservation hold expired — deposit slip was not uploaded before the deadline'
+             WHERE status IN ('pre_booking', 'payment_pending')
+               AND (expires_at IS NULL OR expires_at < NOW())"
         );
         $stmt->execute();
 
         return $stmt->rowCount();
+    }
+
+    /**
+     * Opportunistic housekeeping for setups without a scheduler: releases
+     * expired holds at most once per interval, on the next web request.
+     */
+    public static function cleanupExpiredHoldsThrottled(int $intervalSeconds = 60): int
+    {
+        $marker = dirname(__DIR__, 2) . '/storage/cache/holds_cleanup.marker';
+        $dir = dirname($marker);
+
+        if (!is_dir($dir)) {
+            @mkdir($dir, 0755, true);
+        }
+
+        $lastRun = is_file($marker) ? (int) @filemtime($marker) : 0;
+
+        if ($lastRun > 0 && (time() - $lastRun) < $intervalSeconds) {
+            return 0;
+        }
+
+        // Touch first so a failing cleanup cannot retry on every request.
+        @touch($marker);
+
+        try {
+            return self::cleanupExpiredPreBookings();
+        } catch (\Throwable $e) {
+            return 0;
+        }
     }
 
     public static function withDetails($id): ?array

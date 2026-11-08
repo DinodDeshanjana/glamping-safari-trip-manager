@@ -10,6 +10,7 @@ use App\Models\BookingMeal;
 use App\Models\Safari;
 use App\Models\SafariPackage;
 use App\Models\Vehicle;
+use App\Services\DispatchService;
 use App\Services\NotificationService;
 use App\Services\ResourceAllocationService;
 
@@ -31,6 +32,7 @@ class OperationsCoordinatorController extends Controller
         $tomorrowSafarisCount = 0;
         $upcomingSafarisCount = count($allActionableSafaris);
         $activeDrivesToday = 0;
+        $tomorrowUnassigned = 0;
 
         foreach ($allActionableSafaris as $as) {
             $sDate = (string) $as['safari_date'];
@@ -47,10 +49,14 @@ class OperationsCoordinatorController extends Controller
                 }
             } elseif ($sDate === $tomorrow) {
                 $tomorrowSafarisCount++;
+                if (empty($as['vehicle_id']) || $sAssign !== 'assigned') {
+                    $tomorrowUnassigned++;
+                }
             }
         }
 
         // 2. Determine Selected Mode
+        $smartDefault = false;
         if ($dateParam === 'pending') {
             $mode = 'pending';
             $safaris = array_filter($allActionableSafaris, function ($s) {
@@ -92,10 +98,12 @@ class OperationsCoordinatorController extends Controller
                     $dateTo = $tomorrow;
                     $viewDate = $tomorrow;
                     $safaris = Safari::pendingByDate('ASC', $dateFrom, $dateTo);
+                    $smartDefault = true;
                 } elseif ($upcomingSafarisCount > 0) {
                     $mode = 'upcoming';
                     $safaris = $allActionableSafaris;
                     $viewDate = null;
+                    $smartDefault = true;
                 } else {
                     $mode = 'today';
                     $dateFrom = $today;
@@ -215,6 +223,113 @@ class OperationsCoordinatorController extends Controller
             }
         }
 
+        /* Today-at-a-glance: always reflects the current day, independent of queue scope */
+        $todaySafaris = Safari::pendingByDate('ASC', $today, $today);
+        $unassignedToday = 0;
+        $assignedToday = 0;
+        $nextDeparture = null;
+
+        foreach ($todaySafaris as $ts) {
+            $tsAssigned = ($ts['assignment_status'] ?? '') === 'assigned' && !empty($ts['vehicle_id']);
+            if ($tsAssigned) {
+                $assignedToday++;
+            } else {
+                $unassignedToday++;
+            }
+
+            if ($nextDeparture === null
+                && !in_array((string) ($ts['status'] ?? ''), ['completed', 'cancelled'], true)
+                && !empty($ts['start_time'])) {
+                $nextDeparture = $ts;
+            }
+        }
+
+        /* Overdue: past-date drives still waiting for a jeep */
+        $overdueRow = Safari::db()->fetch(
+            "SELECT COUNT(*) AS c
+             FROM safaris s
+             JOIN bookings b ON b.id = s.booking_id
+             WHERE s.safari_date < ?
+               AND s.status IN ('scheduled', 'assigned')
+               AND b.status IN ('confirmed', 'checked_in', 'payment_verified', 'checked_out', 'completed')
+               AND NOT EXISTS (
+                   SELECT 1 FROM safari_assignments sa
+                   WHERE sa.safari_id = s.id AND sa.status = 'assigned'
+               )",
+            [$today]
+        );
+        $overdueUnassigned = (int) ($overdueRow['c'] ?? 0);
+
+        /* Today's meal service timeline */
+        $todayMealRows = BookingMeal::serviceSchedule(null, $today, $today);
+        $mealSlots = [
+            'Breakfast' => ['servings' => 0, 'guests' => 0, 'start' => null, 'end' => null],
+            'Lunch' => ['servings' => 0, 'guests' => 0, 'start' => null, 'end' => null],
+            'Dinner' => ['servings' => 0, 'guests' => 0, 'start' => null, 'end' => null],
+        ];
+        $todayMealServings = 0;
+        $todayMealCovers = 0;
+        $dietaryNotesToday = 0;
+
+        foreach ($todayMealRows as $tm) {
+            $todayMealServings++;
+            $todayMealCovers += (int) ($tm['guest_count'] ?? 1);
+
+            if (!empty($tm['special_requests'])) {
+                $dietaryNotesToday++;
+            }
+
+            $tmName = (string) ($tm['meal_name'] ?? '');
+            if (isset($mealSlots[$tmName])) {
+                $mealSlots[$tmName]['servings']++;
+                $mealSlots[$tmName]['guests'] += (int) ($tm['guest_count'] ?? 1);
+
+                $start = $tm['start_time'] !== null ? substr((string) $tm['start_time'], 0, 5) : null;
+                $end = $tm['end_time'] !== null ? substr((string) $tm['end_time'], 0, 5) : null;
+                if ($start !== null && ($mealSlots[$tmName]['start'] === null || $start < $mealSlots[$tmName]['start'])) {
+                    $mealSlots[$tmName]['start'] = $start;
+                }
+                if ($end !== null && ($mealSlots[$tmName]['end'] === null || $end > $mealSlots[$tmName]['end'])) {
+                    $mealSlots[$tmName]['end'] = $end;
+                }
+            }
+        }
+
+        /* Prioritised action list for the opening page */
+        $attentionItems = [];
+        if ($unassignedToday > 0) {
+            $attentionItems[] = [
+                'severity' => 'urgent',
+                'icon' => 'pending_actions',
+                'label' => $unassignedToday . ' ' . ($unassignedToday === 1 ? 'drive' : 'drives') . ' today ' . ($unassignedToday === 1 ? 'still needs' : 'still need') . ' a jeep',
+                'url' => '/staff/operations_coordinator?date=today',
+            ];
+        }
+        if ($overdueUnassigned > 0) {
+            $attentionItems[] = [
+                'severity' => 'urgent',
+                'icon' => 'history',
+                'label' => $overdueUnassigned . ' past ' . ($overdueUnassigned === 1 ? 'drive is' : 'drives are') . ' still unassigned',
+                'url' => '/staff/operations_coordinator?date=all',
+            ];
+        }
+        if ($dietaryNotesToday > 0) {
+            $attentionItems[] = [
+                'severity' => 'warning',
+                'icon' => 'restaurant',
+                'label' => $dietaryNotesToday . ' meal ' . ($dietaryNotesToday === 1 ? 'serving has' : 'servings have') . ' dietary notes today',
+                'url' => '/staff/operations_coordinator/meals?date=today',
+            ];
+        }
+        if ($tomorrowUnassigned > 0) {
+            $attentionItems[] = [
+                'severity' => 'info',
+                'icon' => 'event_upcoming',
+                'label' => $tomorrowUnassigned . ' ' . ($tomorrowUnassigned === 1 ? 'drive' : 'drives') . ' tomorrow ' . ($tomorrowUnassigned === 1 ? 'needs' : 'need') . ' a jeep',
+                'url' => '/staff/operations_coordinator?date=tomorrow',
+            ];
+        }
+
         $safariVolume7Days = Safari::upcoming7DaysSchedule($today);
         $safariVolume30Days = Safari::past30DaysHistory($today);
 
@@ -225,6 +340,10 @@ class OperationsCoordinatorController extends Controller
             'vehicles' => $vehicles,
             'busyVehicles' => $busyVehicles,
             'busyVehicleIdsToday' => $busyVehicleIdsToday,
+            'todaySafaris' => $todaySafaris,
+            'mealSlots' => $mealSlots,
+            'attentionItems' => $attentionItems,
+            'smartDefault' => $smartDefault,
             'stats' => [
                 'total' => count($safaris),
                 'pending' => $pending,
@@ -237,6 +356,13 @@ class OperationsCoordinatorController extends Controller
                 'tomorrowTotal' => $tomorrowSafarisCount,
                 'upcomingTotal' => $upcomingSafarisCount,
                 'activeDrivesToday' => $activeDrivesToday,
+                'unassignedToday' => $unassignedToday,
+                'assignedToday' => $assignedToday,
+                'overdueUnassigned' => $overdueUnassigned,
+                'tomorrowUnassigned' => $tomorrowUnassigned,
+                'todayMealServings' => $todayMealServings,
+                'todayMealCovers' => $todayMealCovers,
+                'dietaryNotesToday' => $dietaryNotesToday,
                 'vehicles' => count($vehicles),
                 'vehiclesBusy' => count($busyVehicleIdsToday),
                 'meals' => $mealServings,
@@ -421,23 +547,34 @@ class OperationsCoordinatorController extends Controller
 
         // 1. Calculate Resort-Wide Global Meal Metrics (Always Real-Time)
         $allActionableMeals = BookingMeal::serviceSchedule(null, $today, null);
-        $globalUpcomingOrders = count($allActionableMeals);
+        $upcomingBookingIds = [];
+        $upcomingCovers = 0;
         $todayCoversTotal = 0;
         $tomorrowCoversTotal = 0;
-        $dietaryNotesTotal = 0;
+        $dietaryBookingIds = [];
 
         foreach ($allActionableMeals as $am) {
             $mDate = (string) $am['meal_date'];
             $g = (int) ($am['guest_count'] ?? 1);
+            $bId = (int) ($am['booking_id'] ?? 0);
+
+            $upcomingBookingIds[$bId] = true;
+            $upcomingCovers += $g;
+
             if ($mDate === $today) {
                 $todayCoversTotal += $g;
             } elseif ($mDate === $tomorrow) {
                 $tomorrowCoversTotal += $g;
             }
             if (!empty($am['dietary_requirements']) || !empty($am['special_requests'])) {
-                $dietaryNotesTotal++;
+                $dietaryBookingIds[$bId] = true;
             }
         }
+
+        // "Orders" are reservations, not individual servings/nights.
+        $globalUpcomingOrders = count($upcomingBookingIds);
+        $globalUpcomingCovers = $upcomingCovers;
+        $dietaryNotesTotal = count($dietaryBookingIds);
 
         // 2. Determine Selected Mode
         if ($dateParam === 'all') {
@@ -560,6 +697,7 @@ class OperationsCoordinatorController extends Controller
                 'dinnerCount' => $dinnerCount,
                 'dinnerGuests' => $dinnerGuests,
                 'globalUpcomingOrders' => $globalUpcomingOrders,
+                'globalUpcomingCovers' => $globalUpcomingCovers,
                 'todayCoversTotal' => $todayCoversTotal,
                 'tomorrowCoversTotal' => $tomorrowCoversTotal,
                 'dietaryNotesTotal' => $dietaryNotesTotal,
@@ -613,22 +751,7 @@ class OperationsCoordinatorController extends Controller
         $safariId = (int) ($_POST['safari_id'] ?? 0);
         $vehicleId = ($_POST['vehicle_id'] ?? '') === '' ? null : (int) $_POST['vehicle_id'];
 
-        $result = (new ResourceAllocationService())->assignToSafari($safariId, $vehicleId);
-
-        if ($result['ok']) {
-            $safari = Safari::find($safariId);
-            if ($safari && $safari['status'] === 'assigned') {
-                $booking = Booking::find((int) $safari['booking_id']);
-                if ($booking) {
-                    NotificationService::notifyUser(
-                        (int) $booking['user_id'],
-                        'safari_assigned',
-                        'Your safari on ' . format_date($safari['safari_date']) . ' has been assigned a vehicle.',
-                        (int) $booking['id']
-                    );
-                }
-            }
-        }
+        $result = (new DispatchService())->assignSafari($safariId, $vehicleId);
 
         $result['ok'] ? set_flash('success', $result['message']) : set_flash('error', $result['message']);
 
@@ -640,34 +763,9 @@ class OperationsCoordinatorController extends Controller
         $this->requireCsrf();
 
         $bookingId = (int) ($_POST['booking_id'] ?? 0);
-        $results = (new ResourceAllocationService())->assignResources($bookingId);
+        $result = (new DispatchService())->assignBooking($bookingId);
 
-        $assigned = 0;
-        $pending = 0;
-        foreach ($results as $result) {
-            if ($result['ok'] && ($result['status'] ?? '') === 'assigned') {
-                $assigned++;
-            } elseif ($result['ok']) {
-                $pending++;
-            }
-        }
-
-        if ($assigned > 0) {
-            $booking = Booking::find($bookingId);
-            if ($booking) {
-                NotificationService::notifyUser(
-                    (int) $booking['user_id'],
-                    'safari_assigned',
-                    'Your safari(s) for booking ' . $booking['booking_reference'] . ' have been assigned a vehicle.',
-                    (int) $booking['id']
-                );
-            }
-            set_flash('success', "Auto-assignment complete: $assigned safari(s) assigned, $pending pending.");
-        } elseif ($pending > 0) {
-            set_flash('info', 'No resources available yet for these safaris - kept pending.');
-        } else {
-            set_flash('error', 'No safaris found for this booking.');
-        }
+        set_flash($result['level'], $result['message']);
 
         $this->back('/staff/operations_coordinator');
     }
@@ -679,34 +777,14 @@ class OperationsCoordinatorController extends Controller
         $safariId = (int) ($_POST['safari_id'] ?? 0);
         $newStatus = (string) ($_POST['new_status'] ?? '');
 
-        $allowed = [
-            'ready' => ['assigned'],
-            'in_progress' => ['assigned', 'ready'],
-            'completed' => ['in_progress'],
-        ];
+        $result = (new DispatchService())->updateStatus($safariId, $newStatus);
 
-        $safari = Safari::find($safariId);
-
-        if (!$safari || !isset($allowed[$newStatus]) || !in_array($safari['status'], $allowed[$newStatus], true)) {
-            set_flash('error', 'Invalid safari status transition.');
+        if (!$result['ok']) {
+            set_flash('error', $result['message']);
             $this->back('/staff/operations_coordinator');
         }
 
-        Safari::update($safariId, ['status' => $newStatus]);
-
-        $package = SafariPackage::find((int) $safari['safari_package_id']);
-        $booking = Booking::find((int) $safari['booking_id']);
-
-        if ($booking) {
-            NotificationService::notifyUser(
-                (int) $booking['user_id'],
-                'safari_status',
-                'Your safari (' . ($package['name'] ?? 'safari') . ') is now ' . str_replace('_', ' ', $newStatus) . '.',
-                (int) $booking['id']
-            );
-        }
-
-        set_flash('success', 'Safari marked as ' . str_replace('_', ' ', $newStatus) . '.');
+        set_flash('success', $result['message']);
         $this->back('/staff/operations_coordinator');
     }
 

@@ -16,8 +16,12 @@ use App\Models\SystemSetting;
 use App\Models\Tent;
 use App\Models\TentType;
 use App\Models\User;
+use App\Models\Vehicle;
+use App\Services\DispatchService;
+use App\Services\BookingService;
 use App\Services\EmailService;
 use App\Services\NotificationService;
+use App\Services\ResourceAllocationService;
 
 class AdminController extends Controller
 {
@@ -50,9 +54,12 @@ class AdminController extends Controller
         $vacantAvailableCount = 0;
 
         foreach ($physicalTents as $t) {
-            $isOccupied = !empty($t['active_booking_id']) || ($t['status'] ?? '') === 'occupied';
-            $isReserved = !$isOccupied && !empty($t['next_booking_id']);
-            $isMaintenance = ($t['status'] ?? '') === 'maintenance';
+            // Live occupancy must come from the booking calendar, not the cached
+            // tents.status flag (which can stay "occupied" after a stay ends).
+            $isOccupied = !empty($t['active_booking_id']);
+            $isMaintenance = !$isOccupied && ($t['status'] ?? '') === 'maintenance';
+            $isReserved = !$isOccupied && !$isMaintenance && !empty($t['next_booking_id']);
+
             if ($isOccupied) {
                 $liveOccupiedCount++;
             } elseif ($isMaintenance) {
@@ -74,6 +81,10 @@ class AdminController extends Controller
 
         $monthlyRevenue = Payment::monthlyVerifiedRevenue(6);
         $monthlyBookings = Booking::monthlyBookingSeries(6);
+
+        // Card 1 uses the same basis as the 6-month chart: money actually received
+        // (verified deposits/balances minus refunds), so the two figures reconcile.
+        $totalVerifiedRevenue = Payment::verifiedRevenue();
 
         // Month-over-month trend calculation for revenue
         $numMonths = count($monthlyRevenue);
@@ -97,6 +108,13 @@ class AdminController extends Controller
         $departuresTodayList = Booking::departuresToday();
         $todayDepartures = count($departuresTodayList);
 
+        // Real in-house residents (status = checked_in), used by the dashboard KPI card.
+        $inHouseBookings = Booking::inHouse();
+        $inHouseGuestCount = array_sum(array_map(
+            static fn ($b) => (int) ($b['number_of_guests'] ?? 1),
+            $inHouseBookings
+        ));
+
         $unassignedSafarisList = Safari::unassigned();
         $unassignedSafaris = count($unassignedSafarisList);
 
@@ -106,6 +124,7 @@ class AdminController extends Controller
         $this->view('admin/dashboard', [
             'pageTitle' => 'Admin Dashboard',
             'stats' => $stats,
+            'totalVerifiedRevenue' => $totalVerifiedRevenue,
             'userCount' => User::count(),
             'tentCount' => $totalTents,
             'occupancyRate' => $occupancyRate,
@@ -121,6 +140,8 @@ class AdminController extends Controller
             'arrivalsToday' => $arrivalsTodayList,
             'todayDepartures' => $todayDepartures,
             'departuresToday' => $departuresTodayList,
+            'inHouseBookings' => $inHouseBookings,
+            'inHouseGuestCount' => $inHouseGuestCount,
             'unassignedSafaris' => $unassignedSafaris,
             'unassignedSafarisList' => $unassignedSafarisList,
             'recentBookings' => $recentBookings,
@@ -172,6 +193,24 @@ class AdminController extends Controller
             'currentSafariStatus' => $safariStatus,
             'searchQuery' => $search,
             'operationalStats' => $operationalStats,
+        ]);
+    }
+
+    public function inHouse(): void
+    {
+        $bookings = Booking::inHouse();
+        $guestTotal = array_sum(array_map(
+            static fn ($b) => (int) ($b['number_of_guests'] ?? 1),
+            $bookings
+        ));
+
+        $this->view('admin/in_house', [
+            'pageTitle' => 'In-House Guests',
+            'bookings' => $bookings,
+            'guestTotal' => $guestTotal,
+            'today' => date('Y-m-d'),
+            'arrivalsToday' => Booking::arrivalsToday(),
+            'departuresToday' => Booking::departuresToday(),
         ]);
     }
 
@@ -256,7 +295,7 @@ class AdminController extends Controller
     }
 
     /* -----------------------------------------------------------------
-     | Payments (override)
+     | Payments (verification)
      | ----------------------------------------------------------------- */
 
     public function payments(): void
@@ -267,14 +306,290 @@ class AdminController extends Controller
         foreach ($payments as &$payment) {
             $uploaded = strtotime((string) $payment['evidence_uploaded_at']) ?: $now;
             $payment['age_hours'] = (int) round(($now - $uploaded) / 3600);
+            // Only used for the age warning on screen — the admin may verify
+            // any pending payment, not just stale ones.
             $payment['stale'] = $payment['age_hours'] > 24;
         }
         unset($payment);
 
         $this->view('admin/payments', [
-            'pageTitle' => 'Payment Override',
+            'pageTitle' => 'Payment Verification',
             'payments' => $payments,
         ]);
+    }
+
+    /**
+     * Stream the uploaded bank slip for a pending payment (admin-native route).
+     * Mirrors the finance officer viewer so admins never leave the admin area.
+     */
+    public function viewPaymentSlip(int $id): void
+    {
+        $evidence = \App\Models\PaymentEvidence::firstWhere('payment_id', $id);
+
+        if (!$evidence || trim((string) ($evidence['file_path'] ?? '')) === '') {
+            http_response_code(404);
+            exit('Payment slip not found.');
+        }
+
+        $dir = dirname(__DIR__, 3) . '/storage/uploads/payment_slips';
+        $file = $dir . '/' . basename((string) $evidence['file_path']);
+
+        if (!is_file($file)) {
+            http_response_code(404);
+            exit('Payment slip file is missing.');
+        }
+
+        $ext = strtolower((string) pathinfo($file, PATHINFO_EXTENSION));
+        $mimeTypes = [
+            'jpg' => 'image/jpeg',
+            'jpeg' => 'image/jpeg',
+            'png' => 'image/png',
+            'gif' => 'image/gif',
+            'webp' => 'image/webp',
+            'pdf' => 'application/pdf',
+        ];
+        $mime = $mimeTypes[$ext] ?? 'application/octet-stream';
+
+        header('Content-Type: ' . $mime);
+        header('Content-Disposition: inline; filename="' . basename($file) . '"');
+        header('X-Content-Type-Options: nosniff');
+        header('Cache-Control: private, max-age=3600');
+        readfile($file);
+        exit;
+    }
+
+    /**
+     * Verified revenue report: the admin-native destination for the
+     * "Total Verified Revenue" dashboard card.
+     */
+    public function revenue(): void
+    {
+        $breakdown = Payment::revenueByType();
+        $monthlyRevenue = Payment::monthlyVerifiedRevenue(6);
+
+        $pendingRow = Payment::db()->fetch(
+            "SELECT COALESCE(SUM(
+                        CASE
+                            WHEN payment_type IN ('deposit', 'balance') THEN amount
+                            WHEN payment_type = 'refund' THEN -amount
+                            ELSE 0
+                        END
+                    ), 0) AS total
+             FROM payments
+             WHERE status = 'pending'"
+        ) ?? [];
+
+        $this->view('admin/revenue', [
+            'pageTitle' => 'Verified Revenue',
+            'totalVerifiedRevenue' => Payment::verifiedRevenue(),
+            'revenueBreakdown' => $breakdown,
+            'thisMonthRevenue' => Payment::revenueThisMonth(),
+            'monthlyRevenue' => $monthlyRevenue,
+            'verifiedPayments' => Payment::allWithFilters(['status' => 'verified']),
+            'pendingCount' => Payment::pendingCount(),
+            'pendingAmount' => (float) ($pendingRow['total'] ?? 0),
+            'today' => date('Y-m-d'),
+        ]);
+    }
+
+    /* -----------------------------------------------------------------
+     | Operational reports (download + preview)
+     | ----------------------------------------------------------------- */
+
+    public function reports(): void
+    {
+        $this->view('admin/reports', [
+            'pageTitle' => 'Operational Reports',
+            'report' => $this->operationalReportData(),
+        ]);
+    }
+
+    /**
+     * Stream the admin operational report as a CSV download.
+     * Opens cleanly in Excel / Sheets and mirrors the preview page.
+     */
+    public function exportReport(): void
+    {
+        $report = $this->operationalReportData();
+        $user = auth_user();
+        $filename = 'yala-glamping-operational-report-' . date('Ymd-His') . '.csv';
+
+        header('Content-Type: text/csv; charset=utf-8');
+        header('Content-Disposition: attachment; filename="' . $filename . '"');
+        header('Cache-Control: no-store, no-cache, must-revalidate');
+        header('Pragma: no-cache');
+
+        $out = fopen('php://output', 'w');
+        if ($out === false) {
+            http_response_code(500);
+            return;
+        }
+
+        // UTF-8 BOM so Excel renders the currency/name fields correctly.
+        fwrite($out, "\xEF\xBB\xBF");
+
+        $safe = static function ($value): string {
+            if ($value === null) {
+                return '';
+            }
+            $value = (string) $value;
+            // Neutralise spreadsheet formula injection without altering numbers.
+            if ($value !== '' && in_array($value[0], ['=', '+', '-', '@', "\t", "\r"], true) && !is_numeric($value)) {
+                return "'" . $value;
+            }
+            return $value;
+        };
+        $write = static function (array $cells) use ($out, $safe): void {
+            fputcsv($out, array_map($safe, $cells));
+        };
+        $money = static fn ($amount): string => number_format((float) $amount, 2, '.', '');
+
+        $breakdown = $report['revenue'];
+        $status = $report['statusCounts'];
+
+        $write(['Yala Glamping & Wildlife Safari', 'Admin Operational Report']);
+        $write(['Generated At', $report['generatedAt']]);
+        $write(['Generated By', trim((string) ($user['full_name'] ?? 'Administrator')) . ' <' . (string) ($user['email'] ?? '') . '>']);
+        $write(['Scope', 'All-time snapshot']);
+        $write(['Currency', currency()]);
+        $write([]);
+
+        $write(['SYSTEM SNAPSHOT']);
+        $write(['Metric', 'Value']);
+        $write(['Total Bookings', $report['totalBookings']]);
+        $write(['Confirmed Bookings', (int) ($status['confirmed'] ?? 0)]);
+        $write(['Cancelled Bookings', (int) ($status['cancelled'] ?? 0)]);
+        $write(['In-House Guests', $report['inHouseGuests']]);
+        $write(['In-House Bookings', $report['inHouseBookings']]);
+        $write(['Occupied Suites', $report['occupiedTents']]);
+        $write(['Total Suites', $report['totalTents']]);
+        $write(['Suite Occupancy (%)', $report['occupancyRate']]);
+        $write(['Pending Payment Slips', $report['pendingCount']]);
+        $write([]);
+
+        $write(['VERIFIED REVENUE']);
+        $write(['Metric', 'Amount (' . currency() . ')']);
+        $write(['Deposits', $money($breakdown['deposits'])]);
+        $write(['Balances', $money($breakdown['balances'])]);
+        $write(['Refunds', $money($breakdown['refunds'])]);
+        $write(['Total Verified Revenue', $money($breakdown['total'])]);
+        $write(['Revenue This Month', $money($report['revenueThisMonth'])]);
+        $write(['Pending Verification Amount', $money($report['pendingAmount'])]);
+        $write(['Verified Transactions', (int) ($breakdown['payment_count'] ?? 0)]);
+        $write([]);
+
+        $write(['6-MONTH VERIFIED REVENUE']);
+        $write(['Month', 'Transactions', 'Revenue (' . currency() . ')']);
+        foreach ($report['monthlyRevenue'] as $month) {
+            $write([
+                $month['full_label'] ?? $month['month'] ?? '',
+                (int) ($month['payment_count'] ?? 0),
+                $money($month['total'] ?? 0),
+            ]);
+        }
+        $write([]);
+
+        $write(['BOOKINGS']);
+        $write([
+            'Booking Ref', 'Guest', 'Email', 'Status', 'Guests', 'Suite', 'Tent Type',
+            'Check In', 'Check Out', 'Total Amount (' . currency() . ')',
+            'Deposit Amount (' . currency() . ')', 'Balance Amount (' . currency() . ')', 'Created At',
+        ]);
+        foreach ($report['bookings'] as $booking) {
+            $write([
+                $booking['booking_reference'] ?? '',
+                $booking['full_name'] ?? '',
+                $booking['email'] ?? '',
+                ucfirst(str_replace('_', ' ', (string) ($booking['status'] ?? ''))),
+                (int) ($booking['number_of_guests'] ?? 0),
+                $booking['tent_number'] ?? '',
+                $booking['tent_type_name'] ?? '',
+                $booking['check_in'] ?? '',
+                $booking['check_out'] ?? '',
+                $money($booking['total_amount'] ?? 0),
+                $money($booking['deposit_amount'] ?? 0),
+                $money($booking['balance_amount'] ?? 0),
+                $booking['created_at'] ?? '',
+            ]);
+        }
+        $write([]);
+
+        $write(['VERIFIED PAYMENTS']);
+        $write(['Payment Date', 'Booking Ref', 'Guest', 'Type', 'Method', 'Amount (' . currency() . ')', 'Status']);
+        foreach ($report['verifiedPayments'] as $payment) {
+            $write([
+                substr((string) ($payment['payment_date'] ?? ''), 0, 10),
+                $payment['booking_reference'] ?? '',
+                $payment['full_name'] ?? '',
+                ucfirst((string) ($payment['payment_type'] ?? '')),
+                ucfirst(str_replace('_', ' ', (string) ($payment['payment_method'] ?? ''))),
+                $money($payment['amount'] ?? 0),
+                ucfirst((string) ($payment['status'] ?? '')),
+            ]);
+        }
+
+        fclose($out);
+        exit;
+    }
+
+    /**
+     * Shared dataset for the report preview page and the CSV export.
+     */
+    private function operationalReportData(): array
+    {
+        $physicalTents = Tent::allWithTypeAndActiveBooking();
+        $totalTents = count($physicalTents);
+        if ($totalTents === 0) {
+            $totalTents = Tent::count();
+        }
+
+        $occupiedTents = 0;
+        foreach ($physicalTents as $tent) {
+            // Same live-booking rule as the dashboard: tents.status is only a cache.
+            if (!empty($tent['active_booking_id'])) {
+                $occupiedTents++;
+            }
+        }
+
+        $inHouseBookings = Booking::inHouse();
+        $inHouseGuests = array_sum(array_map(
+            static fn ($b) => (int) ($b['number_of_guests'] ?? 1),
+            $inHouseBookings
+        ));
+
+        $statusRows = Booking::db()->fetchAll('SELECT status, COUNT(*) AS c FROM bookings GROUP BY status');
+        $statusCounts = [];
+        foreach ($statusRows as $row) {
+            $statusCounts[(string) $row['status']] = (int) $row['c'];
+        }
+
+        $pending = Payment::pendingWithEvidence();
+        $pendingAmount = 0.0;
+        foreach ($pending as $payment) {
+            $pendingAmount += ($payment['payment_type'] ?? '') === 'refund'
+                ? -(float) $payment['amount']
+                : (float) $payment['amount'];
+        }
+
+        $bookings = Booking::allWithDetails();
+
+        return [
+            'generatedAt' => date('Y-m-d H:i:s'),
+            'totalBookings' => count($bookings),
+            'statusCounts' => $statusCounts,
+            'inHouseGuests' => $inHouseGuests,
+            'inHouseBookings' => count($inHouseBookings),
+            'totalTents' => $totalTents,
+            'occupiedTents' => $occupiedTents,
+            'occupancyRate' => $totalTents > 0 ? round(($occupiedTents / $totalTents) * 100, 1) : 0.0,
+            'revenue' => Payment::revenueByType(),
+            'revenueThisMonth' => Payment::revenueThisMonth(),
+            'monthlyRevenue' => Payment::monthlyVerifiedRevenue(6),
+            'pendingCount' => count($pending),
+            'pendingAmount' => $pendingAmount,
+            'bookings' => $bookings,
+            'verifiedPayments' => Payment::allWithFilters(['status' => 'verified']),
+        ];
     }
 
     public function verifyPayment(int $id): void
@@ -289,11 +604,6 @@ class AdminController extends Controller
 
         if ($payment['status'] !== 'pending') {
             set_flash('info', 'Payment already processed.');
-            $this->redirect('/admin/payments');
-        }
-
-        if (!$this->paymentIsStale($payment)) {
-            set_flash('error', 'This payment is not yet 24 hours old. Override is only allowed after 24 hours.');
             $this->redirect('/admin/payments');
         }
 
@@ -314,54 +624,99 @@ class AdminController extends Controller
                 throw new \DomainException('Associated booking not found.');
             }
 
-            if ($booking['status'] === 'cancelled') {
-                throw new \DomainException('Cannot verify payment on a cancelled booking.');
-            }
+            $bookingStatus = (string) $booking['status'];
+            $paymentType = (string) $payment['payment_type'];
+            $isCancelled = $bookingStatus === 'cancelled';
 
-            if ($booking['status'] === 'completed') {
-                throw new \DomainException('Booking is already completed.');
-            }
-
-            $availabilityEngine = new \App\Services\AvailabilityEngine();
-            if (!in_array($booking['status'], ['confirmed', 'checked_in', 'checked_out'], true)) {
+            // The money can still be recorded for a cancelled booking, but the
+            // reservation must stay cancelled — never resurrect or re-confirm it.
+            if (!$isCancelled && !in_array($bookingStatus, ['confirmed', 'checked_in', 'checked_out', 'completed'], true)) {
+                $availabilityEngine = new \App\Services\AvailabilityEngine();
                 if (!$availabilityEngine->isTentAvailable((int) $booking['tent_id'], (string) $booking['check_in'], (string) $booking['check_out'], $bookingId)) {
                     throw new \DomainException('The assigned tent is no longer available for these dates.');
                 }
             }
 
             Payment::update($id, ['status' => 'verified']);
-            Booking::update($bookingId, ['status' => 'confirmed']);
 
-            $today = date('Y-m-d');
-            if ((string) $booking['check_in'] <= $today && (string) $booking['check_out'] > $today) {
-                Tent::update((int) $booking['tent_id'], ['status' => 'occupied']);
+            $nextStatus = $bookingStatus;
+
+            if (!$isCancelled) {
+                if ($paymentType === 'deposit') {
+                    $nextStatus = in_array($bookingStatus, ['pre_booking', 'payment_pending', 'payment_slip_uploaded', 'payment_verified'], true)
+                        ? 'confirmed'
+                        : $bookingStatus;
+                } elseif ($paymentType === 'balance') {
+                    $newBalance = max(0.0, (float) $booking['balance_amount'] - (float) $payment['amount']);
+                    Booking::update($bookingId, ['balance_amount' => $newBalance]);
+
+                    if ($bookingStatus === 'checked_out') {
+                        $nextStatus = 'completed';
+                    }
+                }
+
+                if ($nextStatus !== $bookingStatus) {
+                    Booking::update($bookingId, ['status' => $nextStatus]);
+                }
+
+                $today = date('Y-m-d');
+                if ((string) $booking['check_in'] <= $today && (string) $booking['check_out'] > $today) {
+                    Tent::update((int) $booking['tent_id'], ['status' => 'occupied']);
+                }
             }
 
             if ($ownsTransaction) {
                 $db->commit();
             }
 
-            NotificationService::notifyUser(
-                (int) $booking['user_id'],
-                'payment_verified',
-                'Your payment for booking ' . $booking['booking_reference'] . ' was verified by the administrator.',
-                $bookingId
-            );
-
-            EmailService::sendBookingConfirmed($bookingId);
-
-            // Notify Operations Coordinator — same as Finance flow: safaris now dispatch-ready
-            $safariCount = count(Safari::allForBooking($bookingId));
-            if ($safariCount > 0) {
-                NotificationService::notifyRole(
-                    'Operations Coordinator',
-                    'safari_ready',
-                    'Booking ' . $booking['booking_reference'] . ' confirmed (admin override) — ' . $safariCount . ' safari(s) ready for vehicle assignment.',
+            if ($isCancelled) {
+                NotificationService::notifyUser(
+                    (int) $booking['user_id'],
+                    'payment_verified',
+                    'Your payment of ' . lkr((float) $payment['amount']) . ' for cancelled booking ' . $booking['booking_reference'] . ' was recorded by the administrator.',
                     $bookingId
                 );
-            }
 
-            set_flash('success', 'Payment overridden to verified. Booking confirmed.');
+                set_flash('success', 'Payment marked verified. Booking ' . $booking['booking_reference'] . ' is cancelled, so its status was left unchanged — record a refund if the deposit must be returned.');
+            } else {
+                if ($paymentType === 'deposit' && $nextStatus === 'confirmed') {
+                    NotificationService::notifyUser(
+                        (int) $booking['user_id'],
+                        'payment_verified',
+                        'Your payment for booking ' . $booking['booking_reference'] . ' was verified by the administrator. Booking confirmed.',
+                        $bookingId
+                    );
+
+                    EmailService::sendBookingConfirmed($bookingId);
+
+                    // Same as Finance flow: safaris are now dispatch-ready.
+                    $safariCount = count(Safari::allForBooking($bookingId));
+                    if ($safariCount > 0) {
+                        NotificationService::notifyRole(
+                            'Operations Coordinator',
+                            'safari_ready',
+                            'Booking ' . $booking['booking_reference'] . ' confirmed (by administrator) - ' . $safariCount . ' safari(s) ready for vehicle assignment.',
+                            $bookingId
+                        );
+                    }
+                } else {
+                    NotificationService::notifyUser(
+                        (int) $booking['user_id'],
+                        'payment_verified',
+                        'Your payment of ' . lkr((float) $payment['amount']) . ' for booking ' . $booking['booking_reference'] . ' was verified by the administrator.',
+                        $bookingId
+                    );
+                }
+
+                NotificationService::notifyRole(
+                    'System Administrator',
+                    'payment_verified',
+                    'Payment verified for booking ' . $booking['booking_reference'] . ' by the administrator.',
+                    $bookingId
+                );
+
+                set_flash('success', 'Payment verified. Booking ' . $booking['booking_reference'] . ' is now ' . str_replace('_', ' ', $nextStatus) . '.');
+            }
         } catch (\Throwable $e) {
             if ($ownsTransaction && $db->pdo()->inTransaction()) {
                 $db->rollBack();
@@ -387,15 +742,10 @@ class AdminController extends Controller
             $this->redirect('/admin/payments');
         }
 
-        if (!$this->paymentIsStale($payment)) {
-            set_flash('error', 'This payment is not yet 24 hours old. Override is only allowed after 24 hours.');
-            $this->redirect('/admin/payments');
-        }
-
         $reason = trim((string) ($_POST['rejection_reason'] ?? ($_POST['reason'] ?? '')));
         $note = $reason !== ''
             ? 'Rejected by administrator: ' . $reason
-            : 'Rejected by administrator override.';
+            : 'Rejected by administrator.';
 
         $evidence = \App\Models\PaymentEvidence::firstWhere('payment_id', $id);
         if ($evidence) {
@@ -414,39 +764,117 @@ class AdminController extends Controller
         Payment::update($id, ['status' => 'rejected']);
 
         $booking = Booking::find((int) $payment['booking_id']);
-        Booking::update((int) $booking['id'], ['status' => 'payment_pending']);
 
-        NotificationService::notifyUser(
-            (int) $booking['user_id'],
-            'payment_rejected',
-            'Your payment for booking ' . $booking['booking_reference'] . ' was rejected by the administrator. Please upload a new slip.',
-            (int) $booking['id']
-        );
+        // Never reopen a cancelled (or already completed) booking just because
+        // its slip was rejected — only active bookings return to payment_pending.
+        if ($booking && !in_array((string) $booking['status'], ['cancelled', 'completed'], true)) {
+            Booking::update((int) $booking['id'], [
+                'status' => 'payment_pending',
+                'expires_at' => date('Y-m-d H:i:s', time() + BookingService::PAYMENT_SLIP_WINDOW_HOURS * 3600),
+            ]);
+        }
 
-        EmailService::sendPaymentRejected((int) $booking['id'], $reason !== '' ? $reason : 'Payment rejected by administrator override.');
+        if ($booking) {
+            NotificationService::notifyUser(
+                (int) $booking['user_id'],
+                'payment_rejected',
+                'Your payment for booking ' . $booking['booking_reference'] . ' was rejected by the administrator. Please upload a new slip.',
+                (int) $booking['id']
+            );
+
+            EmailService::sendPaymentRejected((int) $booking['id'], $reason !== '' ? $reason : 'Payment rejected by administrator.');
+        }
 
         set_flash('success', 'Payment rejected. The customer can upload a new slip.');
         $this->redirect('/admin/payments');
     }
 
-    /**
-     * True when the payment has been awaiting verification for at least 24 hours.
-     * Age is measured from the evidence upload, falling back to the payment date.
-     */
-    private function paymentIsStale(array $payment): bool
+    /* -----------------------------------------------------------------
+     | Safari dispatch (admin-native)
+     | ----------------------------------------------------------------- */
+
+    public function dispatch(): void
     {
-        $now = time();
-        $uploaded = strtotime((string) ($payment['evidence_uploaded_at'] ?? ''));
+        $data = (new DispatchService())->queueData((string) ($_GET['date'] ?? ''));
 
-        if (!$uploaded) {
-            $uploaded = strtotime((string) ($payment['payment_date'] ?? ''));
+        $this->view('admin/dispatch', array_merge(['pageTitle' => 'Safari Dispatch'], $data));
+    }
+
+    public function showDispatchAssign(int $id): void
+    {
+        $booking = Booking::withDetails($id);
+
+        if (!$booking) {
+            set_flash('error', 'Booking not found.');
+            $this->redirect('/admin/dispatch');
         }
 
-        if (!$uploaded) {
-            return false;
+        $safaris = Safari::allForBooking($id);
+        $meals = BookingMeal::serviceSchedule($id);
+
+        $allocation = new ResourceAllocationService();
+        $busyVehicles = [];
+        foreach ($safaris as $safari) {
+            $busyVehicles[(int) $safari['id']] = $allocation->getBusyVehicleIds(
+                (string) $safari['safari_date'],
+                (string) ($safari['start_time'] ?? '06:00:00'),
+                (string) ($safari['end_time'] ?? '09:00:00'),
+                (int) $safari['id']
+            );
         }
 
-        return ($now - $uploaded) >= 24 * 3600;
+        $this->view('admin/dispatch_assign', [
+            'pageTitle' => 'Dispatch - ' . $booking['booking_reference'],
+            'booking' => $booking,
+            'safaris' => $safaris,
+            'meals' => $meals,
+            'vehicles' => Vehicle::all('name ASC'),
+            'busyVehicles' => $busyVehicles,
+        ]);
+    }
+
+    public function assignSafari(): void
+    {
+        $this->requireCsrf();
+
+        $safariId = (int) ($_POST['safari_id'] ?? 0);
+        $vehicleId = ($_POST['vehicle_id'] ?? '') === '' ? null : (int) $_POST['vehicle_id'];
+
+        $result = (new DispatchService())->assignSafari($safariId, $vehicleId);
+
+        $result['ok'] ? set_flash('success', $result['message']) : set_flash('error', $result['message']);
+
+        $this->back('/admin/dispatch');
+    }
+
+    public function assignBooking(): void
+    {
+        $this->requireCsrf();
+
+        $bookingId = (int) ($_POST['booking_id'] ?? 0);
+        $result = (new DispatchService())->assignBooking($bookingId);
+
+        set_flash($result['level'], $result['message']);
+
+        $this->back('/admin/dispatch');
+    }
+
+    public function updateSafariStatus(): void
+    {
+        $this->requireCsrf();
+
+        $safariId = (int) ($_POST['safari_id'] ?? 0);
+        $newStatus = (string) ($_POST['new_status'] ?? '');
+
+        $result = (new DispatchService())->updateStatus($safariId, $newStatus);
+
+        if (!$result['ok']) {
+            set_flash('error', $result['message']);
+            $this->back('/admin/dispatch');
+        }
+
+        set_flash('success', $result['message']);
+        $this->back('/admin/dispatch');
     }
 
     /* -----------------------------------------------------------------

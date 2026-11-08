@@ -9,11 +9,39 @@ use App\Core\Model;
 class User extends Model
 {
     protected static string $table = 'users';
-    protected static array $fillable = ['full_name', 'email', 'phone', 'password_hash', 'role_id'];
+    protected static array $fillable = ['full_name', 'email', 'phone', 'password_hash', 'role_id', 'is_active'];
 
     public static function findByEmail(string $email): ?array
     {
         return static::firstWhere('email', $email);
+    }
+
+    public static function isActive(array $user): bool
+    {
+        return (int) ($user['is_active'] ?? 1) === 1;
+    }
+
+    /**
+     * Count active accounts for a role, optionally ignoring one user.
+     */
+    public static function activeCountForRole(int $roleId, int $excludeUserId = 0): int
+    {
+        $row = static::db()->fetch(
+            'SELECT COUNT(*) AS c FROM users WHERE role_id = ? AND is_active = 1 AND id <> ?',
+            [$roleId, $excludeUserId]
+        );
+
+        return (int) ($row['c'] ?? 0);
+    }
+
+    public static function roleIdByName(string $roleName): int
+    {
+        $row = static::db()->fetch(
+            'SELECT id FROM roles WHERE role_name = ? LIMIT 1',
+            [$roleName]
+        );
+
+        return (int) ($row['id'] ?? 0);
     }
 
     public static function withRole($id): ?array
