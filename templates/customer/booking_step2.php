@@ -2,11 +2,25 @@
 
 <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
 
-    <!-- Stepper Navigation -->
+    <!-- Stepper Navigation (4-Milestone UX) -->
     <?php
     $activeStep = 2;
     include __DIR__ . '/_booking_stepper.php';
     ?>
+
+    <!-- Sub-navigation between Safari and Meals within Milestone 2 -->
+    <div class="flex items-center gap-2 mb-6 bg-slate-100 p-1.5 rounded-2xl max-w-md mx-auto sm:mx-0">
+        <a href="<?= url('/booking/step2') ?>" class="flex-1 py-2 px-3 rounded-xl text-xs font-black text-center transition-all flex items-center justify-center gap-1.5 bg-white text-slate-900 shadow-sm">
+            <span>🐆 1. Safari Tours</span>
+            <?php if (!empty($safaris)): ?>
+                <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold flex items-center justify-center"><?= count($safaris) ?></span>
+            <?php endif; ?>
+        </a>
+        <a href="<?= url('/booking/step3') ?>" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold text-center text-slate-500 hover:text-slate-900 transition-all flex items-center justify-center gap-1.5">
+            <span>🍛 2. Meal Plans</span>
+            <span class="text-[10px] text-slate-400 font-normal">Next</span>
+        </a>
+    </div>
 
     <!-- Header & Trip Context -->
     <div class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/90 p-4 sm:p-6 mb-6 sm:mb-8 shadow-[0_4px_25px_rgba(15,23,42,0.02)]">
@@ -14,7 +28,7 @@
             <div>
                 <div class="flex items-center gap-2 flex-wrap mb-1.5">
                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-50 border border-orange-200/80 text-[#C2410C] text-[11px] font-extrabold uppercase tracking-wider">
-                        <span class="w-1.5 h-1.5 rounded-full bg-[#F68A1E] animate-pulse"></span> Step 2 of 7 &bull; Safari Expeditions
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#F68A1E] animate-pulse"></span> Step 2 of 4 &bull; Experiences (Safaris)
                     </span>
                     <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold">
                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Optional Add-on
@@ -329,4 +343,3 @@
 <?php include __DIR__ . '/../partials/safari_modal.php'; ?>
 
 <?php include __DIR__ . '/../layouts/footer.php'; ?>
-

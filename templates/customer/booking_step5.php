@@ -14,7 +14,7 @@
             <div>
                 <div class="flex items-center gap-2 flex-wrap mb-1.5">
                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-50 border border-orange-200/80 text-[#C2410C] text-[11px] font-extrabold uppercase tracking-wider">
-                        <span class="w-1.5 h-1.5 rounded-full bg-[#F68A1E] animate-pulse"></span> Step 5 of 7 &bull; Review &amp; Confirm
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#F68A1E] animate-pulse"></span> Step 4 of 4 &bull; Review &amp; Confirm
                     </span>
                     <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold">
                         <span class="material-symbols-outlined text-[14px]">receipt_long</span> Pre-Reservation Summary

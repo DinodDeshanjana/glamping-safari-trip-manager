@@ -660,168 +660,293 @@
 </section>
 
 
-<!-- About Us Section - Premium Editorial & Conservation Heritage -->
-<section id="about" class="py-16 sm:py-20 md:py-28 px-4 sm:px-6 md:px-8 max-w-7xl mx-auto border-t border-stone-200/60">
-    
-    <!-- Top Editorial Header -->
-    <div class="text-center mb-14 sm:mb-18" data-reveal>
-        <span class="inline-flex items-center gap-2 bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA] font-extrabold text-[11px] uppercase tracking-widest px-4 py-1.5 rounded-full mb-3 shadow-xs">
+<!-- About Us Section - Editorial Storytelling (tabs removed for discoverability) -->
+<section id="about" class="py-16 sm:py-24 md:py-28 px-4 sm:px-6 md:px-8 max-w-7xl mx-auto border-t border-stone-200/60">
+
+    <!-- Section Header -->
+    <div class="text-center max-w-3xl mx-auto mb-12 sm:mb-16" data-reveal>
+        <span class="inline-flex items-center gap-2 bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA] font-extrabold text-[11px] uppercase tracking-widest px-4 py-1.5 rounded-full mb-4 shadow-xs">
             <span class="w-1.5 h-1.5 rounded-full bg-[#F68A1E] animate-pulse"></span>
-            Our Heritage & Conservation Mission
+            Our Heritage &amp; Conservation Mission
         </span>
-        <h2 class="font-display text-3xl sm:text-4xl md:text-5xl font-extrabold text-stone-900 tracking-tight leading-[1.1] max-w-3xl mx-auto">
-            Where Wild Luxury Meets Conservation Stewardship
+        <h2 class="font-display text-3xl sm:text-4xl md:text-5xl font-extrabold text-stone-900 tracking-tight leading-[1.12]">
+            Where Untamed Nature Meets <span class="text-[#F68A1E]">Eco-Conscious Luxury</span>
         </h2>
-        <p class="text-stone-600 text-sm sm:text-base mt-4 max-w-2xl mx-auto leading-relaxed">
-            Founded in 2018 at the edge of Yala National Park, we combine boutique African-safari glamping with an uncompromising pledge to protect Sri Lanka’s untamed wilderness.
+        <p class="text-stone-600 text-sm sm:text-base mt-4 leading-relaxed">
+            Founded in 2018 on the buffer zone of Yala National Park, Yala Glamping unites five-star canvas hospitality with an uncompromising dedication to preserving Sri Lanka&rsquo;s wild ecosystem.
         </p>
     </div>
 
-    <!-- Main Grid: Media Collage & Story Content -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center mb-16 sm:mb-20">
-        
-        <!-- Left: Dynamic Image Composition (6 Cols) -->
-        <div data-reveal="right" class="lg:col-span-6 relative">
-            <div class="media-wrap is-loading relative rounded-[32px] overflow-hidden aspect-[4/3] sm:aspect-[16/10] lg:aspect-[4/3] shadow-[0_20px_50px_rgba(0,0,0,0.12)] border border-stone-200/60 group">
-                <img alt="Yala Glamping Sanctuary" class="media-img w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" src="<?= url('/assets/images/Background14.jpg') ?>" loading="lazy" decoding="async" />
-                <div class="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-transparent"></div>
-                <div class="absolute bottom-6 left-6 right-6 text-white flex items-center justify-between">
-                    <div>
-                        <span class="text-[11px] font-bold text-amber-300 uppercase tracking-wider block">Yala Sanctuary</span>
-                        <p class="font-display text-base font-bold leading-tight">Eco-Luxury Canvas Suites</p>
-                    </div>
-                    <div class="bg-stone-900/90 backdrop-blur-md text-white rounded-2xl px-4 py-2 border border-stone-700 shadow-md text-right">
-                        <span class="font-display text-sm font-extrabold text-[#F68A1E] block">Est. 2018</span>
-                        <span class="text-[10px] text-stone-300 font-medium">Yala Buffer Zone</span>
-                    </div>
+    <!-- Story: Visual + Narrative -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center mb-16 sm:mb-20">
+        <!-- Visual -->
+        <div class="lg:col-span-7 relative" data-reveal="left">
+            <div class="relative rounded-[28px] overflow-hidden media-wrap is-loading bg-stone-200 shadow-[0_24px_60px_rgba(15,23,42,0.14)] group aspect-[4/3] sm:aspect-[16/11] border border-stone-900/5">
+                <img src="<?= url('/assets/images/About/safari_drive.jpg') ?>"
+                     alt="Safari jeep crossing the Yala plains at golden hour"
+                     class="media-img absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                     loading="lazy" decoding="async">
+                <div class="absolute inset-0 bg-gradient-to-t from-stone-950/85 via-stone-950/15 to-transparent pointer-events-none"></div>
+                <span class="absolute top-4 left-4 inline-flex items-center gap-2 bg-[#F68A1E] text-white font-extrabold text-[10px] uppercase tracking-widest px-3.5 py-1.5 rounded-full shadow-md">
+                    Est. Yala 2018
+                </span>
+                <div class="absolute bottom-5 left-5 right-5 text-white">
+                    <span class="text-[10px] font-bold text-amber-300 uppercase tracking-wider block mb-1">Into the Golden Hour</span>
+                    <p class="font-display text-base sm:text-lg font-bold leading-snug">Guided Drives at First Light and Last Light</p>
+                </div>
+            </div>
+            <!-- Floating conservation pledge card -->
+            <div class="hidden sm:flex absolute -bottom-6 right-4 lg:-right-6 bg-white rounded-2xl border border-stone-200 shadow-[0_18px_45px_rgba(15,23,42,0.12)] px-5 py-4 items-center gap-3.5 max-w-[280px]">
+                <span class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-[22px]">park</span>
+                </span>
+                <div>
+                    <span class="font-display font-extrabold text-sm text-stone-900 block leading-tight">5% of Every Booking</span>
+                    <span class="text-[11px] text-stone-500 font-medium">Reinvested in leopard research &amp; anti-poaching</span>
                 </div>
             </div>
         </div>
 
-        <!-- Right: Story Narrative (6 Cols) -->
-        <div data-reveal="left" class="lg:col-span-6 flex flex-col justify-center">
-            <h3 class="font-display text-2xl sm:text-3xl font-extrabold text-stone-900 tracking-tight leading-snug mb-4">
-                Redefining the Safari Experience in Sri Lanka
+        <!-- Narrative -->
+        <div class="lg:col-span-5" data-reveal="right">
+            <span class="text-[11px] font-extrabold uppercase tracking-widest text-[#F68A1E] block mb-2">Born in the Untamed Wild</span>
+            <h3 class="font-display text-2xl sm:text-3xl font-black text-stone-900 leading-snug mb-4">
+                A Sanctuary Built With the Wilderness, Not Against It
             </h3>
-            <div class="w-12 h-1 rounded-full bg-[#F68A1E] mb-6"></div>
-            
-            <p class="text-stone-600 text-sm sm:text-[15.5px] leading-relaxed mb-4">
-                Born out of a profound passion for Yala’s wildlife, Yala Glamping was established to bridge the gap between untamed nature and 5-star hospitality. We offer guests immersive wilderness living without compromising comfort or harming the environment.
-            </p>
-            
-            <p class="text-stone-600 text-sm sm:text-[15.5px] leading-relaxed mb-6">
-                Our tents are elevated on wooden platforms to allow wild animals to move freely along natural migration paths beneath them. Powered by 100% solar energy with zero single-use plastics, your stay directly supports habitat protection.
+            <p class="text-stone-600 text-sm sm:text-[15px] leading-relaxed mb-4">
+                Yala Glamping was born from a deep reverence for Sri Lanka&rsquo;s wildlife and a vision to reimagine safari accommodation. Situated on the buffer zone of Yala National Park, our sanctuary gives guests front-row seats to nature while keeping the ecosystem pristine and untouched.
             </p>
 
-            <!-- Key Feature Bullet Highlights -->
-            <div class="space-y-3 mb-8">
-                <div class="flex items-center gap-3 text-stone-800 text-xs sm:text-sm font-bold">
-                    <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center flex-shrink-0 text-sm">✓</span>
-                    <span>100% Solar Powered & Zero Single-Use Plastics</span>
+            <!-- Quick facts -->
+            <div class="grid grid-cols-2 gap-3 mb-7">
+                <div class="bg-stone-50 border border-stone-200/80 rounded-2xl px-4 py-3 flex items-center gap-2.5">
+                    <span class="material-symbols-outlined text-[18px] text-emerald-600">solar_power</span>
+                    <span class="text-xs font-bold text-stone-800">100% Solar</span>
                 </div>
-                <div class="flex items-center gap-3 text-stone-800 text-xs sm:text-sm font-bold">
-                    <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center flex-shrink-0 text-sm">✓</span>
-                    <span>Veteran Naturalists with 15+ Years Yala Experience</span>
+                <div class="bg-stone-50 border border-stone-200/80 rounded-2xl px-4 py-3 flex items-center gap-2.5">
+                    <span class="material-symbols-outlined text-[18px] text-sky-600">water_drop</span>
+                    <span class="text-xs font-bold text-stone-800">Rainwater Recycled</span>
                 </div>
-                <div class="flex items-center gap-3 text-stone-800 text-xs sm:text-sm font-bold">
-                    <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center flex-shrink-0 text-sm">✓</span>
-                    <span>5% of Bookings Reinvested in Leopard Conservation</span>
+                <div class="bg-stone-50 border border-stone-200/80 rounded-2xl px-4 py-3 flex items-center gap-2.5">
+                    <span class="material-symbols-outlined text-[18px] text-amber-600">recycling</span>
+                    <span class="text-xs font-bold text-stone-800">Zero Single-Use Plastic</span>
+                </div>
+                <div class="bg-stone-50 border border-stone-200/80 rounded-2xl px-4 py-3 flex items-center gap-2.5">
+                    <span class="material-symbols-outlined text-[18px] text-[#C2410C]">verified</span>
+                    <span class="text-xs font-bold text-stone-800">SLTDA Certified</span>
                 </div>
             </div>
 
-            <!-- Action Buttons -->
-            <div class="flex items-center gap-4 flex-wrap">
-                <button type="button" id="openAboutStoryBtn" class="inline-flex items-center gap-2 bg-[#F68A1E] hover:bg-[#E57B10] text-white font-bold text-xs sm:text-sm px-7 py-3.5 rounded-full shadow-md shadow-orange-500/20 hover:shadow-lg hover:scale-[1.02] active:scale-95 transition-all duration-300 cursor-pointer">
+            <div class="flex items-center gap-3 flex-wrap">
+                <button type="button" id="openAboutStoryBtn" class="inline-flex items-center gap-2 bg-[#F68A1E] hover:bg-[#E57B10] text-white font-bold text-xs sm:text-sm px-6 py-3.5 rounded-full shadow-md shadow-orange-500/20 hover:scale-[1.02] active:scale-95 transition-all cursor-pointer">
                     <span>Read Our Full Story</span>
                     <span class="material-symbols-outlined text-[18px]">auto_stories</span>
                 </button>
-                <a href="#glamping" class="inline-flex items-center gap-2 bg-stone-100 hover:bg-stone-200 text-stone-800 font-bold text-xs sm:text-sm px-6 py-3.5 rounded-full border border-stone-200 transition-colors">
-                    <span>Explore Suites</span>
-                    <span class="material-symbols-outlined text-[18px]">south</span>
+                <a href="#glamping" class="inline-flex items-center gap-1.5 bg-stone-100 hover:bg-stone-200 text-stone-800 font-bold text-xs sm:text-sm px-5 py-3.5 rounded-full transition-colors">
+                    <span>Explore Canvas Suites</span>
+                    <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
                 </a>
             </div>
         </div>
     </div>
 
-    <!-- 4 Core Values / Pillars Grid -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-16 sm:mb-20">
-        <div data-reveal data-reveal-delay="100" class="bg-[#FAFAF8] rounded-3xl p-7 border border-stone-200/80 shadow-xs hover:shadow-md transition-shadow group">
-            <div class="w-12 h-12 rounded-2xl bg-amber-500/10 text-[#F68A1E] border border-amber-500/20 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
-                <span class="material-symbols-outlined text-2xl">solar_power</span>
+    <!-- Four Pillars (all content visible - no hidden tabs) -->
+    <div class="mb-16 sm:mb-20">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8" data-reveal>
+            <div>
+                <span class="premium-eyebrow text-[11px] uppercase text-[#F68A1E] block mb-2">What Defines Us</span>
+                <h3 class="font-display text-2xl sm:text-3xl font-extrabold text-stone-900 tracking-tight">
+                    Four Pillars of the Yala Glamping Experience
+                </h3>
             </div>
-            <h4 class="font-display text-lg font-bold text-stone-900 mb-2">100% Eco-Sustainable</h4>
-            <p class="text-stone-600 text-xs sm:text-sm leading-relaxed">Fully off-grid solar energy systems, rainwater harvesting, and complete elimination of single-use plastics.</p>
+            <a href="#contact" class="hidden sm:inline-flex shrink-0 items-center gap-2 bg-stone-900 hover:bg-[#F68A1E] text-white text-xs font-semibold px-5 py-3 rounded-full transition-colors shadow-sm">
+                Plan Your Visit
+                <span class="material-symbols-outlined text-base">arrow_forward</span>
+            </a>
         </div>
 
-        <div data-reveal data-reveal-delay="200" class="bg-[#FAFAF8] rounded-3xl p-7 border border-stone-200/80 shadow-xs hover:shadow-md transition-shadow group">
-            <div class="w-12 h-12 rounded-2xl bg-amber-500/10 text-[#F68A1E] border border-amber-500/20 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
-                <span class="material-symbols-outlined text-2xl">explore</span>
-            </div>
-            <h4 class="font-display text-lg font-bold text-stone-900 mb-2">Master Naturalists</h4>
-            <p class="text-stone-600 text-xs sm:text-sm leading-relaxed">Safaris led by veteran wildlife trackers with unmatched knowledge of Yala’s leopard and elephant territories.</p>
-        </div>
-
-        <div data-reveal data-reveal-delay="300" class="bg-[#FAFAF8] rounded-3xl p-7 border border-stone-200/80 shadow-xs hover:shadow-md transition-shadow group">
-            <div class="w-12 h-12 rounded-2xl bg-amber-500/10 text-[#F68A1E] border border-amber-500/20 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
-                <span class="material-symbols-outlined text-2xl">king_bed</span>
-            </div>
-            <h4 class="font-display text-lg font-bold text-stone-900 mb-2">Canvas Luxury</h4>
-            <p class="text-stone-600 text-xs sm:text-sm leading-relaxed">Custom-crafted African safari tents featuring air conditioning, plush king beds, and private plunge pools.</p>
-        </div>
-
-        <div data-reveal data-reveal-delay="400" class="bg-[#FAFAF8] rounded-3xl p-7 border border-stone-200/80 shadow-xs hover:shadow-md transition-shadow group">
-            <div class="w-12 h-12 rounded-2xl bg-amber-500/10 text-[#F68A1E] border border-amber-500/20 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
-                <span class="material-symbols-outlined text-2xl">pets</span>
-            </div>
-            <h4 class="font-display text-lg font-bold text-stone-900 mb-2">Conservation Fund</h4>
-            <p class="text-stone-600 text-xs sm:text-sm leading-relaxed">Direct financial funding for Yala anti-poaching patrols, leopard camera research, and wildlife rescue.</p>
+        <?php
+        $aboutPillars = [
+            [
+                'img' => '/assets/images/Background18.jpg',
+                'alt' => 'Elevated luxury safari tent on a timber deck in the Yala bush',
+                'badge' => '100% Off-Grid Solar',
+                'dot' => 'bg-emerald-500',
+                'icon' => 'eco',
+                'iconBox' => 'bg-emerald-50 text-emerald-700 border-emerald-100',
+                'title' => 'Eco-Sanctuary',
+                'desc' => 'Canvas suites raised on sustainably harvested hardwood platforms - no concrete foundations - so elephants, deer and leopards keep their migration corridors beneath your tent.',
+                'points' => ['100% solar powered, around the clock', 'Rainwater harvesting &amp; greywater recycling', 'Zero single-use plastics, SLTDA eco-certified'],
+                'cta' => 'Explore Canvas Suites',
+                'href' => '#glamping',
+            ],
+            [
+                'img' => '/assets/images/About/leopard.jpg',
+                'alt' => 'Sri Lankan leopard resting on a rock in Yala National Park',
+                'badge' => 'Panthera pardus kotiya',
+                'dot' => 'bg-amber-500',
+                'icon' => 'pets',
+                'iconBox' => 'bg-amber-50 text-amber-700 border-amber-100',
+                'title' => 'Wildlife &amp; Leopards',
+                'desc' => 'Yala Block 1 holds one of the densest leopard populations on Earth. We partner with field researchers, rangers and villages to minimise human-wildlife conflict.',
+                'points' => ['5% of every booking funds leopard research', 'Anti-poaching patrols &amp; camera-trap monitoring', '98.4% ethical, non-invasive sighting success'],
+                'cta' => 'View Safari Expeditions',
+                'href' => '#safari',
+            ],
+            [
+                'img' => '/assets/images/About/guides.jpg',
+                'alt' => 'Guests tracking wildlife with binoculars from an open safari jeep',
+                'badge' => '15+ Years Field Experience',
+                'dot' => 'bg-sky-500',
+                'icon' => 'explore',
+                'iconBox' => 'bg-sky-50 text-sky-700 border-sky-100',
+                'title' => 'Master Naturalists',
+                'desc' => 'Born-and-raised Yala trackers read alarm calls, bird flight patterns and elephant communication to locate wildlife respectfully - never crowding, never chasing.',
+                'points' => ['Custom tiered 4x4 safari jeeps', 'Photography-ready angles &amp; beanbags', 'Ethical distancing, zero animal harassment'],
+                'cta' => 'See Our Field Craft',
+                'href' => '#safari',
+            ],
+            [
+                'img' => '/assets/images/Background14.jpg',
+                'alt' => 'Luxury canvas pavilion interior with handcrafted timber king bed',
+                'badge' => 'Five-Star Canvas',
+                'dot' => 'bg-[#F68A1E]',
+                'icon' => 'camping',
+                'iconBox' => 'bg-orange-50 text-[#C2410C] border-orange-100',
+                'title' => 'Elevated Canvas Living',
+                'desc' => 'Multi-layer waterproof pavilions finished with handcrafted teak, luxury cotton linens and private plunge pools overlooking untouched wild flora.',
+                'points' => ['Whisper-quiet climate air conditioning', 'Private plunge pool in selected suites', 'En-suite solar bathrooms &amp; king beds'],
+                'cta' => 'Browse Glamping Suites',
+                'href' => '#glamping',
+            ],
+        ];
+        ?>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6" data-reveal-group>
+            <?php foreach ($aboutPillars as $i => $p): ?>
+                <article data-reveal data-reveal-delay="<?= $i * 90 ?>"
+                         class="premium-card group bg-white rounded-[26px] border border-stone-200/90 shadow-[0_10px_40px_rgba(15,23,42,0.05)] overflow-hidden flex flex-col">
+                    <div class="relative aspect-[4/3] media-wrap is-loading bg-stone-200 overflow-hidden">
+                        <img src="<?= url($p['img']) ?>" alt="<?= $p['alt'] ?>"
+                             class="media-img premium-card-img absolute inset-0 w-full h-full object-cover"
+                             loading="lazy" decoding="async">
+                        <div class="absolute inset-0 bg-gradient-to-t from-stone-950/60 via-transparent to-transparent pointer-events-none"></div>
+                        <span class="absolute top-3 left-3 inline-flex items-center gap-1.5 bg-white/92 backdrop-blur-sm text-stone-800 text-[9.5px] font-extrabold uppercase tracking-wider px-2.5 py-1.5 rounded-full shadow-sm">
+                            <span class="w-1.5 h-1.5 rounded-full <?= $p['dot'] ?>"></span>
+                            <?= $p['badge'] ?>
+                        </span>
+                    </div>
+                    <div class="p-5 sm:p-6 flex flex-col flex-1">
+                        <span class="w-10 h-10 rounded-xl border <?= $p['iconBox'] ?> flex items-center justify-center mb-3.5">
+                            <span class="material-symbols-outlined text-[20px]"><?= $p['icon'] ?></span>
+                        </span>
+                        <h4 class="font-display text-lg font-extrabold text-stone-900 mb-1.5 leading-snug"><?= $p['title'] ?></h4>
+                        <p class="text-stone-600 text-[13px] leading-relaxed mb-4 flex-1"><?= $p['desc'] ?></p>
+                        <ul class="space-y-2 mb-5">
+                            <?php foreach ($p['points'] as $point): ?>
+                                <li class="flex items-start gap-2 text-xs font-semibold text-stone-700 leading-snug">
+                                    <span class="material-symbols-outlined text-[15px] text-[#F68A1E] mt-px shrink-0">check_circle</span>
+                                    <span><?= $point ?></span>
+                                </li>
+                            <?php endforeach; ?>
+                        </ul>
+                        <a href="<?= $p['href'] ?>"
+                           class="inline-flex items-center gap-1.5 text-xs font-extrabold text-stone-900 group-hover:text-[#F68A1E] transition-colors mt-auto">
+                            <span><?= $p['cta'] ?></span>
+                            <span class="material-symbols-outlined text-[15px] transition-transform group-hover:translate-x-0.5">arrow_forward</span>
+                        </a>
+                    </div>
+                </article>
+            <?php endforeach; ?>
         </div>
     </div>
 
-    <!-- Impact Counter & Chief Ranger Quote Row -->
-    <div data-reveal class="bg-stone-900 text-white rounded-[32px] p-8 sm:p-12 shadow-2xl relative overflow-hidden">
+    <!-- Impact Counters & Chief Ranger Quote -->
+    <div data-reveal="zoom" class="bg-[#0F172A] text-white rounded-[32px] p-8 sm:p-12 shadow-2xl relative overflow-hidden border border-slate-800">
         <!-- Subtle background glow -->
         <div class="absolute -right-20 -bottom-20 w-80 h-80 bg-[#F68A1E]/15 rounded-full filter blur-3xl pointer-events-none"></div>
-        
+
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
             <!-- Left: Stat Counters (7 Cols) -->
-            <div class="lg:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-6 text-center lg:text-left divide-y sm:divide-y-0 sm:divide-x divide-stone-800">
+            <div class="lg:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-6 text-center lg:text-left divide-y sm:divide-y-0 sm:divide-x divide-slate-800">
                 <div class="pt-4 sm:pt-0 sm:px-2">
-                    <span class="font-display text-3xl sm:text-4xl font-extrabold text-[#F68A1E] block">6,500+</span>
-                    <span class="text-xs text-stone-400 font-semibold uppercase tracking-wider mt-1 block">Safaris Guided</span>
+                    <span class="font-display text-3xl sm:text-[34px] font-black whitespace-nowrap text-[#F68A1E] block" data-count-to="6500" data-count-suffix="+">6,500+</span>
+                    <span class="text-xs text-slate-400 font-semibold uppercase tracking-wider mt-1 block">Safaris Guided</span>
                 </div>
-                <div class="pt-4 sm:pt-0 sm:px-4">
-                    <span class="font-display text-3xl sm:text-4xl font-extrabold text-amber-300 block">98.4%</span>
-                    <span class="text-xs text-stone-400 font-semibold uppercase tracking-wider mt-1 block">Leopard Sightings</span>
+                <div class="pt-4 sm:pt-0 sm:px-2">
+                    <span class="font-display text-3xl sm:text-[34px] font-black whitespace-nowrap text-amber-300 block" data-count-to="98.4" data-count-decimals="1" data-count-suffix="%">98.4%</span>
+                    <span class="text-xs text-slate-400 font-semibold uppercase tracking-wider mt-1 block">Leopard Sightings</span>
                 </div>
-                <div class="pt-4 sm:pt-0 sm:px-4">
-                    <span class="font-display text-3xl sm:text-4xl font-extrabold text-emerald-400 block">100%</span>
-                    <span class="text-xs text-stone-400 font-semibold uppercase tracking-wider mt-1 block">Solar Powered</span>
+                <div class="pt-4 sm:pt-0 sm:px-2">
+                    <span class="font-display text-3xl sm:text-[34px] font-black whitespace-nowrap text-emerald-400 block" data-count-to="100" data-count-suffix="%">100%</span>
+                    <span class="text-xs text-slate-400 font-semibold uppercase tracking-wider mt-1 block">Solar Powered</span>
                 </div>
-                <div class="pt-4 sm:pt-0 sm:px-4">
-                    <span class="font-display text-3xl sm:text-4xl font-extrabold text-white block">4.95 ★</span>
-                    <span class="text-xs text-stone-400 font-semibold uppercase tracking-wider mt-1 block">Guest Rating</span>
+                <div class="pt-4 sm:pt-0 sm:px-2">
+                    <span class="font-display text-3xl sm:text-[34px] font-black whitespace-nowrap text-white block" data-count-to="4.95" data-count-decimals="2" data-count-suffix=" &#9733;">4.95 &#9733;</span>
+                    <span class="text-xs text-slate-400 font-semibold uppercase tracking-wider mt-1 block">Guest Rating</span>
                 </div>
             </div>
 
             <!-- Right: Chief Ranger Quote (5 Cols) -->
-            <div class="lg:col-span-5 border-t lg:border-t-0 lg:border-l border-stone-800 pt-6 lg:pt-0 lg:pl-8">
-                <blockquote class="italic text-stone-300 text-xs sm:text-sm leading-relaxed mb-4">
-                    "Our mission is to share the thrilling spirit of Yala with the world, while ensuring the wilderness remains as pure and wild tomorrow as it was centuries ago."
+            <div class="lg:col-span-5 border-t lg:border-t-0 lg:border-l border-slate-800 pt-6 lg:pt-0 lg:pl-8">
+                <blockquote class="italic text-slate-300 text-xs sm:text-sm leading-relaxed mb-4">
+                    &ldquo;Our mission is to share the thrilling spirit of Yala with the world, while ensuring the wilderness remains as pure and wild tomorrow as it was centuries ago.&rdquo;
                 </blockquote>
                 <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-full bg-[#F68A1E] text-white font-bold flex items-center justify-center text-sm shadow-md">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-[#F68A1E] to-[#EA580C] text-white font-bold flex items-center justify-center text-sm shadow-md">
                         KS
                     </div>
                     <div>
                         <div class="font-display text-sm font-bold text-white">Kasun Samarasinghe</div>
-                        <div class="text-[11px] text-stone-400 font-medium">Head Naturalist & Conservation Lead</div>
+                        <div class="text-[11px] text-slate-400 font-medium">Head Naturalist &amp; Conservation Lead</div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 </section>
+
+<!-- About Section Count-up Script (respects reduced motion) -->
+<script>
+(function () {
+    var els = document.querySelectorAll('[data-count-to]');
+    if (!els.length) return;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || !('IntersectionObserver' in window)) return;
+
+    function format(value, decimals, suffix) {
+        var text = decimals > 0 ? value.toFixed(decimals) : String(Math.round(value));
+        if (decimals === 0) text = text.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        return text + suffix;
+    }
+
+    var io = new IntersectionObserver(function (entries, obs) {
+        entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            var el = entry.target;
+            obs.unobserve(el);
+
+            var end = parseFloat(el.getAttribute('data-count-to'));
+            var decimals = parseInt(el.getAttribute('data-count-decimals') || '0', 10);
+            var suffix = el.getAttribute('data-count-suffix') || '';
+            if (isNaN(end)) return;
+
+            var startTs = null;
+            var duration = 1300;
+            function step(ts) {
+                if (!startTs) startTs = ts;
+                var p = Math.min((ts - startTs) / duration, 1);
+                var eased = 1 - Math.pow(1 - p, 3);
+                el.textContent = format(end * eased, decimals, suffix);
+                if (p < 1) requestAnimationFrame(step);
+            }
+            requestAnimationFrame(step);
+        });
+    }, { threshold: 0.5 });
+
+    els.forEach(function (el) { io.observe(el); });
+})();
+</script>
+
 
 <!-- Contact Us Section - Premium Concierge & Interactive Map -->
 <section id="contact" class="py-16 sm:py-20 md:py-28 px-4 sm:px-6 md:px-8 max-w-7xl mx-auto border-t border-stone-200/60">

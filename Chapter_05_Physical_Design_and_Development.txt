@@ -1,0 +1,430 @@
+================================================================================
+FINAL YEAR PROJECT (MIT 32046 - SOFTWARE DEVELOPMENT PROJECT)
+FACULTY OF MANAGEMENT AND COMMERCE, DEPARTMENT OF MANAGEMENT AND INFORMATION TECHNOLOGY
+SOUTH EASTERN UNIVERSITY OF SRI LANKA (SEUSL)
+
+SYSTEM TITLE:
+Web-Based Glamping and Wildlife Safari Trip Management System
+(Location: Yala National Park, Sri Lanka)
+
+DOCUMENT PURPOSE:
+Complete Text & Master Specification for Chapter 05: Physical Design and System Development.
+Ready to copy-paste into AI chat or directly into the dissertation report.
+================================================================================
+
+CHAPTER 05: PHYSICAL DESIGN AND SYSTEM DEVELOPMENT
+
+5.1. Introduction
+Physical design translates the conceptual and logical architectural models established in Chapter 4 into tangible software artifacts, concrete database schemas, operational user interfaces, and functional program modules. While logical design specifies what the system must accomplish independently of the execution environment, physical design dictates how the system is realized using specific technologies, database engines, data types, server configurations, validation constraints, and interface controls (Sommerville, 2016).
+
+This chapter presents the complete physical design and implementation architecture of the Web-Based Glamping and Wildlife Safari Trip Management System. Section 5.2 defines and justifies the chosen System Development Life Cycle (SDLC) model—the Iterative Waterfall model with feedback loops. Section 5.3 presents the navigational storyboard illustrating how users and operational staff traverse the system. Section 5.4 details the physically designed system components:
+1. Physical Database Relationships (5.4.1): Relational tables, physical keys, data types, indexing strategies, and integrity constraints implemented in MySQL 8.0 InnoDB.
+2. Form Specifications (5.4.2): Form structures, client-side HTML5/Tailwind constraints, and server-side validation rules for crucial transactions (authentication, user administration, multi-step booking, resource assignment, and payments).
+3. Report Generation (5.4.3): Operational, financial, and logistical reports (Revenue, Safari Dispatch, Guest Manifests, Meal Rosters) with report parameters, data sources, and visual layouts.
+
+Finally, Section 5.5 details the physical user interfaces across all role portals (Customer, Front Desk Reception, Operations Coordinator, Finance Officer, and System Administrator), followed by the chapter conclusion in Section 5.6.
+
+
+5.2. System Development Method (SDLC Life Cycle)
+
+5.2.1 Selection of the Development Methodology
+The development of the Web-Based Glamping and Wildlife Safari Trip Management System was guided by the Modified / Iterative Waterfall Model (Pressman & Maxim, 2020; Sommerville, 2016).
+
+While the classical Waterfall model enforces a rigid linear progression where each phase must finish before the next begins, hospitality and safari operations in Yala National Park operate under dynamic domain constraints (e.g., peak/off-peak seasonal rate changes, variable park entrance fees, vehicle capacity caps, and offline bank slip verification workflows). Therefore, an Iterative Waterfall Model with Feedback Loops was adopted. This model preserves the disciplined documentation, structured milestone approvals, and sequential rigor of the traditional lifecycle, while allowing controlled iterations between adjacent phases when practical design constraints emerge during implementation.
+
+[Figure 5.1: Iterative Waterfall Development Lifecycle for the System]
++-----------------------------------------------------------+
+|               Feasibility Study & Requirements             |
++-----------------------------+-----------------------------+
+                              | ^ (Feedback Loop)
+                              v |
++-----------------------------------------------------------+
+|                   System & Software Design                 |
+|            (Architectural, Logical, ERD, DFD)             |
++-----------------------------+-----------------------------+
+                              | ^ (Feedback Loop)
+                              v |
++-----------------------------------------------------------+
+|               Physical Design & Implementation            |
+|       (MySQL InnoDB, PHP 8.0 MVC, Tailwind CSS, JS)       |
++-----------------------------+-----------------------------+
+                              | ^ (Feedback Loop)
+                              v |
++-----------------------------------------------------------+
+|                  Integration & System Testing             |
+|          (Unit Tests, Validation, Concurrency Tests)       |
++-----------------------------+-----------------------------+
+                              |
+                              v
++-----------------------------------------------------------+
+|               Deployment & System Maintenance             |
++-----------------------------------------------------------+
+
+5.2.2 Justification for the Chosen Methodology
+The Iterative Waterfall methodology was selected based on the following academic and technical justifications:
+1. Clear and Stable Functional Baseline: The operational scope of wildlife glamping—tent bookings, safari jeep allocations, chef meal manifests, and bank slip reconciliations—follows defined legal, operational, and financial rules. Detailed requirements specification in Chapter 3 ensured low volatility in core workflows.
+2. Strict Architectural Sequencing (3-Tier Custom MVC): Physical database normalization (MySQL 8.0 InnoDB) and schema design had to be completely locked before building domain models and services (BookingService, AvailabilityEngine, PricingEngine). Developing database models before routing and templating prevented architectural drift.
+3. Traceability and Quality Control: In an academic final-year software development project (MIT 32046), each lifecycle stage yields verifiable deliverables (Requirements Specification -> Architectural UML Models -> Normalized Database Schema -> Functional Source Code -> Test Verification Matrix).
+4. Iterative Feedback Loops: During the physical realization of the 6-step customer booking wizard, practical race conditions in tent allocation required refining the database transaction model to implement 15-minute optimistic locks via tent_locks and database row transactions (SELECT ... FOR UPDATE). The feedback loop between Implementation and Design enabled this structural refinement without compromising overall schedule integrity.
+
+
+5.3. Story Board of Main Interfaces / Web Pages of the System
+
+A navigational storyboard illustrates the operational user journey and screen transitions across both customer-facing and back-office portals.
+
+[Figure 5.2: Navigational Storyboard and Page Flow Diagram of the System]
+
++----------------------------------------------------------------------------------------------------+
+|                                      PUBLIC & CUSTOMER JOURNEY                                     |
++----------------------------------------------------------------------------------------------------+
+|  [Home Page (home.php)]                                                                            |
+|         |                                                                                          |
+|         +--> [Explore Tents / Safari Packages / Search (search.php)]                               |
+|         |          |                                                                               |
+|         |          +--> [6-Step Booking Wizard]                                                    |
+|         |                     Step 1: Date & Guest Selection (booking_step1.php)                   |
+|         |                          |                                                               |
+|         |                     Step 2: Tent Selection & 15-min Lock (booking_step2.php)             |
+|         |                          |                                                               |
+|         |                     Step 3: Safari Package & Game Drive Slot (booking_step3.php)         |
+|         |                          |                                                               |
+|         |                     Step 4: Meal Plan & Dietary Selection (booking_step4.php)            |
+|         |                          |                                                               |
+|         |                     Step 5: Guest Identification Details (booking_step5.php)             |
+|         |                          |                                                               |
+|         |                     Step 6: Real-Time Pricing Summary & Review (booking_step6.php)       |
+|         |                          |                                                               |
+|         |                          +--> [Booking Confirmation & Reference ID Screen]               |
+|         |                                          |                                               |
+|         +--> [Authentication: Login / Register / Forgot Password]                                  |
+|         |          |                                                                               |
+|         |          +--> [Customer Dashboard (dashboard.php)]                                       |
+|         |                     +--> View Active & Past Bookings (booking_details.php)               |
+|         |                     +--> Upload Bank Payment Slip (payment.php)                          |
+|         |                     +--> Download PDF Confirmation / Invoice                             |
++----------------------------------------------------------------------------------------------------+
+
++----------------------------------------------------------------------------------------------------+
+|                                    INTERNAL STAFF ROLE PORTALS                                     |
++----------------------------------------------------------------------------------------------------+
+|  [Staff Secure Authentication (auth/login.php)]                                                    |
+|         |                                                                                          |
+|         +-- (Role: front_office) ----------> [Front Desk Portal]                                   |
+|         |                                     +-- Today's Arrivals & Fast Check-In                 |
+|         |                                     +-- In-House Guest Manifest & Tent Room Rack         |
+|         |                                     +-- Walk-in Direct Reservation Wizard                |
+|         |                                     +-- Guest Folio Invoice Print                        |
+|         |                                                                                          |
+|         +-- (Role: operations_coordinator) > [Operations Control Center]                           |
+|         |                                     +-- Safari Dispatch Queue & Vehicle Assignment       |
+|         |                                     +-- Driver / Guide Resource Scheduling               |
+|         |                                     +-- Fleet Maintenance Registry                       |
+|         |                                     +-- Kitchen Meal Plan Daily Roster                   |
+|         |                                                                                          |
+|         +-- (Role: finance) --------------> [Finance Verification Portal]                          |
+|         |                                     +-- Pending Payment Slip Verification Queue          |
+|         |                                     +-- Slip Image Inspection Modal (Zoom/Rotate)        |
+|         |                                     +-- Approval / Rejection with Audit Reason           |
+|         |                                     +-- Revenue & Cancellation Refund Ledger             |
+|         |                                                                                          |
+|         +-- (Role: admin) ----------------> [System Administrator Console]                         |
+|                                               +-- User Account Provisioning & Role RBAC            |
+|                                               +-- Inventory & Seasonal Rate Management             |
+|                                               +-- Safari Package & Meal Plan Master Catalog        |
+|                                               +-- Strategic Revenue & Occupancy Reports            |
++----------------------------------------------------------------------------------------------------+
+
+
+5.4. Physically Designed Components of the System
+
+5.4.1. Database Relationship
+The system is backed by a relational MySQL 8.0 InnoDB database. Foreign key constraints enforce referential integrity with cascading or restricted update/delete semantics. The physical relational model consists of 27 tables.
+
+[Figure 5.3: Core Physical Database Relationship Architecture]
++--------------------+              1:N             +--------------------+
+|       users        |-----------------------------<|      bookings      |
++--------------------+                              +--------------------+
+          | 1                                                | 1
+          |                                                  |
+          | 1:N                                              | 1:N
+          v                                                  v
++--------------------+                              +--------------------+
+|   activity_logs    |                              |   booking_items    |
++--------------------+                              +--------------------+
+                                                             |
++--------------------+              1:N                      | N:1
+|    tent_types      |------------------------------+        |
++--------------------+                              |        v
+          | 1                                       |  +--------------------+
+          | 1:N                                     +->|       tents        |
+          v                                            +--------------------+
++--------------------+                                       ^ 1
+| seasonal_pricing   |                                       |
++--------------------+                                       | 1:N
+                                                    +--------------------+
+                                                    |     tent_locks     |
+                                                    +--------------------+
+
++--------------------+              1:N             +--------------------+
+|      bookings      |-----------------------------<|      payments      |
++--------------------+                              +--------------------+
+          | 1                                                | 1
+          | 1:N                                              | 1:N
+          v                                                  v
++--------------------+                              +--------------------+
+|  booking_safaris   |                              |   payment_slips    |
++--------------------+                              +--------------------+
+          | 1
+          | 1:1
+          v
++--------------------+              N:1             +--------------------+
+| safari_dispatches  |>-----------------------------|      vehicles      |
++--------------------+                              +--------------------+
+          | N
+          |
+          | N:1
+          v
++--------------------+
+|      drivers       |
++--------------------+
+
+Table 5.1: Physical Data Dictionary of Core Tables
+
+1. Table: users
++---------------+----------------+----------+--------+-------------------+-----------------------------------+
+| Column Name   | Data Type      | Nullable | Key    | Default           | Description                       |
++---------------+----------------+----------+--------+-------------------+-----------------------------------+
+| id            | INT UNSIGNED   | NO       | PK     | AUTO_INCREMENT    | Unique user identifier            |
+| email         | VARCHAR(191)   | NO       | UNIQUE | NULL              | Unique registered email           |
+| password_hash | VARCHAR(255)   | NO       | Plain  | NULL              | Encrypted bcrypt hash             |
+| role          | ENUM(...)      | NO       | INDEX  | 'customer'        | customer, front_office, etc.      |
+| full_name     | VARCHAR(100)   | NO       | Plain  | NULL              | Full legal name                   |
+| phone         | VARCHAR(20)    | YES      | Plain  | NULL              | Primary telephone number          |
+| is_active     | TINYINT(1)     | NO       | Plain  | 1                 | 1=Active, 0=Suspended             |
+| created_at    | TIMESTAMP      | NO       | Plain  | CURRENT_TIMESTAMP | Account creation timestamp        |
+| updated_at    | TIMESTAMP      | NO       | Plain  | CURRENT_TIMESTAMP | Record modification timestamp     |
++---------------+----------------+----------+--------+-------------------+-----------------------------------+
+
+2. Table: bookings
++-------------------+----------------+----------+--------+-------------------+-----------------------------------+
+| Column Name       | Data Type      | Nullable | Key    | Default           | Description                       |
++-------------------+----------------+----------+--------+-------------------+-----------------------------------+
+| id                | INT UNSIGNED   | NO       | PK     | AUTO_INCREMENT    | Primary key booking record        |
+| booking_reference | VARCHAR(20)    | NO       | UNIQUE | NULL              | Reference (e.g., BK-2026-0084)    |
+| user_id           | INT UNSIGNED   | NO       | FK     | NULL              | References users.id               |
+| check_in_date     | DATE           | NO       | INDEX  | NULL              | Stay arrival date                 |
+| check_out_date    | DATE           | NO       | INDEX  | NULL              | Stay departure date               |
+| total_amount      | DECIMAL(10,2)  | NO       | Plain  | 0.00              | Net payable amount in LKR         |
+| status            | ENUM(...)      | NO       | INDEX  | 'pending'         | pending, confirmed, cancelled etc |
+| payment_status    | ENUM(...)      | NO       | INDEX  | 'unpaid'          | unpaid, partially_paid, paid etc  |
+| created_at        | TIMESTAMP      | NO       | Plain  | CURRENT_TIMESTAMP | Booking timestamp                 |
++-------------------+----------------+----------+--------+-------------------+-----------------------------------+
+
+3. Tables: payments & payment_slips
++----------------------------+----------------+----------+--------+-------------------+--------------------------+
+| Column Name                | Data Type      | Nullable | Key    | Default           | Description              |
++----------------------------+----------------+----------+--------+-------------------+--------------------------+
+| payments.id                | INT UNSIGNED   | NO       | PK     | AUTO_INCREMENT    | Payment identifier       |
+| payments.booking_id        | INT UNSIGNED   | NO       | FK     | NULL              | References bookings.id   |
+| payments.amount            | DECIMAL(10,2)  | NO       | Plain  | NULL              | Paid amount in LKR       |
+| payments.payment_method    | ENUM(...)      | NO       | Plain  | 'bank_transfer'   | bank_transfer, cash, card|
+| payments.status            | ENUM(...)      | NO       | INDEX  | 'pending'         | pending, verified, etc.  |
+| payment_slips.id           | INT UNSIGNED   | NO       | PK     | AUTO_INCREMENT    | Slip document ID         |
+| payment_slips.payment_id   | INT UNSIGNED   | NO       | FK     | NULL              | References payments.id   |
+| payment_slips.file_path    | VARCHAR(255)   | NO       | Plain  | NULL              | File path on server      |
+| payment_slips.uploaded_at  | DATETIME       | NO       | Plain  | CURRENT_TIMESTAMP | Upload timestamp         |
++----------------------------+----------------+----------+--------+-------------------+--------------------------+
+
+4. Table: safari_dispatches
++--------------------+----------------+----------+--------+-------------------+----------------------------------+
+| Column Name        | Data Type      | Nullable | Key    | Default           | Description                      |
++--------------------+----------------+----------+--------+-------------------+----------------------------------+
+| id                 | INT UNSIGNED   | NO       | PK     | AUTO_INCREMENT    | Dispatch record ID               |
+| booking_safari_id  | INT UNSIGNED   | NO       | FK     | NULL              | References booking_safaris.id    |
+| vehicle_id         | INT UNSIGNED   | NO       | FK     | NULL              | References vehicles.id           |
+| driver_id          | INT UNSIGNED   | NO       | FK     | NULL              | References drivers.id            |
+| dispatch_status    | ENUM(...)      | NO       | INDEX  | 'scheduled'       | scheduled, departed, returned    |
+| departure_time     | DATETIME       | YES      | Plain  | NULL              | Actual departure timestamp       |
+| return_time        | DATETIME       | YES      | Plain  | NULL              | Actual return timestamp          |
++--------------------+----------------+----------+--------+-------------------+----------------------------------+
+
+
+5.4.2. Forms (Ex: Login Form, Add New User, Change Password, Delete User, etc.)
+The system's user interfaces rely on HTML5 and Tailwind CSS forms with client-side pattern enforcement, CSRF tokens, and robust server-side validation.
+
+Table 5.2: Physical Form Specifications and Field Validation Constraints
++--------------------------+---------------------+-----------------------+-----------------------------+------------------------------------------------+
+| Form Name                | Field Name          | Control Type          | Client-Side Constraints     | Server-Side Validation & Security Rules        |
++--------------------------+---------------------+-----------------------+-----------------------------+------------------------------------------------+
+| Login Form               | email               | <input type="email">  | required, valid email regex | filter_var(FILTER_VALIDATE_EMAIL), trim        |
+| (auth/login.php)         | password            | <input type="password">| required, minlength="8"    | password_verify() vs bcrypt hash, rate limits  |
+|                          | csrf_token          | <input type="hidden"> | auto-populated              | hash_equals() constant-time verification       |
++--------------------------+---------------------+-----------------------+-----------------------------+------------------------------------------------+
+| Registration Form        | full_name           | <input type="text">   | required, pattern 3-100 ch  | htmlspecialchars(), bounded string length      |
+| (auth/register.php)      | email               | <input type="email">  | required, valid email       | Validated unique against database record       |
+|                          | password            | <input type="password">| minlength="8", regex pattern| Requires uppercase, lowercase, number, symbol  |
+|                          | confirm_password    | <input type="password">| required, matches password  | Strict equality verification, bcrypt hashed    |
+|                          | phone               | <input type="tel">    | pattern="^[0-9+\s\-]{10,15}$| Bounded numerical regex validation             |
++--------------------------+---------------------+-----------------------+-----------------------------+------------------------------------------------+
+| Add New User Form        | full_name           | <input type="text">   | required, max 100 chars     | Sanitized, stripped tags                       |
+| (admin/users/form.php)   | email               | <input type="email">  | required, valid email       | Must be globally unique in users table         |
+|                          | role                | <select> dropdown     | required                    | Whitelist check: front_office, finance, etc.   |
+|                          | is_active           | <input type="checkbox">| default checked            | Cast to boolean (0 or 1)                       |
++--------------------------+---------------------+-----------------------+-----------------------------+------------------------------------------------+
+| Change Password Form     | current_password    | <input type="password">| required                    | password_verify() vs logged-in user hash       |
+| (auth/profile.php)       | new_password        | <input type="password">| minlength="8", regex        | Complexity check, cannot equal old password    |
+|                          | confirm_new_password| <input type="password">| required, matches new_pwd   | String match validation, bcrypt re-hashed      |
++--------------------------+---------------------+-----------------------+-----------------------------+------------------------------------------------+
+| Booking Wizard Form      | check_in_date       | <input type="date">   | required, min="today"       | Must be >= current date, valid DateTime object |
+| (customer/booking_step1) | check_out_date      | <input type="date">   | required, min="check_in+1"  | Must strictly follow check_in_date             |
+|                          | tent_id             | <input type="radio">  | required selection          | AvailabilityEngine::isTentAvailable() lock     |
+|                          | safari_slot         | <select> dropdown     | optional / selection        | Whitelist: 'morning', 'afternoon', 'full_day'  |
+|                          | meal_plan_id        | <input type="radio">  | whitelist selection         | Verified against meal_plans active records     |
++--------------------------+---------------------+-----------------------+-----------------------------+------------------------------------------------+
+| Payment Slip Upload      | slip_file           | <input type="file">   | accept=".jpg,.jpeg,.png,.pdf| MIME verified (finfo_file), max 5MB size limit|
+| (customer/payment.php)   | payment_reference   | <input type="text">   | required, alphanumeric      | Escaped string, recorded in audit table        |
++--------------------------+---------------------+-----------------------+-----------------------------+------------------------------------------------+
+| Vehicle Assignment Form  | vehicle_id          | <select> dropdown     | required                    | Confirms vehicle status is 'active' & unbooked |
+| (operations/assign.php)  | driver_id           | <select> dropdown     | required                    | Validates driver has no overlapping schedule   |
++--------------------------+---------------------+-----------------------+-----------------------------+------------------------------------------------+
+
+[Figure 5.4: User Authentication and Login Form Interface (auth/login.php)]
+[Insert screenshot showing clean login card with CSRF protection, email, and password fields]
+
+[Figure 5.5: Multi-Step Booking Wizard - Step 2: Tent Selection with Live Availability Badges]
+[Insert screenshot displaying available luxury tents with photos, nightly rates, and select buttons]
+
+[Figure 5.6: Bank Transfer Payment Slip Upload Form with File Drag-and-Drop Area]
+[Insert screenshot showing payment upload box with file size notes and status badge]
+
+[Figure 5.7: Administrator User Management Form - Provisioning Staff Credentials and Roles]
+[Insert screenshot showing admin form with role select dropdown, full name, email, and password]
+
+
+5.4.3. Report Generation Screen Shot
+The system includes dedicated reporting modules to support managerial decision-making, accounting reconciliation, and wildlife dispatch logistics.
+
+1. Daily & Monthly Financial Revenue Report (templates/admin/reports.php & templates/staff/finance/reports.php)
+- Purpose: Summarizes gross sales, verified collections, pending bank slip receivables, and cancellations/refunds.
+- Displayed Attributes: Booking Reference, Customer Name, Booking Date Range, Glamping Charges (LKR), Safari Charges (LKR), Meal Plan Charges (LKR), Total Billed, Payment Method, Verification Status.
+- Aggregation Metrics: Total Revenue Collected, Total Outstanding Receivables, Net Realized Yield.
+
+Mockup Structure:
++------------+--------------------+-------------+------------+------------+------------+-------------+
+| Ref No     | Customer Name      | Stay Period | Tent (LKR) | Safari LKR | Meals(LKR) | Total (LKR) |
++------------+--------------------+-------------+------------+------------+------------+-------------+
+| BK-2026-081| Suneth Jayasinghe  | 10/11-12/11 |  75,000.00 |  35,000.00 |  18,000.00 |  128,000.00 |
+| BK-2026-084| David Miller       | 12/11-15/11 | 140,000.00 |  70,000.00 |  36,000.00 |  246,000.00 |
+| BK-2026-089| K. M. Wickramasinghe| 15/11-17/11 | 90,000.00 |       0.00 |  22,000.00 |  112,000.00 |
++------------+--------------------+-------------+------------+------------+------------+-------------+
+| TOTAL REVENUE REALIZED:                                                     LKR 486,000.00         |
++----------------------------------------------------------------------------------------------------+
+
+[Figure 5.8: Screenshot of System Financial Revenue and Payment Verification Report]
+[Insert screenshot here: templates/admin/revenue.php or templates/staff/finance/reports.php]
+
+2. Daily Safari Vehicle Dispatch Schedule (templates/staff/operations_coordinator/daily_report.php)
+- Purpose: Provides the park gate dispatch schedule for operations coordinators, wildlife tour rangers, and 4x4 drivers.
+- Displayed Attributes: Safari Time Slot (Morning 05:30 AM / Afternoon 02:30 PM), Booking Ref, Vehicle Registration Number (e.g., SP-NC-4521), Assigned Driver Name, Number of Guests, Package Type (Half Day / Full Day), Gate Clearance Status.
+
+Mockup Structure:
++----------+------------+---------------+----------------+----------------+--------+-----------------+
+| Slot     | Booking Ref| Guests (Pax)  | Vehicle Reg    | Assigned Driver| Zone   | Dispatch Status |
++----------+------------+---------------+----------------+----------------+--------+-----------------+
+| Morning  | BK-2026-084| 4 Adults      | SP-NC-4521     | Chaminda Silva | Block 1| Departed (05:35)|
+| Morning  | BK-2026-092| 2 Adults      | SP-NB-8812     | Nimal Perera   | Block 2| Departed (05:40)|
+| Afternoon| BK-2026-095| 3 Adults, 1 Ch| SP-NC-4521     | Chaminda Silva | Block 1| Scheduled(14:30)|
++----------+------------+---------------+----------------+----------------+--------+-----------------+
+
+[Figure 5.9: Screenshot of Daily Safari Vehicle Dispatch and Driver Schedule Report]
+[Insert screenshot here: templates/staff/operations_coordinator/daily_report.php]
+
+3. Front Office Daily Arrivals and Departures Roster (templates/staff/front_office/reports.php)
+- Purpose: Used by front desk receptionists to orchestrate check-in greetings, welcome drinks, tent readiness inspections, and luggage handling.
+- Displayed Attributes: Booking Ref, Guest Primary Contact, Tent Assigned (e.g., Luxury Tent T-04), Check-In Time, Check-Out Time, Outstanding Balance, Check-In Action Trigger.
+
+[Figure 5.10: Screenshot of Front Office Daily Arrivals and In-House Guest Manifest]
+[Insert screenshot here: templates/staff/front_office/arrivals.php or reports.php]
+
+4. Kitchen Meal Plan & Catering Roster (templates/staff/operations_coordinator/meals.php)
+- Purpose: Enables executive chefs and camp kitchen teams to prepare ingredients based on guest meal selections (Full Board, Half Board, BBQ Dinner) and dietary restrictions.
+- Displayed Attributes: Date, Meal Period (Breakfast, Lunch, Dinner), Tent Number, Meal Plan Type, Guest Count (Adults/Children), Special Dietary Notes (e.g., Vegetarian, Gluten-Free, Halal).
+
+[Figure 5.11: Screenshot of Daily Kitchen Meal Plan Preparation Roster]
+[Insert screenshot here: templates/staff/operations_coordinator/meals.php]
+
+
+5.5. Interfaces of the System
+
+The user interfaces are built with semantic HTML5, modern utility-first CSS (Tailwind CSS framework), and vanilla JavaScript. They feature responsive navigation drawers, live status badges, data tables with real-time search filtering, and interactive modal dialogs.
+
+5.5.1 Public and Customer Portal
+1. Public Landing & Exploration Interface (templates/home.php, search.php):
+   Displays the glamping resort's amenities, dynamic tent inventory cards with real-time availability badges, seasonal packages, and customer reviews.
+   [Figure 5.12: Public Landing Page and Tent Showcase Interface]
+   [Insert screenshot of templates/home.php]
+
+2. Six-Step Customer Booking Wizard (templates/customer/booking_step1.php through step6.php):
+   - Step 1: Date selection with calendar controls and guest count selectors.
+   - Step 2: Tent selection card grid with real-time nightly pricing and 15-minute optimistic tent locks.
+   - Step 3: Safari package selection (vehicle slot, morning/evening game drives).
+   - Step 4: Meal plan selection (Breakfast, Half Board, Full Board, Bush BBQ Dinner) with dietary input fields.
+   - Step 5: Guest identification, passport/NIC details, and special requests.
+   - Step 6: Live invoice breakdown with itemized charges and booking confirmation.
+   [Figure 5.13: Six-Step Interactive Booking Wizard Interface (Review & Confirm Screen)]
+   [Insert screenshot of templates/customer/booking_step6.php]
+
+3. Customer Dashboard & Booking Management (templates/customer/dashboard.php, booking_details.php):
+   Enables logged-in guests to review upcoming and past itineraries, download booking confirmation PDFs, and upload bank transfer payment slips.
+   [Figure 5.14: Customer Self-Service Dashboard Interface]
+   [Insert screenshot of templates/customer/dashboard.php]
+
+5.5.2 Front Desk Reception Portal (templates/staff/front_office/)
+1. Arrivals & Fast Check-In Interface (arrivals.php, check_in.php):
+   Displays expected arrivals for the day. Features a one-click check-in button that updates the booking state from confirmed to checked_in and activates the tent's occupied status.
+2. In-House Guest Manifest & Tent Rack (in_house.php, tent_status.php):
+   Provides a visual room-rack showing tent occupancy color-coded by status: Occupied (Green), Reserved (Blue), Cleaning Required (Yellow), and Maintenance (Red).
+3. Walk-In Direct Reservation Interface (walkin.php):
+   Enables front office staff to quickly register over-the-counter guests without requiring them to go through the public multi-step wizard.
+   [Figure 5.15: Front Desk Reception Dashboard and Tent Rack Status Grid]
+   [Insert screenshot of templates/staff/front_office/dashboard.php]
+
+5.5.3 Operations Coordinator Control Center (templates/staff/operations_coordinator/)
+1. Safari Dispatch Queue & Vehicle Assignment (dashboard.php, assign_resources.php):
+   Lists upcoming safari bookings for the day. Enables coordinators to assign available 4x4 safari jeeps and certified wildlife guides/drivers from dropdown menus with automatic conflict prevention.
+2. Fleet and Driver Management Registry (vehicles/index.php, vehicles/form.php):
+   Tracks vehicle roadworthiness, park permits, seating capacity, driver assignments, and vehicle maintenance status.
+   [Figure 5.16: Operations Coordinator Safari Dispatch and Vehicle Assignment Workspace]
+   [Insert screenshot of templates/staff/operations_coordinator/dashboard.php]
+
+5.5.4 Finance Officer Verification Portal (templates/staff/finance/)
+1. Pending Slip Verification Queue (dashboard.php, verification.php):
+   Displays a centralized queue of customer-uploaded bank transfer slips awaiting financial clearance.
+2. Interactive Slip Inspection Modal (_slip_modal.php):
+   Opens a modal dialog containing the uploaded slip image (with zoom, rotate, and full-resolution view controls), cross-referenced with bank transaction details, the booking reference, and the expected invoice amount.
+3. Approval & Rejection Actions:
+   - Verify: One-click approval that updates the payment status to verified, advances the booking status to confirmed, and automatically triggers a confirmation email via PHPMailer.
+   - Reject: Prompts for a mandatory rejection reason (e.g., illegible slip, amount mismatch), flags the payment as rejected, and sends a re-upload link to the customer.
+   [Figure 5.17: Finance Officer Payment Slip Verification and Audit Modal Interface]
+   [Insert screenshot of templates/staff/finance/verification.php]
+
+5.5.5 System Administrator Console (templates/admin/)
+1. User Account Provisioning & Role-Based Access Control (users/index.php, users/form.php):
+   Enables administrators to create, update, deactivate, and assign role privileges to staff members across departments.
+2. Inventory & Dynamic Pricing Controls (tents/index.php, seasonal_pricing/index.php):
+   Allows management of glamping tents, custom seasonal pricing multipliers, peak holiday surcharges, and wildlife safari package tariffs.
+3. Audit Log & System Analytics (reports.php, settings.php):
+   Displays system activity logs, tracks transaction histories, and shows camp occupancy trends.
+   [Figure 5.18: Administrator System Configuration and Master User Management Interface]
+   [Insert screenshot of templates/admin/dashboard.php]
+
+
+5.6. Conclusion
+Chapter 05 presented the physical design and system development specifications for the Web-Based Glamping and Wildlife Safari Trip Management System. The development methodology was defined as an Iterative Waterfall model with feedback loops, balancing structured engineering documentation with the agility needed to refine real-world concurrency and hospitality operational flows.
+
+The chapter provided a complete navigational storyboard of all user journeys, followed by the physical database design implemented on MySQL 8.0 InnoDB (including 27 normalized relational tables, explicit data types, indexing strategies, and cascading referential integrity constraints). Comprehensive form design specifications, field validation rules, and security controls (CSRF hashing, input sanitization, and password hashing) were systematically documented. Finally, the chapter detailed the reporting engines and user interfaces across all role portals—Customer, Front Desk Reception, Operations Coordinator, Finance Officer, and System Administrator.
+
+With the physical design and system development fully documented, Chapter 06: Testing and Implementation evaluates the completed system through unit testing, integration verification, concurrency validation, and user acceptance testing (UAT).
+================================================================================
+END OF CHAPTER 05
+================================================================================

@@ -14,7 +14,7 @@
             <div>
                 <div class="flex items-center gap-2 flex-wrap mb-1.5">
                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-50 border border-orange-200/80 text-[#C2410C] text-[11px] font-extrabold uppercase tracking-wider">
-                        <span class="w-1.5 h-1.5 rounded-full bg-[#F68A1E] animate-pulse"></span> Step 4 of 7 &bull; Guest Details
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#F68A1E] animate-pulse"></span> Step 3 of 4 &bull; Guest Details
                     </span>
                     <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-sky-50 border border-sky-200 text-sky-800 text-[11px] font-bold">
                         <span class="material-symbols-outlined text-[14px]">badge</span> Official Registration

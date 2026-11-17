@@ -14,11 +14,25 @@ if (class_exists('\\App\\Models\\SeasonalPricing')) {
 
 <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
 
-    <!-- Stepper Navigation -->
+    <!-- Stepper Navigation (4-Milestone UX) -->
     <?php
     $activeStep = 3;
     include __DIR__ . '/_booking_stepper.php';
     ?>
+
+    <!-- Sub-navigation between Safari and Meals within Milestone 2 -->
+    <div class="flex items-center gap-2 mb-6 bg-slate-100 p-1.5 rounded-2xl max-w-md mx-auto sm:mx-0">
+        <a href="<?= url('/booking/step2') ?>" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold text-center text-slate-500 hover:text-slate-900 transition-all flex items-center justify-center gap-1.5">
+            <span>🐆 1. Safari Tours</span>
+            <span class="text-[10px] text-emerald-600 font-bold">✓</span>
+        </a>
+        <a href="<?= url('/booking/step3') ?>" class="flex-1 py-2 px-3 rounded-xl text-xs font-black text-center transition-all flex items-center justify-center gap-1.5 bg-white text-slate-900 shadow-sm">
+            <span>🍛 2. Meal Plans</span>
+            <?php if (!empty($meals)): ?>
+                <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold flex items-center justify-center"><?= count($meals) ?></span>
+            <?php endif; ?>
+        </a>
+    </div>
 
     <!-- Header & Trip Context -->
     <div class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/90 p-4 sm:p-6 mb-6 sm:mb-8 shadow-[0_4px_25px_rgba(15,23,42,0.02)]">
@@ -26,7 +40,7 @@ if (class_exists('\\App\\Models\\SeasonalPricing')) {
             <div>
                 <div class="flex items-center gap-2 flex-wrap mb-1.5">
                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-50 border border-orange-200/80 text-[#C2410C] text-[11px] font-extrabold uppercase tracking-wider">
-                        <span class="w-1.5 h-1.5 rounded-full bg-[#F68A1E] animate-pulse"></span> Step 3 of 7 &bull; Bush Dining &amp; Meals
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#F68A1E] animate-pulse"></span> Step 2 of 4 &bull; Experiences (Bush Dining)
                     </span>
                     <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold">
                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Optional Dining
@@ -108,8 +122,8 @@ if (class_exists('\\App\\Models\\SeasonalPricing')) {
                 <span class="material-symbols-outlined text-[20px]">restaurant</span>
             </div>
             <div>
-                <h2 class="text-lg sm:text-xl font-bold text-[#0F172A] font-display">Add Meal Plan or Bush BBQ</h2>
-                <p class="text-xs text-stone-500 font-medium">Tap a card or <strong>Details</strong> for full dining information, then click <strong>Select</strong> to configure guests and add it to your booking.</p>
+                <h2 class="text-lg sm:text-xl font-bold text-[#0F172A] font-display">Select Dining Experience</h2>
+                <p class="text-xs text-stone-500 font-medium">Tap a card or <strong>Details</strong> to view menu highlights, then click <strong>Select</strong> to choose your dining dates and guests.</p>
             </div>
         </div>
 
@@ -119,34 +133,35 @@ if (class_exists('\\App\\Models\\SeasonalPricing')) {
               data-default-date="<?= e($booking['check_in']) ?>"
               data-guests-max="<?= (int) $booking['number_of_guests'] ?>"
               data-default-guests="<?= (int) $booking['number_of_guests'] ?>"
-              data-nights="<?= max(1, nights_between($booking['check_in'], $booking['check_out'])) ?>"
-              data-seasonal='<?= json_encode($seasonalPricing, JSON_HEX_APOS | JSON_HEX_QUOT) ?>'>
+              data-nights="<?= nights_between($booking['check_in'], $booking['check_out']) ?>">
             <?= csrf_field() ?>
             <input type="hidden" name="action" value="add_meal">
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
                 <?php
                 $mealMeta = [
-                    ['icon' => '🥘', 'grad' => 'from-emerald-500 to-teal-600'],
-                    ['icon' => '🔥', 'grad' => 'from-orange-500 to-rose-600'],
-                    ['icon' => '🍛', 'grad' => 'from-amber-500 to-orange-600'],
+                    ['icon' => '🥐', 'grad' => 'from-amber-400 to-amber-600'],
+                    ['icon' => '🥗', 'grad' => 'from-emerald-400 to-teal-600'],
+                    ['icon' => '🍷', 'grad' => 'from-rose-400 to-rose-700'],
+                    ['icon' => '🔥', 'grad' => 'from-orange-500 to-amber-600'],
                 ];
                 foreach ($plans as $i => $plan):
                     $meta = $mealMeta[$i % count($mealMeta)];
-                    $isRecurring = ($plan['plan_type'] ?? 'recurring') === 'recurring';
-                    $mtLabel = $plan['meal_type'] ?? $plan['meal_name'] ?? '';
-                    $planPrice = (float) ($plan['base_price_per_person'] ?? $plan['price_per_person'] ?? 0);
                     $imgs = meal_plan_images((int) $plan['id']);
                     $heroImg = $imgs[0] ?? null;
+                    $planType = $plan['plan_type'] ?? 'per_day';
+                    $planTypeName = ($planType === 'recurring') ? 'Full Stay Recurring' : 'Per Day Selection';
+                    $pricePerPerson = (float) ($plan['base_price_per_person'] ?? $plan['price_per_person'] ?? 0);
+                    $mealLabel = $plan['meal_name'] ?? $plan['slot_name'] ?? 'Dinner';
                     ?>
                     <label class="meal-plan-card group relative flex flex-col rounded-[24px] border-2 border-stone-200/80 bg-white hover:border-[#FED7AA] transition-all duration-300 cursor-pointer overflow-hidden shadow-sm hover:shadow-lg">
                         <input type="radio" name="meal_plan_id" value="<?= (int) $plan['id'] ?>"
                                class="meal-radio hidden"
                                data-name="<?= e($plan['name']) ?>"
                                data-desc="<?= e($plan['description'] ?? '') ?>"
-                               data-price="<?= $planPrice ?>"
-                               data-type="<?= e($plan['plan_type'] ?? 'recurring') ?>"
-                               data-meal-name="<?= e($mtLabel) ?>">
+                               data-type="<?= e($planType) ?>"
+                               data-meal-label="<?= e($mealLabel) ?>"
+                               data-price="<?= $pricePerPerson ?>">
 
                         <!-- Image / Icon Header -->
                         <div class="relative aspect-[16/10] overflow-hidden bg-stone-900">
@@ -158,22 +173,27 @@ if (class_exists('\\App\\Models\\SeasonalPricing')) {
                                 </div>
                             <?php endif; ?>
                             <div class="absolute inset-0 bg-gradient-to-t from-stone-900/80 via-transparent to-transparent"></div>
-
+                            
                             <!-- Details Button on Image -->
-                            <button type="button"
+                            <button type="button" 
                                     class="open-meal-details-btn absolute top-3.5 left-3.5 z-10 px-3 py-1 rounded-full bg-black/60 hover:bg-black/85 text-white backdrop-blur-md border border-white/20 shadow-sm text-[11px] font-bold inline-flex items-center gap-1 transition-all cursor-pointer hover:scale-105"
                                     data-meal-id="<?= (int) $plan['id'] ?>"
                                     data-meal-name="<?= e($plan['name']) ?>"
                                     data-meal-desc="<?= e($plan['description'] ?? '') ?>"
-                                    data-meal-price="<?= $planPrice ?>"
-                                    data-meal-formatted-price="<?= e(lkr($planPrice)) ?>"
-                                    data-meal-type="<?= e($plan['plan_type'] ?? 'recurring') ?>"
-                                    data-meal-label="<?= e($mtLabel) ?>"
+                                    data-meal-type="<?= e($planType) ?>"
+                                    data-meal-label="<?= e($mealLabel) ?>"
+                                    data-meal-price="<?= $pricePerPerson ?>"
+                                    data-meal-formatted-price="<?= e(lkr($pricePerPerson)) ?>"
                                     data-meal-images='<?= json_encode($imgs, JSON_HEX_APOS | JSON_HEX_QUOT) ?>'
                                     title="View dining photo gallery & meal details">
                                 <span class="material-symbols-outlined text-[14px]">visibility</span>
                                 <span>Details</span>
                             </button>
+
+                            <!-- Selection Check Badge -->
+                            <span class="absolute top-3.5 right-3.5 meal-check w-7 h-7 rounded-full bg-white/90 backdrop-blur border border-white/60 flex items-center justify-center text-stone-300 shadow-sm transition-colors">
+                                <span class="material-symbols-outlined text-[18px]">check_circle</span>
+                            </span>
 
                             <!-- Hover Cue -->
                             <div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-300">
@@ -182,35 +202,31 @@ if (class_exists('\\App\\Models\\SeasonalPricing')) {
                                 </span>
                             </div>
 
-                            <span class="absolute top-3.5 right-3.5 meal-check w-7 h-7 rounded-full bg-white/90 backdrop-blur border border-white/60 flex items-center justify-center text-stone-300 shadow-sm transition-colors">
-                                <span class="material-symbols-outlined text-[18px]">check_circle</span>
-                            </span>
-
                             <div class="absolute bottom-3 left-4 right-4 text-white">
-                                <span class="inline-block text-[10px] font-extrabold uppercase tracking-widest text-[#F6DE95]"><?= e($mtLabel) ? e($mtLabel) . ' &bull; ' : '' ?><?= $isRecurring ? 'Recurring Daily' : 'Single Event' ?></span>
+                                <span class="inline-block text-[10px] font-extrabold uppercase tracking-widest text-[#F6DE95]"><?= e($planTypeName) ?> &bull; <?= e($mealLabel) ?></span>
                                 <h3 class="font-bold text-base leading-tight mt-0.5"><?= e($plan['name']) ?></h3>
                             </div>
                         </div>
 
                         <!-- Content -->
                         <div class="p-5 flex-1 flex flex-col justify-between">
-                            <p class="text-xs text-stone-600 line-clamp-2 leading-relaxed mb-2"><?= e($plan['description'] ?? '') ?></p>
-
+                            <p class="text-xs text-stone-600 line-clamp-2 leading-relaxed mb-4"><?= e($plan['description'] ?? '') ?></p>
+                            
                             <div class="pt-3 border-t border-stone-100 flex items-center justify-between gap-2">
                                 <div>
-                                    <span class="text-[10px] uppercase font-bold text-stone-400 block">Rate / Guest</span>
-                                    <span class="text-base sm:text-lg font-black text-[#0F172A] font-display"><?= lkr($planPrice) ?></span>
+                                    <span class="text-[10px] uppercase font-bold text-stone-400 block">Rate Per Guest</span>
+                                    <span class="text-base sm:text-lg font-black text-[#0F172A] font-display"><?= lkr($pricePerPerson) ?></span>
                                 </div>
                                 <div class="flex items-center gap-2">
-                                    <button type="button"
+                                    <button type="button" 
                                             class="open-meal-details-btn px-2.5 py-1 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold text-xs transition-colors inline-flex items-center gap-1 cursor-pointer"
                                             data-meal-id="<?= (int) $plan['id'] ?>"
                                             data-meal-name="<?= e($plan['name']) ?>"
                                             data-meal-desc="<?= e($plan['description'] ?? '') ?>"
-                                            data-meal-price="<?= $planPrice ?>"
-                                            data-meal-formatted-price="<?= e(lkr($planPrice)) ?>"
-                                            data-meal-type="<?= e($plan['plan_type'] ?? 'recurring') ?>"
-                                            data-meal-label="<?= e($mtLabel) ?>"
+                                            data-meal-type="<?= e($planType) ?>"
+                                            data-meal-label="<?= e($mealLabel) ?>"
+                                            data-meal-price="<?= $pricePerPerson ?>"
+                                            data-meal-formatted-price="<?= e(lkr($pricePerPerson)) ?>"
                                             data-meal-images='<?= json_encode($imgs, JSON_HEX_APOS | JSON_HEX_QUOT) ?>'>
                                         <span>Details</span>
                                         <span class="material-symbols-outlined text-[14px]">open_in_full</span>

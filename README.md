@@ -87,12 +87,14 @@ A complete, production-ready web application built with **PHP (vanilla, no frame
    | Finance Officer       | `finance@demo.lk`              | `Demo@123`   |
    | Customer              | `customer@demo.lk`             | `Customer@123` |
 
-## Demo Workflows (with seeded data)
+## Demo Workflows (clean database — no bookings seeded)
 
-1. **Customer**: log in → create a booking for `2026-09-05` to `2026-09-07` (Standard Safari Tent is free) → add the Morning Safari + a meal plan → apply promo code `WILD10` (10% off, min 2 nights) → confirm → upload any image as the deposit slip → wait for finance verification.
+The database ships with login accounts, tent types, tents, safari packages, meal plans, vehicles, promotions, seasonal pricing and settings — but **no bookings or payments**, so the client starts with a clean transaction history. Run the full workflow from scratch:
+
+1. **Customer**: log in as `customer@demo.lk` → create a booking for any future date range (the Standard Safari Tent is free) → add the Morning Safari + a meal plan → apply promo code `WILD10` (10% off, min 2 nights) → confirm → upload any image as the deposit slip → wait for finance verification.
 2. **Finance Officer**: the pending slip payment appears on the dashboard → Verify → booking becomes `confirmed`, tent marked occupied.
 3. **Operations Coordinator**: assign a guide and vehicle to the scheduled safaris; also create/edit meal plans under **Meal Plans**; trying to assign the same guide to a second safari in the same date/slot is rejected.
-4. **Front Office**: booking `BK2026081602` checks in today → check in, then check out (invoice generated automatically), record the balance payment.
+4. **Front Office**: the confirmed booking checks in on its check-in date → check in, then check out (invoice generated automatically), record the balance payment.
 5. **Admin**: manage everything in the `/admin` area; pending payment slips are listed at **Payments** with the booking age, and the admin can verify or reject any of them (Finance remains the primary verifier). Safari dispatch is available at **Safari Dispatch** (`/admin/dispatch`) using the same allocation rules as the Operations Coordinator.
 
 ## Project Structure
@@ -115,10 +117,10 @@ A complete, production-ready web application built with **PHP (vanilla, no frame
 │                            # Staff\*, Admin\*
 ├── templates/               # Views (layouts, customer, staff, admin)
 ├── database/
-│   ├── yala_safari_FULL_IMPORT.sql  # Schema + all migrations + seed data (import this one)
-│   ├── schema.sql           # Base schema + demo seed data
-│   └── migration_*.sql      # Incremental migrations (images, notifications,
-│                            # email logs, cancellation reason, vehicle details, ...)
+│   ├── yala_safari_FULL_IMPORT.sql  # Schema + all migrations + clean seed data (import this one)
+│   ├── schema.sql           # Base schema + clean seed data
+│   ├── clear_old_data.sql   # Utility: wipe bookings/payments, keep accounts & catalog
+│   └── migrations/          # Incremental migrations for existing installations
 ├── storage/
 │   ├── uploads/             # Payment slips & gallery images
 │   ├── logs/                # Application logs

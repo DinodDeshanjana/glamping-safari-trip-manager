@@ -1,0 +1,379 @@
+================================================================================
+FINAL YEAR PROJECT (MIT 32046 - SOFTWARE DEVELOPMENT PROJECT)
+FACULTY OF MANAGEMENT AND COMMERCE, DEPARTMENT OF MANAGEMENT AND INFORMATION TECHNOLOGY
+SOUTH EASTERN UNIVERSITY OF SRI LANKA (SEUSL)
+
+SYSTEM TITLE:
+Web-Based Glamping and Wildlife Safari Trip Management System
+(Location: Yala National Park, Sri Lanka)
+
+DOCUMENT PURPOSE:
+Complete Text & Master Specification for Chapter 07: Implementation, Maintenance and User Manual with Screen Shot.
+Ready to copy-paste into AI chat or directly into the dissertation report.
+================================================================================
+
+CHAPTER 07: IMPLEMENTATION, MAINTENANCE AND USER MANUAL WITH SCREEN SHOT
+
+7.1. Introduction
+System implementation is the vital phase in the Software Development Life Cycle (SDLC) where the verified software design, database schemas, and tested program modules are converted into an operational reality within the target organization (Sommerville, 2016). It encompasses transitioning end-users from legacy practices, provisioning production infrastructure, establishing standard operating procedures (SOPs), and training personnel across operational roles.
+
+Post-deployment viability depends heavily on structured maintenance to ensure the software remains reliable, secure, and adaptable to shifting business environments (Pressman & Maxim, 2020). Furthermore, comprehensive user manuals empower both non-technical guests and operational staff to utilize system capabilities effectively without operational friction.
+
+This chapter details the deployment, maintenance frameworks, and operational guidelines for the Web-Based Glamping and Wildlife Safari Trip Management System:
+- Section 7.2 outlines the system conversion strategy for transitioning from legacy manual record-keeping to the web platform.
+- Section 7.3 establishes the human, technical, and procedural prerequisites required for smooth organizational adoption.
+- Section 7.4 analyzes different implementation approaches and justifies the chosen parallel-to-phased rollout strategy.
+- Section 7.5 details the four standard types of software maintenance (Corrective, Adaptive, Perfective, and Preventive).
+- Section 7.6 models the maintenance process using the ISO/IEC 14764 international standard.
+- Section 7.7 delivers a comprehensive, screenshot-guided User Manual covering all customer and staff workflows.
+- Section 7.8 concludes the chapter with a summary of deployment readiness and operational impact.
+
+
+7.2. System Conversion
+System conversion defines the strategic transition from an existing operational methodology to a newly engineered information system (Kendall & Kendall, 2014).
+
+Prior to the deployment of this web-based system, glamping and safari operations at the Yala resort were managed through fragmented, semi-manual methods:
+- Tent reservations were documented in physical logbooks and isolated Microsoft Excel spreadsheets.
+- Safari jeep schedules were arranged through informal telephone calls and paper chits between receptionists and independent jeep drivers at the Katagamuwa and Palatupana park entrance gates.
+- Bank transfer payment slips were collected via WhatsApp and personal emails, leaving accounting audits prone to misplacement, duplicate entries, and delayed verifications.
+
+This legacy workflow suffered from critical operational vulnerabilities, including double-booking risks during peak holiday periods, uncoordinated meal planning for camp chefs, untracked payment defaults, and delayed customer confirmations.
+
+System conversion entailed three core execution steps:
+1. Data Sanitization and Migration: Historical guest profiles, fleet inventories (vehicle registration numbers, seating capacities), certified driver registers, luxury tent catalogs, and baseline pricing tariffs were extracted, cleansed, normalized, and imported into MySQL 8.0 InnoDB database tables.
+2. Parallel Validation Run: The new system was operated concurrently with the existing manual spreadsheet log for four weeks during the low season to ensure mathematical accuracy in revenue ledgers and zero booking collisions.
+3. Operational Cutover: Full authoritative transition to the Web-Based Glamping and Wildlife Safari Trip Management System, retiring manual reservation logbooks.
+
+
+7.3. Human, Technical and Procedural Requirements for System Implementation
+
+A successful enterprise system deployment requires alignment across three fundamental organizational pillars: Human, Technical, and Procedural requirements (Pressman & Maxim, 2020).
+
+7.3.1 Human Requirements
+The human dimension focuses on staffing, role competencies, user onboarding, and targeted training programs.
+
+Table 7.1: Human Resource Roles, Responsibilities, and Training Specifications
++-----------------------------+------------------------------------+------------------------------------------------+
+| Stakeholder / Role          | Operational Responsibilities       | Targeted Training Curriculum                   |
++-----------------------------+------------------------------------+------------------------------------------------+
+| Front Desk Receptionist     | Check-in/check-out processing,     | 2-day hands-on workshop on fast check-in,      |
+|                             | room-rack monitoring, walk-in      | tent rack color-coding, guest folio generation,|
+|                             | bookings, guest folio invoices.    | and handling walk-in booking forms.            |
++-----------------------------+------------------------------------+------------------------------------------------+
+| Operations Coordinator      | Safari vehicle allocation, driver  | Workshop on conflict-free vehicle scheduling,  |
+|                             | dispatching, park gate clearance,  | tracking jeep capacities, driver rosters, and  |
+|                             | daily kitchen meal preparation.    | exporting daily chef catering manifests.       |
++-----------------------------+------------------------------------+------------------------------------------------+
+| Finance Officer             | Payment slip verification, audit   | Training on slip inspection modal (zoom/rotate)|
+|                             | review, payment approvals, refund  | verification workflows, bank transaction cross-|
+|                             | processing, revenue reporting.     | checking, rejection audits, and revenue reports|
++-----------------------------+------------------------------------+------------------------------------------------+
+| System Administrator        | User provisioning, RBAC role       | Advanced training on MySQL backups, system log |
+|                             | assignments, seasonal pricing,     | monitoring, seasonal tariff updates, and       |
+|                             | tent inventory catalog management. | security access audits.                        |
++-----------------------------+------------------------------------+------------------------------------------------+
+| Customers / Guests          | Self-service online booking, tent  | Intuitive UI design requiring zero training;   |
+|                             | exploration, payment slip upload,  | real-time form validation hints and automated  |
+|                             | itinerary review.                  | email notifications guide the user journey.    |
++-----------------------------+------------------------------------+------------------------------------------------+
+
+7.3.2 Technical Requirements
+The technical framework dictates the physical hardware, software environments, and network infrastructure necessary to guarantee high availability, sub-second page rendering, and data integrity.
+
+Table 7.2: Minimum and Recommended Technical Specifications
++-------------------+---------------------------------------------+---------------------------------------------+
+| Technical Element | Minimum Specification                       | Recommended Production Specification        |
++-------------------+---------------------------------------------+---------------------------------------------+
+| Web / App Server  | Dual-Core CPU 2.4 GHz, 4 GB RAM, 60 GB SSD  | Quad-Core CPU 3.2 GHz, 8 GB RAM, 120 GB SSD |
+| Operating System  | Windows Server 2019 / Ubuntu Linux 20.04 LTS| Ubuntu Linux 22.04 LTS / Windows Server 2022|
+| Web Server Engine | Apache HTTP Server 2.4 with mod_rewrite     | Apache HTTP Server 2.4 with HTTP/2 & SSL/TLS|
+| Runtime Engine    | PHP 8.0 with PDO, GD, OpenSSL, cURL, mbstring| PHP 8.2+ with OPcache enabled               |
+| Database Engine   | MySQL 8.0 Community Edition (InnoDB)        | MySQL 8.0 Enterprise / Managed MySQL 8.0    |
+| Client Devices    | Desktop PC / Tablet with 1024x768 display   | FHD (1920x1080) Desktop PC & 4G/5G Tablets  |
+| Client Web Browser| Chrome 90+, Firefox 88+, Safari 14+, Edge   | Latest Google Chrome, Mozilla Firefox, Edge |
+| Network Bandwidth | 4 Mbps broadband connection                 | 20+ Mbps dedicated fiber / 4G backup line   |
++-------------------+---------------------------------------------+---------------------------------------------+
+
+7.3.3 Procedural Requirements
+Procedural requirements establish standardized organizational protocols to ensure governance, security, and continuous operations:
+1. Daily Database Backup Protocol: Automated mysqldump backup executed every night at 01:00 AM local time, compressed and mirrored to off-site secure cloud storage. Retention policy: 30 daily, 12 monthly archives.
+2. User Authentication and Credential Policy: Mandatory 8-character passwords with alphanumeric and symbolic complexity; session inactivity timeout enforced at 30 minutes; staff password rotation every 90 days.
+3. Payment Verification Standard Operating Procedure (SOP): Finance officers must verify uploaded bank slips within 4 business hours of submission. Unverified slips past 48 hours prompt automatic reminder emails before hold cancellation.
+4. Safari Gate Departure Check Procedure: Operations coordinators must confirm jeep roadworthiness and park gate clearance permits 30 minutes prior to scheduled departure (05:30 AM for morning game drives, 02:30 PM for evening drives).
+
+
+7.4. Stages / Types of System Implementation
+
+Selecting an appropriate implementation strategy governs how the organization transitions from legacy operations to the new system. Literature identifies three classical conversion strategies (Kendall & Kendall, 2014; Sommerville, 2016): Direct, Phased, and Parallel Implementation.
+
+[Figure 7.1: Comparison of System Implementation Strategies]
+
+1. Direct Implementation (Cold Turkey / Big Bang):
+   Legacy System  ==========|
+   New System               |=======================> (High Risk)
+
+2. Phased Implementation (Modular Rollout):
+   Module 1: Auth & Catalog   |===============>
+   Module 2: Online Booking           |===============>
+   Module 3: Fleet Dispatch                   |=======>
+
+3. Parallel Implementation (Dual Operations):
+   Legacy System  ==================================>
+   New System     ==================================>
+                  |<-- 4-Week Validation Period -->| (Lowest Risk)
+
+7.4.1. Direct Implementation (Big Bang / Cold Turkey)
+In direct implementation, the old system is completely terminated on an agreed cutover date, and the new web system is activated simultaneously.
+- Advantages: Minimal dual-entry costs; immediate transition; avoids managing synchronization between two parallel workflows.
+- Disadvantages: Catastrophic operational risk. If an unforeseen software defect or database lock failure occurs during peak resort arrivals, operations halt completely without a rollback mechanism.
+- Suitability: Deemed unacceptable for a high-value hospitality business where lost bookings immediately translate to permanent revenue loss and legal liability.
+
+7.4.2. Phased Implementation
+In phased implementation, the system is deployed incrementally by functional module or department.
+- Advantages: Allows staff to master one module before adopting the next; limits operational disruptions to isolated subsystems.
+- Disadvantages: Requires temporary software bridges and translation interfaces to connect automated modules with remaining manual logs.
+- Suitability: Highly effective for back-office features, allowing the tent catalog and customer booking engine to stabilize before activating vehicle dispatch and finance audit modules.
+
+7.4.3. Parallel Implementation
+In parallel implementation, both the legacy spreadsheet/manual logbook and the new web-based system operate simultaneously for an extended duration. Transactions are recorded in both environments, and outputs (invoices, revenue totals, room allocations) are cross-checked daily.
+- Advantages: Zero operational risk. If the software encounters an error, the manual log serves as a live fallback. Provides absolute confidence in database integrity and calculation math.
+- Disadvantages: High operational overhead; requires staff to enter bookings and payments twice during the transition period.
+- Selection and Adoption: The resort adopted a Hybrid Parallel-to-Phased Strategy. Core booking and payment modules ran in parallel with spreadsheets for 4 weeks during the low season. Once revenue numbers and inventory availability matched with 100% precision, the manual spreadsheet was decommissioned, and the remaining operations coordinator fleet modules were phased in.
+
+
+7.5. System Maintenance (Four Types of Software System Maintenance)
+
+Software maintenance constitutes 60% to 80% of total software lifecycle costs (Pressman & Maxim, 2020). Maintenance ensures the system adapts to operational realities post-deployment. The four standard maintenance categories were planned and budgeted:
+
+Table 7.3: Four Types of Software Maintenance Applied to the System
++-----------------------+------------------------------------------+-------------------------------------------------+
+| Maintenance Category  | Purpose and Objective                    | Practical Application in the Glamping System    |
++-----------------------+------------------------------------------+-------------------------------------------------+
+| Corrective Maintenance| Diagnosing and rectifying residual bugs, | - Fixing edge-case booking date boundary bugs.  |
+|                       | software anomalies, and unhandled runtime| - Correcting PDF invoice formatting alignment   |
+|                       | exceptions identified in production.     |   issues on legacy printer drivers.             |
+|                       |                                          | - Patching broken image links on upload errors. |
++-----------------------+------------------------------------------+-------------------------------------------------+
+| Adaptive Maintenance  | Modifying the software to accommodate    | - Updating national park entrance fee schedules |
+|                       | changes in external business rules,      |   mandated by Department of Wildlife (DWC).     |
+|                       | government regulations, OS/PHP updates.  | - Updating Sri Lankan VAT/SSCL tax calculations.|
+|                       |                                          | - Ensuring compatibility with PHP 8.2 / 8.3.   |
++-----------------------+------------------------------------------+-------------------------------------------------+
+| Perfective Maintenance| Enhancing system capabilities, user      | - Optimizing MySQL database queries on tent_locks|
+|                       | interface ergonomics, page loading speed,|   to reduce server response latency under load. |
+|                       | and adding requested operational features| - Enhancing mobile UI drawer navigation for     |
+|                       | for improved user satisfaction.          |   safari drivers using mobile phones.           |
++-----------------------+------------------------------------------+-------------------------------------------------+
+| Preventive Maintenance| Proactive restructuring, refactoring,    | - Scheduled execution of cleanup_expired_holds  |
+|                       | and code documentation to prevent defects|   cron jobs to purge orphaned session records.  |
+|                       | before they manifest as failures.        | - Re-indexing MySQL InnoDB tables periodically. |
+|                       |                                          | - Rotating storage/logs/ logfiles to prevent    |
+|                       |                                          |   server disk space exhaustion.                 |
++-----------------------+------------------------------------------+-------------------------------------------------+
+
+
+7.6. System Maintenance Process Models
+
+System maintenance is governed by the ISO/IEC 14764 Software Engineering - Software Life Cycle Processes - Maintenance Standard. Rather than ad-hoc code modifications, the system adheres to a structured, 6-phase maintenance process model.
+
+[Figure 7.2: ISO/IEC 14764 Standard Software Maintenance Process Flow]
+
++----------------------------------------------------------------------------------------------------+
+|                               ISO/IEC 14764 MAINTENANCE PROCESS MODEL                              |
++----------------------------------------------------------------------------------------------------+
+|                                                                                                    |
+|   1. Maintenance Request Identification                                                            |
+|      (Problem Report / Feature Request submitted by Staff via ticketing or audit logs)             |
+|                                       │                                                            |
+|                                       ▼                                                            |
+|   2. Analysis & Impact Assessment                                                                  |
+|      (Determine maintenance type: Corrective, Adaptive, Perfective, or Preventive;                 |
+|       assess architectural impact, cost, and security implications)                                |
+|                                       │                                                            |
+|                                       ▼                                                            |
+|   3. Design & Modification Plan                                                                    |
+|      (Formulate design changes, revise database schemas if needed, generate test cases)            |
+|                                       │                                                            |
+|                                       ▼                                                            |
+|   4. Implementation & Code Refactoring                                                             |
+|      (Execute code changes in isolated staging/test environment; apply code formatting rules)      |
+|                                       │                                                            |
+|                                       ▼                                                            |
+|   5. Regression & Integration Testing                                                              |
+|      (Execute automated test suites: unit tests, concurrency validation, security checks)          |
+|                                       │                                                            |
+|                                       ▼                                                            |
+|   6. Operational Acceptance & Production Release                                                    |
+|      (Sign-off by Change Control Board; deploy migration scripts; archive audit logs)             |
+|                                                                                                    |
++----------------------------------------------------------------------------------------------------+
+
+Maintenance Workflow Rules:
+1. Every maintenance request generates a unique Tracking Ticket ID (e.g., MNT-2026-012).
+2. Direct modifications to production code on the live server are strictly forbidden; all updates originate in the development branch, pass automated regression tests, and are deployed during scheduled low-traffic maintenance windows (02:00 AM - 04:00 AM).
+3. Database schema modifications are managed via tracked migration scripts (located in database/migrations/), allowing automated roll-forward and rollback capabilities.
+
+
+7.7. User Manual with Screen Shots - Interfaces & Web Pages
+
+This user manual provides step-by-step operational instructions for both customer and administrative staff roles.
+
+----------------------------------------------------------------------------------------------------
+7.7.1 Welcome Screen / Home Page (templates/home.php)
+- User Goal: Browse glamping resort amenities, check seasonal packages, and initiate bookings.
+- Operational Steps:
+  1. Access the web URL: http://localhost/Web-Based%20Glamping%20and%20Wildlife%20Safari%20Trip%20Management%20System/
+  2. The navigation bar displays links: Home, Tents, Safari Tours, Meal Plans, About Us, and Login.
+  3. The hero section features an interactive "Check Availability" quick search bar.
+  4. Select Check-In Date, Check-Out Date, Guest Count, and click "Search Available Tents".
+
+[Figure 7.3: Screenshot of System Welcome / Home Page Interface (templates/home.php)]
+[Insert screenshot here showing hero banner, quick search bar, and glamping showcase]
+
+----------------------------------------------------------------------------------------------------
+7.7.2 User Authentication / Login Pages (templates/auth/login.php)
+- User Goal: Securely log in to personal customer accounts or departmental staff portals.
+- Operational Steps:
+  1. Click "Sign In" from the top right navigation header.
+  2. Enter the registered Email Address and Password.
+  3. Click "Sign In to Account".
+  4. The system evaluates credentials and redirects automatically:
+     - Customer -> Customer Booking Dashboard (/customer/dashboard)
+     - Front Desk -> Front Office Portal (/staff/front_office/dashboard)
+     - Operations Coordinator -> Operations Control Center (/staff/operations_coordinator/dashboard)
+     - Finance Officer -> Payment Verification Queue (/staff/finance/dashboard)
+     - Administrator -> System Admin Console (/admin/dashboard)
+
+[Figure 7.4: Screenshot of User Login Interface (templates/auth/login.php)]
+[Insert screenshot showing clean card login with email, password, and forgot password link]
+
+----------------------------------------------------------------------------------------------------
+7.7.3 Password Recovery / Forgot Password Page (templates/auth/forgot_password.php)
+- User Goal: Request a secure password reset link when credentials are forgotten.
+- Operational Steps:
+  1. Click "Forgot your password?" on the login card.
+  2. Enter the registered email address.
+  3. Click "Send Reset Link".
+  4. The system validates the account and dispatches an encrypted, time-limited token link via email.
+
+[Figure 7.5: Screenshot of Password Recovery Request Interface (templates/auth/forgot_password.php)]
+[Insert screenshot showing email recovery form with CSRF protection]
+
+----------------------------------------------------------------------------------------------------
+7.7.4 Password Reset / Recovered Page (templates/auth/reset_password.php)
+- User Goal: Establish a new secure password using the email verification token.
+- Operational Steps:
+  1. Click the secure link received in the email inbox.
+  2. Enter New Password (minimum 8 characters, with uppercase, number, and symbol).
+  3. Re-enter password in the "Confirm Password" field.
+  4. Click "Update Password". A success message confirms password update and directs to login.
+
+[Figure 7.6: Screenshot of Password Reset Confirmation Interface (templates/auth/reset_password.php)]
+[Insert screenshot showing new password input fields with validation badges]
+
+----------------------------------------------------------------------------------------------------
+7.7.5 Products / Services: Luxury Glamping Tents Catalog (templates/search.php)
+- User Goal: Explore tent categories, amenities, capacities, and pricing.
+- Operational Steps:
+  1. Navigate to the "Tents" catalog page.
+  2. Filter by tent category (e.g., Deluxe Safari Tent, Honeymoon Suite, Family Safari Tent).
+  3. Each card displays high-resolution photo galleries, king-bed configurations, en-suite bathroom specs, air conditioning status, and real-time nightly tariffs.
+  4. Click "Select Tent" to reserve and trigger the 15-minute concurrency hold.
+
+[Figure 7.7: Screenshot of Glamping Tents Product Catalog and Search Interface (templates/search.php)]
+[Insert screenshot showing luxury tent card grid with live price badges and amenity icons]
+
+----------------------------------------------------------------------------------------------------
+7.7.6 Products / Services: Wildlife Safari Packages (templates/customer/booking_step3.php)
+- User Goal: Add morning, evening, or full-day Yala game drives to the booking.
+- Operational Steps:
+  1. In Step 3 of the booking wizard, review safari tour options:
+     - Morning Game Drive (05:30 AM - 09:30 AM): Leopard and sloth bear tracking.
+     - Evening Game Drive (02:30 PM - 06:30 PM): Elephant herd and bird gathering.
+     - Full-Day Intensive Safari (05:30 AM - 06:00 PM): Full park experience with packed bush lunch.
+  2. Select the desired package and specify the number of participating adults and children.
+
+[Figure 7.8: Screenshot of Wildlife Safari Tour Package Selection (booking_step3.php)]
+[Insert screenshot showing safari package cards with timings and vehicle inclusions]
+
+----------------------------------------------------------------------------------------------------
+7.7.7 User Profile Management Interface (templates/auth/profile.php)
+- User Goal: Update personal information, phone number, and account password.
+- Operational Steps:
+  1. Log in and click the user avatar in the navigation bar -> Select "My Profile".
+  2. Update Full Name, Telephone Number, and Emergency Contact Information.
+  3. Under "Security Settings", change password by supplying current and new passwords.
+  4. Click "Save Profile Changes".
+
+[Figure 7.9: Screenshot of User Profile Management Interface (templates/auth/profile.php)]
+[Insert screenshot showing user contact details form and password update card]
+
+----------------------------------------------------------------------------------------------------
+7.7.8 Resort Location, Branches & About Us Page (templates/home.php#about, about_modal.php)
+- User Goal: View camp geolocation, proximity to Yala National Park gates, and contact details.
+- Operational Steps:
+  1. Scroll to the "About Us" section or click "About" in the navigation header.
+  2. Review camp history, eco-friendly glamping ethos, and sustainability policies.
+  3. The interactive map display shows driving directions from Colombo/Hambantota and proximity to Katagamuwa and Palatupana park entrance gates.
+
+[Figure 7.10: Screenshot of Resort Location, Map Coordinates, and About Us Section]
+[Insert screenshot showing camp story, eco-lodge highlights, and interactive map locator]
+
+----------------------------------------------------------------------------------------------------
+7.7.9 Photo Gallery and Amenity Showcase (templates/home.php#gallery)
+- User Goal: View high-resolution photographs of wildlife encounters, camp dining, and interiors.
+- Operational Steps:
+  1. Click "Gallery" in the main menu.
+  2. Filter by category: Wildlife Safaris, Luxury Tents, Campfire Dining, Nature Trails.
+  3. Click any thumbnail to expand a full-screen lightbox photo preview.
+
+[Figure 7.11: Screenshot of Camp Photo Gallery and Lightbox Showcase]
+[Insert screenshot showing responsive masonry photo gallery]
+
+----------------------------------------------------------------------------------------------------
+7.7.10 Add New User / Staff Provisioning Interface (templates/admin/users/form.php)
+- User Goal: Administrators provision new staff accounts and assign departmental roles.
+- Operational Steps:
+  1. Log in as Administrator -> Navigate to "User Management" (/admin/users).
+  2. Click the "+ Add New User" button.
+  3. Fill in Full Name, Corporate Email Address, Telephone, and Initial Password.
+  4. Select Role from the dropdown: Front Office, Operations Coordinator, Finance, Admin.
+  5. Set Account Status to "Active" and click "Save User Account".
+
+[Figure 7.12: Screenshot of Admin Add New Staff User Interface (templates/admin/users/form.php)]
+[Insert screenshot showing user provisioning form with role dropdown and active toggle]
+
+----------------------------------------------------------------------------------------------------
+7.7.11 Add New Inventory Item: Tent / Safari Package (templates/admin/tents/form.php)
+- User Goal: Add new luxury tents or custom safari packages to resort inventory.
+- Operational Steps:
+  1. In the Admin Console, navigate to "Tent Management" -> Click "+ Add New Tent".
+  2. Enter Tent Number (e.g., T-09), select Tent Type, Maximum Guest Capacity, and Base Price.
+  3. Upload tent gallery photographs and enter descriptive amenities.
+  4. Click "Publish Tent" to immediately reflect the unit in customer search results.
+
+[Figure 7.13: Screenshot of Add New Glamping Tent Form (templates/admin/tents/form.php)]
+[Insert screenshot showing tent creation form with image upload and amenity checkboxes]
+
+----------------------------------------------------------------------------------------------------
+7.7.12 Remove / Delete and Status Deactivation Interfaces (templates/admin/users/index.php)
+- User Goal: Safely deactivate or remove obsolete inventory or revoked user access.
+- Operational Steps:
+  1. In the User or Tent Table list, locate the targeted record row.
+  2. Click the "Actions" dropdown menu -> Select "Deactivate" or "Delete".
+  3. A confirmation modal appears: "Are you sure you want to deactivate this account? Active sessions will be revoked."
+  4. Confirm the action. The system sets is_active = 0, retaining referential integrity while preventing further logins.
+
+[Figure 7.14: Screenshot of User Deactivation / Deletion Confirmation Modal Interface]
+[Insert screenshot showing user data table with delete confirmation modal]
+
+
+7.8. Conclusion
+Chapter 07 detailed the implementation, maintenance protocols, and operational user guidelines for the Web-Based Glamping and Wildlife Safari Trip Management System.
+
+A hybrid Parallel-to-Phased implementation strategy minimized business risk during the cutover from legacy spreadsheet and manual paper logbooks, safeguarding active guest reservations. Detailed human, technical, and procedural prerequisites established the server hosting environments, automated database backup schedules, and role-based training programs necessary for seamless adoption.
+
+System maintenance procedures were formalized under the international ISO/IEC 14764 standard across Corrective, Adaptive, Perfective, and Preventive dimensions. Finally, the step-by-step User Manual provides operational documentation across 12 primary system workflows, equipping customers, receptionists, operations coordinators, finance officers, and administrators with the guidance needed to run efficient, conflict-free glamping and wildlife safari operations.
+================================================================================
+END OF CHAPTER 07
+================================================================================

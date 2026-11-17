@@ -4,6 +4,8 @@ storage/uploads/payment_slips/*
 !storage/uploads/payment_slips/.gitkeep
 storage/cache/*
 !storage/cache/.gitkeep
+storage/backups/*
+!storage/backups/.gitkeep
 *.log
 .DS_Store
 Thumbs.db

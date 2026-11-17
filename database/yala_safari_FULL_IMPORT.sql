@@ -553,49 +553,9 @@ INSERT INTO `meal_plans` (`id`, `name`, `meal_type`, `start_time`, `end_time`, `
 (11, 'Kids Meal',                   'Lunch',     '12:00:00', '14:00:00', 'recurring', 0.00,     'Dietary flag - use as guest dietary note, not a plan.'),
 (12, 'Sri Lankan Traditional Buffet', 'Dinner',  '19:00:00', '21:30:00', 'one_time',  5000.00,  'Authentic Sri Lankan buffet dinner.');
 
--- Sample bookings (for demonstration of every role workflow)
-INSERT INTO `bookings` (`id`, `booking_reference`, `user_id`, `tent_id`, `check_in`, `check_out`,
-                        `number_of_guests`, `total_amount`, `deposit_amount`, `balance_amount`,
-                        `promo_code`, `discount_amount`, `status`) VALUES
--- Booking 1: pending deposit slip for Finance Officer + Operations Coordinator demo
-(1, 'BK2026082001', 5, 1, '2026-08-20', '2026-08-22', 2,
- 86100.00, 25830.00, 60270.00, NULL, 0.00, 'payment_slip_uploaded'),
--- Booking 2: confirmed, checking in today, for Front Office demo
-(2, 'BK2026081602', 5, 3, '2026-08-16', '2026-08-18', 4,
- 119600.00, 35880.00, 83720.00, NULL, 0.00, 'confirmed');
-
--- Guests
-INSERT INTO `guests` (`id`, `full_name`, `document_type`, `document_number`, `nationality`, `date_of_birth`, `dietary_notes`) VALUES
-(1, 'John Silva',   'Passport', 'P1234567', 'United Kingdom', '1990-05-12', 'Vegetarian'),
-(2, 'Jane Silva',   'Passport', 'P7654321', 'United Kingdom', '1992-08-24', NULL),
-(3, 'Ayesha Perera', 'NIC',     '198812345678', 'Sri Lankan',  '1988-03-10', NULL),
-(4, 'Kasun Perera',  'NIC',     '198612345678', 'Sri Lankan',  '1986-11-02', NULL);
-
--- Booking guests
-INSERT INTO `booking_guests` (`booking_id`, `guest_id`) VALUES
-(1, 1),
-(1, 2),
-(2, 3),
-(2, 4);
-
--- Safaris
-INSERT INTO `safaris` (`id`, `booking_id`, `safari_package_id`, `safari_date`, `guest_count`, `status`) VALUES
-(1, 1, 1, '2026-08-21', 2, 'scheduled'),  -- Morning Safari for booking 1
-(2, 2, 2, '2026-08-17', 4, 'scheduled');  -- Evening Safari for booking 2
-
--- Booking meals
-INSERT INTO `booking_meals` (`booking_id`, `meal_plan_id`, `meal_date`, `guest_count`) VALUES
-(1, 3, NULL, 2);  -- Breakfast + Dinner (recurring) for booking 1
-
--- Payments
-INSERT INTO `payments` (`id`, `booking_id`, `payment_type`, `amount`, `payment_method`, `payment_date`, `status`) VALUES
-(1, 1, 'deposit', 25830.00, 'bank_transfer', '2026-08-10', 'pending'),   -- waiting for Finance Officer
-(2, 2, 'deposit', 35880.00, 'bank_transfer', '2026-08-14', 'verified');  -- already verified
-
--- Payment evidence
-INSERT INTO `payment_evidence` (`payment_id`, `file_path`, `notes`) VALUES
-(1, NULL, 'Slip screenshot pending upload review'),
-(2, NULL, 'Verified via bank statement');
+-- NOTE: Demo bookings, guests, safaris, meals, payments and payment
+-- evidence intentionally removed so the client starts with a clean
+-- transaction history. Login accounts and catalog data are kept.
 
 -- Promotions
 INSERT INTO `promotions` (`id`, `code`, `discount_type`, `value`, `valid_from`, `valid_to`, `min_nights`) VALUES
