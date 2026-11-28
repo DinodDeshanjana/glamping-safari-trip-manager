@@ -162,11 +162,10 @@ try {
     echo "\nTest 6: Duplicate Prevention Mechanism\n";
     EmailLog::create([
         'booking_id' => $bookingId,
-        'recipient_email' => $testEmail,
+        'recipient' => $testEmail,
         'email_type' => 'test_dedup_type',
         'subject' => 'Test Subject',
         'status' => 'sent',
-        'sent_at' => date('Y-m-d H:i:s'),
     ]);
 
     assertTest('EmailLog::hasSent accurately detects already sent email', EmailLog::hasSent($bookingId, 'test_dedup_type'));

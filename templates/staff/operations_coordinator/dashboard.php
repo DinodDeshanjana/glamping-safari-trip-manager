@@ -1,6 +1,6 @@
 <?php
 /**
- * Redesigned Operations Coordinator Dashboard — Modern Tablet SaaS Layout
+ * Redesigned Operations Coordinator Dashboard â€” Modern Tablet SaaS Layout
  * Adapted for Yala Glamping & Wildlife Safari Trip Management System
  * Primary Palette: Sunset Orange (#F68A1E), Charcoal Slate (#0F172A), Soft Canvas (#F4F6FA)
  */
@@ -97,14 +97,13 @@ foreach ($mealSlots as $slot) {
     $mealSlotMaxCovers = max($mealSlotMaxCovers, (int) ($slot['guests'] ?? 0));
 }
 
-$scopeLabel = match ($mode) {
+$scopeLabelMap = [
     'pending' => 'Pending pairing',
     'tomorrow' => 'Tomorrow',
     'upcoming' => 'All upcoming',
     'all' => 'All drives',
-    'date' => format_date((string) $viewDate),
-    default => 'Today',
-};
+];
+$scopeLabel = $scopeLabelMap[$mode] ?? ($mode === 'date' ? format_date((string) $viewDate) : 'Today');
 ?>
 
 <div class="p-4 sm:p-6 lg:p-8 space-y-6 max-w-[1650px] mx-auto w-full flex-1">
@@ -307,7 +306,7 @@ $scopeLabel = match ($mode) {
                                 $slotServings = (int) ($slot['servings'] ?? 0);
                                 $slotPct = $slotGuests > 0 ? max(4, (int) round(($slotGuests / $mealSlotMaxCovers) * 100)) : 0;
                                 $slotTime = !empty($slot['start'])
-                                    ? ($slot['start'] . (!empty($slot['end']) ? ' – ' . $slot['end'] : ''))
+                                    ? ($slot['start'] . (!empty($slot['end']) ? ' â€“ ' . $slot['end'] : ''))
                                     : null;
                             ?>
                             <div class="flex items-center gap-3 p-3">
@@ -366,11 +365,11 @@ $scopeLabel = match ($mode) {
             <div class="divide-y divide-slate-100">
                 <?php foreach ($attentionItems as $item): ?>
                     <?php
-                        $itemColors = match ($item['severity'] ?? 'info') {
+                        $severityMap = [
                             'urgent' => 'bg-rose-50 text-rose-700 border-rose-200',
                             'warning' => 'bg-amber-50 text-amber-800 border-amber-200',
-                            default => 'bg-sky-50 text-sky-700 border-sky-200',
-                        };
+                        ];
+                        $itemColors = $severityMap[$item['severity'] ?? ''] ?? 'bg-sky-50 text-sky-700 border-sky-200';
                     ?>
                     <a href="<?= url((string) $item['url']) ?>" class="flex items-center justify-between gap-3 px-4 sm:px-5 py-3 hover:bg-[#FFFBF5] transition-colors">
                         <div class="flex items-center gap-3 min-w-0">
@@ -460,7 +459,7 @@ $scopeLabel = match ($mode) {
             <div class="flex items-center gap-2 w-full sm:w-auto">
                 <div class="relative flex-1 sm:flex-none">
                     <span class="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-[16px]">search</span>
-                    <input type="search" id="dispatchSearch" oninput="handleLiveSearch(this.value)" placeholder="Search booking, guest, jeep, driver…"
+                    <input type="search" id="dispatchSearch" oninput="handleLiveSearch(this.value)" placeholder="Search booking, guest, jeep, driverâ€¦"
                            class="w-full sm:w-72 bg-slate-50 border border-slate-200 rounded-xl pl-8 pr-3 py-1.5 text-xs font-semibold text-[#0F172A] outline-none focus:border-[#F68A1E] focus:bg-white transition-all">
                 </div>
                 <span class="text-slate-400 font-semibold text-[11px] whitespace-nowrap">
@@ -572,7 +571,7 @@ $scopeLabel = match ($mode) {
                                 $slotAllAssigned = ($slotAssigned === count($slotSafaris));
                                 $firstSlotItem = $slotSafaris[0] ?? null;
                                 $slotTimeRange = ($firstSlotItem && !empty($firstSlotItem['start_time'])) 
-                                    ? substr((string) $firstSlotItem['start_time'], 0, 5) . ' – ' . substr((string) $firstSlotItem['end_time'], 0, 5)
+                                    ? substr((string) $firstSlotItem['start_time'], 0, 5) . ' â€“ ' . substr((string) $firstSlotItem['end_time'], 0, 5)
                                     : '';
                             ?>
 

@@ -13,7 +13,10 @@ $backLabel = $isAdminUser ? 'Back to Admin Dashboard' : 'Back to my bookings';
 
 <div class="min-h-screen bg-[#F8FAFC] pb-16 pt-8 text-[#0F172A]">
     <div class="max-w-2xl mx-auto px-4 sm:px-6 space-y-6">
-        
+
+        <!-- Flash Messages (success / error / warning / info) -->
+        <?php include __DIR__ . '/_flash.php'; ?>
+
         <!-- Back Navigation Strip -->
         <div class="flex items-center justify-between">
             <a href="<?= url($backUrl) ?>" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] border border-[#E2E8F0] hover:border-[#FED7AA] font-bold text-xs transition-all shadow-xs">

@@ -43,15 +43,20 @@
                         <p id="tentModalCapacity" class="text-xs font-bold text-stone-500 mt-1 flex items-center gap-1.5"></p>
                     </div>
                 </div>
-                <div class="mt-3 sm:mt-4 bg-white rounded-2xl border border-stone-200 p-3.5 sm:p-4 flex items-center justify-between">
-                    <div>
+                <div class="mt-3 sm:mt-4 bg-white rounded-2xl border border-stone-200 p-3.5 sm:p-4 flex items-center justify-between gap-3 sm:gap-4">
+                    <div class="min-w-0 flex-1">
                         <span class="block text-[10px] uppercase font-bold tracking-widest text-stone-400">Per Night From</span>
-                        <span id="tentModalPrice" class="font-display text-xl sm:text-2xl font-black text-stone-900"></span>
-                        <span class="text-xs text-stone-400">incl. taxes</span>
+                        <div class="flex items-baseline gap-1.5 flex-wrap">
+                            <span id="tentModalPrice" class="font-display text-xl sm:text-2xl font-black text-stone-900"></span>
+                            <span class="text-xs text-stone-400">incl. taxes</span>
+                        </div>
                     </div>
-                    <div class="text-right">
-                        <span id="tentModalStatusBadge" class="inline-flex items-center gap-1 bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] sm:text-[11px] font-bold px-2.5 py-1 rounded-full"><span class="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse"></span> <span id="tentModalStatusText">Available</span></span>
-                        <p class="text-[10px] text-stone-400 mt-0.5">Free cancellation</p>
+                    <div class="text-right shrink-0">
+                        <span id="tentModalStatusBadge" class="inline-flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] sm:text-[11px] font-bold px-3 py-1 rounded-full whitespace-nowrap shrink-0 shadow-2xs">
+                            <span id="tentModalStatusDot" class="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse shrink-0"></span>
+                            <span id="tentModalStatusText" class="whitespace-nowrap">Available</span>
+                        </span>
+                        <p class="text-[10px] text-stone-400 mt-0.5 whitespace-nowrap">Free cancellation</p>
                     </div>
                 </div>
                 <p id="tentModalDesc" class="text-xs sm:text-sm text-stone-600 leading-relaxed mt-3 sm:mt-4"></p>
@@ -183,10 +188,33 @@
         if (descEl) descEl.textContent = data.description || '';
         
         if (statusTextEl) {
-            if (data.available_tents !== undefined) {
-                statusTextEl.textContent = (data.available_tents > 0 ? (data.available_tents + ' Available') : 'Available');
+            var statusBadge = document.getElementById('tentModalStatusBadge');
+            var statusDot = document.getElementById('tentModalStatusDot');
+            if (data.available_tents !== undefined && Number(data.available_tents) <= 0) {
+                statusTextEl.textContent = 'Sold Out';
+                if (statusBadge) {
+                    statusBadge.className = 'inline-flex items-center gap-1.5 bg-rose-50 border border-rose-200 text-rose-700 text-[10px] sm:text-[11px] font-bold px-3 py-1 rounded-full whitespace-nowrap shrink-0 shadow-2xs';
+                }
+                if (statusDot) {
+                    statusDot.className = 'w-1.5 h-1.5 bg-rose-500 rounded-full shrink-0';
+                }
+            } else if (data.available_tents !== undefined) {
+                var count = Number(data.available_tents);
+                statusTextEl.textContent = count > 0 ? (count + ' Available') : 'Available';
+                if (statusBadge) {
+                    statusBadge.className = 'inline-flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] sm:text-[11px] font-bold px-3 py-1 rounded-full whitespace-nowrap shrink-0 shadow-2xs';
+                }
+                if (statusDot) {
+                    statusDot.className = 'w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse shrink-0';
+                }
             } else {
                 statusTextEl.textContent = 'Available';
+                if (statusBadge) {
+                    statusBadge.className = 'inline-flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] sm:text-[11px] font-bold px-3 py-1 rounded-full whitespace-nowrap shrink-0 shadow-2xs';
+                }
+                if (statusDot) {
+                    statusDot.className = 'w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse shrink-0';
+                }
             }
         }
 

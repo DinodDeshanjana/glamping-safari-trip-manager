@@ -55,9 +55,9 @@ include __DIR__ . '/../layouts/header.php';
         </div>
 
         <!-- Right Pane: Login Form (7 Columns) -->
-        <div class="lg:col-span-7 p-8 sm:p-12 flex flex-col justify-between bg-white">
+        <div class="lg:col-span-7 p-8 sm:p-12 lg:p-14 flex flex-col justify-between bg-white">
             
-            <div class="space-y-6">
+            <div class="my-auto space-y-6">
                 <!-- Header -->
                 <div>
                     <span class="text-[11px] font-extrabold uppercase tracking-widest text-[#C2410C]">Welcome Back</span>
@@ -133,40 +133,15 @@ include __DIR__ . '/../layouts/header.php';
                 </form>
 
                 <!-- Switch Link -->
-                <p class="text-xs text-slate-500 text-center font-medium">
+                <p class="text-xs text-slate-500 text-center font-medium pt-1">
                     Don't have an account?
                     <a href="<?= url('/auth/register') ?>" class="text-[#C2410C] font-bold hover:underline ml-1">Create Guest Account &rarr;</a>
                 </p>
             </div>
 
-            <!-- Quick Demo Accounts One-Click Fill -->
-            <div class="mt-8 pt-6 border-t border-[#E2E8F0]">
-                <div class="flex items-center justify-between mb-3">
-                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">⚡ Quick Demo Login (1-Click Fill)</span>
-                    <span class="text-[10px] text-slate-400">Click a role below</span>
-                </div>
-                <div class="flex flex-wrap gap-2">
-                    <button type="button" onclick="fillDemo('admin@srilankayalasafari.lk', 'Admin@123')"
-                            class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] border border-slate-200 hover:border-[#FED7AA] text-[11px] font-bold transition-all shadow-2xs">
-                        👑 Admin
-                    </button>
-                    <button type="button" onclick="fillDemo('frontoffice@demo.lk', 'Demo@123')"
-                            class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] border border-slate-200 hover:border-[#FED7AA] text-[11px] font-bold transition-all shadow-2xs">
-                        🏢 Front Office
-                    </button>
-                    <button type="button" onclick="fillDemo('safarimanager@demo.lk', 'Demo@123')"
-                            class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] border border-slate-200 hover:border-[#FED7AA] text-[11px] font-bold transition-all shadow-2xs">
-                        🐆 Safari Dispatch
-                    </button>
-                    <button type="button" onclick="fillDemo('finance@demo.lk', 'Demo@123')"
-                            class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] border border-slate-200 hover:border-[#FED7AA] text-[11px] font-bold transition-all shadow-2xs">
-                        💳 Finance
-                    </button>
-                    <button type="button" onclick="fillDemo('customer@demo.lk', 'Customer@123')"
-                            class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] border border-slate-200 hover:border-[#FED7AA] text-[11px] font-bold transition-all shadow-2xs">
-                        🏕️ Guest
-                    </button>
-                </div>
+            <!-- Security Trust Note -->
+            <div class="pt-6 border-t border-[#E2E8F0] text-center text-[11px] text-slate-400">
+                Protected by 256-bit SSL encryption &bull; Official Yala Glamping Portal
             </div>
 
         </div>
@@ -176,16 +151,6 @@ include __DIR__ . '/../layouts/header.php';
 </div>
 
 <script>
-function fillDemo(email, password) {
-    var emailInput = document.getElementById('email');
-    var passInput = document.getElementById('password');
-    if (emailInput && passInput) {
-        emailInput.value = email;
-        passInput.value = password;
-        emailInput.focus();
-    }
-}
-
 document.addEventListener('DOMContentLoaded', function() {
     var toggleBtn = document.getElementById('togglePassword');
     var passInput = document.getElementById('password');

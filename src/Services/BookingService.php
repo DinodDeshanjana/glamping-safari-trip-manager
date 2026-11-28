@@ -379,6 +379,12 @@ class BookingService
             }
 
             if ($booking['status'] !== 'pre_booking') {
+                if ($booking['status'] === 'cancelled') {
+                    throw new \DomainException('This booking has been cancelled. Please start a new booking.');
+                }
+                if (in_array($booking['status'], ['payment_pending', 'payment_slip_uploaded', 'payment_verified', 'confirmed'], true)) {
+                    throw new \DomainException('This booking has already been confirmed.');
+                }
                 throw new \DomainException('Only pre-bookings can be confirmed.');
             }
 

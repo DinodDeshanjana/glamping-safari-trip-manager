@@ -2,6 +2,9 @@
 
 <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-14">
 
+    <!-- Flash Messages (success / error / warning / info) -->
+    <?php include __DIR__ . '/_flash.php'; ?>
+
     <!-- Stepper Navigation -->
     <?php
     $activeStep = 7;

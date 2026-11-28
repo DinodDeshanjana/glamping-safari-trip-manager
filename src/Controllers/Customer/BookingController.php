@@ -605,6 +605,15 @@ class BookingController extends Controller
             set_flash('success', 'Booking confirmed. Please upload your deposit payment slip within ' . BookingService::PAYMENT_SLIP_WINDOW_MINUTES . ' minutes to keep your reservation.');
             $this->redirect('/booking/step6');
         } catch (\DomainException $e) {
+            // Already past pre_booking (double-clicked the button, hit Back, or a
+            // previous attempt confirmed the booking before it failed later):
+            // continue to the payment step instead of bouncing back to step 5.
+            $current = Booking::find((int) $booking['id']);
+            if ($current && in_array((string) $current['status'], ['payment_pending', 'payment_slip_uploaded', 'payment_verified'], true)) {
+                set_flash('success', 'Your booking is already confirmed. Please upload your deposit payment slip.');
+                $this->redirect('/booking/step6');
+            }
+
             set_flash('error', $e->getMessage());
             $this->redirect('/booking/step5');
         }

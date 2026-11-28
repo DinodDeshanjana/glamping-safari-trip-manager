@@ -1093,14 +1093,10 @@ $renderUserMenu = function ($roleLabel = null) use ($user, $role) {
         <!-- Admin Top Navigation Bar -->
         <header class="bg-white/90 backdrop-blur-xl border-b border-[#E2E8F0] sticky top-0 z-30 px-4 sm:px-6 lg:px-8 py-3.5" id="main-nav">
             <div class="flex items-center justify-between gap-4 max-w-[1650px] mx-auto w-full">
-                <!-- Left: Mobile Drawer Toggle & Desktop Sidebar Toggle -->
+                <!-- Left: Mobile Drawer Toggle & Search -->
                 <div class="flex items-center gap-3 flex-1 max-w-lg relative">
                     <button type="button" id="mobileMenuOpenBtn" class="lg:hidden w-10 h-10 rounded-2xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-700 transition-colors shrink-0 cursor-pointer" title="Open Menu">
                         <span class="material-symbols-outlined text-[22px]">menu</span>
-                    </button>
-
-                    <button type="button" id="desktopSidebarToggleBtn" class="hidden lg:flex w-9 h-9 rounded-xl bg-[#F8FAFC] hover:bg-[#FFF7ED] border border-slate-200/90 hover:border-[#FED7AA] text-slate-600 hover:text-[#C2410C] items-center justify-center transition-all shadow-2xs shrink-0 cursor-pointer" title="Toggle Sidebar">
-                        <span class="material-symbols-outlined text-[20px]" id="desktopSidebarToggleIcon">menu_open</span>
                     </button>
 
                     <!-- Search Input -->
@@ -1128,14 +1124,10 @@ $renderUserMenu = function ($roleLabel = null) use ($user, $role) {
         <!-- Front Office Top Navigation Bar -->
         <header class="bg-white/90 backdrop-blur-xl border-b border-[#E2E8F0] sticky top-0 z-30 px-4 sm:px-6 lg:px-8 py-3.5" id="main-nav">
             <div class="flex items-center justify-between gap-4 max-w-[1650px] mx-auto w-full">
-                <!-- Left: Mobile Drawer Toggle & Desktop Sidebar Toggle -->
+                <!-- Left: Mobile Drawer Toggle & Search -->
                 <div class="flex items-center gap-3 flex-1 max-w-lg relative">
                     <button type="button" id="mobileMenuOpenBtn" class="lg:hidden w-10 h-10 rounded-2xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 flex items-center justify-center transition-colors shrink-0 cursor-pointer" title="Open Menu">
                         <span class="material-symbols-outlined text-[22px]">menu</span>
-                    </button>
-
-                    <button type="button" id="desktopSidebarToggleBtn" class="hidden lg:flex w-9 h-9 rounded-xl bg-[#F8FAFC] hover:bg-[#FFF7ED] border border-slate-200/90 hover:border-[#FED7AA] text-slate-600 hover:text-[#C2410C] items-center justify-center transition-all shadow-2xs shrink-0 cursor-pointer" title="Toggle Sidebar">
-                        <span class="material-symbols-outlined text-[20px]" id="desktopSidebarToggleIcon">menu_open</span>
                     </button>
 
                     <!-- Search Input -->
@@ -1167,14 +1159,10 @@ $renderUserMenu = function ($roleLabel = null) use ($user, $role) {
         <!-- Operations Coordinator Top Navigation Bar -->
         <header class="bg-white/90 backdrop-blur-xl border-b border-[#E2E8F0] sticky top-0 z-30 px-4 sm:px-6 lg:px-8 py-3.5" id="main-nav">
             <div class="flex items-center justify-between gap-4 max-w-[1650px] mx-auto w-full">
-                <!-- Left: Mobile Drawer Toggle & Desktop Sidebar Toggle -->
+                <!-- Left: Mobile Drawer Toggle & Search -->
                 <div class="flex items-center gap-3 flex-1 max-w-lg relative">
                     <button type="button" id="mobileMenuOpenBtn" class="lg:hidden w-10 h-10 rounded-2xl bg-amber-50 hover:bg-amber-100 text-amber-800 flex items-center justify-center transition-colors shrink-0 cursor-pointer" title="Open Menu">
                         <span class="material-symbols-outlined text-[22px]">menu</span>
-                    </button>
-
-                    <button type="button" id="desktopSidebarToggleBtn" class="hidden lg:flex w-9 h-9 rounded-xl bg-[#F8FAFC] hover:bg-[#FFF7ED] border border-slate-200/90 hover:border-[#FED7AA] text-slate-600 hover:text-[#C2410C] items-center justify-center transition-all shadow-2xs shrink-0 cursor-pointer" title="Toggle Sidebar">
-                        <span class="material-symbols-outlined text-[20px]" id="desktopSidebarToggleIcon">menu_open</span>
                     </button>
 
                     <!-- Search Input -->
@@ -1208,14 +1196,10 @@ $renderUserMenu = function ($roleLabel = null) use ($user, $role) {
         <!-- Finance Desk Top Navigation Bar -->
         <header class="bg-white/90 backdrop-blur-xl border-b border-[#E2E8F0] sticky top-0 z-30 px-4 sm:px-6 lg:px-8 py-3.5" id="main-nav">
             <div class="flex items-center justify-between gap-4 max-w-[1650px] mx-auto w-full">
-                <!-- Left: Mobile Drawer Toggle & Desktop Sidebar Toggle -->
+                <!-- Left: Mobile Drawer Toggle & Search -->
                 <div class="flex items-center gap-3 flex-1 max-w-lg relative">
                     <button type="button" id="mobileMenuOpenBtn" class="lg:hidden w-10 h-10 rounded-2xl bg-purple-50 hover:bg-purple-100 text-purple-700 flex items-center justify-center transition-colors shrink-0 cursor-pointer" title="Open Menu">
                         <span class="material-symbols-outlined text-[22px]">menu</span>
-                    </button>
-
-                    <button type="button" id="desktopSidebarToggleBtn" class="hidden lg:flex w-9 h-9 rounded-xl bg-[#F8FAFC] hover:bg-[#FFF7ED] border border-slate-200/90 hover:border-[#FED7AA] text-slate-600 hover:text-[#C2410C] items-center justify-center transition-all shadow-2xs shrink-0 cursor-pointer" title="Toggle Sidebar">
-                        <span class="material-symbols-outlined text-[20px]" id="desktopSidebarToggleIcon">menu_open</span>
                     </button>
 
                     <!-- Search Input -->

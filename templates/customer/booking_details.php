@@ -54,6 +54,9 @@ $statusBadgeClasses = static function (string $status): string {
 <div class="min-h-screen bg-[#F8FAFC] pb-16 pt-6 text-[#0F172A] relative overflow-hidden">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 relative z-10">
 
+        <!-- Flash Messages (success / error / warning / info) -->
+        <?php include __DIR__ . '/_flash.php'; ?>
+
         <!-- Top Navigation & Actions Strip -->
         <div class="flex items-center justify-between">
             <a href="<?= url($backUrl) ?>" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white hover:bg-[#FFF7ED] text-slate-700 hover:text-[#C2410C] border border-[#E2E8F0] hover:border-[#FED7AA] font-bold text-sm transition-all shadow-xs">

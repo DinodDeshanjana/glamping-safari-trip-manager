@@ -85,7 +85,7 @@ function url(string $path = ''): string
     return base_path() . $path;
 }
 
-function redirect_to(string $path): never
+function redirect_to(string $path): void
 {
     if (!str_starts_with($path, 'http')) {
         $path = url($path);

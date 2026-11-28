@@ -11,12 +11,11 @@ class EmailLog extends Model
     protected static string $table = 'email_logs';
     protected static array $fillable = [
         'booking_id',
-        'recipient_email',
+        'recipient',
         'email_type',
         'subject',
         'status',
         'error_message',
-        'sent_at',
     ];
 
     /**
@@ -42,6 +41,10 @@ class EmailLog extends Model
 
     /**
      * Record an email delivery attempt (sent or failed).
+     *
+     * The recipient is stored in the `recipient` column and the timestamp is
+     * left to the column default (CURRENT_TIMESTAMP) so it uses the same clock
+     * as `bookings.created_at`, which hasSent() compares against.
      */
     public static function record(
         ?int $bookingId,
@@ -53,12 +56,11 @@ class EmailLog extends Model
     ): int {
         return static::create([
             'booking_id' => $bookingId,
-            'recipient_email' => $recipientEmail,
+            'recipient' => $recipientEmail,
             'email_type' => $emailType,
             'subject' => $subject,
             'status' => $status === 'sent' ? 'sent' : 'failed',
             'error_message' => $errorMessage,
-            'sent_at' => date('Y-m-d H:i:s'),
         ]);
     }
 

@@ -14,6 +14,9 @@ if (class_exists('\\App\\Models\\SeasonalPricing')) {
 
 <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
 
+    <!-- Flash Messages (success / error / warning / info) -->
+    <?php include __DIR__ . '/_flash.php'; ?>
+
     <!-- Stepper Navigation (4-Milestone UX) -->
     <?php
     $activeStep = 3;
