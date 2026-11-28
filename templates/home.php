@@ -403,7 +403,7 @@
 
         <!-- Row 1, Col 3: Card 2 -->
         <div data-reveal="up" data-reveal-delay="200" class="group relative rounded-[28px] overflow-hidden shadow-sm h-[320px] media-wrap is-loading border border-stone-200/60 flex flex-col justify-end transition-all duration-500 hover:-translate-y-1 hover:shadow-lg">
-            <img alt="Guided Leopard Safaris" class="media-img absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" src="<?= url('/assets/images/Background18.jpg') ?>" loading="lazy" decoding="async" />
+            <img alt="4x4 Leopard Safari Jeep" class="media-img absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" src="<?= url('/assets/images/safari_package_uploads/1/1_02d84cff16e93c5e.jpg') ?>" loading="lazy" decoding="async" />
             <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent"></div>
             <div class="relative z-10 p-4 m-3 bg-white/85 backdrop-blur-md rounded-2xl border border-white/60 shadow-md flex items-center justify-between">
                 <div>
@@ -448,7 +448,7 @@
 
         <!-- Row 2, Col 2: Card 5 -->
         <div data-reveal="up" data-reveal-delay="350" class="group relative rounded-[28px] overflow-hidden shadow-sm h-[320px] media-wrap is-loading border border-stone-200/60 flex flex-col justify-end transition-all duration-500 hover:-translate-y-1 hover:shadow-lg">
-            <img alt="Stargazing Deck" class="media-img absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" src="<?= url('/assets/images/Background14.jpg') ?>" loading="lazy" decoding="async" />
+            <img alt="Stargazing Lounge Open Air" class="media-img absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" src="<?= url('/assets/images/Background1.jpg') ?>" loading="lazy" decoding="async" />
             <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent"></div>
             <div class="relative z-10 p-4 m-3 bg-white/85 backdrop-blur-md rounded-2xl border border-white/60 shadow-md flex items-center justify-between">
                 <div>
@@ -475,7 +475,7 @@
 
         <!-- Row 2, Col 4: Card 6 -->
         <div data-reveal="up" data-reveal-delay="450" class="group relative rounded-[28px] overflow-hidden shadow-sm h-[320px] media-wrap is-loading border border-stone-200/60 flex flex-col justify-end transition-all duration-500 hover:-translate-y-1 hover:shadow-lg">
-            <img alt="Sunset Lagoon Cruise" class="media-img absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" src="https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=800&q=80" loading="lazy" decoding="async" />
+            <img alt="Sunset Lagoon Excursions" class="media-img absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" src="<?= url('/assets/images/safari_package_uploads/5/5_5d44806cc8bc0906.jpg') ?>" loading="lazy" decoding="async" />
             <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent"></div>
             <div class="relative z-10 p-4 m-3 bg-white/85 backdrop-blur-md rounded-2xl border border-white/60 shadow-md flex items-center justify-between">
                 <div>
@@ -970,21 +970,21 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <div>
                         <label class="block text-xs font-bold text-stone-700 mb-1.5" for="firstName">First Name</label>
-                        <input class="w-full bg-white border border-stone-200 rounded-xl px-4 py-3 text-stone-900 text-sm focus:outline-none focus:border-[#F68A1E] focus:ring-2 focus:ring-orange-100 transition-all placeholder:text-stone-400" id="firstName" placeholder="John" type="text" required/>
+                        <input class="w-full bg-white border border-stone-200 rounded-xl px-4 py-3 text-stone-900 text-sm focus:outline-none focus:border-[#F68A1E] focus:ring-2 focus:ring-orange-100 transition-all placeholder:text-stone-400" id="firstName" type="text" required/>
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-stone-700 mb-1.5" for="lastName">Last Name</label>
-                        <input class="w-full bg-white border border-stone-200 rounded-xl px-4 py-3 text-stone-900 text-sm focus:outline-none focus:border-[#F68A1E] focus:ring-2 focus:ring-orange-100 transition-all placeholder:text-stone-400" id="lastName" placeholder="Doe" type="text" required/>
+                        <input class="w-full bg-white border border-stone-200 rounded-xl px-4 py-3 text-stone-900 text-sm focus:outline-none focus:border-[#F68A1E] focus:ring-2 focus:ring-orange-100 transition-all placeholder:text-stone-400" id="lastName" type="text" required/>
                     </div>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <div>
                         <label class="block text-xs font-bold text-stone-700 mb-1.5" for="email">Email Address</label>
-                        <input class="w-full bg-white border border-stone-200 rounded-xl px-4 py-3 text-stone-900 text-sm focus:outline-none focus:border-[#F68A1E] focus:ring-2 focus:ring-orange-100 transition-all placeholder:text-stone-400" id="email" placeholder="john@example.com" type="email" required/>
+                        <input class="w-full bg-white border border-stone-200 rounded-xl px-4 py-3 text-stone-900 text-sm focus:outline-none focus:border-[#F68A1E] focus:ring-2 focus:ring-orange-100 transition-all placeholder:text-stone-400" id="email" type="email" required/>
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-stone-700 mb-1.5" for="phone">Phone / WhatsApp</label>
-                        <input class="w-full bg-white border border-stone-200 rounded-xl px-4 py-3 text-stone-900 text-sm focus:outline-none focus:border-[#F68A1E] focus:ring-2 focus:ring-orange-100 transition-all placeholder:text-stone-400" id="phone" placeholder="+94 77 123 4567" type="tel"/>
+                        <input class="w-full bg-white border border-stone-200 rounded-xl px-4 py-3 text-stone-900 text-sm focus:outline-none focus:border-[#F68A1E] focus:ring-2 focus:ring-orange-100 transition-all placeholder:text-stone-400" id="phone" type="tel"/>
                     </div>
                 </div>
                 <div>
@@ -1010,8 +1010,8 @@
         <!-- Right Column: Info Cards & Interactive Map (5 Cols) -->
         <div data-reveal="right" data-reveal-delay="150" class="lg:col-span-5 flex flex-col gap-6">
             <!-- 2 Contact Cards -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div class="premium-card bg-[#FAFAF8] rounded-2xl p-5 border border-stone-200/80 shadow-sm flex items-start gap-3.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-stretch">
+                <div class="premium-card bg-[#FAFAF8] rounded-2xl p-5 border border-stone-200/80 shadow-sm flex items-start gap-3.5 h-full">
                     <span class="w-10 h-10 rounded-xl bg-[#FFF7ED] text-[#F68A1E] border border-[#FED7AA] flex items-center justify-center flex-shrink-0 shadow-xs">
                         <span class="material-symbols-outlined text-xl">location_on</span>
                     </span>
@@ -1023,7 +1023,7 @@
                     </div>
                 </div>
 
-                <div class="premium-card bg-[#FAFAF8] rounded-2xl p-5 border border-stone-200/80 shadow-sm flex items-start gap-3.5">
+                <div class="premium-card bg-[#FAFAF8] rounded-2xl p-5 border border-stone-200/80 shadow-sm flex items-start gap-3.5 h-full">
                     <span class="w-10 h-10 rounded-xl bg-[#FFF7ED] text-[#F68A1E] border border-[#FED7AA] flex items-center justify-center flex-shrink-0 shadow-xs">
                         <span class="material-symbols-outlined text-xl">support_agent</span>
                     </span>
@@ -1031,7 +1031,8 @@
                         <h4 class="font-display text-sm font-bold text-stone-900 mb-1">Direct Contact</h4>
                         <p class="text-stone-600 text-xs leading-relaxed">
                             <a href="tel:+94771234567" class="hover:text-[#F68A1E] transition-colors block font-semibold">+94 77 123 4567</a>
-                            <a href="mailto:hello@yalagreentrails.com" class="hover:text-[#F68A1E] transition-colors block font-semibold mt-0.5">hello@yalagreentrails.com</a>
+                            <a href="mailto:hello@yalaglamping.com" class="hover:text-[#F68A1E] transition-colors block font-semibold mt-0.5">hello@yalaglamping.com</a>
+                            <span class="block text-stone-500 font-normal mt-0.5">Inquiries &amp; Reservations</span>
                         </p>
                     </div>
                 </div>
