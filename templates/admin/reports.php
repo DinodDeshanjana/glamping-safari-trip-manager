@@ -33,13 +33,52 @@ $typeBadges = [
 ?>
 
 <style media="print">
-    #sidebarNav, #main-nav, #mobileSidebarDrawer, .no-print { display: none !important; }
-    body { background: #fff !important; }
+    /* Admin Operational Reports - print layout (A4 landscape: the tables are wide) */
+    @page { size: A4 landscape; margin: 10mm 12mm; }
+
+    html, body { background: #fff !important; }
+    body {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+
+    /* App chrome, navigation and interactive controls never print */
+    #sidebarNav, #main-nav, header, footer, nav, form,
+    #mobileSidebarDrawer, #toTop, #appProgressBar, .no-print {
+        display: none !important;
+    }
+
+    /* Report canvas fills the printable area (page margins provide the spacing) */
+    .print-report-root { padding: 0 !important; background: #fff !important; }
+    /* Neutralise the page-enter animation so content can't print transparent */
+    main.app-page-transition { animation: none !important; opacity: 1 !important; filter: none !important; transform: none !important; }
+
+    /* Cards print flat with a hairline border (no shadows) */
     .print-expand { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
-    @page { margin: 12mm; }
+
+    /* Keep compact blocks whole and headings attached to their content */
+    .print-avoid { break-inside: avoid; page-break-inside: avoid; }
+    .print-span-2 { grid-column: span 2 / span 2 !important; }
+    h1, h2, h3 { break-after: avoid; page-break-after: avoid; }
+
+    /* Use the full landscape width instead of the smallest responsive breakpoint */
+    .print-summary-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+    .print-main-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+
+    /* Tables: never clip, repeat the header on every page, never split a row */
+    .overflow-x-auto { overflow: visible !important; }
+    table { width: 100% !important; }
+    thead { display: table-header-group !important; }
+    tfoot { display: table-footer-group !important; }
+    tr { break-inside: avoid; page-break-inside: avoid; }
+    .print-report-root table th,
+    .print-report-root table td { padding-left: 8px !important; padding-right: 8px !important; }
+
+    /* Decorative icons are screen-only */
+    .print-expand .material-symbols-outlined { display: none !important; }
 </style>
 
-<div class="px-3 sm:px-6 lg:px-8 py-5 space-y-5 bg-[#F8FAFC]">
+<div class="px-3 sm:px-6 lg:px-8 py-5 space-y-5 bg-[#F8FAFC] print-report-root">
     <div class="max-w-[1650px] mx-auto space-y-4">
 
         <!-- Header Strip -->
@@ -80,8 +119,8 @@ $typeBadges = [
         </div>
 
         <!-- Summary Cards -->
-        <div class="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
-            <div class="print-expand bg-white rounded-2xl p-4 border border-[#E2E8F0] shadow-[0_4px_20px_rgba(15,23,42,0.03)]">
+        <div class="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 print-summary-grid">
+            <div class="print-expand print-avoid bg-white rounded-2xl p-4 border border-[#E2E8F0] shadow-[0_4px_20px_rgba(15,23,42,0.03)]">
                 <span class="text-[10px] font-black uppercase tracking-wider text-slate-400">Total Bookings</span>
                 <div class="mt-1.5 flex items-end justify-between gap-2">
                     <p class="text-2xl font-black text-[#0F172A] font-display leading-none"><?= (int) ($report['totalBookings'] ?? 0) ?></p>
@@ -90,7 +129,7 @@ $typeBadges = [
                 <p class="mt-2 text-[11px] font-semibold text-slate-400"><?= (int) ($statusCounts['confirmed'] ?? 0) ?> confirmed &middot; <?= (int) ($statusCounts['cancelled'] ?? 0) ?> cancelled</p>
             </div>
 
-            <div class="print-expand bg-white rounded-2xl p-4 border border-[#E2E8F0] shadow-[0_4px_20px_rgba(15,23,42,0.03)]">
+            <div class="print-expand print-avoid bg-white rounded-2xl p-4 border border-[#E2E8F0] shadow-[0_4px_20px_rgba(15,23,42,0.03)]">
                 <span class="text-[10px] font-black uppercase tracking-wider text-slate-400">Total Verified Revenue</span>
                 <div class="mt-1.5 flex items-end justify-between gap-2">
                     <p class="text-xl sm:text-2xl font-black text-[#0F172A] font-display leading-none truncate" title="<?= lkr($breakdown['total'] ?? 0) ?>"><?= lkr($breakdown['total'] ?? 0) ?></p>
@@ -99,7 +138,7 @@ $typeBadges = [
                 <p class="mt-2 text-[11px] font-semibold text-slate-400">Deposits + balances &minus; refunds</p>
             </div>
 
-            <div class="print-expand bg-white rounded-2xl p-4 border border-[#E2E8F0] shadow-[0_4px_20px_rgba(15,23,42,0.03)]">
+            <div class="print-expand print-avoid bg-white rounded-2xl p-4 border border-[#E2E8F0] shadow-[0_4px_20px_rgba(15,23,42,0.03)]">
                 <span class="text-[10px] font-black uppercase tracking-wider text-slate-400">In-House Guests</span>
                 <div class="mt-1.5 flex items-end justify-between gap-2">
                     <p class="text-2xl font-black text-[#0F172A] font-display leading-none"><?= (int) ($report['inHouseGuests'] ?? 0) ?></p>
@@ -108,7 +147,7 @@ $typeBadges = [
                 <p class="mt-2 text-[11px] font-semibold text-slate-400"><?= (int) ($report['inHouseBookings'] ?? 0) ?> resident booking<?= (int) ($report['inHouseBookings'] ?? 0) === 1 ? '' : 's' ?></p>
             </div>
 
-            <div class="print-expand bg-white rounded-2xl p-4 border border-[#E2E8F0] shadow-[0_4px_20px_rgba(15,23,42,0.03)]">
+            <div class="print-expand print-avoid bg-white rounded-2xl p-4 border border-[#E2E8F0] shadow-[0_4px_20px_rgba(15,23,42,0.03)]">
                 <span class="text-[10px] font-black uppercase tracking-wider text-slate-400">Suite Occupancy</span>
                 <div class="mt-1.5 flex items-end justify-between gap-2">
                     <p class="text-2xl font-black text-[#0F172A] font-display leading-none"><?= (float) ($report['occupancyRate'] ?? 0) ?>%</p>
@@ -118,10 +157,10 @@ $typeBadges = [
             </div>
         </div>
 
-        <div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 xl:grid-cols-3 gap-4 print-main-grid">
 
             <!-- Revenue Snapshot -->
-            <div class="print-expand bg-white rounded-2xl border border-[#E2E8F0] shadow-[0_4px_20px_rgba(15,23,42,0.03)] overflow-hidden">
+            <div class="print-expand print-avoid bg-white rounded-2xl border border-[#E2E8F0] shadow-[0_4px_20px_rgba(15,23,42,0.03)] overflow-hidden">
                 <div class="p-4 sm:p-5 border-b border-slate-100 bg-gradient-to-r from-emerald-50/50 to-white">
                     <h2 class="font-black text-sm text-[#0F172A] font-display">Revenue Snapshot</h2>
                     <p class="text-[11px] text-slate-400 font-medium mt-0.5">Verified receipts only</p>
@@ -159,8 +198,8 @@ $typeBadges = [
             </div>
 
             <!-- Booking Status Breakdown + 6 Month Revenue -->
-            <div class="xl:col-span-2 space-y-4">
-                <div class="print-expand bg-white rounded-2xl border border-[#E2E8F0] shadow-[0_4px_20px_rgba(15,23,42,0.03)] p-4 sm:p-5">
+            <div class="xl:col-span-2 print-span-2 space-y-4">
+                <div class="print-expand print-avoid bg-white rounded-2xl border border-[#E2E8F0] shadow-[0_4px_20px_rgba(15,23,42,0.03)] p-4 sm:p-5">
                     <div class="flex items-center justify-between gap-3 mb-3">
                         <div>
                             <h2 class="font-black text-sm text-[#0F172A] font-display">Booking Status Breakdown</h2>
@@ -182,7 +221,7 @@ $typeBadges = [
                     <?php endif; ?>
                 </div>
 
-                <div class="print-expand bg-white rounded-2xl border border-[#E2E8F0] shadow-[0_4px_20px_rgba(15,23,42,0.03)] p-4 sm:p-5">
+                <div class="print-expand print-avoid bg-white rounded-2xl border border-[#E2E8F0] shadow-[0_4px_20px_rgba(15,23,42,0.03)] p-4 sm:p-5">
                     <div class="flex items-center justify-between gap-3 mb-3">
                         <div>
                             <h2 class="font-black text-sm text-[#0F172A] font-display">6-Month Verified Revenue</h2>
